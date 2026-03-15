@@ -1,0 +1,47 @@
+[versions]
+# Build tools
+agp                     = "9.1.0"
+# SDK
+minSdk                  = "29"
+compileSdk              = "36"
+targetSdk               = "35"
+
+# AndroidX
+appcompat               = "1.7.1"
+constraintlayout        = "2.2.1"
+activity                = "1.13.0"
+fragment                = "1.8.9"
+recyclerview            = "1.4.0"
+
+lifecycle               = "2.10.0"
+navigation              = "2.9.7"
+room                    = "2.8.4"
+material                = "1.13.0"
+
+hilt                    = "2.59.2"
+
+[libraries]
+# AndroidX Core UI
+androidx-appcompat            = { group = "androidx.appcompat",          name = "appcompat",                version.ref = "appcompat"        }
+androidx-constraintlayout     = { group = "androidx.constraintlayout",   name = "constraintlayout",         version.ref = "constraintlayout" }
+androidx-activity             = { group = "androidx.activity",           name = "activity",                 version.ref = "activity"         }
+androidx-fragment             = { group = "androidx.fragment",           name = "fragment",                 version.ref = "fragment"         }
+androidx-recyclerview         = { group = "androidx.recyclerview",       name = "recyclerview",             version.ref = "recyclerview"     }
+material                      = { group = "com.google.android.material", name = "material",                 version.ref = "material"         }
+# Lifecycle
+androidx-lifecycle-viewmodel  = { group = "androidx.lifecycle",          name = "lifecycle-viewmodel",      version.ref = "lifecycle"        }
+androidx-lifecycle-livedata   = { group = "androidx.lifecycle",          name = "lifecycle-livedata",       version.ref = "lifecycle"        }
+androidx-lifecycle-runtime    = { group = "androidx.lifecycle",          name = "lifecycle-runtime",        version.ref = "lifecycle"        }
+# Navigation
+androidx-navigation-fragment  = { group = "androidx.navigation",         name = "navigation-fragment",      version.ref = "navigation"       }
+androidx-navigation-ui        = { group = "androidx.navigation",         name = "navigation-ui",            version.ref = "navigation"       }
+# Room
+androidx-room-runtime         = { group = "androidx.room",               name = "room-runtime",             version.ref = "room"             }
+androidx-room-compiler        = { group = "androidx.room",               name = "room-compiler",            version.ref = "room"             }
+# Hilt
+hilt-android                  = { group = "com.google.dagger",           name = "hilt-android",             version.ref = "hilt"             }
+hilt-compiler                 = { group = "com.google.dagger",           name = "hilt-compiler",            version.ref = "hilt"             }
+
+[plugins]
+android-application  = { id = "com.android.application",          version.ref = "agp"  }
+hilt-android         = { id = "com.google.dagger.hilt.android",   version.ref = "hilt" }

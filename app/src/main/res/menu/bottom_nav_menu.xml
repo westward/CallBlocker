@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/smsListFragment"
+        android:icon="@drawable/ic_sms"
+        android:title="@string/nav_sms" />
+
+    <item
+        android:id="@+id/blacklistFragment"
+        android:icon="@drawable/ic_block"
+        android:title="@string/nav_blacklist" />
+
+    <item
+        android:id="@+id/callLogFragment"
+        android:icon="@drawable/ic_call_log"
+        android:title="@string/nav_call_log" />
+
+</menu>
