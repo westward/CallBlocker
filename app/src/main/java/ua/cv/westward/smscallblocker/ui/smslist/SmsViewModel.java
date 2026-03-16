@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.viewmodel;
+package ua.cv.westward.smscallblocker.ui.smslist;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;

@@ -1,7 +1,8 @@
 package ua.cv.westward.smscallblocker.ui.main;
 
+import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+
 import android.app.role.RoleManager;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -29,9 +30,6 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int REQUEST_CALL_SCREENING = 1001;
 
-    private ActivityMainBinding binding;
-    private NavController navController;
-
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.RequestMultiplePermissions(),
@@ -40,14 +38,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        final ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         setSupportActionBar(binding.toolbar);
 
         NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment);
         if (navHost != null) {
-            navController = navHost.getNavController();
+            final NavController navController = navHost.getNavController();
             NavigationUI.setupWithNavController(binding.bottomNav, navController);
         }
 
@@ -57,10 +55,9 @@ public class MainActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ permissions
 
     private void checkAndRequestPermissions() {
-        List<String> missing = new ArrayList<>();
+        final List<String> missing = new ArrayList<>();
         for (String perm : PermissionUtils.REQUIRED_PERMISSIONS) {
-            if (ContextCompat.checkSelfPermission(this, perm)
-                    != PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(this, perm) != PERMISSION_GRANTED) {
                 missing.add(perm);
             }
         }
@@ -69,8 +66,7 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle(R.string.permissions_required_title)
                     .setMessage(R.string.permissions_required_message)
                     .setCancelable(false)
-                    .setPositiveButton(R.string.grant,
-                            (d, w) -> permissionLauncher.launch(missing.toArray(new String[0])))
+                    .setPositiveButton(R.string.grant, (d, w) -> permissionLauncher.launch(missing.toArray(new String[0])))
                     .setNegativeButton(R.string.later, null)
                     .show();
         } else {

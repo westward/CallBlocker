@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.viewmodel;
+package ua.cv.westward.smscallblocker.ui.calllog;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
@@ -9,33 +9,31 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import ua.cv.westward.smscallblocker.model.BlacklistEntry;
+import ua.cv.westward.smscallblocker.model.CallLogEntry;
 import ua.cv.westward.smscallblocker.repository.BlockerRepository;
 
 @HiltViewModel
-public class BlacklistViewModel extends ViewModel {
+public class CallLogViewModel extends ViewModel {
 
     private final BlockerRepository repository;
-    public final LiveData<List<BlacklistEntry>> blacklist;
+    public final LiveData<List<CallLogEntry>> allCalls;
 
     @Inject
-    public BlacklistViewModel(BlockerRepository repository) {
+    public CallLogViewModel(BlockerRepository repository) {
         this.repository = repository;
-        this.blacklist  = repository.getBlacklist();
+        this.allCalls   = repository.getAllCalls();
     }
 
-    public void addEntry(String number, boolean blockCalls, boolean blockSms, String note) {
+    public void deleteCall(CallLogEntry entry) {
+        repository.deleteCall(entry);
+    }
+
+    /** Quick-block: adds the caller to the blacklist blocking both calls and SMS. */
+    public void blockCaller(String number) {
         BlacklistEntry entry = new BlacklistEntry(
                 repository.normalizeNumber(number),
                 System.currentTimeMillis(),
-                blockCalls, blockSms, note);
+                true, true, "");
         repository.addToBlacklist(entry);
-    }
-
-    public void updateEntry(BlacklistEntry entry) {
-        repository.updateBlacklist(entry);
-    }
-
-    public void removeEntry(BlacklistEntry entry) {
-        repository.removeFromBlacklist(entry);
     }
 }

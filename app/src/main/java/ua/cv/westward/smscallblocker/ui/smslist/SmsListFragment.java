@@ -18,7 +18,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.FragmentSmsListBinding;
 import ua.cv.westward.smscallblocker.model.SmsMessage;
-import ua.cv.westward.smscallblocker.viewmodel.SmsViewModel;
 
 @AndroidEntryPoint
 public class SmsListFragment extends Fragment implements SmsAdapter.OnSmsActionListener {

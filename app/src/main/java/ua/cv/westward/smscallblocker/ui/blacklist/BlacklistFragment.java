@@ -21,7 +21,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.FragmentBlacklistBinding;
 import ua.cv.westward.smscallblocker.model.BlacklistEntry;
-import ua.cv.westward.smscallblocker.viewmodel.BlacklistViewModel;
 
 @AndroidEntryPoint
 public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBlacklistActionListener {

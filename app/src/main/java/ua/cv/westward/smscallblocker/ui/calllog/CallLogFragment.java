@@ -18,7 +18,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.FragmentCallLogBinding;
 import ua.cv.westward.smscallblocker.model.CallLogEntry;
-import ua.cv.westward.smscallblocker.viewmodel.CallLogViewModel;
 
 @AndroidEntryPoint
 public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallActionListener {
@@ -29,9 +28,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentCallLogBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -43,12 +40,12 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
         viewModel = new ViewModelProvider(this).get(CallLogViewModel.class);
 
         adapter = new CallLogAdapter(this);
-        binding.rvCallLog.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvCallLog.setAdapter(adapter);
+        binding.callLog.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.callLog.setAdapter(adapter);
 
         viewModel.allCalls.observe(getViewLifecycleOwner(), calls -> {
             adapter.submitList(calls);
-            binding.tvEmptyCallLog.setVisibility(
+            binding.emptyView.setVisibility(
                     (calls == null || calls.isEmpty()) ? View.VISIBLE : View.GONE);
         });
     }
