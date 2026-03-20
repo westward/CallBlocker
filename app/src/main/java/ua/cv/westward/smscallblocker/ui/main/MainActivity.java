@@ -3,11 +3,13 @@ package ua.cv.westward.smscallblocker.ui.main;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 
 import android.app.role.RoleManager;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.navigation.NavController;
@@ -28,11 +30,20 @@ import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity {
 
-    private static final int REQUEST_CALL_SCREENING = 1001;
+    private final ActivityResultLauncher<Intent> callScreeningRoleLauncher = registerForActivityResult(
+        new ActivityResultContracts.StartActivityForResult(),
+        result -> {
+            if( result.getResultCode() == RESULT_OK ) {
+                Toast.makeText( this, R.string.call_screening_enabled, Toast.LENGTH_SHORT ).show();
+            }
+        }
+    );
 
     private final ActivityResultLauncher<String[]> permissionLauncher = registerForActivityResult(
         new ActivityResultContracts.RequestMultiplePermissions(),
-        this::onPermissionsResult );
+        this::onPermissionsResult
+    );
+
 
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
@@ -41,10 +52,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView( binding.getRoot() );
         setSupportActionBar( binding.toolbar );
 
-        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
-        if (navHost != null) {
+        final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
+        if( navHost != null ) {
             final NavController navController = navHost.getNavController();
-            NavigationUI.setupWithNavController( binding.bottomNav, navController );
+            NavigationUI.setupWithNavController(binding.bottomNav, navController);
         }
 
         checkAndRequestPermissions();
@@ -60,27 +71,30 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (!missing.isEmpty()) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.permissions_required_title)
-                    .setMessage(R.string.permissions_required_message)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.grant, (d, w) -> permissionLauncher.launch(missing.toArray(new String[0])))
-                    .setNegativeButton(R.string.later, null)
-                    .show();
+            new MaterialAlertDialogBuilder( this )
+                .setTitle( R.string.permissions_required_title )
+                .setMessage( R.string.permissions_required_message )
+                .setCancelable( false )
+                .setPositiveButton( R.string.grant, ( d, w ) -> permissionLauncher.launch( missing.toArray( new String[0] )))
+                .setNegativeButton( R.string.later, null )
+                .show();
         } else {
             promptCallScreeningRole();
         }
     }
 
-    private void onPermissionsResult(Map<String, Boolean> results) {
+    private void onPermissionsResult( @NonNull Map<String, Boolean> results ) {
         boolean allGranted = true;
-        for (Boolean granted : results.values()) {
-            if (!Boolean.TRUE.equals(granted)) { allGranted = false; break; }
+        for( Boolean granted : results.values() ) {
+            if( !Boolean.TRUE.equals( granted ) ) {
+                allGranted = false;
+                break;
+            }
         }
-        if (allGranted) {
+        if( allGranted ) {
             promptCallScreeningRole();
         } else {
-            Toast.makeText(this, R.string.permissions_partially_granted, Toast.LENGTH_LONG).show();
+            Toast.makeText( this, R.string.permissions_partially_granted, Toast.LENGTH_LONG ).show();
         }
     }
 
@@ -91,22 +105,13 @@ public class MainActivity extends AppCompatActivity {
         if (roleManager == null) return;
         if (roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) return;
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.call_screening_title)
-                .setMessage(R.string.call_screening_message)
-                .setPositiveButton(R.string.enable, (d, w) ->
-                        startActivityForResult(
-                                roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING),
-                                REQUEST_CALL_SCREENING))
-                .setNegativeButton(R.string.skip, null)
-                .show();
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_CALL_SCREENING && resultCode == RESULT_OK) {
-            Toast.makeText(this, R.string.call_screening_enabled, Toast.LENGTH_SHORT).show();
-        }
+        new MaterialAlertDialogBuilder( this )
+            .setTitle( R.string.call_screening_title )
+            .setMessage( R.string.call_screening_message )
+            .setPositiveButton( R.string.enable, ( d, w ) ->
+                callScreeningRoleLauncher.launch( roleManager.createRequestRoleIntent( RoleManager.ROLE_CALL_SCREENING ))
+            )
+            .setNegativeButton( R.string.skip, null )
+            .show();
     }
 }
