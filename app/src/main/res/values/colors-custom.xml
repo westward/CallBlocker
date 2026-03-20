@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand -->
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_container">#DBEAFE</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#0288D1</color>
+
+    <!-- Surface -->
+    <color name="white">#FFFFFF</color>
+    <color name="surface">#F8FAFC</color>
+    <color name="surface_variant">#EFF4FB</color>
+
+    <!-- Call type indicator colors -->
+    <color name="color_incoming">#1B8A4A</color>
+    <color name="color_outgoing">#1565C0</color>
+    <color name="color_missed">#E53935</color>
+    <color name="color_blocked">#D32F2F</color>
+
+    <!-- Avatar / icon backgrounds -->
+    <color name="color_avatar_bg">#E8F0FE</color>
+    <color name="color_blocked_bg">#FDECEA</color>
+
+    <!-- Error -->
+    <color name="error">#B00020</color>
+</resources>

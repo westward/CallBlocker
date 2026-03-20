@@ -58,4 +58,14 @@ dependencies {
     // Hilt
     implementation libs.hilt.android
     annotationProcessor libs.hilt.compiler
+
+    // RxJava
+    implementation libs.rx.java
+    implementation libs.rx.android
+    implementation libs.rx.relay
+    implementation libs.rx.extensions
+
+    // Logger
+    implementation libs.timber
+
 }

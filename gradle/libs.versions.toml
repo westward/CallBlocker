@@ -16,9 +16,17 @@ recyclerview            = "1.4.0"
 lifecycle               = "2.10.0"
 navigation              = "2.9.7"
 room                    = "2.8.4"
-material                = "1.13.0"
+material                = "1.14.0-alpha10"
 
 hilt                    = "2.59.2"
+
+# RxJava
+rx-java                 = "2.2.21"
+rx-android              = "2.1.1"
+rx-extensions           = "0.20.10"
+
+# Logger
+timber                  = "5.0.1"
 
 [libraries]
 # AndroidX Core UI
@@ -41,6 +49,13 @@ androidx-room-compiler        = { group = "androidx.room",               name = 
 # Hilt
 hilt-android                  = { group = "com.google.dagger",           name = "hilt-android",             version.ref = "hilt"             }
 hilt-compiler                 = { group = "com.google.dagger",           name = "hilt-compiler",            version.ref = "hilt"             }
+# RxJava
+rx-java                       = { group = "io.reactivex.rxjava2",        name = "rxjava",                   version.ref = "rx-java"          }
+rx-android                    = { group = "io.reactivex.rxjava2",        name = "rxandroid",                version.ref = "rx-android"       }
+rx-extensions                 = { group = "com.github.akarnokd",         name = "rxjava2-extensions",       version.ref = "rx-extensions"    }
+rx-relay                      = { group = "com.jakewharton.rxrelay2",    name = "rxrelay",                  version.ref = "rx-android"       }
+# Logger
+timber                        = { group = "com.jakewharton.timber",      name = "timber",                   version.ref = "timber"           }
 
 [plugins]
 android-application  = { id = "com.android.application",          version.ref = "agp"  }

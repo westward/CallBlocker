@@ -30,23 +30,21 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int REQUEST_CALL_SCREENING = 1001;
 
-    private final ActivityResultLauncher<String[]> permissionLauncher =
-            registerForActivityResult(
-                    new ActivityResultContracts.RequestMultiplePermissions(),
-                    this::onPermissionsResult);
+    private final ActivityResultLauncher<String[]> permissionLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestMultiplePermissions(),
+        this::onPermissionsResult );
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        final ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-        setSupportActionBar(binding.toolbar);
+    protected void onCreate( Bundle savedInstanceState ) {
+        super.onCreate( savedInstanceState );
+        final ActivityMainBinding binding = ActivityMainBinding.inflate( getLayoutInflater() );
+        setContentView( binding.getRoot() );
+        setSupportActionBar( binding.toolbar );
 
-        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.nav_host_fragment);
+        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
         if (navHost != null) {
             final NavController navController = navHost.getNavController();
-            NavigationUI.setupWithNavController(binding.bottomNav, navController);
+            NavigationUI.setupWithNavController( binding.bottomNav, navController );
         }
 
         checkAndRequestPermissions();
