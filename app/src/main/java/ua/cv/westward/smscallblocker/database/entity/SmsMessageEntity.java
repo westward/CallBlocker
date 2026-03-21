@@ -1,10 +1,10 @@
-package ua.cv.westward.smscallblocker.model;
+package ua.cv.westward.smscallblocker.database.entity;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "sms_messages")
-public class SmsMessage {
+public class SmsMessageEntity {
 
     @PrimaryKey(autoGenerate = true)
     public long id;
@@ -13,9 +13,9 @@ public class SmsMessage {
     public long timestamp;
     public boolean isBlocked;
 
-    public SmsMessage() {}
+    public SmsMessageEntity() {}
 
-    public SmsMessage(String sender, String body, long timestamp, boolean isBlocked) {
+    public SmsMessageEntity( String sender, String body, long timestamp, boolean isBlocked ) {
         this.sender    = sender;
         this.body      = body;
         this.timestamp = timestamp;

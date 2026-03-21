@@ -68,4 +68,6 @@ dependencies {
     // Logger
     implementation libs.timber
 
+    // Apache Commons
+    implementation libs.commons.lang3
 }

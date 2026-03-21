@@ -20,7 +20,7 @@ import com.google.android.material.snackbar.Snackbar;
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.FragmentBlacklistBinding;
-import ua.cv.westward.smscallblocker.model.BlacklistEntry;
+import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
 
 @AndroidEntryPoint
 public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBlacklistActionListener {
@@ -57,7 +57,7 @@ public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBl
         binding.fabAddBlacklist.setOnClickListener(v -> showAddOrEditDialog(null));
     }
 
-    private void showAddOrEditDialog(@Nullable BlacklistEntry existing) {
+    private void showAddOrEditDialog(@Nullable BlacklistEntity existing) {
         View dialogView = LayoutInflater.from(requireContext())
                 .inflate(R.layout.dialog_add_blacklist, null);
 
@@ -113,10 +113,10 @@ public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBl
     }
 
     @Override
-    public void onEdit(BlacklistEntry entry)   { showAddOrEditDialog(entry); }
+    public void onEdit( BlacklistEntity entry)   { showAddOrEditDialog(entry); }
 
     @Override
-    public void onRemove(BlacklistEntry entry) {
+    public void onRemove( BlacklistEntity entry) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_remove_title)
                 .setMessage(getString(R.string.dialog_remove_message, entry.getPhoneNumber()))

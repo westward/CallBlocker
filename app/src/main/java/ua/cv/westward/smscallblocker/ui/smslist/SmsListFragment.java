@@ -17,7 +17,7 @@ import com.google.android.material.snackbar.Snackbar;
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.FragmentSmsListBinding;
-import ua.cv.westward.smscallblocker.model.SmsMessage;
+import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
 
 @AndroidEntryPoint
 public class SmsListFragment extends Fragment implements SmsAdapter.OnSmsActionListener {
@@ -54,7 +54,7 @@ public class SmsListFragment extends Fragment implements SmsAdapter.OnSmsActionL
     }
 
     @Override
-    public void onDelete(SmsMessage msg) {
+    public void onDelete( SmsMessageEntity msg) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_delete_title)
                 .setMessage(R.string.dialog_delete_sms_message)
@@ -67,7 +67,7 @@ public class SmsListFragment extends Fragment implements SmsAdapter.OnSmsActionL
     }
 
     @Override
-    public void onBlock(SmsMessage msg) {
+    public void onBlock( SmsMessageEntity msg) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_block_title)
                 .setMessage(getString(R.string.dialog_block_message, msg.getSender()))

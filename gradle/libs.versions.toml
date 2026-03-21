@@ -28,6 +28,9 @@ rx-extensions           = "0.20.10"
 # Logger
 timber                  = "5.0.1"
 
+# Apache Commons
+commons-lang3           = "3.20.0"
+
 [libraries]
 # AndroidX Core UI
 androidx-appcompat            = { group = "androidx.appcompat",          name = "appcompat",                version.ref = "appcompat"        }
@@ -56,6 +59,8 @@ rx-extensions                 = { group = "com.github.akarnokd",         name = 
 rx-relay                      = { group = "com.jakewharton.rxrelay2",    name = "rxrelay",                  version.ref = "rx-android"       }
 # Logger
 timber                        = { group = "com.jakewharton.timber",      name = "timber",                   version.ref = "timber"           }
+# Apache Commons
+commons-lang3                 = { group = "org.apache.commons",          name = "commons-lang3",            version.ref = "commons-lang3"    }
 
 [plugins]
 android-application  = { id = "com.android.application",          version.ref = "agp"  }

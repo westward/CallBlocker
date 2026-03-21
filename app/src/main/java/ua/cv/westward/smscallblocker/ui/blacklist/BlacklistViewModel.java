@@ -8,14 +8,14 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
-import ua.cv.westward.smscallblocker.model.BlacklistEntry;
-import ua.cv.westward.smscallblocker.repository.BlockerRepository;
+import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
 
 @HiltViewModel
 public class BlacklistViewModel extends ViewModel {
 
     private final BlockerRepository repository;
-    public final LiveData<List<BlacklistEntry>> blacklist;
+    public final LiveData<List<BlacklistEntity>> blacklist;
 
     @Inject
     public BlacklistViewModel(BlockerRepository repository) {
@@ -24,18 +24,17 @@ public class BlacklistViewModel extends ViewModel {
     }
 
     public void addEntry(String number, boolean blockCalls, boolean blockSms, String note) {
-        BlacklistEntry entry = new BlacklistEntry(
+        BlacklistEntity entry = new BlacklistEntity(
                 repository.normalizeNumber(number),
-                System.currentTimeMillis(),
                 blockCalls, blockSms, note);
         repository.addToBlacklist(entry);
     }
 
-    public void updateEntry(BlacklistEntry entry) {
+    public void updateEntry( BlacklistEntity entry) {
         repository.updateBlacklist(entry);
     }
 
-    public void removeEntry(BlacklistEntry entry) {
+    public void removeEntry( BlacklistEntity entry) {
         repository.removeFromBlacklist(entry);
     }
 }

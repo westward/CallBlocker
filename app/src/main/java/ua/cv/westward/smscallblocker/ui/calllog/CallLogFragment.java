@@ -16,8 +16,8 @@ import com.google.android.material.snackbar.Snackbar;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
+import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.databinding.FragmentCallLogBinding;
-import ua.cv.westward.smscallblocker.model.CallLogEntry;
 
 @AndroidEntryPoint
 public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallActionListener {
@@ -51,7 +51,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     }
 
     @Override
-    public void onDelete(CallLogEntry entry) {
+    public void onDelete( CallLogEntity entry) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_delete_title)
                 .setMessage(R.string.dialog_delete_call_message)
@@ -65,7 +65,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     }
 
     @Override
-    public void onBlock(CallLogEntry entry) {
+    public void onBlock( CallLogEntity entry) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_block_title)
                 .setMessage(getString(R.string.dialog_block_message, entry.getPhoneNumber()))

@@ -12,14 +12,14 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.model.SmsMessage;
+import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class SmsAdapter extends ListAdapter<SmsMessage, SmsAdapter.SmsViewHolder> {
+public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.SmsViewHolder> {
 
     public interface OnSmsActionListener {
-        void onDelete(SmsMessage msg);
-        void onBlock(SmsMessage msg);
+        void onDelete( SmsMessageEntity msg);
+        void onBlock( SmsMessageEntity msg);
     }
 
     private final OnSmsActionListener listener;
@@ -29,14 +29,14 @@ public class SmsAdapter extends ListAdapter<SmsMessage, SmsAdapter.SmsViewHolder
         this.listener = listener;
     }
 
-    private static final DiffUtil.ItemCallback<SmsMessage> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<SmsMessage>() {
+    private static final DiffUtil.ItemCallback<SmsMessageEntity> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<SmsMessageEntity>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull SmsMessage a, @NonNull SmsMessage b) {
+                public boolean areItemsTheSame( @NonNull SmsMessageEntity a, @NonNull SmsMessageEntity b) {
                     return a.getId() == b.getId();
                 }
                 @Override
-                public boolean areContentsTheSame(@NonNull SmsMessage a, @NonNull SmsMessage b) {
+                public boolean areContentsTheSame( @NonNull SmsMessageEntity a, @NonNull SmsMessageEntity b) {
                     return a.getSender().equals(b.getSender())
                             && a.getBody().equals(b.getBody())
                             && a.getTimestamp() == b.getTimestamp();
@@ -74,7 +74,7 @@ public class SmsAdapter extends ListAdapter<SmsMessage, SmsAdapter.SmsViewHolder
             btnDelete = v.findViewById(R.id.btnSmsDelete);
         }
 
-        void bind(SmsMessage msg, OnSmsActionListener listener) {
+        void bind( SmsMessageEntity msg, OnSmsActionListener listener) {
             tvSender.setText(msg.getSender());
             tvDate.setText(DateUtils.formatDate(msg.getTimestamp()));
             tvTime.setText(DateUtils.formatTime(msg.getTimestamp()));

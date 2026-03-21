@@ -15,14 +15,14 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.model.CallLogEntry;
+import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class CallLogAdapter extends ListAdapter<CallLogEntry, CallLogAdapter.CallLogViewHolder> {
+public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.CallLogViewHolder> {
 
     public interface OnCallActionListener {
-        void onDelete(CallLogEntry entry);
-        void onBlock(CallLogEntry entry);
+        void onDelete( CallLogEntity entry);
+        void onBlock( CallLogEntity entry);
     }
 
     private final OnCallActionListener listener;
@@ -32,14 +32,14 @@ public class CallLogAdapter extends ListAdapter<CallLogEntry, CallLogAdapter.Cal
         this.listener = listener;
     }
 
-    private static final DiffUtil.ItemCallback<CallLogEntry> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<CallLogEntry>() {
+    private static final DiffUtil.ItemCallback<CallLogEntity> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<CallLogEntity>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull CallLogEntry a, @NonNull CallLogEntry b) {
+                public boolean areItemsTheSame( @NonNull CallLogEntity a, @NonNull CallLogEntity b) {
                     return a.getId() == b.getId();
                 }
                 @Override
-                public boolean areContentsTheSame(@NonNull CallLogEntry a, @NonNull CallLogEntry b) {
+                public boolean areContentsTheSame( @NonNull CallLogEntity a, @NonNull CallLogEntity b) {
                     return a.getPhoneNumber().equals(b.getPhoneNumber())
                             && a.getTimestamp() == b.getTimestamp()
                             && a.getCallType()  == b.getCallType();
@@ -79,32 +79,32 @@ public class CallLogAdapter extends ListAdapter<CallLogEntry, CallLogAdapter.Cal
             btnDelete  = v.findViewById(R.id.btnCallDelete);
         }
 
-        void bind(CallLogEntry entry, OnCallActionListener listener) {
+        void bind( CallLogEntity entry, OnCallActionListener listener) {
             Context ctx = itemView.getContext();
             tvNumber.setText(entry.getPhoneNumber());
             tvDateTime.setText(DateUtils.formatDateTime(entry.getTimestamp()));
             tvDuration.setText(DateUtils.formatDuration(entry.getDuration()));
 
             switch (entry.getCallType()) {
-                case CallLogEntry.TYPE_INCOMING:
+                case CallLogEntity.TYPE_INCOMING:
                     tvCallType.setText(R.string.call_type_incoming);
                     ivCallIcon.setImageResource(R.drawable.ic_call_incoming);
                     ivCallIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.color_incoming));
                     tvCallType.setTextColor(ContextCompat.getColor(ctx, R.color.color_incoming));
                     break;
-                case CallLogEntry.TYPE_OUTGOING:
+                case CallLogEntity.TYPE_OUTGOING:
                     tvCallType.setText(R.string.call_type_outgoing);
                     ivCallIcon.setImageResource(R.drawable.ic_call_outgoing);
                     ivCallIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.color_outgoing));
                     tvCallType.setTextColor(ContextCompat.getColor(ctx, R.color.color_outgoing));
                     break;
-                case CallLogEntry.TYPE_MISSED:
+                case CallLogEntity.TYPE_MISSED:
                     tvCallType.setText(R.string.call_type_missed);
                     ivCallIcon.setImageResource(R.drawable.ic_call_missed);
                     ivCallIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.color_missed));
                     tvCallType.setTextColor(ContextCompat.getColor(ctx, R.color.color_missed));
                     break;
-                case CallLogEntry.TYPE_BLOCKED:
+                case CallLogEntity.TYPE_BLOCKED:
                     tvCallType.setText(R.string.call_type_blocked);
                     ivCallIcon.setImageResource(R.drawable.ic_block);
                     ivCallIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.color_blocked));

@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.database;
+package ua.cv.westward.smscallblocker.database.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -9,20 +9,20 @@ import androidx.room.Query;
 
 import java.util.List;
 
-import ua.cv.westward.smscallblocker.model.CallLogEntry;
+import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
 
 @Dao
 public interface CallLogDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(CallLogEntry entry);
+    void insert( CallLogEntity entry );
 
     @Delete
-    void delete(CallLogEntry entry);
+    void delete( CallLogEntity entry );
 
     @Query("SELECT * FROM call_logs ORDER BY timestamp DESC")
-    LiveData<List<CallLogEntry>> getAllCalls();
+    LiveData<List<CallLogEntity>> getAllCalls();
 
     @Query("DELETE FROM call_logs WHERE id = :id")
-    void deleteById(long id);
+    void deleteById( long id );
 }

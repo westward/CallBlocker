@@ -34,7 +34,7 @@
 
         <!-- SMS broadcast receiver -->
         <receiver
-            android:name=".receiver.SmsReceiver"
+            android:name=".system.SmsReceiver"
             android:exported="true"
             android:permission="android.permission.BROADCAST_SMS">
             <intent-filter android:priority="2147483647">
@@ -44,16 +44,16 @@
 
         <!-- Call state broadcast receiver -->
         <receiver
-            android:name=".receiver.CallReceiver"
+            android:name=".system.CallReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.PHONE_STATE" />
             </intent-filter>
         </receiver>
 
-        <!-- CallScreeningService for API 29+ call blocking -->
+        <!-- CallScreeningService for API 24+ call blocking -->
         <service
-            android:name=".service.BlockerCallScreeningService"
+            android:name=".system.BlockerCallScreeningService"
             android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>

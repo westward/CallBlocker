@@ -30,6 +30,14 @@ import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity {
 
+    /**
+     * A CallScreeningService performs two functions:
+     * <p>
+     * Call blocking/screening - the service can choose which calls will ring on the user's device,
+     * and which will be silently sent to voicemail.
+     * Call identification - services which provide call identification functionality can display
+     * a user-interface of their choosing which contains identifying information for a call.
+     */
     private final ActivityResultLauncher<Intent> callScreeningRoleLauncher = registerForActivityResult(
         new ActivityResultContracts.StartActivityForResult(),
         result -> {
@@ -65,9 +73,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void checkAndRequestPermissions() {
         final List<String> missing = new ArrayList<>();
-        for (String perm : PermissionUtils.REQUIRED_PERMISSIONS) {
-            if (ContextCompat.checkSelfPermission(this, perm) != PERMISSION_GRANTED) {
-                missing.add(perm);
+        for( String perm : PermissionUtils.REQUIRED_PERMISSIONS ) {
+            if( ContextCompat.checkSelfPermission( this, perm ) != PERMISSION_GRANTED ) {
+                missing.add( perm );
             }
         }
         if (!missing.isEmpty()) {
@@ -86,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
     private void onPermissionsResult( @NonNull Map<String, Boolean> results ) {
         boolean allGranted = true;
         for( Boolean granted : results.values() ) {
-            if( !Boolean.TRUE.equals( granted ) ) {
+            if( !Boolean.TRUE.equals( granted )) {
                 allGranted = false;
                 break;
             }
@@ -101,9 +109,9 @@ public class MainActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ call screening role
 
     private void promptCallScreeningRole() {
-        RoleManager roleManager = getSystemService(RoleManager.class);
-        if (roleManager == null) return;
-        if (roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) return;
+        final RoleManager roleManager = getSystemService( RoleManager.class );
+        if( roleManager == null ) return;
+        if( roleManager.isRoleHeld( RoleManager.ROLE_CALL_SCREENING )) return;
 
         new MaterialAlertDialogBuilder( this )
             .setTitle( R.string.call_screening_title )

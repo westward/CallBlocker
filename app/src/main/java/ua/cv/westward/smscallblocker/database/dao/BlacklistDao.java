@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.database;
+package ua.cv.westward.smscallblocker.database.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -10,29 +10,29 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ua.cv.westward.smscallblocker.model.BlacklistEntry;
+import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
 
 @Dao
 public interface BlacklistDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(BlacklistEntry entry);
+    void insert( BlacklistEntity entry );
 
     @Update
-    void update(BlacklistEntry entry);
+    void update( BlacklistEntity entry );
 
     @Delete
-    void delete(BlacklistEntry entry);
+    void delete( BlacklistEntity entry );
 
     @Query("SELECT * FROM blacklist ORDER BY addedAt DESC")
-    LiveData<List<BlacklistEntry>> getAll();
+    LiveData<List<BlacklistEntity>> getAll();
 
     @Query("SELECT * FROM blacklist WHERE phoneNumber = :number LIMIT 1")
-    BlacklistEntry findByNumber(String number);
+    BlacklistEntity findByNumber( String number );
 
     @Query("DELETE FROM blacklist WHERE phoneNumber = :number")
-    void deleteByNumber(String number);
+    void deleteByNumber( String number );
 
     @Query("SELECT COUNT(*) FROM blacklist WHERE phoneNumber = :number")
-    int countByNumber(String number);
+    int countByNumber( String number );
 }

@@ -10,8 +10,8 @@ import dagger.Module;
 import dagger.Provides;
 import dagger.hilt.InstallIn;
 import dagger.hilt.components.SingletonComponent;
-import ua.cv.westward.smscallblocker.repository.BlockerRepository;
-import ua.cv.westward.smscallblocker.repository.BlockerRepositoryImpl;
+import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
+import ua.cv.westward.smscallblocker.database.repository.BlockerRepositoryImpl;
 
 /**
  * Hilt module that binds the repository interface to its implementation

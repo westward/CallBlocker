@@ -14,14 +14,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.model.BlacklistEntry;
+import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class BlacklistAdapter extends ListAdapter<BlacklistEntry, BlacklistAdapter.BlacklistViewHolder> {
+public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdapter.BlacklistViewHolder> {
 
     public interface OnBlacklistActionListener {
-        void onEdit(BlacklistEntry entry);
-        void onRemove(BlacklistEntry entry);
+        void onEdit( BlacklistEntity entry);
+        void onRemove( BlacklistEntity entry);
     }
 
     private final OnBlacklistActionListener listener;
@@ -31,14 +31,14 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntry, BlacklistAdapt
         this.listener = listener;
     }
 
-    private static final DiffUtil.ItemCallback<BlacklistEntry> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<BlacklistEntry>() {
+    private static final DiffUtil.ItemCallback<BlacklistEntity> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<BlacklistEntity>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull BlacklistEntry a, @NonNull BlacklistEntry b) {
+                public boolean areItemsTheSame( @NonNull BlacklistEntity a, @NonNull BlacklistEntity b) {
                     return a.getId() == b.getId();
                 }
                 @Override
-                public boolean areContentsTheSame(@NonNull BlacklistEntry a, @NonNull BlacklistEntry b) {
+                public boolean areContentsTheSame( @NonNull BlacklistEntity a, @NonNull BlacklistEntity b) {
                     return a.getPhoneNumber().equals(b.getPhoneNumber())
                             && a.isBlockCalls() == b.isBlockCalls()
                             && a.isBlockSms()   == b.isBlockSms();
@@ -78,7 +78,7 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntry, BlacklistAdapt
             btnRemove   = v.findViewById(R.id.btnBlacklistRemove);
         }
 
-        void bind(BlacklistEntry entry, OnBlacklistActionListener listener) {
+        void bind( BlacklistEntity entry, OnBlacklistActionListener listener) {
             tvNumber.setText(entry.getPhoneNumber());
             tvAddedDate.setText(DateUtils.formatDateTime(entry.getAddedAt()));
 

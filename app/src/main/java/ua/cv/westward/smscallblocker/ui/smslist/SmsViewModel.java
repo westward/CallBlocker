@@ -8,15 +8,15 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
-import ua.cv.westward.smscallblocker.model.BlacklistEntry;
-import ua.cv.westward.smscallblocker.model.SmsMessage;
-import ua.cv.westward.smscallblocker.repository.BlockerRepository;
+import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
 
 @HiltViewModel
 public class SmsViewModel extends ViewModel {
 
     private final BlockerRepository repository;
-    public final LiveData<List<SmsMessage>> receivedSms;
+    public final LiveData<List<SmsMessageEntity>> receivedSms;
 
     @Inject
     public SmsViewModel(BlockerRepository repository) {
@@ -24,15 +24,14 @@ public class SmsViewModel extends ViewModel {
         this.receivedSms = repository.getReceivedSms();
     }
 
-    public void deleteSms(SmsMessage msg) {
+    public void deleteSms( SmsMessageEntity msg) {
         repository.deleteSms(msg);
     }
 
     /** Quick-block: adds the sender to the blacklist blocking both calls and SMS. */
     public void blockSender(String number) {
-        BlacklistEntry entry = new BlacklistEntry(
+        BlacklistEntity entry = new BlacklistEntity(
                 repository.normalizeNumber(number),
-                System.currentTimeMillis(),
                 true, true, "");
         repository.addToBlacklist(entry);
     }

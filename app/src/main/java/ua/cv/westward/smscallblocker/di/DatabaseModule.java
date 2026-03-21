@@ -12,9 +12,9 @@ import dagger.hilt.InstallIn;
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import dagger.hilt.components.SingletonComponent;
 import ua.cv.westward.smscallblocker.database.AppDatabase;
-import ua.cv.westward.smscallblocker.database.BlacklistDao;
-import ua.cv.westward.smscallblocker.database.CallLogDao;
-import ua.cv.westward.smscallblocker.database.SmsMessageDao;
+import ua.cv.westward.smscallblocker.database.dao.BlacklistDao;
+import ua.cv.westward.smscallblocker.database.dao.CallLogDao;
+import ua.cv.westward.smscallblocker.database.dao.SmsMessageDao;
 
 /**
  * Hilt module installed in SingletonComponent.
