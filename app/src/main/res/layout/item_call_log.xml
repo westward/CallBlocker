@@ -17,18 +17,25 @@
             android:layout_height="wrap_content">
 
             <!-- Call type icon -->
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/call_type_icon"
+            <FrameLayout
+                android:id="@+id/call_type_frame"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:padding="4dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
-                android:background="@color/white"
-                android:importantForAccessibility="no"
+                android:background="@drawable/bg_circle_white"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                tools:src="@drawable/ic_call_incoming"
-                tools:ignore="ContentDescription" />
+                app:layout_constraintStart_toStartOf="parent">
+
+                <ImageView
+                    android:id="@+id/call_type_icon"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:importantForAccessibility="no"
+                    tools:src="@drawable/ic_call_incoming"
+                    tools:ignore="ContentDescription" />
+
+            </FrameLayout>
 
             <!-- Phone number -->
             <com.google.android.material.textview.MaterialTextView
@@ -40,8 +47,8 @@
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
-                app:layout_constraintTop_toTopOf="@id/call_type_icon"
-                app:layout_constraintStart_toEndOf="@id/call_type_icon"
+                app:layout_constraintTop_toTopOf="@id/call_type_frame"
+                app:layout_constraintStart_toEndOf="@id/call_type_frame"
                 app:layout_constraintEnd_toStartOf="@id/call_date_time_text"
                 tools:text="374-02-55" />
 
@@ -54,7 +61,7 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintTop_toBottomOf="@id/call_number_text"
-                app:layout_constraintStart_toEndOf="@id/call_type_icon"
+                app:layout_constraintStart_toEndOf="@id/call_type_frame"
                 tools:text="cellular call" />
 
             <!-- Duration -->
@@ -92,6 +99,10 @@
     <com.google.android.material.listitem.ListItemRevealLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent">
+
+<!--
+        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square"
+-->
 
         <!-- Block button -->
         <com.google.android.material.button.MaterialButton
