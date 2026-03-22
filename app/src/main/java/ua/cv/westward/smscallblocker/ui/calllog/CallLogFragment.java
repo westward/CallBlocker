@@ -59,9 +59,9 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
         binding.callLog.setAdapter( adapter );
 
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
-        viewModel.getAllCalls().observe( getViewLifecycleOwner(), calls -> {
-            adapter.submitList( calls );
-            binding.emptyView.setVisibility( (calls == null || calls.isEmpty()) ? VISIBLE : GONE );
+        viewModel.getSectionedCalls().observe( getViewLifecycleOwner(), items -> {
+            adapter.submitList( items );
+            binding.emptyView.setVisibility( (items == null || items.isEmpty()) ? VISIBLE : GONE );
         });
     }
 

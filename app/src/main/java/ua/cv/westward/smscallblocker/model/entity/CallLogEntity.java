@@ -1,6 +1,7 @@
 package ua.cv.westward.smscallblocker.model.entity;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "call_logs")
@@ -17,7 +18,11 @@ public class CallLogEntity {
     public long timestamp;
     public int callType;
     public boolean isBlocked;
-    public int duration;            // seconds
+    public int duration;        // seconds
+    @Ignore
+    public int indexInSection;  // Position of this item within its day-section (0-based).
+    @Ignore
+    public int sectionCount;    // Total number of items in this day-section. Not stored in DB.
 
     public CallLogEntity() {}
 

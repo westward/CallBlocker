@@ -8,15 +8,17 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.listitem.ListItemViewHolder;
 
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.ItemCallLogBinding;
+import ua.cv.westward.smscallblocker.databinding.ItemCallLogHeaderBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.CallLogViewHolder> {
+public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.ViewHolder> {
 
     /* OnCallActionListener */
 
@@ -25,7 +27,23 @@ public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.Ca
         void onBlock( CallLogEntity entry );
     }
 
-    /* class CallLogViewHolder */
+    /* ---- DateHeaderViewHolder ---- */
+
+    static class DateHeaderViewHolder extends RecyclerView.ViewHolder {
+
+        private final ItemCallLogHeaderBinding binding;
+
+        DateHeaderViewHolder( @NonNull ItemCallLogHeaderBinding binding ) {
+            super( binding.getRoot() );
+            this.binding = binding;
+        }
+
+        void bind( CallLogListItem.DateHeader header ) {
+            binding.headerDateText.setText( header.dateLabel );
+        }
+    }
+
+    /* ---- CallLogViewHolder ---- */
 
     public class CallLogViewHolder extends ListItemViewHolder {
 
@@ -36,13 +54,13 @@ public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.Ca
             this.binding = binding;
         }
 
-        void bind( @NonNull CallLogEntity entry, int position, int count ) {
-            super.bind( position, count );
+        void bind( @NonNull CallLogEntity entry ) {
+            super.bind( entry.indexInSection, entry.sectionCount );
             binding.callNumberText.setText( entry.getPhoneNumber() );
-            binding.callDateTimeText.setText( DateUtils.formatDateTime( entry.getTimestamp() ));
-            binding.callDurationText.setText( DateUtils.formatDuration( entry.getDuration() ));
+            binding.callDateTimeText.setText( DateUtils.formatTime( entry.getTimestamp() ) );
+            binding.callDurationText.setText( DateUtils.formatDuration( entry.getDuration() ) );
 
-            switch( entry.getCallType() ) {
+            switch ( entry.getCallType() ) {
                 case CallLogEntity.TYPE_INCOMING:
                     binding.callTypeText.setText( R.string.call_type_incoming );
                     binding.callTypeIcon.setImageResource( R.drawable.ic_call_incoming );
@@ -69,12 +87,12 @@ public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.Ca
                     break;
             }
 
-            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ));
-            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ));
+            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ) );
+            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ) );
         }
     }
 
-    /* CallLogAdapter */
+    /* ---- Adapter fields & constructor ---- */
 
     private final LayoutInflater layoutInflater;
     private final OnCallActionListener listener;
@@ -84,39 +102,69 @@ public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.Ca
     final int colorMissed;
     final int colorBlocked;
 
-    private static final DiffUtil.ItemCallback<CallLogEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<CallLogEntity>() {
+    private static final DiffUtil.ItemCallback<CallLogListItem> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<CallLogListItem>() {
+
         @Override
-        public boolean areItemsTheSame( @NonNull CallLogEntity a, @NonNull CallLogEntity b ) {
-            return a.getId() == b.getId();
+        public boolean areItemsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
+            if ( a.getItemType() != b.getItemType() ) return false;
+            if ( a instanceof CallLogListItem.DateHeader ) {
+                return ( (CallLogListItem.DateHeader) a ).dateLabel
+                        .equals( ( (CallLogListItem.DateHeader) b ).dateLabel );
+            }
+            return ( (CallLogListItem.CallItem) a ).entity.getId()
+                    == ( (CallLogListItem.CallItem) b ).entity.getId();
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull CallLogEntity a, @NonNull CallLogEntity b ) {
-            return a.getPhoneNumber().equals( b.getPhoneNumber() )
-                && a.getTimestamp() == b.getTimestamp()
-                && a.getCallType() == b.getCallType();
+        public boolean areContentsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
+            if ( a instanceof CallLogListItem.DateHeader ) {
+                return ( (CallLogListItem.DateHeader) a ).dateLabel
+                        .equals( ( (CallLogListItem.DateHeader) b ).dateLabel );
+            }
+            CallLogEntity ea = ( (CallLogListItem.CallItem) a ).entity;
+            CallLogEntity eb = ( (CallLogListItem.CallItem) b ).entity;
+            return ea.getPhoneNumber().equals( eb.getPhoneNumber() )
+                    && ea.getTimestamp() == eb.getTimestamp()
+                    && ea.getCallType()  == eb.getCallType()
+                    && ea.indexInSection == eb.indexInSection
+                    && ea.sectionCount   == eb.sectionCount;
         }
     };
 
     public CallLogAdapter( @NonNull Context context, OnCallActionListener listener ) {
         super( DIFF_CALLBACK );
         this.layoutInflater = LayoutInflater.from( context );
-        this.listener = listener;
-        this.colorIncoming = ContextCompat.getColor( context, R.color.color_incoming );
-        this.colorOutgoing = ContextCompat.getColor( context, R.color.color_outgoing );
-        this.colorMissed   = ContextCompat.getColor( context, R.color.color_missed );
-        this.colorBlocked  = ContextCompat.getColor( context, R.color.color_blocked );
+        this.listener       = listener;
+        this.colorIncoming  = ContextCompat.getColor( context, R.color.color_incoming );
+        this.colorOutgoing  = ContextCompat.getColor( context, R.color.color_outgoing );
+        this.colorMissed    = ContextCompat.getColor( context, R.color.color_missed );
+        this.colorBlocked   = ContextCompat.getColor( context, R.color.color_blocked );
+    }
+
+    @Override
+    public int getItemViewType( int position ) {
+        return getItem( position ).getItemType();
     }
 
     @NonNull
     @Override
-    public CallLogViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        final ItemCallLogBinding binding = ItemCallLogBinding.inflate( layoutInflater, parent, false );
-        return new CallLogViewHolder( binding );
+    public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
+        if ( viewType == CallLogListItem.TYPE_HEADER ) {
+            return new DateHeaderViewHolder(
+                    ItemCallLogHeaderBinding.inflate( layoutInflater, parent, false ) );
+        }
+        return new CallLogViewHolder(
+                ItemCallLogBinding.inflate( layoutInflater, parent, false ) );
     }
 
     @Override
-    public void onBindViewHolder( @NonNull CallLogViewHolder holder, int position ) {
-        holder.bind( getItem( position ), position, getItemCount() );
+    public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
+        CallLogListItem item = getItem( position );
+        if ( holder instanceof DateHeaderViewHolder ) {
+            ( (DateHeaderViewHolder) holder ).bind( (CallLogListItem.DateHeader) item );
+        } else {
+            ( (CallLogViewHolder) holder ).bind( ( (CallLogListItem.CallItem) item ).entity );
+        }
     }
 }
