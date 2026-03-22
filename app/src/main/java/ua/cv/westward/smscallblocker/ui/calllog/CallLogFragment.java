@@ -44,7 +44,6 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
 
-        adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.callLog.addItemDecoration( new RecyclerView.ItemDecoration() {
             private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
@@ -56,6 +55,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
                 }
             }
         });
+        adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setAdapter( adapter );
 
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );

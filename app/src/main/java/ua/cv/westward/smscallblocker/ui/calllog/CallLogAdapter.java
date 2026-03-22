@@ -69,8 +69,8 @@ public class CallLogAdapter extends ListAdapter<CallLogEntity, CallLogAdapter.Ca
                     break;
             }
 
-            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ) );
-            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ) );
+            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ));
+            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ));
         }
     }
 
