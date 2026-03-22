@@ -3,6 +3,7 @@ package ua.cv.westward.smscallblocker.ui.calllog;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -44,6 +46,16 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
 
         adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
+        binding.callLog.addItemDecoration( new RecyclerView.ItemDecoration() {
+            private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
+            @Override
+            public void getItemOffsets( @NonNull Rect outRect, @NonNull View view,
+                                        @NonNull RecyclerView parent, @NonNull RecyclerView.State state ) {
+                if( parent.getChildAdapterPosition( view ) > 0 ) {
+                    outRect.top = spacing;
+                }
+            }
+        });
         binding.callLog.setAdapter( adapter );
 
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
