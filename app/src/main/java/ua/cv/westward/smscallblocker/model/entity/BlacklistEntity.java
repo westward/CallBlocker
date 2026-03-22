@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.database.entity;
+package ua.cv.westward.smscallblocker.model.entity;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;

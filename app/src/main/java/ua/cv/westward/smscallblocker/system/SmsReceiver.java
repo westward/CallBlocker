@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 
 import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
-import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.di.ReceiverEntryPoint;
 

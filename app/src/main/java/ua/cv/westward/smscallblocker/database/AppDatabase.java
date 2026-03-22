@@ -6,9 +6,9 @@ import androidx.room.RoomDatabase;
 import ua.cv.westward.smscallblocker.database.dao.BlacklistDao;
 import ua.cv.westward.smscallblocker.database.dao.CallLogDao;
 import ua.cv.westward.smscallblocker.database.dao.SmsMessageDao;
-import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
-import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
-import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 
 @Database(
     entities = {SmsMessageEntity.class, CallLogEntity.class, BlacklistEntity.class},

@@ -8,8 +8,8 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
-import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
-import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
 
 @HiltViewModel

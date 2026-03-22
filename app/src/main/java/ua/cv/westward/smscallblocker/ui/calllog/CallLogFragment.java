@@ -1,5 +1,8 @@
 package ua.cv.westward.smscallblocker.ui.calllog;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,8 +19,8 @@ import com.google.android.material.snackbar.Snackbar;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.databinding.FragmentCallLogBinding;
+import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 
 @AndroidEntryPoint
 public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallActionListener {
@@ -26,62 +29,64 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     private CallLogViewModel viewModel;
     private CallLogAdapter adapter;
 
+    /* Fragment lifecycle */
+
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = FragmentCallLogBinding.inflate(inflater, container, false);
+    public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
+        binding = FragmentCallLogBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
+        super.onViewCreated( view, savedInstanceState );
 
-        viewModel = new ViewModelProvider(this).get(CallLogViewModel.class);
+        adapter = new CallLogAdapter( requireContext(), this );
+        binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
+        binding.callLog.setAdapter( adapter );
 
-        adapter = new CallLogAdapter(this);
-        binding.callLog.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.callLog.setAdapter(adapter);
-
-        viewModel.allCalls.observe(getViewLifecycleOwner(), calls -> {
-            adapter.submitList(calls);
-            binding.emptyView.setVisibility(
-                    (calls == null || calls.isEmpty()) ? View.VISIBLE : View.GONE);
+        viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
+        viewModel.getAllCalls().observe( getViewLifecycleOwner(), calls -> {
+            adapter.submitList( calls );
+            binding.emptyView.setVisibility( (calls == null || calls.isEmpty()) ? VISIBLE : GONE );
         });
-    }
-
-    @Override
-    public void onDelete( CallLogEntity entry) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.dialog_delete_title)
-                .setMessage(R.string.dialog_delete_call_message)
-                .setPositiveButton(R.string.delete, (d, w) -> {
-                    viewModel.deleteCall(entry);
-                    Snackbar.make(binding.getRoot(),
-                            R.string.call_deleted, Snackbar.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-    }
-
-    @Override
-    public void onBlock( CallLogEntity entry) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.dialog_block_title)
-                .setMessage(getString(R.string.dialog_block_message, entry.getPhoneNumber()))
-                .setPositiveButton(R.string.block, (d, w) -> {
-                    viewModel.blockCaller(entry.getPhoneNumber());
-                    Snackbar.make(binding.getRoot(),
-                            getString(R.string.number_blocked, entry.getPhoneNumber()),
-                            Snackbar.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    /* CallLogAdapter.OnCallActionListener */
+
+    @Override
+    public void onDelete( CallLogEntity entry ) {
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.dialog_delete_title )
+            .setMessage( R.string.dialog_delete_call_message )
+            .setPositiveButton( R.string.delete, ( d, w ) -> {
+                viewModel.deleteCall( entry );
+                Snackbar.make( binding.getRoot(),
+                    R.string.call_deleted, Snackbar.LENGTH_SHORT ).show();
+            } )
+            .setNegativeButton( R.string.cancel, null )
+            .show();
+    }
+
+    @Override
+    public void onBlock( CallLogEntity entry ) {
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.dialog_block_title )
+            .setMessage( getString( R.string.dialog_block_message, entry.getPhoneNumber() ))
+            .setPositiveButton( R.string.block, ( d, w ) -> {
+                viewModel.blockCaller( entry.getPhoneNumber() );
+                Snackbar.make( binding.getRoot(),
+                    getString( R.string.number_blocked, entry.getPhoneNumber() ),
+                    Snackbar.LENGTH_SHORT ).show();
+            } )
+            .setNegativeButton( R.string.cancel, null )
+            .show();
     }
 }

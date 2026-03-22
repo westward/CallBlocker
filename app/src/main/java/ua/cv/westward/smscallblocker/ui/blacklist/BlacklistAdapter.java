@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
 public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdapter.BlacklistViewHolder> {

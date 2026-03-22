@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 
 import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
-import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
+import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.di.ReceiverEntryPoint;
 import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
 
@@ -30,15 +30,18 @@ public class CallReceiver extends BroadcastReceiver {
         final String number = intent.getStringExtra( TelephonyManager.EXTRA_INCOMING_NUMBER );
         if( number != null ) sIncomingNumber = number;
 
+        // Incoming call, ringing stage
         if( TelephonyManager.EXTRA_STATE_RINGING.equals( state )
             && !TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
             Timber.tag( TAG ).i( "Incoming call from: %s", sIncomingNumber );
         }
+        // Incoming call, answered stage
         else if( TelephonyManager.EXTRA_STATE_OFFHOOK.equals( state )
             && TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
             sCallStart = System.currentTimeMillis();
             Timber.tag( TAG ).i( "Call answered" );
         }
+        // Call ended (either answered or missed)
         else if( TelephonyManager.EXTRA_STATE_IDLE.equals( state )) {
             if( TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
                 // Missed call

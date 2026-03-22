@@ -10,7 +10,7 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 
 @Dao
 public interface BlacklistDao {

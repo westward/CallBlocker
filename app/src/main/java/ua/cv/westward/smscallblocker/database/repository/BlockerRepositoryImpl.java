@@ -11,9 +11,9 @@ import javax.inject.Singleton;
 import ua.cv.westward.smscallblocker.database.dao.BlacklistDao;
 import ua.cv.westward.smscallblocker.database.dao.CallLogDao;
 import ua.cv.westward.smscallblocker.database.dao.SmsMessageDao;
-import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
-import ua.cv.westward.smscallblocker.database.entity.CallLogEntity;
-import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 
 @Singleton
 public class BlockerRepositoryImpl implements BlockerRepository {
@@ -47,13 +47,13 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public void insertSms( SmsMessageEntity msg) {
-        executor.execute(() -> smsDao.insert(msg));
+    public void insertSms( SmsMessageEntity msg ) {
+        executor.execute( () -> smsDao.insert( msg ));
     }
 
     @Override
-    public void deleteSms( SmsMessageEntity msg) {
-        executor.execute(() -> smsDao.delete(msg));
+    public void deleteSms( SmsMessageEntity msg ) {
+        executor.execute( () -> smsDao.delete( msg ));
     }
 
     // ---- Call log ----
@@ -64,13 +64,13 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public void insertCall( CallLogEntity entry) {
-        executor.execute(() -> callDao.insert(entry));
+    public void insertCall( CallLogEntity entry ) {
+        executor.execute(() -> callDao.insert( entry ));
     }
 
     @Override
-    public void deleteCall( CallLogEntity entry) {
-        executor.execute(() -> callDao.delete(entry));
+    public void deleteCall( CallLogEntity entry ) {
+        executor.execute(() -> callDao.delete( entry ));
     }
 
     // ---- Blacklist ----
@@ -81,38 +81,38 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public void addToBlacklist( BlacklistEntity entry) {
-        executor.execute(() -> blacklistDao.insert(entry));
+    public void addToBlacklist( BlacklistEntity entry ) {
+        executor.execute( () -> blacklistDao.insert( entry ));
     }
 
     @Override
-    public void updateBlacklist( BlacklistEntity entry) {
-        executor.execute(() -> blacklistDao.update(entry));
+    public void updateBlacklist( BlacklistEntity entry ) {
+        executor.execute( () -> blacklistDao.update( entry ));
     }
 
     @Override
-    public void removeFromBlacklist( BlacklistEntity entry) {
-        executor.execute(() -> blacklistDao.delete(entry));
+    public void removeFromBlacklist( BlacklistEntity entry ) {
+        executor.execute( () -> blacklistDao.delete( entry ));
     }
 
     @Override
-    public void removeFromBlacklistByNumber(String number) {
-        executor.execute(() -> blacklistDao.deleteByNumber(number));
+    public void removeFromBlacklistByNumber( String number ) {
+        executor.execute( () -> blacklistDao.deleteByNumber( number ));
     }
 
     // ---- Utility ----
 
     @Override
-    public void isNumberBlocked(String number, BlacklistCheckCallback callback) {
+    public void isNumberBlocked( String number, BlacklistCheckCallback callback ) {
         executor.execute(() -> {
-            BlacklistEntity entry = blacklistDao.findByNumber(normalizeNumber(number));
-            callback.onResult(entry);
+            BlacklistEntity entry = blacklistDao.findByNumber( normalizeNumber( number ));
+            callback.onResult( entry );
         });
     }
 
     @Override
-    public String normalizeNumber(String number) {
+    public String normalizeNumber( String number ) {
         if (number == null) return "";
-        return number.replaceAll("[^+0-9]", "");
+        return number.replaceAll( "[^+0-9]", "" );
     }
 }

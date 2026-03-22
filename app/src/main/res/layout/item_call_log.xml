@@ -1,104 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<com.google.android.material.listitem.ListItemCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="4dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
-    app:strokeWidth="0dp">
+    android:layout_marginVertical="4dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <com.google.android.material.listitem.ListItemLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:layout_height="wrap_content">
 
-        <!-- Call type icon -->
-        <ImageView
-            android:id="@+id/ivCallTypeIcon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:padding="10dp"
-            android:background="@color/color_avatar_bg"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <!-- Phone number -->
-        <TextView
-            android:id="@+id/tvCallNumber"
-            android:layout_width="0dp"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end"
-            app:layout_constraintTop_toTopOf="@id/ivCallTypeIcon"
-            app:layout_constraintStart_toEndOf="@id/ivCallTypeIcon"
-            app:layout_constraintEnd_toStartOf="@id/btnCallBlock" />
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
 
-        <!-- Call type label -->
-        <TextView
-            android:id="@+id/tvCallType"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            app:layout_constraintTop_toBottomOf="@id/tvCallNumber"
-            app:layout_constraintStart_toEndOf="@id/ivCallTypeIcon" />
+            <!-- Call type icon -->
+            <ImageView
+                android:id="@+id/call_type_icon"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="10dp"
+                android:background="@color/color_avatar_bg"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:src="@drawable/ic_call_incoming"
+                tools:ignore="ContentDescription" />
 
-        <!-- Duration -->
-        <TextView
-            android:id="@+id/tvCallDuration"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            app:layout_constraintTop_toBottomOf="@id/tvCallNumber"
-            app:layout_constraintStart_toEndOf="@id/tvCallType" />
+            <!-- Phone number -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/call_number_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:layout_constraintTop_toTopOf="@id/call_type_icon"
+                app:layout_constraintStart_toEndOf="@id/call_type_icon"
+                app:layout_constraintEnd_toStartOf="@id/call_block_btn"
+                tools:text="374-02-55" />
 
-        <!-- Date/time -->
-        <TextView
-            android:id="@+id/tvCallDateTime"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="2dp"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            app:layout_constraintTop_toBottomOf="@id/tvCallType"
-            app:layout_constraintStart_toEndOf="@id/ivCallTypeIcon"
-            app:layout_constraintEnd_toStartOf="@id/btnCallBlock" />
+            <!-- Call type label -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/call_type_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:layout_constraintTop_toBottomOf="@id/call_number_text"
+                app:layout_constraintStart_toEndOf="@id/call_type_icon"
+                tools:text="cellular call" />
 
-        <!-- Block button -->
-        <ImageButton
-            android:id="@+id/btnCallBlock"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_block"
-            android:contentDescription="@string/block_number"
-            android:tint="@color/color_blocked"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btnCallDelete" />
+            <!-- Duration -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/call_duration_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:layout_constraintBaseline_toBaselineOf="@id/call_type_text"
+                app:layout_constraintStart_toEndOf="@id/call_type_text"
+                tools:text="04:50" />
 
-        <!-- Delete button -->
-        <ImageButton
-            android:id="@+id/btnCallDelete"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_delete"
-            android:contentDescription="@string/delete"
-            android:tint="?attr/colorError"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            <!-- Date/time -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/call_date_time_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="2dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:layout_constraintTop_toBottomOf="@id/call_type_text"
+                app:layout_constraintStart_toEndOf="@id/call_type_icon"
+                app:layout_constraintEnd_toStartOf="@id/call_block_btn"
+                tools:text="12 march 1900" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+            <!-- Block button -->
+            <ImageButton
+                android:id="@+id/call_block_btn"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_block"
+                android:contentDescription="@string/block_number"
+                app:tint="@color/color_blocked"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/call_delete_btn" />
+
+            <!-- Delete button -->
+            <ImageButton
+                android:id="@+id/call_delete_btn"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_delete"
+                android:contentDescription="@string/delete"
+                app:tint="?attr/colorError"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.listitem.ListItemLayout>
+</com.google.android.material.listitem.ListItemCardView>

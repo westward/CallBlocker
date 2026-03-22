@@ -9,7 +9,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
-import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 
 @Dao
 public interface SmsMessageDao {

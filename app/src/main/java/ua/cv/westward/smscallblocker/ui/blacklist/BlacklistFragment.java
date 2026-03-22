@@ -20,7 +20,7 @@ import com.google.android.material.snackbar.Snackbar;
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.FragmentBlacklistBinding;
-import ua.cv.westward.smscallblocker.database.entity.BlacklistEntity;
+import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 
 @AndroidEntryPoint
 public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBlacklistActionListener {

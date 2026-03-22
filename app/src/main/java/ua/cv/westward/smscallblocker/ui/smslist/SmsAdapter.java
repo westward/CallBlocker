@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.database.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
 public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.SmsViewHolder> {
