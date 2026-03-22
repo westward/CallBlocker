@@ -9,6 +9,7 @@
     android:layout_marginVertical="4dp">
 
     <com.google.android.material.listitem.ListItemCardView
+        style="?attr/listItemCardViewSegmentedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
