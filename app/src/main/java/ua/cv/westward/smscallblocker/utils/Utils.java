@@ -1,0 +1,27 @@
+package ua.cv.westward.smscallblocker.utils;
+
+import androidx.annotation.NonNull;
+
+import io.reactivex.exceptions.CompositeException;
+import timber.log.Timber;
+
+public class Utils {
+
+    public static void logError( @NonNull String tag, @NonNull String prefix, @NonNull Throwable ex ) {
+        if( ex instanceof CompositeException ) {
+            for( Throwable throwable : ((CompositeException) ex).getExceptions() ) {
+                logFormattedError( tag, prefix, throwable );
+            }
+        } else {
+            logFormattedError( tag, prefix, ex );
+        }
+    }
+
+    public static void logFormattedError( @NonNull String tag, @NonNull String prefix, @NonNull Throwable ex ) {
+        String msg = ex.getMessage();
+        if( msg == null && ex.getCause() != null ) {
+            msg = ex.getCause().toString();
+        }
+        Timber.tag( tag ).e( "%s: (%s) %s", prefix, ex.getClass().getSimpleName(), msg );
+    }
+}

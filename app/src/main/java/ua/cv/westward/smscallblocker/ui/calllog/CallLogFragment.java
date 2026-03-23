@@ -27,6 +27,8 @@ import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 @AndroidEntryPoint
 public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallActionListener {
 
+    static final String TAG = "CallLog";
+
     private FragmentCallLogBinding binding;
     private CallLogViewModel viewModel;
     private CallLogAdapter adapter;
@@ -74,26 +76,27 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     /* CallLogAdapter.OnCallActionListener */
 
     @Override
-    public void onDelete( CallLogEntity entry ) {
+    public void onDelete( @NonNull CallLogEntity entry ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_delete_title )
             .setMessage( R.string.dialog_delete_call_message )
             .setPositiveButton( R.string.delete, ( d, w ) -> {
-                viewModel.deleteCall( entry );
+                viewModel.post( R.id.delete_entity, entry );
                 Snackbar.make( binding.getRoot(),
-                    R.string.call_deleted, Snackbar.LENGTH_SHORT ).show();
-            } )
+                    R.string.call_deleted,
+                    Snackbar.LENGTH_SHORT ).show();
+            })
             .setNegativeButton( R.string.cancel, null )
             .show();
     }
 
     @Override
-    public void onBlock( CallLogEntity entry ) {
+    public void onBlock( @NonNull CallLogEntity entry ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_block_title )
             .setMessage( getString( R.string.dialog_block_message, entry.getPhoneNumber() ))
             .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.blockCaller( entry.getPhoneNumber() );
+                viewModel.post( R.id.block_phone_number, entry.getPhoneNumber() );
                 Snackbar.make( binding.getRoot(),
                     getString( R.string.number_blocked, entry.getPhoneNumber() ),
                     Snackbar.LENGTH_SHORT ).show();

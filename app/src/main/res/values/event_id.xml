@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <item name="block_phone_number" type="id"/>
+    <item name="delete_entity" type="id"/>
+
+</resources>

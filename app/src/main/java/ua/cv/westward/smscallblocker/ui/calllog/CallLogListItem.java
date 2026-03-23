@@ -1,5 +1,9 @@
 package ua.cv.westward.smscallblocker.ui.calllog;
 
+import androidx.annotation.NonNull;
+
+import org.apache.commons.lang3.StringUtils;
+
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 
 /**
@@ -13,18 +17,29 @@ public abstract class CallLogListItem {
 
     public abstract int getItemType();
 
+    @NonNull
+    public String getLabel() {
+        return StringUtils.EMPTY;
+    }
+
     /* ---- Date section header ------------------------------------------- */
 
     public static final class DateHeader extends CallLogListItem {
 
         public final String dateLabel;
 
-        public DateHeader( String dateLabel ) {
+        public DateHeader( @NonNull String dateLabel ) {
             this.dateLabel = dateLabel;
         }
 
         @Override
         public int getItemType() { return TYPE_HEADER; }
+
+        @NonNull
+        @Override
+        public String getLabel() {
+            return dateLabel;
+        }
     }
 
     /* ---- Single call log row ------------------------------------------- */

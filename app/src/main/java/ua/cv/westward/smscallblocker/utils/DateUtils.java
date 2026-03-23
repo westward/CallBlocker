@@ -7,6 +7,8 @@ import android.icu.util.MeasureUnit;
 import android.icu.util.ULocale;
 import android.text.format.DateFormat;
 
+import androidx.annotation.NonNull;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -16,7 +18,8 @@ public final class DateUtils {
     // Build a SimpleDateFormat whose pattern is chosen by the OS for the current locale.
     // Skeletons define *which* fields are wanted; getBestDateTimePattern decides order,
     // separators, month length and 12/24-hour preference automatically.
-    private static SimpleDateFormat buildFmt(String skeleton) {
+    @NonNull
+    private static SimpleDateFormat buildFmt( String skeleton) {
         Locale locale = Locale.getDefault();
         String pattern = DateFormat.getBestDateTimePattern(locale, skeleton);
         return new SimpleDateFormat(pattern, locale);
@@ -29,11 +32,23 @@ public final class DateUtils {
 
     private DateUtils() {}
 
-    public static String formatDate(long ts)        { return DATE_FMT.format(new Date(ts)); }
-    public static String formatTime(long ts)        { return TIME_FMT.format(new Date(ts)); }
-    public static String formatDateTime(long ts)    { return DATETIME_FMT.format(new Date(ts)); }
-    /** Returns a human-readable day label used as a section header, e.g. "22 березня 2026". */
-    public static String formatSectionDate(long ts) { return SECTION_DATE_FMT.format(new Date(ts)); }
+    @NonNull
+    public static String formatDate( long ts)        { return DATE_FMT.format(new Date(ts)); }
+
+    @NonNull
+    public static String formatTime( long ts)        { return TIME_FMT.format(new Date(ts)); }
+
+    @NonNull
+    public static String formatDateTime( long ts)    { return DATETIME_FMT.format(new Date(ts)); }
+
+    /**
+     * Returns a human-readable day label used as a section header,
+     * e.g. "22 березня 2026".
+     */
+    @NonNull
+    public static String formatSectionDate( long ts ) {
+        return SECTION_DATE_FMT.format( new Date( ts ));
+    }
 
     public static String formatDuration(int seconds) {
         MeasureFormat fmt = MeasureFormat.getInstance(

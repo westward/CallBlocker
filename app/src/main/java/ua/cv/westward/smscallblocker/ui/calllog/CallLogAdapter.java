@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.listitem.ListItemViewHolder;
 
+import org.apache.commons.lang3.Strings;
+
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.ItemCallLogBinding;
 import ua.cv.westward.smscallblocker.databinding.ItemCallLogHeaderBinding;
@@ -38,7 +40,7 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
             this.binding = binding;
         }
 
-        void bind( CallLogListItem.DateHeader header ) {
+        void bind( @NonNull CallLogListItem.DateHeader header ) {
             binding.headerDateText.setText( header.dateLabel );
         }
     }
@@ -107,28 +109,28 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
 
         @Override
         public boolean areItemsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
-            if ( a.getItemType() != b.getItemType() ) return false;
-            if ( a instanceof CallLogListItem.DateHeader ) {
-                return ( (CallLogListItem.DateHeader) a ).dateLabel
-                        .equals( ( (CallLogListItem.DateHeader) b ).dateLabel );
-            }
-            return ( (CallLogListItem.CallItem) a ).entity.getId()
+            if( a.getItemType() != b.getItemType() ) return false;
+            if( a instanceof CallLogListItem.DateHeader ) {
+                return a.getLabel().equals( b.getLabel() );
+            } else {
+                return ( (CallLogListItem.CallItem) a ).entity.getId()
                     == ( (CallLogListItem.CallItem) b ).entity.getId();
+            }
         }
 
         @Override
         public boolean areContentsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
-            if ( a instanceof CallLogListItem.DateHeader ) {
-                return ( (CallLogListItem.DateHeader) a ).dateLabel
-                        .equals( ( (CallLogListItem.DateHeader) b ).dateLabel );
-            }
-            CallLogEntity ea = ( (CallLogListItem.CallItem) a ).entity;
-            CallLogEntity eb = ( (CallLogListItem.CallItem) b ).entity;
-            return ea.getPhoneNumber().equals( eb.getPhoneNumber() )
+            if( a instanceof CallLogListItem.DateHeader ) {
+                return a.getLabel().equals( b.getLabel() );
+            } else {
+                final CallLogEntity ea = ( (CallLogListItem.CallItem) a ).entity;
+                final CallLogEntity eb = ( (CallLogListItem.CallItem) b ).entity;
+                return Strings.CS.equals(  ea.getPhoneNumber(), eb.getPhoneNumber() )
                     && ea.getTimestamp() == eb.getTimestamp()
                     && ea.getCallType()  == eb.getCallType()
                     && ea.indexInSection == eb.indexInSection
                     && ea.sectionCount   == eb.sectionCount;
+            }
         }
     };
 
@@ -150,21 +152,18 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        if ( viewType == CallLogListItem.TYPE_HEADER ) {
-            return new DateHeaderViewHolder(
-                    ItemCallLogHeaderBinding.inflate( layoutInflater, parent, false ) );
-        }
-        return new CallLogViewHolder(
-                ItemCallLogBinding.inflate( layoutInflater, parent, false ) );
+        return viewType == CallLogListItem.TYPE_HEADER
+            ? new DateHeaderViewHolder( ItemCallLogHeaderBinding.inflate( layoutInflater, parent, false ))
+            : new CallLogViewHolder( ItemCallLogBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
     public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
-        CallLogListItem item = getItem( position );
-        if ( holder instanceof DateHeaderViewHolder ) {
+        final CallLogListItem item = getItem( position );
+        if( holder instanceof DateHeaderViewHolder ) {
             ( (DateHeaderViewHolder) holder ).bind( (CallLogListItem.DateHeader) item );
         } else {
-            ( (CallLogViewHolder) holder ).bind( ( (CallLogListItem.CallItem) item ).entity );
+            ( (CallLogViewHolder) holder ).bind( ((CallLogListItem.CallItem) item ).entity );
         }
     }
 }

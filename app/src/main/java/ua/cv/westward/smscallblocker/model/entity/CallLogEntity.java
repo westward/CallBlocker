@@ -20,7 +20,7 @@ public class CallLogEntity {
     public boolean isBlocked;
     public int duration;        // seconds
     @Ignore
-    public int indexInSection;  // Position of this item within its day-section (0-based).
+    public int indexInSection;  // Position of this item within its day-section (0-based). Not stored in DB.
     @Ignore
     public int sectionCount;    // Total number of items in this day-section. Not stored in DB.
 
