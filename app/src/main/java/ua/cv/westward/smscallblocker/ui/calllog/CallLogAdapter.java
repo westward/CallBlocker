@@ -1,7 +1,10 @@
 package ua.cv.westward.smscallblocker.ui.calllog;
 
+import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
+
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -10,7 +13,10 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
+import com.google.android.material.listitem.RevealableListItem;
+import com.google.android.material.listitem.SwipeableListItem;
 
 import org.apache.commons.lang3.Strings;
 
@@ -25,8 +31,9 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     /* OnCallActionListener */
 
     public interface OnCallActionListener {
-        void onDelete( CallLogEntity entry );
-        void onBlock( CallLogEntity entry );
+        void onBlock( @NonNull CallLogEntity entry );
+        void onDelete( @NonNull CallLogEntity entry );
+        void onSwipe( @NonNull CallLogEntity entry, @SwipeableListItem.SwipeState int newState );
     }
 
     /* ---- DateHeaderViewHolder ---- */
@@ -89,8 +96,21 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
                     break;
             }
 
-            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ) );
-            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ) );
+            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ));
+            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ));
+            binding.itemCardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
+                @Override
+                public void onSwipe( int swipeOffset ) {
+                    // no-op
+                }
+
+                @Override
+                public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
+                    if( newState == STATE_CLOSED ) {
+                        listener.onSwipe( entry, newState );
+                    }
+                }
+            });
         }
     }
 

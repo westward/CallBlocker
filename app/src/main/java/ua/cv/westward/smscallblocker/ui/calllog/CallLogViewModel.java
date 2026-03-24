@@ -62,7 +62,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     /* Internal */
 
-    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {                     //todo equals() for CallLogEntity
+    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Delete a call log entry.
         if( id == R.id.delete_entity ) {

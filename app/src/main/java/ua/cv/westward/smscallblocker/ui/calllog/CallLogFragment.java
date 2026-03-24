@@ -76,6 +76,21 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     /* CallLogAdapter.OnCallActionListener */
 
     @Override
+    public void onBlock( @NonNull CallLogEntity entry ) {
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.dialog_block_title )
+            .setMessage( getString( R.string.dialog_block_message, entry.getPhoneNumber() ))
+            .setPositiveButton( R.string.block, ( d, w ) -> {
+                viewModel.post( R.id.block_phone_number, entry.getPhoneNumber() );
+                Snackbar.make( binding.getRoot(),
+                    getString( R.string.number_blocked, entry.getPhoneNumber() ),
+                    Snackbar.LENGTH_SHORT ).show();
+            } )
+            .setNegativeButton( R.string.cancel, null )
+            .show();
+    }
+
+    @Override
     public void onDelete( @NonNull CallLogEntity entry ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_delete_title )
@@ -91,17 +106,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     }
 
     @Override
-    public void onBlock( @NonNull CallLogEntity entry ) {
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_block_title )
-            .setMessage( getString( R.string.dialog_block_message, entry.getPhoneNumber() ))
-            .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.post( R.id.block_phone_number, entry.getPhoneNumber() );
-                Snackbar.make( binding.getRoot(),
-                    getString( R.string.number_blocked, entry.getPhoneNumber() ),
-                    Snackbar.LENGTH_SHORT ).show();
-            } )
-            .setNegativeButton( R.string.cancel, null )
-            .show();
+    public void onSwipe( @NonNull CallLogEntity entry, int newState ) {
+        viewModel.post( R.id.swipe_close, entry );
     }
 }
