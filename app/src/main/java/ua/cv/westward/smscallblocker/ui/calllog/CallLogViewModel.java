@@ -8,11 +8,13 @@ import androidx.lifecycle.Transformations;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
@@ -34,7 +36,8 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         this.sectionedCalls = Transformations.map( repository.getAllCalls(), CallLogViewModel::buildSectionedList );
 
         addSubscription( getUIEvents()
-            .distinctUntilChanged()
+            .throttleFirst( 100, TimeUnit.MILLISECONDS )
+            .observeOn( AndroidSchedulers.mainThread() )
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> {
                     Utils.logError( TAG, "Failed to handle UIEvent", ex );

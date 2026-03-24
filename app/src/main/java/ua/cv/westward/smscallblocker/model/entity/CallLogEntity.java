@@ -4,8 +4,6 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import java.util.Objects;
-
 @Entity(tableName = "call_logs")
 public class CallLogEntity {
 
@@ -42,21 +40,4 @@ public class CallLogEntity {
     public int getCallType()        { return callType; }
     public boolean isBlocked()      { return isBlocked; }
     public int getDuration()        { return duration; }
-
-    @Override
-    public boolean equals( Object o ) {
-        if( o == null || getClass() != o.getClass() ) return false;
-        CallLogEntity that = (CallLogEntity) o;
-        return id == that.id
-            && timestamp == that.timestamp
-            && callType == that.callType
-            && isBlocked == that.isBlocked
-            && duration == that.duration
-            && Objects.equals( phoneNumber, that.phoneNumber );
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash( id, phoneNumber, timestamp, callType, isBlocked, duration );
-    }
 }

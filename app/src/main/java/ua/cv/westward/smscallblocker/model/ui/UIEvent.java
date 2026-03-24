@@ -1,7 +1,5 @@
 package ua.cv.westward.smscallblocker.model.ui;
 
-import java.util.Objects;
-
 /**
  * A View to business logic event.
  * Provides view events like clicks, short and long taps, etc. to business logic handler.
@@ -58,19 +56,5 @@ public class UIEvent {
     public <T> T getPayload() {
         //noinspection unchecked
         return (T) payload;
-    }
-
-    @Override
-    public boolean equals( Object o ) {
-        if( o == null || getClass() != o.getClass() ) return false;
-        UIEvent uiEvent = (UIEvent) o;
-        return id == uiEvent.id
-            && tap == uiEvent.tap
-            && Objects.equals( payload, uiEvent.payload );
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash( id, tap, payload );
     }
 }
