@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.database.repository;
+package ua.cv.westward.smscallblocker.persistence.repository;
 
 import androidx.lifecycle.LiveData;
 
@@ -8,12 +8,12 @@ import java.util.concurrent.ExecutorService;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import ua.cv.westward.smscallblocker.database.dao.BlacklistDao;
-import ua.cv.westward.smscallblocker.database.dao.CallLogDao;
-import ua.cv.westward.smscallblocker.database.dao.SmsMessageDao;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.persistence.dao.BlacklistDao;
+import ua.cv.westward.smscallblocker.persistence.dao.CallLogDao;
+import ua.cv.westward.smscallblocker.persistence.dao.SmsMessageDao;
 
 @Singleton
 public class BlockerRepositoryImpl implements BlockerRepository {

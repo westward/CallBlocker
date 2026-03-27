@@ -9,7 +9,7 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
-import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
+import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 
 @HiltViewModel
 public class BlacklistViewModel extends ViewModel {

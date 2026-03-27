@@ -1,14 +1,14 @@
-package ua.cv.westward.smscallblocker.database;
+package ua.cv.westward.smscallblocker.persistence;
 
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
 
-import ua.cv.westward.smscallblocker.database.dao.BlacklistDao;
-import ua.cv.westward.smscallblocker.database.dao.CallLogDao;
-import ua.cv.westward.smscallblocker.database.dao.SmsMessageDao;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.persistence.dao.BlacklistDao;
+import ua.cv.westward.smscallblocker.persistence.dao.CallLogDao;
+import ua.cv.westward.smscallblocker.persistence.dao.SmsMessageDao;
 
 @Database(
     entities = {SmsMessageEntity.class, CallLogEntity.class, BlacklistEntity.class},

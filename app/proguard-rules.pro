@@ -1,6 +1,6 @@
 # Keep all model classes used by Room
 -keep class ua.cv.westward.smscallblocker.model.** { *; }
--keep class ua.cv.westward.smscallblocker.database.** { *; }
+-keep class ua.cv.westward.smscallblocker.persistence.** { *; }
 
 # Hilt
 -keep class dagger.hilt.** { *; }

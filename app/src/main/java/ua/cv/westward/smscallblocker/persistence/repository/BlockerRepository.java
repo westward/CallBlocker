@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.database.repository;
+package ua.cv.westward.smscallblocker.persistence.repository;
 
 import androidx.lifecycle.LiveData;
 

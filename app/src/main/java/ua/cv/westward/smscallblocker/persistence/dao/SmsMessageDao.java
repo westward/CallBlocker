@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.database.dao;
+package ua.cv.westward.smscallblocker.persistence.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;

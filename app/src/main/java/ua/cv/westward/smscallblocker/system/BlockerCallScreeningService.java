@@ -9,9 +9,9 @@ import org.apache.commons.lang3.StringUtils;
 
 import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
-import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.di.ReceiverEntryPoint;
-import ua.cv.westward.smscallblocker.database.repository.BlockerRepository;
+import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
+import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 
 public class BlockerCallScreeningService extends CallScreeningService {
 
