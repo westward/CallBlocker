@@ -24,6 +24,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
@@ -68,9 +69,8 @@ public class MainActivity extends AppCompatActivity {
             final NavController navController = navHost.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
-            // Observe navigation changes to hide/show app bar and bottom nav for full-screen fragments
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
-                // List of fragment IDs that should be full screen (hide app bar and bottom nav)
+                // List of fragment IDs that should be full screen (customize app bar, hide bottom nav)
                 int[] fullScreenDestinations = new int[] { R.id.settingsFragment };
                 boolean isFullScreen = false;
                 for (int id : fullScreenDestinations) {
@@ -79,8 +79,22 @@ public class MainActivity extends AppCompatActivity {
                         break;
                     }
                 }
-//                binding.appBarLayout.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
+                // AppBar should not be hidden, only customized
+                // Set title to destination label if full screen, else default
+                if( isFullScreen ) {
+                    binding.toolbar.setTitle( destination.getLabel() );
+                    binding.toolbar.setNavigationIcon(R.drawable.ic_close_24);
+                    binding.toolbar.setNavigationOnClickListener(v -> onBackPressed() );
+                } else {
+                    Objects.requireNonNull( getSupportActionBar() ).setDisplayHomeAsUpEnabled( false );
+                    binding.toolbar.setTitle( R.string.app_name );
+                    binding.toolbar.setNavigationIcon( null );
+                    binding.toolbar.setNavigationOnClickListener( null );
+                }
+                // Hide bottom nav for full screen
                 binding.bottomNav.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
+                // Invalidate options menu to allow fragment to provide its own
+                invalidateOptionsMenu();
             });
         }
         checkAndRequestPermissions();
@@ -88,6 +102,18 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu( Menu menu ) {
+        // Only show activity menu if not in a full-screen fragment
+        final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
+        if (navHost != null) {
+            final NavController navController = navHost.getNavController();
+            int destId = navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1;
+            int[] fullScreenDestinations = new int[] { R.id.settingsFragment };
+            for (int id : fullScreenDestinations) {
+                if (destId == id) {
+                    return false; // Don't show activity menu
+                }
+            }
+        }
         getMenuInflater().inflate( R.menu.main_menu, menu );
         return true;
     }

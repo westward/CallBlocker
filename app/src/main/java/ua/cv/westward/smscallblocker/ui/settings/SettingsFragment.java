@@ -27,16 +27,6 @@ public class SettingsFragment extends Fragment {
     public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
         final SettingsFragmentBinding binding = SettingsFragmentBinding.inflate( inflater, container, false );
 
-//        final AppCompatActivity activity = (AppCompatActivity) requireActivity();
-//        activity.setSupportActionBar( binding.toolbar );
-
-        // Set up navigation (back/close) button
-//        if( activity.getSupportActionBar() != null ) {
-//            activity.getSupportActionBar().setDisplayHomeAsUpEnabled( true );
-//            activity.getSupportActionBar().setHomeAsUpIndicator( R.drawable.ic_close_24 );
-//        }
-//        binding.toolbar.setNavigationOnClickListener(v -> requireActivity().onBackPressed());
-
         getChildFragmentManager()
             .beginTransaction()
             .replace( R.id.preferences_container, new PreferencesFragment() )
@@ -45,4 +35,3 @@ public class SettingsFragment extends Fragment {
         return binding.getRoot();
     }
 }
-
