@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
                     binding.toolbar.setNavigationOnClickListener( null );
                 }
                 // Hide bottom nav for full screen
-                binding.bottomNav.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
+                binding.bottomNav.setVisibility( isFullScreen ? View.GONE : View.VISIBLE );
                 // Invalidate options menu to allow fragment to provide its own
                 invalidateOptionsMenu();
             });

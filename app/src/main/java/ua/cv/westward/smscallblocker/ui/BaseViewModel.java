@@ -87,6 +87,7 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
      * @param eventId The event identifier.
      * @param payload The event payload.
      * @param <T> The type of the event payload.
+     * @param payloadType The class of the event payload, used for type safety when retrieving the payload.
      */
     public <T> void post( int eventId, T payload, Class<T> payloadType ) {
         uiEventsRelay.accept( new UIEvent( eventId, payload, payloadType ));
