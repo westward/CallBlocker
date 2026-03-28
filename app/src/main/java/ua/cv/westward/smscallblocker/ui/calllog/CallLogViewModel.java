@@ -79,6 +79,9 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             final BlacklistEntity entry = new BlacklistEntity( number, true, true, "" );
             repository.addToBlacklist( entry );
         }
+        else if( id == R.id.delete_all_calls ) {
+            repository.deleteAllCalls();
+        }
         return Completable.complete();
     }
 

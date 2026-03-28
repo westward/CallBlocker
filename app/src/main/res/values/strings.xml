@@ -74,4 +74,7 @@
     <string name="block_sender">Block sender</string>
     <string name="block_number">Block number</string>
 
+    <!-- Call log -->
+    <string name="call_log_delete_all">Delete</string>
+
 </resources>

@@ -24,10 +24,8 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     private final ExecutorService executor;
 
     @Inject
-    public BlockerRepositoryImpl(SmsMessageDao smsDao,
-                                 CallLogDao callDao,
-                                 BlacklistDao blacklistDao,
-                                 ExecutorService executor) {
+    public BlockerRepositoryImpl( SmsMessageDao smsDao, CallLogDao callDao, BlacklistDao blacklistDao,
+                                  ExecutorService executor ) {
         this.smsDao      = smsDao;
         this.callDao     = callDao;
         this.blacklistDao = blacklistDao;
@@ -71,6 +69,11 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     @Override
     public void deleteCall( CallLogEntity entry ) {
         executor.execute(() -> callDao.delete( entry ));
+    }
+
+    @Override
+    public void deleteAllCalls() {
+        executor.execute( callDao::deleteAll );
     }
 
     // ---- Blacklist ----

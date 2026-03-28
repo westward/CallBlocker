@@ -1,0 +1,2 @@
+- Delete all entries in the call log
+- Auto delete old entries in the call log  (?)

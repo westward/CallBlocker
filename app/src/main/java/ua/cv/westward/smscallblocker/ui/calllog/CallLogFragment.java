@@ -6,6 +6,9 @@ import static android.view.View.VISIBLE;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -34,6 +37,12 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     private CallLogAdapter adapter;
 
     /* Fragment lifecycle */
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setHasOptionsMenu(true);
+    }
 
     @Nullable
     @Override
@@ -71,6 +80,28 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        inflater.inflate(R.menu.menu_call_log, menu);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_delete_all) {
+            new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_delete_title)
+                .setMessage("Delete all call log entries?")
+                .setPositiveButton(R.string.delete, (d, w) -> {
+                    viewModel.post(R.id.delete_all_calls, null, Void.class);
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     /* CallLogAdapter.OnCallActionListener */

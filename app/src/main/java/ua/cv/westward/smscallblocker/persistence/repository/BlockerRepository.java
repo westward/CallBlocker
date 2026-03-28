@@ -20,6 +20,7 @@ public interface BlockerRepository {
     LiveData<List<CallLogEntity>> getAllCalls();
     void insertCall( CallLogEntity entry );
     void deleteCall( CallLogEntity entry );
+    void deleteAllCalls();
 
     // ---- Blacklist ----
     LiveData<List<BlacklistEntity>> getBlacklist();

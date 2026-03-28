@@ -25,4 +25,7 @@ public interface CallLogDao {
 
     @Query("DELETE FROM call_logs WHERE id = :id")
     void deleteById( long id );
+
+    @Query("DELETE FROM call_logs")
+    void deleteAll();
 }
