@@ -16,10 +16,10 @@
     </style>
 
     <style name="AppPreferenceThemeOverlay" parent="PreferenceThemeOverlay">
-        <item name="switchPreferenceCompatStyle">@style/Preference.SwitchPreferenceCompat.Catalog</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.SwitchPreferenceCompat.App</item>
     </style>
 
-    <style name="Preference.SwitchPreferenceCompat.Catalog" parent="Preference.SwitchPreferenceCompat.Material">
+    <style name="Preference.SwitchPreferenceCompat.App" parent="Preference.SwitchPreferenceCompat.Material">
         <item name="android:widgetLayout">@layout/preference_widget_material_switch</item>
     </style>
 
