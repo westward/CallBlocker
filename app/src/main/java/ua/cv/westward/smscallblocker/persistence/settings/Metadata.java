@@ -1,8 +1,8 @@
 package ua.cv.westward.smscallblocker.persistence.settings;
 
-import androidx.annotation.NonNull;
+import static ua.cv.westward.smscallblocker.ui.main.MainActivity.SCREEN_SMS_LIST;
 
-import ua.cv.westward.smscallblocker.R;
+import androidx.annotation.NonNull;
 
 /**************************************************************************
  * Settings metadata
@@ -16,8 +16,7 @@ import ua.cv.westward.smscallblocker.R;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN( "SELECTED_SCREEN", R.id.smsListFragment );      // SMS screen is the default one
-                                                                                // id should match navGraph's startDestination
+    COMMON_SELECTED_SCREEN( "SELECTED_SCREEN", SCREEN_SMS_LIST );      // SMS screen is the default
 
     final String key;
     @Settings.Type

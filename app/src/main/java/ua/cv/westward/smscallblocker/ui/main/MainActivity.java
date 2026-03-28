@@ -44,6 +44,24 @@ public class MainActivity extends AppCompatActivity {
     // region Constants
 
     /**
+     *  Mapping between unique string keys and menu item IDs for main screens.
+     */
+    public static final String SCREEN_SMS_LIST  = "sms_list";
+    public static final String SCREEN_BLACKLIST = "blacklist";
+    public static final String SCREEN_CALL_LOG  = "call_log";
+
+    private static final Map<String, Integer> SCREEN_KEY_TO_ID = Map.of(
+        SCREEN_SMS_LIST,  R.id.smsListFragment,
+        SCREEN_BLACKLIST, R.id.blacklistFragment,
+        SCREEN_CALL_LOG,  R.id.callLogFragment
+    );
+    private static final Map<Integer, String> SCREEN_ID_TO_KEY = Map.of(
+        R.id.smsListFragment,   SCREEN_SMS_LIST,
+        R.id.blacklistFragment, SCREEN_BLACKLIST,
+        R.id.callLogFragment,   SCREEN_CALL_LOG
+    );
+
+    /**
      * IDs of main fragments (top-level destinations)
      */
     private static final int[] MAIN_FRAGMENT_DESTINATIONS = {
@@ -132,7 +150,7 @@ public class MainActivity extends AppCompatActivity {
             if( savedInstanceState == null ) {
                 restoreLastSelectedScreen( navController );
             }
-            // Save selection on change
+            // Save selection on change (store string key)
             binding.bottomNav.setOnItemSelectedListener(item -> selectScreen( navController, item ));
 
             navController.addOnDestinationChangedListener(
@@ -279,20 +297,28 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void restoreLastSelectedScreen( @NonNull NavController navController ) {
-        final int savedScreenId = settings.getInt( COMMON_SELECTED_SCREEN );
-        if( binding.bottomNav.getSelectedItemId() != savedScreenId ) {
-            binding.bottomNav.setSelectedItemId( savedScreenId );
+        final String key = settings.getString( COMMON_SELECTED_SCREEN );
+        if( key == null ) return;
+
+        final Integer screenId = SCREEN_KEY_TO_ID.get( key );
+        if( screenId == null ) return;
+
+        if( binding.bottomNav.getSelectedItemId() != screenId ) {
+            binding.bottomNav.setSelectedItemId( screenId );
             // Only navigate if not already at the destination
             if( navController.getCurrentDestination() == null ||
-                navController.getCurrentDestination().getId() != savedScreenId ) {
-                navController.navigate( savedScreenId );
+                navController.getCurrentDestination().getId() != screenId ) {
+                navController.navigate( screenId );
             }
         }
     }
 
     private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
-        // Save to settings
-        settings.setInt( COMMON_SELECTED_SCREEN, item.getItemId() );
+        // Save string key to settings
+        final String key = SCREEN_ID_TO_KEY.get( item.getItemId() );
+        if( key != null ) {
+            settings.setString( COMMON_SELECTED_SCREEN, key );
+        }
         // Let NavigationUI handle navigation
         return NavigationUI.onNavDestinationSelected( item, navController );
     }

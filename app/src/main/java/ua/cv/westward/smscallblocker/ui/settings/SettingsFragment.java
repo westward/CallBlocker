@@ -9,12 +9,14 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 
+import ua.cv.westward.smscallblocker.AppConstants;
 import ua.cv.westward.smscallblocker.R;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
 
     @Override
-    public void onCreatePreferences(@Nullable Bundle savedInstanceState, String rootKey) {
+    public void onCreatePreferences( @Nullable Bundle savedInstanceState, String rootKey ) {
+        getPreferenceManager().setSharedPreferencesName( AppConstants.SHARED_PREFS_NAME );
         setPreferencesFromResource( R.xml.preferences, rootKey );
         // Update all ListPreference summaries
         updateAllListPreferenceSummaries( getPreferenceScreen() );

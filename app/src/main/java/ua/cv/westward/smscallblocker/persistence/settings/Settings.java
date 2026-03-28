@@ -45,7 +45,7 @@ public class Settings {
     private boolean importCommitFlag;
 
     @Inject
-    public Settings(@NonNull SharedPreferences prefs) {
+    public Settings( @NonNull SharedPreferences prefs ) {
         this.prefs = prefs;
         this.editor = prefs.edit();
     }
