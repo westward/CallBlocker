@@ -8,9 +8,9 @@
     <!-- For the app we know that toolbars will always be on top of a "surface" color,
          so it's better for them to have no background, especially because it's common for
          toolbars to be nested in an AppBarLayout which has its own background handling. -->
-    <style name="Widget.App.Toolbar" parent="Widget.Material3Expressive.Toolbar.OnSurface" />
+    <style name="AppToolbar" parent="Widget.Material3Expressive.Toolbar.OnSurface" />
 
-    <style name="Widget.App.Toolbar.WithCloseButton">
+    <style name="AppToolbar.WithCloseButton">
         <item name="navigationContentDescription">@string/toolbar_navigation_close_description</item>
         <item name="navigationIcon">@drawable/ic_close_24</item>
     </style>
@@ -21,6 +21,13 @@
 
     <style name="Preference.SwitchPreferenceCompat.App" parent="Preference.SwitchPreferenceCompat.Material">
         <item name="android:widgetLayout">@layout/preference_widget_material_switch</item>
+    </style>
+
+    <style name="CustomAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="cornerFamily">rounded</item>
+        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="android:layout">@layout/m3_alert_dialog</item>
     </style>
 
 </resources>

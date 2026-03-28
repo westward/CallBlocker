@@ -3,8 +3,9 @@
 
     <style name="AppTheme.Custom">
         <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
-        <item name="appToolbarStyle">@style/Widget.App.Toolbar</item>
-        <item name="appToolbarWithCloseButtonStyle">@style/Widget.App.Toolbar.WithCloseButton</item>
+        <item name="appToolbarStyle">@style/AppToolbar</item>
+        <item name="appToolbarWithCloseButtonStyle">@style/AppToolbar.WithCloseButton</item>
+        <item name="alertDialogTheme">@style/CustomAlertDialog</item>
     </style>
 
 </resources>
