@@ -40,6 +40,9 @@ import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity {
 
+    // ================================================================
+    // region Constants
+
     /**
      * IDs of main fragments (top-level destinations)
      */
@@ -54,7 +57,10 @@ public class MainActivity extends AppCompatActivity {
      */
     private static final int[] FULL_SCREEN_DESTINATIONS = { R.id.settingsFragment };
 
-    /* CustomBackPressedCallback */
+    // endregion
+
+    // ================================================================
+    // region CustomBackPressedCallback
 
     private class CustomBackPressedCallback extends OnBackPressedCallback {
         public CustomBackPressedCallback() {
@@ -63,9 +69,8 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public void handleOnBackPressed() {
-            final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
-            if( navHost != null ) {
-                final NavController navController = navHost.getNavController();
+            if( navHostFragment != null ) {
+                final NavController navController = navHostFragment.getNavController();
                 int destId = navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1;
                 if( isMainFragmentDestination( destId ) ) {
                     finish();
@@ -79,6 +84,10 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // endregion
+
+    // ================================================================
+    // region Activity lifecycle and UI setup
 
     /**
      * A CallScreeningService performs two functions:
@@ -104,6 +113,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Inject Settings settings;
     private ActivityMainBinding binding;
+    private NavHostFragment navHostFragment;            // Cached reference to NavHostFragment for reuse.
 
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
@@ -112,9 +122,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView( binding.getRoot() );
         setSupportActionBar( binding.toolbar );
 
-        final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
-        if( navHost != null ) {
-            final NavController navController = navHost.getNavController();
+
+        navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
+        if( navHostFragment != null ) {
+            final NavController navController = navHostFragment.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
             // Restore last selected screen
@@ -136,9 +147,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu( Menu menu ) {
         // Only show activity menu if not in a full-screen fragment
-        final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
-        if( navHost != null ) {
-            final NavController navController = navHost.getNavController();
+        if( navHostFragment != null ) {
+            final NavController navController = navHostFragment.getNavController();
             final int destId = navController.getCurrentDestination() != null
                 ? navController.getCurrentDestination().getId()
                 : -1;
@@ -153,17 +163,19 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected( @NonNull MenuItem item ) {
         if( item.getItemId() == R.id.action_settings ) {
-            final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
-            if (navHost != null) {
-                final NavController navController = navHost.getNavController();
-                navController.navigate(R.id.settingsFragment);
+            if( navHostFragment != null ) {
+                final NavController navController = navHostFragment.getNavController();
+                navController.navigate( R.id.settingsFragment );
             }
             return true;
         }
         return super.onOptionsItemSelected( item );
     }
 
-    // ------------------------------------------------------------------ permissions
+    // endregion
+
+    // ================================================================
+    // region Permissions check
 
     private void checkAndRequestPermissions() {
         final List<String> missing = new ArrayList<>();
@@ -200,7 +212,10 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // ------------------------------------------------------------------ call screening role
+    // endregion
+
+    // ================================================================
+    // region Call screening role
 
     private void promptCallScreeningRole() {
         final RoleManager roleManager = getSystemService( RoleManager.class );
@@ -216,8 +231,11 @@ public class MainActivity extends AppCompatActivity {
             .setNegativeButton( R.string.skip, null )
             .show();
     }
-    
-    /* Internal */
+
+    // endregion
+
+    // ================================================================
+    // region Screen business logic
 
     /**
      * Returns true if the given destination id is a full screen destination.
@@ -278,4 +296,6 @@ public class MainActivity extends AppCompatActivity {
         // Let NavigationUI handle navigation
         return NavigationUI.onNavDestinationSelected( item, navController );
     }
+
+    // endregion
 }
