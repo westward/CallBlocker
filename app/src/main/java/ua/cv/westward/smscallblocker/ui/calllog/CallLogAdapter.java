@@ -21,8 +21,8 @@ import com.google.android.material.listitem.SwipeableListItem;
 import org.apache.commons.lang3.Strings;
 
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.databinding.ItemCallLogBinding;
-import ua.cv.westward.smscallblocker.databinding.ItemCallLogHeaderBinding;
+import ua.cv.westward.smscallblocker.databinding.CallLogHeaderBinding;
+import ua.cv.westward.smscallblocker.databinding.CallLogItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
@@ -40,9 +40,9 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
 
     static class DateHeaderViewHolder extends RecyclerView.ViewHolder {
 
-        private final ItemCallLogHeaderBinding binding;
+        private final CallLogHeaderBinding binding;
 
-        DateHeaderViewHolder( @NonNull ItemCallLogHeaderBinding binding ) {
+        DateHeaderViewHolder( @NonNull CallLogHeaderBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
         }
@@ -56,9 +56,9 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
 
     public class CallLogViewHolder extends ListItemViewHolder {
 
-        private final ItemCallLogBinding binding;
+        private final CallLogItemBinding binding;
 
-        CallLogViewHolder( @NonNull ItemCallLogBinding binding ) {
+        CallLogViewHolder( @NonNull CallLogItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
         }
@@ -173,8 +173,8 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
         return viewType == CallLogListItem.TYPE_HEADER
-            ? new DateHeaderViewHolder( ItemCallLogHeaderBinding.inflate( layoutInflater, parent, false ))
-            : new CallLogViewHolder( ItemCallLogBinding.inflate( layoutInflater, parent, false ));
+            ? new DateHeaderViewHolder( CallLogHeaderBinding.inflate( layoutInflater, parent, false ))
+            : new CallLogViewHolder( CallLogItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override

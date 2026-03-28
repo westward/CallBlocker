@@ -21,7 +21,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.databinding.FragmentCallLogBinding;
+import ua.cv.westward.smscallblocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 
 @AndroidEntryPoint
@@ -29,7 +29,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
 
     static final String TAG = "CallLog";
 
-    private FragmentCallLogBinding binding;
+    private CallLogFragmentBinding binding;
     private CallLogViewModel viewModel;
     private CallLogAdapter adapter;
 
@@ -38,7 +38,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     @Nullable
     @Override
     public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
-        binding = FragmentCallLogBinding.inflate( inflater, container, false );
+        binding = CallLogFragmentBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
 

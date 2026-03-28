@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
                         break;
                     }
                 }
-                binding.appBarLayout.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
+//                binding.appBarLayout.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
                 binding.bottomNav.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
             });
         }
