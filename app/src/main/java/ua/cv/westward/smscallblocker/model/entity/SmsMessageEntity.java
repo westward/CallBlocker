@@ -1,6 +1,7 @@
 package ua.cv.westward.smscallblocker.model.entity;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "sms_messages")
@@ -15,6 +16,7 @@ public class SmsMessageEntity {
 
     public SmsMessageEntity() {}
 
+    @Ignore
     public SmsMessageEntity( String sender, String body, long timestamp, boolean isBlocked ) {
         this.sender    = sender;
         this.body      = body;

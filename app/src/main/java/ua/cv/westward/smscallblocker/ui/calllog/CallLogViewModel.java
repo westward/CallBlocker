@@ -69,12 +69,13 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         final int id = uiEvent.getId();
         // Delete a call log entry.
         if( id == R.id.delete_entity ) {
-            final CallLogEntity entry = uiEvent.getPayload();
+            final CallLogEntity entry = uiEvent.getPayload( CallLogEntity.class );
             repository.deleteCall( entry );
         }
         // Quick-block: adds the caller to the blacklist blocking both calls and SMS.
         else if( id == R.id.block_phone_number ) {
-            final String number = repository.normalizeNumber( uiEvent.getPayload() );
+            final String payload = uiEvent.getPayload( String.class );
+            final String number = repository.normalizeNumber( payload );
             final BlacklistEntity entry = new BlacklistEntity( number, true, true, "" );
             repository.addToBlacklist( entry );
         }

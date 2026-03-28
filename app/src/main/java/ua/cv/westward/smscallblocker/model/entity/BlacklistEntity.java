@@ -1,6 +1,7 @@
 package ua.cv.westward.smscallblocker.model.entity;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "blacklist")
@@ -16,6 +17,7 @@ public class BlacklistEntity {
 
     public BlacklistEntity() {}
 
+    @Ignore
     public BlacklistEntity( String phoneNumber, boolean blockCalls, boolean blockSms, String note ) {
         this.phoneNumber = phoneNumber;
         this.addedAt     = System.currentTimeMillis();

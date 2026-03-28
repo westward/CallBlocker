@@ -26,6 +26,7 @@ public class CallLogEntity {
 
     public CallLogEntity() {}
 
+    @Ignore
     public CallLogEntity( String phoneNumber, int callType, boolean isBlocked, int duration ) {
         this.phoneNumber = phoneNumber;
         this.timestamp   = System.currentTimeMillis();

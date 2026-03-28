@@ -9,19 +9,16 @@ package ua.cv.westward.smscallblocker.model.ui;
  */
 public class UIEvent {
 
-    public static final int SHORT_TAP = 1;
-    public static final int LONG_TAP  = 2;
-
     private final int id;
-    private final int tap;
     private final Object payload;
+    private final Class<?> payloadType;
 
     /**
      * Constructor, creates a new UI event.
      * @param id The action ID, typically it's an Android widget ID.
      */
     public UIEvent( int id ) {
-        this( id, SHORT_TAP, null );
+        this( id, null, null );
     }
 
     /**
@@ -29,32 +26,23 @@ public class UIEvent {
      * @param id The action ID, typically it's an Android widget ID.
      * @param payload The payload object attached to this event.
      */
-    public <T> UIEvent( int id, T payload ) {
-        this( id, SHORT_TAP, payload );
-    }
-
-    /**
-     * Constructor, creates a new UI event.
-     * @param id The action ID, typically it's an Android widget ID.
-     * @param tap A short or long tap info.
-     * @param payload The payload object attached to this event.
-     */
-    public <T> UIEvent( int id, int tap, T payload ) {
+    public <T> UIEvent( int id, T payload, Class<T> payloadType ) {
         this.id = id;
-        this.tap = tap;
         this.payload = payload;
+        this.payloadType = payloadType;
     }
 
     public int getId() {
         return id;
     }
 
-    public int getTap() {
-        return tap;
-    }
-
-    public <T> T getPayload() {
-        //noinspection unchecked
-        return (T) payload;
+    public <T> T getPayload( Class<T> type ) {
+        if( payload == null ) {
+            return null;
+        }
+        if( payloadType != null && !type.equals( payloadType )) {
+            throw new ClassCastException( "Payload is not of type " + type.getName() );
+        }
+        return type.cast( payload );
     }
 }

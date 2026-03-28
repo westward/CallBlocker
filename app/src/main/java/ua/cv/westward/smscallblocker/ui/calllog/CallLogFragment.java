@@ -81,7 +81,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
             .setTitle( R.string.dialog_block_title )
             .setMessage( getString( R.string.dialog_block_message, entry.getPhoneNumber() ))
             .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.post( R.id.block_phone_number, entry.getPhoneNumber() );
+                viewModel.post( R.id.block_phone_number, entry.getPhoneNumber(), String.class );
                 Snackbar.make( binding.getRoot(),
                     getString( R.string.number_blocked, entry.getPhoneNumber() ),
                     Snackbar.LENGTH_SHORT ).show();
@@ -96,7 +96,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
             .setTitle( R.string.dialog_delete_title )
             .setMessage( R.string.dialog_delete_call_message )
             .setPositiveButton( R.string.delete, ( d, w ) -> {
-                viewModel.post( R.id.delete_entity, entry );
+                viewModel.post( R.id.delete_entity, entry, CallLogEntity.class );
                 Snackbar.make( binding.getRoot(),
                     R.string.call_deleted,
                     Snackbar.LENGTH_SHORT ).show();
@@ -107,6 +107,6 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
 
     @Override
     public void onSwipe( @NonNull CallLogEntity entry, int newState ) {
-        viewModel.post( R.id.swipe_close, entry );
+        viewModel.post( R.id.swipe_close, entry, CallLogEntity.class );
     }
 }
