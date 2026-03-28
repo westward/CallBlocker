@@ -35,6 +35,11 @@ import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 public class MainActivity extends AppCompatActivity {
 
     /**
+     * List of fragment IDs that should be considered full screen.
+     */
+    private static final int[] FULL_SCREEN_DESTINATIONS = { R.id.settingsFragment };
+
+    /**
      * A CallScreeningService performs two functions:
      * <p>
      * Call blocking/screening - the service can choose which calls will ring on the user's device,
@@ -69,21 +74,13 @@ public class MainActivity extends AppCompatActivity {
             final NavController navController = navHost.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
-            navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
-                // List of fragment IDs that should be full screen (customize app bar, hide bottom nav)
-                int[] fullScreenDestinations = new int[] { R.id.settingsFragment };
-                boolean isFullScreen = false;
-                for (int id : fullScreenDestinations) {
-                    if (destination.getId() == id) {
-                        isFullScreen = true;
-                        break;
-                    }
-                }
+            navController.addOnDestinationChangedListener( (controller, destination, arguments) -> {
+                final boolean isFullScreen = isFullScreenDestination( destination.getId() );
                 // AppBar should not be hidden, only customized
                 // Set title to destination label if full screen, else default
                 if( isFullScreen ) {
                     binding.toolbar.setTitle( destination.getLabel() );
-                    binding.toolbar.setNavigationIcon(R.drawable.ic_close_24);
+                    binding.toolbar.setNavigationIcon( R.drawable.ic_close_24 );
                     binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed() );
                 } else {
                     Objects.requireNonNull( getSupportActionBar() ).setDisplayHomeAsUpEnabled( false );
@@ -104,14 +101,13 @@ public class MainActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu( Menu menu ) {
         // Only show activity menu if not in a full-screen fragment
         final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
-        if (navHost != null) {
+        if( navHost != null ) {
             final NavController navController = navHost.getNavController();
-            int destId = navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1;
-            int[] fullScreenDestinations = new int[] { R.id.settingsFragment };
-            for (int id : fullScreenDestinations) {
-                if (destId == id) {
-                    return false; // Don't show activity menu
-                }
+            final int destId = navController.getCurrentDestination() != null
+                ? navController.getCurrentDestination().getId()
+                : -1;
+            if( isFullScreenDestination( destId )) {
+                return false; // Don't show activity menu
             }
         }
         getMenuInflater().inflate( R.menu.main_menu, menu );
@@ -183,5 +179,19 @@ public class MainActivity extends AppCompatActivity {
             )
             .setNegativeButton( R.string.skip, null )
             .show();
+    }
+    
+    /* Internal */
+
+    /**
+     * Returns true if the given destination id is a full screen destination.
+     */
+    private boolean isFullScreenDestination( int id ) {
+        for( int dest : FULL_SCREEN_DESTINATIONS ) {
+            if( dest == id ) {
+                return true;
+            }
+        }
+        return false;
     }
 }
