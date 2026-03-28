@@ -1,0 +1,11 @@
+<resources>
+    <string-array name="block_call_action_entries">
+        <item>Ignore</item>
+        <item>Decline</item>
+    </string-array>
+    <string-array name="block_call_action_values">
+        <item>ignore</item>
+        <item>decline</item>
+    </string-array>
+</resources>
+

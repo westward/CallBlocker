@@ -5,6 +5,8 @@ import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import android.app.role.RoleManager;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -25,6 +27,7 @@ import java.util.Map;
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.ActivityMainBinding;
+import ua.cv.westward.smscallblocker.ui.settings.SettingsFragment;
 import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 
 @AndroidEntryPoint
@@ -63,10 +66,28 @@ public class MainActivity extends AppCompatActivity {
         final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
         if( navHost != null ) {
             final NavController navController = navHost.getNavController();
-            NavigationUI.setupWithNavController(binding.bottomNav, navController);
+            NavigationUI.setupWithNavController( binding.bottomNav, navController );
         }
-
         checkAndRequestPermissions();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu( Menu menu ) {
+        getMenuInflater().inflate( R.menu.main_menu, menu );
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected( @NonNull MenuItem item ) {
+        if( item.getItemId() == R.id.action_settings ) {
+            getSupportFragmentManager()
+                .beginTransaction()
+                .replace( R.id.nav_host_fragment, new SettingsFragment() )
+                .addToBackStack( null )
+                .commit();
+            return true;
+        }
+        return super.onOptionsItemSelected( item );
     }
 
     // ------------------------------------------------------------------ permissions
@@ -78,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
                 missing.add( perm );
             }
         }
-        if (!missing.isEmpty()) {
+        if( !missing.isEmpty() ) {
             new MaterialAlertDialogBuilder( this )
                 .setTitle( R.string.permissions_required_title )
                 .setMessage( R.string.permissions_required_message )

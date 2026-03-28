@@ -11,6 +11,7 @@ appcompat               = "1.7.1"
 constraintlayout        = "2.2.1"
 activity                = "1.13.0"
 fragment                = "1.8.9"
+preference              = "1.2.1"
 recyclerview            = "1.4.0"
 
 lifecycle               = "2.10.0"
@@ -37,6 +38,7 @@ androidx-appcompat            = { group = "androidx.appcompat",          name = 
 androidx-constraintlayout     = { group = "androidx.constraintlayout",   name = "constraintlayout",         version.ref = "constraintlayout" }
 androidx-activity             = { group = "androidx.activity",           name = "activity",                 version.ref = "activity"         }
 androidx-fragment             = { group = "androidx.fragment",           name = "fragment",                 version.ref = "fragment"         }
+androidx-preference           = { group = "androidx.preference",         name = "preference",               version.ref = "preference"       }
 androidx-recyclerview         = { group = "androidx.recyclerview",       name = "recyclerview",             version.ref = "recyclerview"     }
 material                      = { group = "com.google.android.material", name = "material",                 version.ref = "material"         }
 # Lifecycle
