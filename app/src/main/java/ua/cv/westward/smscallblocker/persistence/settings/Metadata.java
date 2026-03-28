@@ -2,6 +2,8 @@ package ua.cv.westward.smscallblocker.persistence.settings;
 
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.smscallblocker.R;
+
 /**************************************************************************
  * Settings metadata
  * A unified way to access preferences using simple get( Metadata meta ) methods.
@@ -14,7 +16,8 @@ import androidx.annotation.NonNull;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN( "SELECTED_SCREEN", "" );
+    COMMON_SELECTED_SCREEN( "SELECTED_SCREEN", R.id.smsListFragment );      // SMS screen is the default one
+                                                                                // id should match navGraph's startDestination
 
     final String key;
     @Settings.Type

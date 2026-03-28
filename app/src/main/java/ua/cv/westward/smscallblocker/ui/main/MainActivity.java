@@ -1,6 +1,7 @@
 package ua.cv.westward.smscallblocker.ui.main;
 
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+import static ua.cv.westward.smscallblocker.persistence.settings.Metadata.COMMON_SELECTED_SCREEN;
 
 import android.app.role.RoleManager;
 import android.content.Intent;
@@ -16,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
@@ -26,9 +28,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.inject.Inject;
+
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.ActivityMainBinding;
+import ua.cv.westward.smscallblocker.persistence.settings.Settings;
 import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 
 @AndroidEntryPoint
@@ -61,11 +66,13 @@ public class MainActivity extends AppCompatActivity {
         this::onPermissionsResult
     );
 
+    @Inject Settings settings;
+    private ActivityMainBinding binding;
 
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
         super.onCreate( savedInstanceState );
-        final ActivityMainBinding binding = ActivityMainBinding.inflate( getLayoutInflater() );
+        binding = ActivityMainBinding.inflate( getLayoutInflater() );
         setContentView( binding.getRoot() );
         setSupportActionBar( binding.toolbar );
 
@@ -74,25 +81,15 @@ public class MainActivity extends AppCompatActivity {
             final NavController navController = navHost.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
-            navController.addOnDestinationChangedListener( (controller, destination, arguments) -> {
-                final boolean isFullScreen = isFullScreenDestination( destination.getId() );
-                // AppBar should not be hidden, only customized
-                // Set title to destination label if full screen, else default
-                if( isFullScreen ) {
-                    binding.toolbar.setTitle( destination.getLabel() );
-                    binding.toolbar.setNavigationIcon( R.drawable.ic_close_24 );
-                    binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed() );
-                } else {
-                    Objects.requireNonNull( getSupportActionBar() ).setDisplayHomeAsUpEnabled( false );
-                    binding.toolbar.setTitle( R.string.app_name );
-                    binding.toolbar.setNavigationIcon( null );
-                    binding.toolbar.setNavigationOnClickListener( null );
-                }
-                // Hide bottom nav for full screen
-                binding.bottomNav.setVisibility( isFullScreen ? View.GONE : View.VISIBLE );
-                // Invalidate options menu to allow fragment to provide its own
-                invalidateOptionsMenu();
-            });
+            // Restore last selected screen
+            if( savedInstanceState == null ) {
+                restoreLastSelectedScreen( navController );
+            }
+            // Save selection on change
+            binding.bottomNav.setOnItemSelectedListener(item -> selectScreen( navController, item ));
+
+            navController.addOnDestinationChangedListener(
+                (controller, destination, arguments) -> manageScreenAppearance( destination ));
         }
         checkAndRequestPermissions();
     }
@@ -193,5 +190,44 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         return false;
+    }
+
+    private void manageScreenAppearance( @NonNull NavDestination destination ) {
+        final boolean isFullScreen = isFullScreenDestination( destination.getId() );
+        // AppBar should not be hidden, only customized
+        // Set title to destination label if full screen, else default
+        if( isFullScreen ) {
+            binding.toolbar.setTitle( destination.getLabel() );
+            binding.toolbar.setNavigationIcon( R.drawable.ic_close_24 );
+            binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed() );
+        } else {
+            Objects.requireNonNull( getSupportActionBar() ).setDisplayHomeAsUpEnabled( false );
+            binding.toolbar.setTitle( R.string.app_name );
+            binding.toolbar.setNavigationIcon( null );
+            binding.toolbar.setNavigationOnClickListener( null );
+        }
+        // Hide bottom nav for full screen
+        binding.bottomNav.setVisibility( isFullScreen ? View.GONE : View.VISIBLE );
+        // Invalidate options menu to allow fragment to provide its own
+        invalidateOptionsMenu();
+    }
+
+    private void restoreLastSelectedScreen( @NonNull NavController navController ) {
+        final int savedScreenId = settings.getInt( COMMON_SELECTED_SCREEN );
+        if( binding.bottomNav.getSelectedItemId() != savedScreenId ) {
+            binding.bottomNav.setSelectedItemId( savedScreenId );
+            // Only navigate if not already at the destination
+            if( navController.getCurrentDestination() == null ||
+                navController.getCurrentDestination().getId() != savedScreenId ) {
+                navController.navigate( savedScreenId );
+            }
+        }
+    }
+
+    private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
+        // Save to settings
+        settings.setInt( COMMON_SELECTED_SCREEN, item.getItemId() );
+        // Let NavigationUI handle navigation
+        return NavigationUI.onNavDestinationSelected( item, navController );
     }
 }
