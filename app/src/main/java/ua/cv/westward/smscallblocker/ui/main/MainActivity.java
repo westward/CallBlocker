@@ -84,7 +84,7 @@ public class MainActivity extends AppCompatActivity {
                 if( isFullScreen ) {
                     binding.toolbar.setTitle( destination.getLabel() );
                     binding.toolbar.setNavigationIcon(R.drawable.ic_close_24);
-                    binding.toolbar.setNavigationOnClickListener(v -> onBackPressed() );
+                    binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed() );
                 } else {
                     Objects.requireNonNull( getSupportActionBar() ).setDisplayHomeAsUpEnabled( false );
                     binding.toolbar.setTitle( R.string.app_name );
