@@ -11,6 +11,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -40,9 +41,44 @@ import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 public class MainActivity extends AppCompatActivity {
 
     /**
+     * IDs of main fragments (top-level destinations)
+     */
+    private static final int[] MAIN_FRAGMENT_DESTINATIONS = {
+        R.id.smsListFragment,
+        R.id.blacklistFragment,
+        R.id.callLogFragment
+    };
+
+    /**
      * List of fragment IDs that should be considered full screen.
      */
     private static final int[] FULL_SCREEN_DESTINATIONS = { R.id.settingsFragment };
+
+    /* CustomBackPressedCallback */
+
+    private class CustomBackPressedCallback extends OnBackPressedCallback {
+        public CustomBackPressedCallback() {
+            super( true );
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
+            if( navHost != null ) {
+                final NavController navController = navHost.getNavController();
+                int destId = navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1;
+                if( isMainFragmentDestination( destId ) ) {
+                    finish();
+                    return;
+                }
+            }
+            // Default back behavior
+            setEnabled( false );
+            getOnBackPressedDispatcher().onBackPressed();
+            setEnabled( true );
+        }
+    }
+
 
     /**
      * A CallScreeningService performs two functions:
@@ -91,7 +127,10 @@ public class MainActivity extends AppCompatActivity {
             navController.addOnDestinationChangedListener(
                 (controller, destination, arguments) -> manageScreenAppearance( destination ));
         }
+
         checkAndRequestPermissions();
+        // Handle back press using OnBackPressedDispatcher
+        getOnBackPressedDispatcher().addCallback(this, new CustomBackPressedCallback() );
     }
 
     @Override
@@ -185,6 +224,15 @@ public class MainActivity extends AppCompatActivity {
      */
     private boolean isFullScreenDestination( int id ) {
         for( int dest : FULL_SCREEN_DESTINATIONS ) {
+            if( dest == id ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isMainFragmentDestination( int id ) {
+        for( int dest : MAIN_FRAGMENT_DESTINATIONS ) {
             if( dest == id ) {
                 return true;
             }
