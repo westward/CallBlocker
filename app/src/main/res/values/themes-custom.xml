@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ShapeAppearance.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
+
+    <style name="AppTheme.Custom">
+        <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
+        <item name="appToolbarStyle">@style/Widget.App.Toolbar</item>
+        <item name="appToolbarWithCloseButtonStyle">@style/Widget.App.Toolbar.WithCloseButton</item>
     </style>
+
 </resources>

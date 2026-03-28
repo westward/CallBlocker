@@ -1,41 +1,42 @@
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-    <SwitchPreferenceCompat
+<androidx.preference.PreferenceScreen
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.preference.SwitchPreferenceCompat
         app:key="enable_blacklist_calls"
         app:title="Enable blacklist for phone calls"
         app:defaultValue="false" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="block_hidden_number_calls"
         app:title="Block incoming calls with hidden numbers"
         app:defaultValue="false" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="block_calls_except_contacts"
         app:title="Block all phone call numbers except ones from the device contacts"
         app:defaultValue="false" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="enable_blacklist_sms"
         app:title="Enable blacklist for SMS"
         app:defaultValue="false" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="block_sms_except_contacts"
         app:title="Block SMS from everyone except ones from the device contacts"
         app:defaultValue="false" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="block_sms_alphanumeric"
         app:title="Block SMS from alphanumeric numbers"
         app:defaultValue="false" />
-    <ListPreference
+    <androidx.preference.ListPreference
         app:key="block_call_action"
         app:title="Block incoming calls by"
         app:entries="@array/block_call_action_entries"
         app:entryValues="@array/block_call_action_values"
         app:defaultValue="ignore" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="enable_sms_notification"
         app:title="Enable notification on new SMS"
         app:defaultValue="true" />
-    <SwitchPreferenceCompat
+    <androidx.preference.SwitchPreferenceCompat
         app:key="enable_call_block_notification"
         app:title="Enable notification of blocking incoming call"
         app:defaultValue="true" />
-</PreferenceScreen>
+</androidx.preference.PreferenceScreen>
 

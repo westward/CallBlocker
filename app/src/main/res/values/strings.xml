@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">SMS &amp; Call Blocker</string>
 
+    <!-- Top toolbar -->
+    <string name="toolbar_navigation_close_description">Close</string>
+    <string name="toolbar_menu_settings_title">Settings</string>
+
     <!-- Navigation -->
     <string name="nav_sms">SMS</string>
     <string name="nav_blacklist">Blacklist</string>
