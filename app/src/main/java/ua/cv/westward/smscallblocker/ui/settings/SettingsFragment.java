@@ -30,7 +30,8 @@ public class SettingsFragment extends Fragment {
         getChildFragmentManager()
             .beginTransaction()
             .replace( R.id.preferences_container, new PreferencesFragment() )
-            .commit();
+            .setReorderingAllowed( true )
+            .commitNow();
 
         return binding.getRoot();
     }
