@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -27,7 +28,6 @@ import java.util.Map;
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.ActivityMainBinding;
-import ua.cv.westward.smscallblocker.ui.settings.SettingsFragment;
 import ua.cv.westward.smscallblocker.utils.PermissionUtils;
 
 @AndroidEntryPoint
@@ -67,6 +67,21 @@ public class MainActivity extends AppCompatActivity {
         if( navHost != null ) {
             final NavController navController = navHost.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
+
+            // Observe navigation changes to hide/show app bar and bottom nav for full-screen fragments
+            navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+                // List of fragment IDs that should be full screen (hide app bar and bottom nav)
+                int[] fullScreenDestinations = new int[] { R.id.settingsFragment };
+                boolean isFullScreen = false;
+                for (int id : fullScreenDestinations) {
+                    if (destination.getId() == id) {
+                        isFullScreen = true;
+                        break;
+                    }
+                }
+                binding.appBarLayout.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
+                binding.bottomNav.setVisibility(isFullScreen ? View.GONE : View.VISIBLE);
+            });
         }
         checkAndRequestPermissions();
     }
@@ -80,11 +95,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected( @NonNull MenuItem item ) {
         if( item.getItemId() == R.id.action_settings ) {
-            getSupportFragmentManager()
-                .beginTransaction()
-                .replace( R.id.nav_host_fragment, new SettingsFragment() )
-                .addToBackStack( null )
-                .commit();
+            final NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
+            if (navHost != null) {
+                final NavController navController = navHost.getNavController();
+                navController.navigate(R.id.settingsFragment);
+            }
             return true;
         }
         return super.onOptionsItemSelected( item );

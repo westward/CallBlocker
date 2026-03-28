@@ -12,7 +12,7 @@
 
     <style name="Widget.App.Toolbar.WithCloseButton">
         <item name="navigationContentDescription">@string/toolbar_navigation_close_description</item>
-        <item name="navigationIcon">@drawable/ic_close_24px</item>
+        <item name="navigationIcon">@drawable/ic_close_24</item>
     </style>
 
     <style name="AppPreferenceThemeOverlay" parent="PreferenceThemeOverlay">
