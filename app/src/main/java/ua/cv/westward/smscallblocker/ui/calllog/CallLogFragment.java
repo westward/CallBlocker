@@ -32,17 +32,42 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
 
     static final String TAG = "CallLog";
 
+    // ================================================================
+    // region MenuProvider
+
+    private class CallLogMenuProvider implements androidx.core.view.MenuProvider {
+        @Override
+        public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
+            menuInflater.inflate( R.menu.menu_call_log, menu );
+        }
+
+        @Override
+        public boolean onMenuItemSelected( @NonNull MenuItem item ) {
+            if( item.getItemId() == R.id.action_delete_all ) {
+                new MaterialAlertDialogBuilder( requireContext() )
+                    .setTitle( R.string.dialog_delete_title )
+                    .setMessage( R.string.call_log_delete_all_confirm )
+                    .setPositiveButton( R.string.delete, ( d, w ) -> {
+                        viewModel.post( R.id.delete_all_calls );
+                    })
+                    .setNegativeButton( R.string.cancel, null )
+                    .show();
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // endregion
+
+    // ================================================================
+    // region Fragment
+
     private CallLogFragmentBinding binding;
     private CallLogViewModel viewModel;
     private CallLogAdapter adapter;
 
     /* Fragment lifecycle */
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-    }
 
     @Nullable
     @Override
@@ -54,6 +79,9 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
+
+        // MenuProvider for options menu
+        requireActivity().addMenuProvider( new CallLogMenuProvider(), getViewLifecycleOwner());
 
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.callLog.addItemDecoration( new RecyclerView.ItemDecoration() {
@@ -80,28 +108,6 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
-    }
-
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_call_log, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_delete_all) {
-            new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.dialog_delete_title)
-                .setMessage("Delete all call log entries?")
-                .setPositiveButton(R.string.delete, (d, w) -> {
-                    viewModel.post(R.id.delete_all_calls, null, Void.class);
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     /* CallLogAdapter.OnCallActionListener */
@@ -140,4 +146,6 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     public void onSwipe( @NonNull CallLogEntity entry, int newState ) {
         viewModel.post( R.id.swipe_close, entry, CallLogEntity.class );
     }
+
+    // endregion
 }

@@ -76,5 +76,6 @@
 
     <!-- Call log -->
     <string name="call_log_delete_all">Delete</string>
+    <string name="call_log_delete_all_confirm">Do you really want to delete all call log entries?</string>
 
 </resources>
