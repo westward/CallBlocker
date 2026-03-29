@@ -28,4 +28,7 @@ public interface SmsMessageDao {
 
     @Query("DELETE FROM sms_messages WHERE id = :id")
     void deleteById( long id );
+
+    @Query("DELETE FROM sms_messages")
+    void deleteAll();
 }

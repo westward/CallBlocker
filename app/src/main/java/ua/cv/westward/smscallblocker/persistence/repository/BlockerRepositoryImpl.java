@@ -54,6 +54,11 @@ public class BlockerRepositoryImpl implements BlockerRepository {
         executor.execute( () -> smsDao.delete( msg ));
     }
 
+    @Override
+    public void deleteAllSms() {
+        executor.execute( smsDao::deleteAll );
+    }
+
     // ---- Call log ----
 
     @Override

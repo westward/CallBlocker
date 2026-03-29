@@ -25,7 +25,6 @@ public abstract class CallLogListItem {
     /* ---- Date section header ------------------------------------------- */
 
     public static final class DateHeader extends CallLogListItem {
-
         public final String dateLabel;
 
         public DateHeader( @NonNull String dateLabel ) {
@@ -45,7 +44,6 @@ public abstract class CallLogListItem {
     /* ---- Single call log row ------------------------------------------- */
 
     public static final class CallItem extends CallLogListItem {
-
         public final CallLogEntity entity;
 
         public CallItem( CallLogEntity entity ) {

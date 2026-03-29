@@ -72,13 +72,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             final CallLogEntity entry = uiEvent.getPayload( CallLogEntity.class );
             repository.deleteCall( entry );
         }
-        // Quick-block: adds the caller to the blacklist blocking both calls and SMS.
+        // Quick block: adds the caller to the blacklist blocking both calls and SMS.
         else if( id == R.id.block_phone_number ) {
             final String payload = uiEvent.getPayload( String.class );
             final String number = repository.normalizeNumber( payload );
             final BlacklistEntity entry = new BlacklistEntity( number, true, true, "" );
             repository.addToBlacklist( entry );
         }
+        // Delete all call log entries.
         else if( id == R.id.delete_all_calls ) {
             repository.deleteAllCalls();
         }
@@ -87,7 +88,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     @NonNull
     private static List<CallLogListItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
-        List<CallLogListItem> result = new ArrayList<>();
+        final List<CallLogListItem> result = new ArrayList<>();
         if( calls.isEmpty() ) return result;
 
         // Group consecutive entries that share the same calendar day.
@@ -97,7 +98,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         String                    currentDate = null;
 
         for( CallLogEntity entry : calls ) {
-            final String date = DateUtils.formatSectionDate( entry.getTimestamp() );
+            final String date = DateUtils.formatSectionDate( entry.timestamp );
             if ( !date.equals( currentDate )) {
                 current = new ArrayList<>();
                 groups.add( current );
@@ -113,7 +114,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             final List<CallLogEntity> group = groups.get( g );
             final int count = group.size();
             for( int i = 0; i < count; i++ ) {
-                CallLogEntity entity = group.get( i );
+                final CallLogEntity entity = group.get( i );
                 entity.indexInSection = i;
                 entity.sectionCount = count;
                 result.add( new CallLogListItem.CallItem( entity ));

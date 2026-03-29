@@ -14,28 +14,28 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
+import androidx.core.view.MenuProvider;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
+import ua.cv.westward.smscallblocker.ui.BaseFragment;
 
 @AndroidEntryPoint
-public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallActionListener {
+public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCallActionListener {
 
     static final String TAG = "CallLog";
 
     // ================================================================
     // region MenuProvider
 
-    private class CallLogMenuProvider implements androidx.core.view.MenuProvider {
+    private class CallLogMenuProvider implements MenuProvider {
         @Override
         public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
             menuInflater.inflate( R.menu.menu_call_log, menu );
@@ -47,9 +47,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
                 new MaterialAlertDialogBuilder( requireContext() )
                     .setTitle( R.string.dialog_delete_title )
                     .setMessage( R.string.call_log_delete_all_confirm )
-                    .setPositiveButton( R.string.delete, ( d, w ) -> {
-                        viewModel.post( R.id.delete_all_calls );
-                    })
+                    .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.delete_all_calls ))
                     .setNegativeButton( R.string.cancel, null )
                     .show();
                 return true;
@@ -79,10 +77,9 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
-
-        // MenuProvider for options menu
+        // Add MenuProvider for options menu
         requireActivity().addMenuProvider( new CallLogMenuProvider(), getViewLifecycleOwner());
-
+        // Setup RecyclerView with spacing between items
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.callLog.addItemDecoration( new RecyclerView.ItemDecoration() {
             private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
@@ -96,7 +93,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
         });
         adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setAdapter( adapter );
-
+        // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
         viewModel.getSectionedCalls().observe( getViewLifecycleOwner(), items -> {
             adapter.submitList( items );
@@ -116,13 +113,11 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
     public void onBlock( @NonNull CallLogEntity entry ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_block_title )
-            .setMessage( getString( R.string.dialog_block_message, entry.getPhoneNumber() ))
+            .setMessage( getString( R.string.dialog_block_message, entry.phoneNumber ))
             .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.post( R.id.block_phone_number, entry.getPhoneNumber(), String.class );
-                Snackbar.make( binding.getRoot(),
-                    getString( R.string.number_blocked, entry.getPhoneNumber() ),
-                    Snackbar.LENGTH_SHORT ).show();
-            } )
+                viewModel.post( R.id.block_phone_number, entry.phoneNumber, String.class );
+                showSnackbar( getString( R.string.number_blocked, entry.phoneNumber ));
+            })
             .setNegativeButton( R.string.cancel, null )
             .show();
     }
@@ -134,9 +129,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
             .setMessage( R.string.dialog_delete_call_message )
             .setPositiveButton( R.string.delete, ( d, w ) -> {
                 viewModel.post( R.id.delete_entity, entry, CallLogEntity.class );
-                Snackbar.make( binding.getRoot(),
-                    R.string.call_deleted,
-                    Snackbar.LENGTH_SHORT ).show();
+                showSnackbar( R.string.call_deleted );
             })
             .setNegativeButton( R.string.cancel, null )
             .show();
@@ -144,6 +137,7 @@ public class CallLogFragment extends Fragment implements CallLogAdapter.OnCallAc
 
     @Override
     public void onSwipe( @NonNull CallLogEntity entry, int newState ) {
+        // Post the close event to 'reset' the throttleFirst logic in the ViewModel
         viewModel.post( R.id.swipe_close, entry, CallLogEntity.class );
     }
 

@@ -51,7 +51,7 @@
     <!-- Snackbar messages -->
     <string name="sms_deleted">SMS deleted</string>
     <string name="call_deleted">Call log entry deleted</string>
-    <string name="number_blocked">%1$s added to blacklist</string>
+    <string name="number_blocked">%1$s blocked</string>
     <string name="number_removed">Number removed from blacklist</string>
     <string name="blacklist_updated">Blacklist entry updated</string>
     <string name="error_number_empty">Please enter a phone number</string>
@@ -75,7 +75,11 @@
     <string name="block_number">Block number</string>
 
     <!-- Call log -->
-    <string name="call_log_delete_all">Delete</string>
+    <string name="call_log_delete_all">Delete all</string>
     <string name="call_log_delete_all_confirm">Do you really want to delete all call log entries?</string>
+
+    <!-- SMS list -->
+    <string name="sms_delete_all">Delete all</string>
+    <string name="sms_delete_all_confirm">Do you really want to delete all SMS messages?</string>
 
 </resources>

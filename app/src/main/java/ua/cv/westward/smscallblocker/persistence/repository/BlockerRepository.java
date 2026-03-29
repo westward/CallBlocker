@@ -15,6 +15,7 @@ public interface BlockerRepository {
     LiveData<List<SmsMessageEntity>> getAllSms();
     void insertSms( SmsMessageEntity msg );
     void deleteSms( SmsMessageEntity msg );
+    void deleteAllSms();
 
     // ---- Call log ----
     LiveData<List<CallLogEntity>> getAllCalls();

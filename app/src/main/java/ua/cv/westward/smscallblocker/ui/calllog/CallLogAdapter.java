@@ -39,7 +39,6 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     /* ---- DateHeaderViewHolder ---- */
 
     static class DateHeaderViewHolder extends RecyclerView.ViewHolder {
-
         private final CallLogHeaderBinding binding;
 
         DateHeaderViewHolder( @NonNull CallLogHeaderBinding binding ) {
@@ -54,8 +53,7 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
 
     /* ---- CallLogViewHolder ---- */
 
-    public class CallLogViewHolder extends ListItemViewHolder {
-
+    class CallLogViewHolder extends ListItemViewHolder {
         private final CallLogItemBinding binding;
 
         CallLogViewHolder( @NonNull CallLogItemBinding binding ) {
@@ -65,11 +63,11 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
 
         void bind( @NonNull CallLogEntity entry ) {
             super.bind( entry.indexInSection, entry.sectionCount );
-            binding.callNumberText.setText( entry.getPhoneNumber() );
-            binding.callDateTimeText.setText( DateUtils.formatTime( entry.getTimestamp() ) );
-            binding.callDurationText.setText( DateUtils.formatDuration( entry.getDuration() ) );
+            binding.callNumberText.setText( entry.phoneNumber );
+            binding.callDateTimeText.setText( DateUtils.formatTime( entry.timestamp ));
+            binding.callDurationText.setText( DateUtils.formatDuration( entry.duration ));
 
-            switch ( entry.getCallType() ) {
+            switch ( entry.callType ) {
                 case CallLogEntity.TYPE_INCOMING:
                     binding.callTypeText.setText( R.string.call_type_incoming );
                     binding.callTypeIcon.setImageResource( R.drawable.ic_call_incoming );
@@ -114,7 +112,7 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
         }
     }
 
-    /* ---- Adapter fields & constructor ---- */
+    /* ---- Adapter ---- */
 
     private final LayoutInflater layoutInflater;
     private final OnCallActionListener listener;
@@ -124,35 +122,32 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     final int colorMissed;
     final int colorBlocked;
 
-    private static final DiffUtil.ItemCallback<CallLogListItem> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<CallLogListItem>() {
-
-        @Override
-        public boolean areItemsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
-            if( a.getItemType() != b.getItemType() ) return false;
-            if( a instanceof CallLogListItem.DateHeader ) {
-                return a.getLabel().equals( b.getLabel() );
-            } else {
-                return ( (CallLogListItem.CallItem) a ).entity.getId()
-                    == ( (CallLogListItem.CallItem) b ).entity.getId();
+    private static final DiffUtil.ItemCallback<CallLogListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+            @Override
+            public boolean areItemsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
+                if( a.getItemType() != b.getItemType() ) return false;
+                if( a instanceof CallLogListItem.DateHeader ) {
+                    return a.getLabel().equals( b.getLabel() );
+                } else {
+                    return ((CallLogListItem.CallItem) a).entity.id == ((CallLogListItem.CallItem) b).entity.id;
+                }
             }
-        }
 
-        @Override
-        public boolean areContentsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
-            if( a instanceof CallLogListItem.DateHeader ) {
-                return a.getLabel().equals( b.getLabel() );
-            } else {
-                final CallLogEntity ea = ( (CallLogListItem.CallItem) a ).entity;
-                final CallLogEntity eb = ( (CallLogListItem.CallItem) b ).entity;
-                return Strings.CS.equals(  ea.getPhoneNumber(), eb.getPhoneNumber() )
-                    && ea.getTimestamp() == eb.getTimestamp()
-                    && ea.getCallType()  == eb.getCallType()
-                    && ea.indexInSection == eb.indexInSection
-                    && ea.sectionCount   == eb.sectionCount;
+            @Override
+            public boolean areContentsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
+                if( a instanceof CallLogListItem.DateHeader ) {
+                    return a.getLabel().equals( b.getLabel() );
+                } else {
+                    final CallLogEntity ea = ((CallLogListItem.CallItem) a).entity;
+                    final CallLogEntity eb = ((CallLogListItem.CallItem) b).entity;
+                    return Strings.CS.equals( ea.phoneNumber, eb.phoneNumber )
+                        && ea.timestamp == eb.timestamp
+                        && ea.callType == eb.callType
+                        && ea.indexInSection == eb.indexInSection
+                        && ea.sectionCount == eb.sectionCount;
+                }
             }
-        }
-    };
+        };
 
     public CallLogAdapter( @NonNull Context context, OnCallActionListener listener ) {
         super( DIFF_CALLBACK );
