@@ -19,13 +19,13 @@ import com.google.android.material.snackbar.Snackbar;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.databinding.FragmentBlacklistBinding;
+import ua.cv.westward.smscallblocker.databinding.BlacklistFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 
 @AndroidEntryPoint
 public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBlacklistActionListener {
 
-    private FragmentBlacklistBinding binding;
+    private BlacklistFragmentBinding binding;
     private BlacklistViewModel viewModel;
     private BlacklistAdapter adapter;
 
@@ -34,7 +34,7 @@ public class BlacklistFragment extends Fragment implements BlacklistAdapter.OnBl
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = FragmentBlacklistBinding.inflate(inflater, container, false);
+        binding = BlacklistFragmentBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 

@@ -49,7 +49,7 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdap
     @Override
     public BlacklistViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_blacklist, parent, false);
+                .inflate(R.layout.blacklist_item, parent, false);
         return new BlacklistViewHolder(v);
     }
 

@@ -1,2 +1,7 @@
+    Wish list
+  -------------------
+- Log screen
 
+    Maybe list
+  -------------------
 - Auto delete old entries in the call log  (?)
