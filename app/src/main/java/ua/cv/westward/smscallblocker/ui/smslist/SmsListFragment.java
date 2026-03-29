@@ -20,7 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
-import ua.cv.westward.smscallblocker.databinding.FragmentSmsListBinding;
+import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
 
@@ -58,14 +58,14 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // ================================================================
     // region Fragment
 
-    private FragmentSmsListBinding binding;
+    private SmsListFragmentBinding binding;
     private SmsViewModel viewModel;
     private SmsAdapter adapter;
 
     @Nullable
     @Override
     public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
-        binding = FragmentSmsListBinding.inflate( inflater, container, false );
+        binding = SmsListFragmentBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
 
@@ -75,7 +75,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         // Add MeuProvider for options menu
         requireActivity().addMenuProvider( new SmsMenuProvider(), getViewLifecycleOwner() );
         // Setup RecyclerView with spacing between items
-        binding.smsList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.smsList.setLayoutManager(new LinearLayoutManager( requireContext() ));
         binding.smsList.addItemDecoration( new RecyclerView.ItemDecoration() {
             private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
             @Override
@@ -90,7 +90,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         binding.smsList.setAdapter( adapter );
         // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
-        viewModel.getSectionedSms().observe( getViewLifecycleOwner(), list -> {
+        viewModel.getAllSms().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });

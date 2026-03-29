@@ -17,32 +17,16 @@ import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
 import com.google.android.material.listitem.SwipeableListItem;
 
-import ua.cv.westward.smscallblocker.databinding.SmsHeaderItemBinding;
 import ua.cv.westward.smscallblocker.databinding.SmsItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class SmsAdapter extends ListAdapter<SmsListItem, RecyclerView.ViewHolder> {
+public class SmsAdapter extends ListAdapter<SmsMessageEntity, RecyclerView.ViewHolder> {
 
     public interface OnSmsActionListener {
         void onDelete( @NonNull SmsMessageEntity msg );
         void onBlock( @NonNull SmsMessageEntity msg );
         void onSwipe( @NonNull SmsMessageEntity msg, @SwipeableListItem.SwipeState int newState );
-    }
-
-    /* ---- DateHeaderViewHolder ---- */
-
-    static class DateHeaderViewHolder extends RecyclerView.ViewHolder {
-        private final SmsHeaderItemBinding binding;
-
-        DateHeaderViewHolder( @NonNull SmsHeaderItemBinding binding ) {
-            super( binding.getRoot() );
-            this.binding = binding;
-        }
-
-        void bind( @NonNull SmsListItem.DateHeader header ) {
-            binding.headerDateText.setText( header.dateLabel );
-        }
     }
 
     /* ---- SmsViewHolder ---- */
@@ -55,15 +39,15 @@ public class SmsAdapter extends ListAdapter<SmsListItem, RecyclerView.ViewHolder
             this.binding = binding;
         }
 
-        void bind( @NonNull SmsMessageEntity msg ) {
-            super.bind( msg.indexInSection, msg.sectionCount );
+        void bind( @NonNull SmsMessageEntity msg, int position, int count ) {
+            super.bind( position, count );
             binding.sender.setText( msg.sender );
             binding.smsDate.setText( DateUtils.formatDate( msg.timestamp ));
             binding.smsTime.setText( DateUtils.formatTime( msg.timestamp ));
             binding.smsBody.setText( msg.body );
 
-            binding.btnBlock.setOnClickListener( v -> listener.onBlock( msg ) );
-            binding.btnDelete.setOnClickListener( v -> listener.onDelete( msg ) );
+            binding.smsBlockBtn.setOnClickListener( v -> listener.onBlock( msg ));
+            binding.smsDeleteBtn.setOnClickListener( v -> listener.onDelete( msg ));
             binding.itemCardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
                 @Override
                 public void onSwipe( int swipeOffset ) {
@@ -85,30 +69,17 @@ public class SmsAdapter extends ListAdapter<SmsListItem, RecyclerView.ViewHolder
     private final LayoutInflater layoutInflater;
     private final OnSmsActionListener listener;
 
-    private static final DiffUtil.ItemCallback<SmsListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+    private static final DiffUtil.ItemCallback<SmsMessageEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
-        public boolean areItemsTheSame( @NonNull SmsListItem a, @NonNull SmsListItem b ) {
-            if( a.getItemType() != b.getItemType() ) return false;
-            if( a instanceof SmsListItem.DateHeader ) {
-                return ((SmsListItem.DateHeader) a).dateLabel.equals( ((SmsListItem.DateHeader) b).dateLabel );
-            } else {
-                return ((SmsListItem.SmsItem) a).entity.id == ((SmsListItem.SmsItem) b).entity.id;
-            }
+        public boolean areItemsTheSame( @NonNull SmsMessageEntity a, @NonNull SmsMessageEntity b ) {
+            return a.id == b.id;
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull SmsListItem a, @NonNull SmsListItem b ) {
-            if( a instanceof SmsListItem.DateHeader ) {
-                return a.getLabel().equals( b.getLabel() );
-            } else {
-                final SmsMessageEntity ea = ((SmsListItem.SmsItem) a).entity;
-                final SmsMessageEntity eb = ((SmsListItem.SmsItem) b).entity;
-                return ea.sender.equals( eb.sender )
-                    && ea.body.equals( eb.body )
-                    && ea.timestamp == eb.timestamp
-                    && ea.indexInSection == eb.indexInSection
-                    && ea.sectionCount == eb.sectionCount;
-            }
+        public boolean areContentsTheSame( @NonNull SmsMessageEntity a, @NonNull SmsMessageEntity b ) {
+            return a.sender.equals( b.sender )
+                && a.body.equals( b.body )
+                && a.timestamp == b.timestamp;
         }
     };
 
@@ -118,26 +89,15 @@ public class SmsAdapter extends ListAdapter<SmsListItem, RecyclerView.ViewHolder
         this.listener = listener;
     }
 
-    @Override
-    public int getItemViewType( int position ) {
-        return getItem( position ).getItemType();
-    }
-
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        return viewType == SmsListItem.TYPE_HEADER
-            ? new DateHeaderViewHolder( SmsHeaderItemBinding.inflate( layoutInflater, parent, false ))
-            : new SmsViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
+        return new SmsViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
     public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
-        final SmsListItem item = getItem( position );
-        if( holder instanceof DateHeaderViewHolder ) {
-            ((DateHeaderViewHolder) holder).bind( (SmsListItem.DateHeader) item );
-        } else if( holder instanceof SmsViewHolder ) {
-            ((SmsViewHolder) holder).bind( ((SmsListItem.SmsItem) item).entity );
-        }
+        final SmsMessageEntity item = getItem( position );
+        ((SmsViewHolder) holder).bind( item, position, getItemCount() );
     }
 }

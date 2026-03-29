@@ -14,11 +14,6 @@ public class SmsMessageEntity {
     public final long timestamp;
     public final boolean isBlocked;
 
-    // Position of this item within its day-section (0-based). Not stored in DB.
-    @Ignore public int   indexInSection;
-    // Total number of items in this day-section. Not stored in DB.
-    @Ignore public int   sectionCount;
-
     public SmsMessageEntity( long id, String sender, String body, long timestamp, boolean isBlocked ) {
         this.id = id;
         this.sender    = sender;

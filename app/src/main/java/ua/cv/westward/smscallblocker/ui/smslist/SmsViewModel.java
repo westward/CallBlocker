@@ -4,9 +4,7 @@ import static ua.cv.westward.smscallblocker.ui.smslist.SmsListFragment.TAG;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Transformations;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -21,19 +19,18 @@ import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.ui.BaseViewModel;
-import ua.cv.westward.smscallblocker.utils.DateUtils;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
 public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
 
     private final BlockerRepository repository;
-    private final LiveData<List<SmsListItem>> sectionedSms;
+    private final LiveData<List<SmsMessageEntity>> allSms;
 
     @Inject
     public SmsViewModel( @NonNull BlockerRepository repository ) {
         this.repository  = repository;
-        this.sectionedSms = Transformations.map( repository.getAllSms(), SmsViewModel::buildSectionedList );
+        this.allSms = repository.getAllSms();
 
         addSubscription( getUIEvents()
             .throttleFirst( 100, TimeUnit.MILLISECONDS )
@@ -54,8 +51,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     }
 
     @NonNull
-    public LiveData<List<SmsListItem>> getSectionedSms() {
-        return sectionedSms;
+    public LiveData<List<SmsMessageEntity>> getAllSms() {
+        return allSms;
     }
 
     /* Internal */
@@ -79,40 +76,5 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             repository.deleteAllSms();
         }
         return Completable.complete();
-    }
-
-    @NonNull
-    private static List<SmsListItem> buildSectionedList( @NonNull List<SmsMessageEntity> smsList ) {
-        final List<SmsListItem> result = new ArrayList<>();
-        if( smsList.isEmpty() ) return result;
-
-        List<List<SmsMessageEntity>> groups = new ArrayList<>();
-        List<String>                 groupDates = new ArrayList<>();
-        List<SmsMessageEntity>       current = null;
-        String                       currentDate = null;
-
-        for( SmsMessageEntity entry : smsList ) {
-            final String date = DateUtils.formatSectionDate( entry.timestamp );
-            if( !date.equals( currentDate )) {
-                current = new ArrayList<>();
-                groups.add( current );
-                groupDates.add( date );
-                currentDate = date;
-            }
-            current.add( entry );
-        }
-
-        for( int g = 0; g < groups.size(); g++ ) {
-            result.add( new SmsListItem.DateHeader( groupDates.get( g )));
-            final List<SmsMessageEntity> group = groups.get( g );
-            final int count = group.size();
-            for( int i = 0; i < count; i++ ) {
-                final SmsMessageEntity entity = group.get( i );
-                entity.indexInSection = i;
-                entity.sectionCount = count;
-                result.add( new SmsListItem.SmsItem( entity ));
-            }
-        }
-        return result;
     }
 }
