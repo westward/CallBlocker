@@ -66,7 +66,7 @@ public class CallReceiver extends BroadcastReceiver {
             .getBlockerRepository();
 
         repository.isNumberBlocked( number, entry -> {
-            final boolean blocked = entry != null && entry.isBlockCalls();
+            final boolean blocked = entry != null && entry.blockCalls;
             final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
             final CallLogEntity log = new CallLogEntity( number, callType, blocked, duration );
             repository.insertCall( log );

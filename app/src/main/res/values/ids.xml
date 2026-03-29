@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <item name="add_entity" type="id"/>
+    <item name="delete_entity" type="id"/>
+    <item name="remove_entity" type="id"/>
+    <item name="update_entity" type="id"/>
+
     <item name="block_phone_number" type="id"/>
     <item name="block_sms_sender" type="id"/>
-    <item name="delete_entity" type="id"/>
     <item name="delete_sms" type="id"/>
     <item name="delete_all_calls" type="id" />
     <item name="delete_all_sms" type="id" />

@@ -32,7 +32,7 @@ public class BlockerCallScreeningService extends CallScreeningService {
         repository.isNumberBlocked( number, entry -> {
             final CallResponse.Builder response = new CallResponse.Builder();
 
-            if( entry != null && entry.isBlockCalls() ) {
+            if( entry != null && entry.blockCalls ) {
                 Timber.tag( TAG ).i( "Blocking call from: %s", number );
                 response.setDisallowCall( true )
                     .setRejectCall( true )

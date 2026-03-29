@@ -56,7 +56,7 @@ public class SmsReceiver extends BroadcastReceiver {
             .getBlockerRepository();
 
         repository.isNumberBlocked( finalSender, entry -> {
-            final boolean blocked = entry != null && entry.isBlockSms();
+            final boolean blocked = entry != null && entry.blockSms;
             final SmsMessageEntity msg = new SmsMessageEntity( finalSender, finalBody, finalTimestamp, blocked );
             repository.insertSms( msg );
 

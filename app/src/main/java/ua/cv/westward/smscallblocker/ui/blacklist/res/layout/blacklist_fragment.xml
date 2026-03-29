@@ -6,15 +6,15 @@
     android:layout_height="match_parent">
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvBlacklist"
+        android:id="@+id/black_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="72dp"
-        android:paddingTop="8dp" />
+        android:background="?attr/colorSurfaceContainerHigh"
+        android:padding="8dp" />
 
     <TextView
-        android:id="@+id/tvEmptyBlacklist"
+        android:id="@+id/empty_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -27,11 +27,14 @@
         app:drawableTopCompat="@drawable/ic_block_empty" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAddBlacklist"
+        android:id="@+id/fab"
+        style="?attr/floatingActionButtonStyle"
+        app:materialThemeOverlay="@style/ThemeOverlay.Material3Expressive.FloatingActionButton.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="32dp"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
         android:contentDescription="@string/add_to_blacklist"
         app:srcCompat="@drawable/ic_add" />
 

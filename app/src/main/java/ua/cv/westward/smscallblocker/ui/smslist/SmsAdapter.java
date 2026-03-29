@@ -10,7 +10,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
@@ -21,7 +20,7 @@ import ua.cv.westward.smscallblocker.databinding.SmsItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class SmsAdapter extends ListAdapter<SmsMessageEntity, RecyclerView.ViewHolder> {
+public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHolder> {
 
     public interface OnSmsActionListener {
         void onDelete( @NonNull SmsMessageEntity msg );
@@ -29,12 +28,12 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, RecyclerView.ViewH
         void onSwipe( @NonNull SmsMessageEntity msg, @SwipeableListItem.SwipeState int newState );
     }
 
-    /* ---- SmsViewHolder ---- */
+    /* ---- ViewHolder ---- */
 
-    class SmsViewHolder extends ListItemViewHolder {
+    public class ViewHolder extends ListItemViewHolder {
         private final SmsItemBinding binding;
 
-        SmsViewHolder( @NonNull SmsItemBinding binding ) {
+        ViewHolder( @NonNull SmsItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
         }
@@ -91,13 +90,13 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, RecyclerView.ViewH
 
     @NonNull
     @Override
-    public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        return new SmsViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
+    public ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
+        return new ViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
-    public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
+    public void onBindViewHolder( @NonNull ViewHolder holder, int position ) {
         final SmsMessageEntity item = getItem( position );
-        ((SmsViewHolder) holder).bind( item, position, getItemCount() );
+        holder.bind( item, position, getItemCount() );
     }
 }
