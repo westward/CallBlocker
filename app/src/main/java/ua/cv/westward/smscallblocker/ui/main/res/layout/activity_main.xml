@@ -21,6 +21,11 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!--
+     Don't use a 'uniform' paddings and background.
+     At least settings screen is rendered with transparent background, which may looks bad
+     if same background chosen for all content.
+     -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
         android:name="androidx.navigation.fragment.NavHostFragment"
@@ -29,7 +34,7 @@
         app:layout_behavior = "@string/appbar_scrolling_view_behavior"
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph"
-        android:layout_marginBottom="56dp" />
+        android:layout_marginBottom="64dp" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"

@@ -1,6 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.blacklist;
 
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -12,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -22,6 +20,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.BlacklistFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.SegmentedListDecoration;
 
 @AndroidEntryPoint
 public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.OnBlacklistActionListener {
@@ -43,16 +42,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
 
         adapter = new BlacklistAdapter( requireContext(), this );
         binding.blackList.setLayoutManager( new LinearLayoutManager( requireContext() ));
-        binding.blackList.addItemDecoration( new RecyclerView.ItemDecoration() {
-            private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
-            @Override
-            public void getItemOffsets( @NonNull Rect outRect, @NonNull View view,
-                                        @NonNull RecyclerView parent, @NonNull RecyclerView.State state ) {
-                if( parent.getChildAdapterPosition( view ) > 0 ) {
-                    outRect.top = spacing;
-                }
-            }
-        });
+        binding.blackList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         binding.blackList.setAdapter( adapter );
 
         binding.fab.setOnClickListener( v -> showAddOrEditDialog( null ));
@@ -119,6 +109,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                 }
             } )
             .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
             .show();
     }
 
@@ -137,6 +128,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                 showSnackbar( R.string.number_removed );
             })
             .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
             .show();
     }
 }

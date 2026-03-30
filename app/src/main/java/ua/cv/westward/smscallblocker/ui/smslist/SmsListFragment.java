@@ -1,6 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.smslist;
 
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -14,7 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -23,6 +21,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.SegmentedListDecoration;
 
 @AndroidEntryPoint
 public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsActionListener {
@@ -46,6 +45,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
                     .setMessage( R.string.sms_delete_all_confirm )
                     .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.delete_all_sms ))
                     .setNegativeButton( R.string.cancel, null )
+                    .setCancelable( false )
                     .show();
                 return true;
             }
@@ -76,16 +76,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         requireActivity().addMenuProvider( new SmsMenuProvider(), getViewLifecycleOwner() );
         // Setup RecyclerView with spacing between items
         binding.smsList.setLayoutManager(new LinearLayoutManager( requireContext() ));
-        binding.smsList.addItemDecoration( new RecyclerView.ItemDecoration() {
-            private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
-            @Override
-            public void getItemOffsets( @NonNull Rect outRect, @NonNull View view,
-                                        @NonNull RecyclerView parent, @NonNull RecyclerView.State state ) {
-                if( parent.getChildAdapterPosition( view ) > 0 ) {
-                    outRect.top = spacing;
-                }
-            }
-        });
+        binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         adapter = new SmsAdapter(requireContext(), this );
         binding.smsList.setAdapter( adapter );
         // Connect to ViewModel, observe sectioned list and screen state
@@ -114,6 +105,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
                 showSnackbar( getString( R.string.number_blocked, msg.sender ));
             })
             .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
             .show();
     }
 
@@ -127,6 +119,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
                 showSnackbar( R.string.sms_deleted );
             })
             .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
             .show();
     }
 

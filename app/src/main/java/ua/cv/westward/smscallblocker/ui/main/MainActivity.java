@@ -209,6 +209,7 @@ public class MainActivity extends AppCompatActivity {
                 .setCancelable( false )
                 .setPositiveButton( R.string.grant, ( d, w ) -> permissionLauncher.launch( missing.toArray( new String[0] )))
                 .setNegativeButton( R.string.later, null )
+                .setCancelable( false )
                 .show();
         } else {
             promptCallScreeningRole();
@@ -247,6 +248,7 @@ public class MainActivity extends AppCompatActivity {
                 callScreeningRoleLauncher.launch( roleManager.createRequestRoleIntent( RoleManager.ROLE_CALL_SCREENING ))
             )
             .setNegativeButton( R.string.skip, null )
+            .setCancelable( false )
             .show();
     }
 

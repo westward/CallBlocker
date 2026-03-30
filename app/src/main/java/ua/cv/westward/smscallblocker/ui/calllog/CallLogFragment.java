@@ -3,7 +3,6 @@ package ua.cv.westward.smscallblocker.ui.calllog;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -17,7 +16,6 @@ import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -26,6 +24,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.SegmentedListDecoration;
 
 @AndroidEntryPoint
 public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCallActionListener {
@@ -49,6 +48,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
                     .setMessage( R.string.call_log_delete_all_confirm )
                     .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.delete_all_calls ))
                     .setNegativeButton( R.string.cancel, null )
+                    .setCancelable( false )
                     .show();
                 return true;
             }
@@ -81,16 +81,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         requireActivity().addMenuProvider( new CallLogMenuProvider(), getViewLifecycleOwner());
         // Setup RecyclerView with spacing between items
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
-        binding.callLog.addItemDecoration( new RecyclerView.ItemDecoration() {
-            private final int spacing = getResources().getDimensionPixelSize( R.dimen.list_item_padding );
-            @Override
-            public void getItemOffsets( @NonNull Rect outRect, @NonNull View view,
-                                        @NonNull RecyclerView parent, @NonNull RecyclerView.State state ) {
-                if( parent.getChildAdapterPosition( view ) > 0 ) {
-                    outRect.top = spacing;
-                }
-            }
-        });
+        binding.callLog.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setAdapter( adapter );
         // Connect to ViewModel, observe sectioned list and screen state
@@ -119,6 +110,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
                 showSnackbar( getString( R.string.number_blocked, entry.phoneNumber ));
             })
             .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
             .show();
     }
 
@@ -132,6 +124,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
                 showSnackbar( R.string.call_deleted );
             })
             .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
             .show();
     }
 
