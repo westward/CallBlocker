@@ -68,8 +68,14 @@ public class CallReceiver extends BroadcastReceiver {
         repository.isNumberBlocked( number, entry -> {
             final boolean blocked = entry != null && entry.blockCalls;
             final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
-            final CallLogEntity log = new CallLogEntity( number, callType, blocked, duration );
-            repository.insertCall( log );
+            repository.insertCall( new CallLogEntity.Builder()
+                .phoneNumber( number )
+                .callType( callType )
+                .isBlocked( blocked )
+                .duration( duration )
+                .build() );
+            Timber.tag( TAG ).i( "Logged call from: %s, type: %d, duration: %ds, blocked: %b",
+                number, callType, duration, blocked );
         });
     }
 }

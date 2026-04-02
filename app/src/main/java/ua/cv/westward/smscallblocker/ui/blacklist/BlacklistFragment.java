@@ -89,7 +89,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
             .setView( dialogView )
             .setPositiveButton( confirmRes, ( d, w ) -> {
                 String number = etNumber.getText().toString().trim();
-                if( TextUtils.isEmpty( number ) ) {
+                if( TextUtils.isEmpty( number )) {
                     showSnackbar( R.string.error_number_empty );
                     return;
                 }
@@ -98,12 +98,21 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                 boolean blockSms = cbSms.isChecked();
 
                 if( existing == null ) {
-                    final BlacklistEntity entity = new BlacklistEntity( number, blockCalls, blockSms, note );
+                    final BlacklistEntity entity = new BlacklistEntity.Builder()
+                        .phoneNumber( number )
+                        .blockCalls( blockCalls )
+                        .blockSms( blockSms )
+                        .note( note )
+                        .build();
                     viewModel.post( R.id.add_entity, entity, BlacklistEntity.class );
                     showSnackbar( getString( R.string.number_blocked, number ));
                 } else {
-                    final BlacklistEntity updated = new BlacklistEntity( existing.id, number,
-                        existing.addedAt, blockCalls, blockSms, note );
+                    final BlacklistEntity updated = existing.newBuilder()
+                        .phoneNumber( number )
+                        .blockCalls( blockCalls )
+                        .blockSms( blockSms )
+                        .note( note )
+                        .build();
                     viewModel.post( R.id.update_entity, updated, BlacklistEntity.class );
                     showSnackbar( R.string.blacklist_updated );
                 }

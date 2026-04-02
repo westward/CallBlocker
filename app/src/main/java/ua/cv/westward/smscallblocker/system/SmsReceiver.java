@@ -57,8 +57,11 @@ public class SmsReceiver extends BroadcastReceiver {
 
         repository.isNumberBlocked( finalSender, entry -> {
             final boolean blocked = entry != null && entry.blockSms;
-            final SmsMessageEntity msg = new SmsMessageEntity( finalSender, finalBody, finalTimestamp, blocked );
-            repository.insertSms( msg );
+            repository.insertSms( new SmsMessageEntity.Builder()
+                .sender( finalSender )
+                .body( finalBody )
+                .isBlocked( blocked )
+                .build() );
 
             if( blocked ) {
                 Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );

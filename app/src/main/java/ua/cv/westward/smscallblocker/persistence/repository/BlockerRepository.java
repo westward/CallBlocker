@@ -4,37 +4,37 @@ import androidx.lifecycle.LiveData;
 
 import java.util.List;
 
+import io.reactivex.Completable;
+import io.reactivex.Maybe;
+import io.reactivex.Single;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 
+@SuppressWarnings("UnusedReturnValue")
 public interface BlockerRepository {
 
     // ---- SMS ----
     LiveData<List<SmsMessageEntity>> getReceivedSms();
     LiveData<List<SmsMessageEntity>> getAllSms();
-    void insertSms( SmsMessageEntity msg );
-    void deleteSms( SmsMessageEntity msg );
-    void deleteAllSms();
+    Completable insertSms( SmsMessageEntity msg );
+    Completable deleteSms( SmsMessageEntity msg );
+    Completable deleteAllSms();
 
     // ---- Call log ----
     LiveData<List<CallLogEntity>> getAllCalls();
-    void insertCall( CallLogEntity entry );
-    void deleteCall( CallLogEntity entry );
-    void deleteAllCalls();
+    Completable insertCall( CallLogEntity entry );
+    Completable deleteCall( CallLogEntity entry );
+    Completable deleteAllCalls();
 
     // ---- Blacklist ----
     LiveData<List<BlacklistEntity>> getBlacklist();
-    void addToBlacklist( BlacklistEntity entry );
-    void updateBlacklist( BlacklistEntity entry );
-    void removeFromBlacklist( BlacklistEntity entry );
-    void removeFromBlacklistByNumber( String number );
+    Completable addToBlacklist( BlacklistEntity entry );
+    Completable updateBlacklist( BlacklistEntity entry );
+    Completable removeFromBlacklist( BlacklistEntity entry );
+    Completable removeFromBlacklistByNumber( String number );
 
     // ---- Utility ----
-    void isNumberBlocked( String number, BlacklistCheckCallback callback );
+    Single<BlacklistEntity> isNumberBlocked( String number );
     String normalizeNumber( String number );
-
-    interface BlacklistCheckCallback {
-        void onResult( BlacklistEntity entry );
-    }
 }

@@ -62,18 +62,22 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         // Delete single SMS message
         if( id == R.id.delete_sms ) {
             final SmsMessageEntity msg = uiEvent.getPayload( SmsMessageEntity.class );
-            repository.deleteSms( msg );
+            return repository.deleteSms( msg );
         }
         // Quick block: adds the sender to the blacklist blocking both calls and SMS.
         else if( id == R.id.block_sms_sender ) {
             final SmsMessageEntity msg = uiEvent.getPayload( SmsMessageEntity.class );
-            final String number = repository.normalizeNumber( msg.sender );
-            final BlacklistEntity entry = new BlacklistEntity( number, true, true, "" );
-            repository.addToBlacklist(entry);
+            final BlacklistEntity entry = new BlacklistEntity.Builder()
+                .phoneNumber( repository.normalizeNumber( msg.sender ))
+                .blockSms( true )
+                .blockCalls( true )
+                .note( "Blocked from SMS list" )
+                .build();
+            return repository.addToBlacklist(entry);
         }
         // Delete all SMS messages
         else if( id == R.id.delete_all_sms ) {
-            repository.deleteAllSms();
+            return repository.deleteAllSms();
         }
         return Completable.complete();
     }

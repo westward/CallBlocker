@@ -2,18 +2,22 @@ package ua.cv.westward.smscallblocker.persistence.repository;
 
 import androidx.lifecycle.LiveData;
 
+import org.apache.commons.lang3.ObjectUtils;
+
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import io.reactivex.Completable;
+import io.reactivex.Single;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.smscallblocker.persistence.dao.CallLogDao;
 import ua.cv.westward.smscallblocker.persistence.dao.SmsMessageDao;
+import ua.cv.westward.smscallblocker.utils.RxUtils;
 
 @Singleton
 public class BlockerRepositoryImpl implements BlockerRepository {
@@ -21,15 +25,12 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     private final SmsMessageDao smsDao;
     private final CallLogDao callDao;
     private final BlacklistDao blacklistDao;
-    private final ExecutorService executor;
 
     @Inject
-    public BlockerRepositoryImpl( SmsMessageDao smsDao, CallLogDao callDao, BlacklistDao blacklistDao,
-                                  ExecutorService executor ) {
+    public BlockerRepositoryImpl( SmsMessageDao smsDao, CallLogDao callDao, BlacklistDao blacklistDao ) {
         this.smsDao      = smsDao;
         this.callDao     = callDao;
         this.blacklistDao = blacklistDao;
-        this.executor    = executor;
     }
 
     // ---- SMS ----
@@ -45,18 +46,21 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public void insertSms( SmsMessageEntity msg ) {
-        executor.execute( () -> smsDao.insert( msg ));
+    public Completable insertSms( SmsMessageEntity msg ) {
+        return Completable.fromAction( () -> smsDao.insert( msg ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void deleteSms( SmsMessageEntity msg ) {
-        executor.execute( () -> smsDao.delete( msg ));
+    public Completable deleteSms( SmsMessageEntity msg ) {
+        return Completable.fromAction( () -> smsDao.delete( msg ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void deleteAllSms() {
-        executor.execute( smsDao::deleteAll );
+    public Completable deleteAllSms() {
+        return Completable.fromAction( smsDao::deleteAll )
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     // ---- Call log ----
@@ -67,18 +71,21 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public void insertCall( CallLogEntity entry ) {
-        executor.execute(() -> callDao.insert( entry ));
+    public Completable insertCall( CallLogEntity entry ) {
+        return Completable.fromAction( () -> callDao.insert( entry ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void deleteCall( CallLogEntity entry ) {
-        executor.execute(() -> callDao.delete( entry ));
+    public Completable deleteCall( CallLogEntity entry ) {
+        return Completable.fromAction( () -> callDao.delete( entry ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void deleteAllCalls() {
-        executor.execute( callDao::deleteAll );
+    public Completable deleteAllCalls() {
+        return Completable.fromAction( callDao::deleteAll )
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     // ---- Blacklist ----
@@ -89,33 +96,44 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public void addToBlacklist( BlacklistEntity entry ) {
-        executor.execute( () -> blacklistDao.insert( entry ));
+    public Completable addToBlacklist( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.insert( entry ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void updateBlacklist( BlacklistEntity entry ) {
-        executor.execute( () -> blacklistDao.update( entry ));
+    public Completable updateBlacklist( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.update( entry ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void removeFromBlacklist( BlacklistEntity entry ) {
-        executor.execute( () -> blacklistDao.delete( entry ));
+    public Completable removeFromBlacklist( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.delete( entry ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public void removeFromBlacklistByNumber( String number ) {
-        executor.execute( () -> blacklistDao.deleteByNumber( number ));
+    public Completable removeFromBlacklistByNumber( String number ) {
+        return Completable.fromAction( () -> blacklistDao.deleteByNumber( number ))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     // ---- Utility ----
 
     @Override
-    public void isNumberBlocked( String number, BlacklistCheckCallback callback ) {
-        executor.execute(() -> {
-            BlacklistEntity entry = blacklistDao.findByNumber( normalizeNumber( number ));
-            callback.onResult( entry );
-        });
+    public Single<BlacklistEntity> isNumberBlocked( String number ) {
+        return Single.fromCallable( () -> {
+            final String normalized = normalizeNumber( number );
+            final BlacklistEntity entity = blacklistDao.findByNumber( normalized );
+            return ObjectUtils.getIfNull( entity, new BlacklistEntity.Builder()
+                .phoneNumber( normalized )
+                .blockCalls( false )
+                .blockSms( false )
+                .note( "Not a blacklisted number" )
+                .build() );
+            })
+            .compose( RxUtils.applySingleSchedulers() );
     }
 
     @Override

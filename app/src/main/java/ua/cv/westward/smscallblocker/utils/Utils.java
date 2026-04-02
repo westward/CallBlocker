@@ -17,6 +17,11 @@ public class Utils {
         }
     }
 
+    public static void logError( @NonNull String tag, @NonNull String message, @NonNull Throwable ex, Object... args ) {
+        final String msg = String.format( message, args );
+        logError( tag, msg, ex );
+    }
+
     public static void logFormattedError( @NonNull String tag, @NonNull String prefix, @NonNull Throwable ex ) {
         String msg = ex.getMessage();
         if( msg == null && ex.getCause() != null ) {

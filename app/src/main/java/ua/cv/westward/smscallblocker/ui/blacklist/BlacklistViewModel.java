@@ -60,19 +60,19 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
         // Add new entry
         if( id == R.id.add_entity ) {
             final BlacklistEntity entity = uiEvent.getPayload( BlacklistEntity.class );
-            final String number = repository.normalizeNumber( entity.phoneNumber );
-            repository.addToBlacklist( new BlacklistEntity( entity.id, number,
-                entity.addedAt, entity.blockCalls, entity.blockSms, entity.note ));
+            return repository.addToBlacklist( entity.newBuilder()
+                .phoneNumber( repository.normalizeNumber( entity.phoneNumber ))
+                .build() );
         }
         // Remove entry
         else if( id == R.id.remove_entity ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
-            repository.removeFromBlacklist( entry );
+            return repository.removeFromBlacklist( entry );
         }
         // Update entry
         else if( id == R.id.update_entity ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
-            repository.updateBlacklist( entry );
+            return repository.updateBlacklist( entry );
         }
         return Completable.complete();
     }
