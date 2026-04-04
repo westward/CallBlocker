@@ -1,10 +1,16 @@
 package ua.cv.westward.smscallblocker.ui.smslist;
 
+import static com.google.android.material.listitem.ListItemLayout.POSITION_FIRST;
+import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
+import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDLE;
+import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
 import static ua.cv.westward.smscallblocker.ui.smslist.SmsListFragment.TAG;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -25,12 +31,12 @@ import ua.cv.westward.smscallblocker.utils.Utils;
 public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
 
     private final BlockerRepository repository;
-    private final LiveData<List<SmsMessageEntity>> allSms;
+    private final LiveData<List<SmsListItem>> smsLiveData;
 
     @Inject
     public SmsViewModel( @NonNull BlockerRepository repository ) {
         this.repository  = repository;
-        this.allSms = repository.getAllSms();
+        this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::mapToListItems );
 
         addSubscription( getUIEvents()
             .throttleFirst( 100, TimeUnit.MILLISECONDS )
@@ -51,8 +57,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     }
 
     @NonNull
-    public LiveData<List<SmsMessageEntity>> getAllSms() {
-        return allSms;
+    public LiveData<List<SmsListItem>> getSmsLiveData() {
+        return smsLiveData;
     }
 
     /* Internal */
@@ -80,5 +86,26 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             return repository.deleteAllSms();
         }
         return Completable.complete();
+    }
+
+    @NonNull
+    private static List<SmsListItem> mapToListItems( @NonNull List<SmsMessageEntity> messages ) {
+        final int size = messages.size();
+        final List<SmsListItem> result = new ArrayList<>( size );
+        for( int i = 0; i < size; i++ ) {
+            final SmsMessageEntity entity = messages.get(i);
+            final int position;
+            if( size == 1 ) {
+                position = POSITION_SINGLE;
+            } else if( i == 0 ) {
+                position = POSITION_FIRST;
+            } else if( i == size - 1 ) {
+                position = POSITION_LAST;
+            } else {
+                position = POSITION_MIDDLE;
+            }
+            result.add( new SmsListItem( entity, position ));
+        }
+        return result;
     }
 }

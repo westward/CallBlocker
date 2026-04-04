@@ -23,13 +23,29 @@ import ua.cv.westward.smscallblocker.databinding.SmsItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
-public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHolder> {
+public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> {
 
     public interface OnSmsActionListener {
         void onDelete( @NonNull SmsMessageEntity msg, boolean confirm );
         void onBlock( @NonNull SmsMessageEntity msg );
         void onSwipe( @NonNull SmsMessageEntity msg );
     }
+
+    // to-do
+    // 1. Avatar with 1/2 letters of sender name
+
+    // 2. ??? If we're on top the list and have a new SMS, the list should scroll to show it.
+    // But if user scrolled down and new SMS arrives, the list should not scroll to top,
+    // because it can be annoying. So we need to track if user is on top of the list or not and
+    // scroll to top only if user is already there.
+
+    // 3. Show badge on the SMS bottom sheet with number of new SMS messages that arrived
+    // while user was away from top of the list. And when user clicks on it, scroll to top and
+    // hide the badge.
+    // Or when user scrolls to the top, hide the badge as well.
+
+    // When sms sender is from our contacts, show the contact's avatar.
+    // Otherwise, show a default avatar with the first letter of the sender's name.
 
     /* ---- ViewHolder ---- */
 
@@ -41,19 +57,21 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHol
             this.binding = binding;
         }
 
-        void bind( @NonNull SmsMessageEntity msg, int position, int count ) {
-            super.bind( position, count );
-            binding.sender.setText( msg.sender );
-            binding.smsDateTime.setText( DateUtils.formatSmartTimestamp( now, msg.timestamp ));
-            binding.smsBody.setText( msg.body );
+        void bind( @NonNull SmsListItem item ) {
+            // Update corners appearance
+            binding.listItemLayout.updateAppearance( item.position );
+            // Update content
+            binding.sender.setText( item.entity.sender );
+            binding.smsDateTime.setText( DateUtils.formatSmartTimestamp( now, item.entity.timestamp ));
+            binding.smsBody.setText( item.entity.body );
 
             // Set up click listeners for block and delete buttons
             binding.smsBlockBtn.setOnClickListener( v -> {
-                listener.onBlock( msg );
+                listener.onBlock( item.entity );
                 binding.listItemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
             });
             binding.smsDeleteBtn.setOnClickListener( v -> {
-                listener.onDelete( msg, true );
+                listener.onDelete( item.entity, true );
                 binding.listItemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
             });
 
@@ -67,9 +85,9 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHol
                 @Override
                 public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
                     if( newState == STATE_CLOSED ) {
-                        listener.onSwipe( msg );
+                        listener.onSwipe( item.entity );
                     } else if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
-                        listener.onDelete( msg, false );
+                        listener.onDelete( item.entity, false );
                         if( revealGravity == Gravity.END ) {
                             itemView.postDelayed( () -> binding.listItemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
                         }
@@ -85,17 +103,19 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHol
     private final OnSmsActionListener listener;
     private final Calendar now = Calendar.getInstance();
 
-    private static final DiffUtil.ItemCallback<SmsMessageEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+    private static final DiffUtil.ItemCallback<SmsListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
-        public boolean areItemsTheSame( @NonNull SmsMessageEntity a, @NonNull SmsMessageEntity b ) {
-            return a.id == b.id;
+        public boolean areItemsTheSame( @NonNull SmsListItem a, @NonNull SmsListItem b ) {
+            return a.entity.id == b.entity.id;
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull SmsMessageEntity a, @NonNull SmsMessageEntity b ) {
-            return a.sender.equals( b.sender )
-                && a.body.equals( b.body )
-                && a.timestamp == b.timestamp;
+        public boolean areContentsTheSame( @NonNull SmsListItem a, @NonNull SmsListItem b ) {
+            return a.entity.sender.equals( b.entity.sender )
+                && a.entity.body.equals( b.entity.body )
+                && a.entity.timestamp == b.entity.timestamp
+                && a.entity.isBlocked == b.entity.isBlocked
+                && a.position == b.position;
         }
     };
 
@@ -113,7 +133,7 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHol
 
     @Override
     public void onBindViewHolder( @NonNull ViewHolder holder, int position ) {
-        final SmsMessageEntity item = getItem( position );
-        holder.bind( item, position, getItemCount() );
+        final SmsListItem item = getItem( position );
+        holder.bind( item );
     }
 }

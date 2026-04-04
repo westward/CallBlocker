@@ -81,7 +81,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         binding.smsList.setAdapter( adapter );
         // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
-        viewModel.getAllSms().observe( getViewLifecycleOwner(), list -> {
+        viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });

@@ -23,10 +23,10 @@ public class SmsMessageEntity {
 
     public Builder newBuilder() {
         return new Builder()
-            .sender(sender)
-            .body(body)
-            .timestamp(timestamp)
-            .isBlocked(isBlocked);
+            .sender( sender )
+            .body( body )
+            .timestamp( timestamp )
+            .isBlocked( isBlocked );
     }
 
     /* Builder */
