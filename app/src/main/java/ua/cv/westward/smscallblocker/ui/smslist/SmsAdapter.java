@@ -41,8 +41,7 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHol
         void bind( @NonNull SmsMessageEntity msg, int position, int count ) {
             super.bind( position, count );
             binding.sender.setText( msg.sender );
-            binding.smsDate.setText( DateUtils.formatDate( msg.timestamp ));
-            binding.smsTime.setText( DateUtils.formatTime( msg.timestamp ));
+            binding.smsDateTime.setText( DateUtils.formatDate( msg.timestamp ));
             binding.smsBody.setText( msg.body );
 
             binding.smsBlockBtn.setOnClickListener( v -> listener.onBlock( msg ));

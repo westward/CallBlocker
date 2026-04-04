@@ -15,9 +15,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="10dp">
+            android:layout_height="wrap_content">
 
             <!-- Avatar circle -->
             <com.google.android.material.imageview.ShapeableImageView
@@ -40,48 +38,38 @@
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
-                app:layout_constraintTop_toTopOf="@id/avatar"
+                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toEndOf="@id/avatar"
-                app:layout_constraintEnd_toStartOf="@id/sms_time"
+                app:layout_constraintEnd_toStartOf="@id/sms_date_time"
                 tools:text="John Doe" />
 
-            <!-- Time -->
+            <!-- Date/Time -->
             <TextView
-                android:id="@+id/sms_time"
+                android:id="@+id/sms_date_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintTop_toTopOf="@id/sender"
+                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/sender"
                 tools:text="2:45 PM" />
-
-            <!-- Date -->
-            <TextView
-                android:id="@+id/sms_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintTop_toBottomOf="@id/sender"
-                app:layout_constraintStart_toStartOf="@id/sender"
-                tools:text="June 5, 2024" />
 
             <!-- Body -->
             <TextView
                 android:id="@+id/sms_body"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginStart="10dp"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface"
                 android:maxLines="3"
                 android:ellipsize="end"
-                app:layout_constraintTop_toBottomOf="@id/avatar"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/sender"
+                app:layout_constraintStart_toEndOf="@id/avatar"
                 app:layout_constraintEnd_toEndOf="parent"
-                tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-                />
+                tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
