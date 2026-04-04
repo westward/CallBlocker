@@ -110,21 +110,25 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     }
 
     @Override
-    public void onDelete( @NonNull SmsMessageEntity msg ) {
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_delete_title )
-            .setMessage( R.string.dialog_delete_sms_message )
-            .setPositiveButton( R.string.delete, ( d, w ) -> {
-                viewModel.post( R.id.delete_sms, msg, SmsMessageEntity.class );
-                showSnackbar( R.string.sms_deleted );
-            })
-            .setNegativeButton( R.string.cancel, null )
-            .setCancelable( false )
-            .show();
+    public void onDelete( @NonNull SmsMessageEntity msg, boolean confirm ) {
+        if( confirm ) {
+            new MaterialAlertDialogBuilder( requireContext() )
+                .setTitle( R.string.dialog_delete_title )
+                .setMessage( R.string.dialog_delete_sms_message )
+                .setPositiveButton( R.string.delete, ( d, w ) -> {
+                    viewModel.post( R.id.delete_sms, msg, SmsMessageEntity.class );
+                    showSnackbar( R.string.sms_deleted );
+                })
+                .setNegativeButton( R.string.cancel, null )
+                .setCancelable( false )
+                .show();
+        } else {
+            viewModel.post( R.id.delete_sms, msg, SmsMessageEntity.class );
+        }
     }
 
     @Override
-    public void onSwipe( @NonNull SmsMessageEntity msg, int newState ) {
+    public void onSwipe( @NonNull SmsMessageEntity msg ) {
         // Post the close event to 'reset' the throttleFirst logic in the ViewModel
         viewModel.post( R.id.swipe_close, msg, SmsMessageEntity.class );
     }
