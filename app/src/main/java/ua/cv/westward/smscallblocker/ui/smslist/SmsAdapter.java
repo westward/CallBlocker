@@ -47,16 +47,17 @@ public class SmsAdapter extends ListAdapter<SmsMessageEntity, SmsAdapter.ViewHol
             binding.smsDateTime.setText( DateUtils.formatSmartTimestamp( now, msg.timestamp ));
             binding.smsBody.setText( msg.body );
 
+            // Set up click listeners for block and delete buttons
             binding.smsBlockBtn.setOnClickListener( v -> {
                 listener.onBlock( msg );
                 binding.listItemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
             });
-
             binding.smsDeleteBtn.setOnClickListener( v -> {
                 listener.onDelete( msg, true );
                 binding.listItemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
             });
 
+            // Set up swipe callback for the item card view
             binding.itemCardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
                 @Override
                 public void onSwipe( int swipeOffset ) {
