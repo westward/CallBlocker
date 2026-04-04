@@ -55,20 +55,28 @@ public class SmsReceiver extends BroadcastReceiver {
             .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class )
             .getBlockerRepository();
 
-        repository.isNumberBlocked( finalSender, entry -> {
-            final boolean blocked = entry != null && entry.blockSms;
-            repository.insertSms( new SmsMessageEntity.Builder()
-                .sender( finalSender )
-                .body( finalBody )
-                .isBlocked( blocked )
-                .build() );
-
-            if( blocked ) {
-                Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );
-                abortBroadcast();
-            } else {
-                Timber.tag( TAG ).i( "SMS received from: %s", finalSender );
-            }
-        });
+        repository.isNumberBlocked( finalSender )
+            .flatMapCompletable( entry -> {
+                final boolean blocked = entry != null && entry.blockSms;
+                return repository.insertSms( new SmsMessageEntity.Builder()
+                    .sender( finalSender )
+                    .body( finalBody )
+                    .timestamp( finalTimestamp )
+                    .isBlocked( blocked )
+                    .build() )
+                    .doOnComplete(() -> {
+                        if( blocked ) {
+                            Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );
+                            abortBroadcast();
+                        } else {
+                            Timber.tag( TAG ).i( "SMS received from: %s", finalSender );
+                        }
+                    });
+            })
+            .onErrorComplete(ex -> {
+                Timber.tag( TAG ).e( ex, "Failed to process incoming SMS from: %s", finalSender );
+                return true;
+            })
+            .subscribe();
     }
 }

@@ -65,17 +65,23 @@ public class CallReceiver extends BroadcastReceiver {
             .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class )
             .getBlockerRepository();
 
-        repository.isNumberBlocked( number, entry -> {
-            final boolean blocked = entry != null && entry.blockCalls;
-            final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
-            repository.insertCall( new CallLogEntity.Builder()
-                .phoneNumber( number )
-                .callType( callType )
-                .isBlocked( blocked )
-                .duration( duration )
-                .build() );
-            Timber.tag( TAG ).i( "Logged call from: %s, type: %d, duration: %ds, blocked: %b",
-                number, callType, duration, blocked );
-        });
+        repository.isNumberBlocked( number )
+            .flatMapCompletable( entry -> {
+                final boolean blocked = entry != null && entry.blockCalls;
+                final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
+                Timber.tag( TAG ).i( "Logged call from: %s, type: %d, duration: %ds, blocked: %b",
+                    number, callType, duration, blocked );
+                return repository.insertCall( new CallLogEntity.Builder()
+                    .phoneNumber( number )
+                    .callType( callType )
+                    .isBlocked( blocked )
+                    .duration( duration )
+                    .build() );
+            })
+            .onErrorComplete(ex -> {
+                Timber.tag( TAG ).e( ex, "Failed to log call from: %s", number );
+                return true;
+            })
+            .subscribe();
     }
 }
