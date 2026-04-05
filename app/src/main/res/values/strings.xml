@@ -47,6 +47,9 @@
     <string name="add">Add</string>
     <string name="save">Save</string>
     <string name="edit">Edit</string>
+    <string name="mark_as_read">Mark as read</string>
+    <string name="copy_text">Copy text</string>
+    <string name="share">Share</string>
 
     <!-- Snackbar messages -->
     <string name="sms_deleted">SMS deleted</string>
@@ -81,5 +84,6 @@
     <!-- SMS list -->
     <string name="sms_delete_all">Delete all</string>
     <string name="sms_delete_all_confirm">Do you really want to delete all SMS messages?</string>
+    <string name="selected_count">%1$d selected</string>
 
 </resources>

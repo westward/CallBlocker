@@ -11,7 +11,10 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -36,7 +39,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     @Inject
     public SmsViewModel( @NonNull BlockerRepository repository ) {
         this.repository  = repository;
-        this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::mapToListItems );
+        this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::transformToListItems );
 
         addSubscription( getUIEvents()
             .throttleFirst( 100, TimeUnit.MILLISECONDS )
@@ -81,15 +84,79 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .build();
             return repository.addToBlacklist(entry);
         }
+        // Toggle items selection
+        else if( id == R.id.selection_toggle ) {
+            return Completable.fromAction( () -> {
+                final long itemId = uiEvent.getPayload( Long.class );
+                toggleSelection( itemId );
+            });
+        }
+
         // Delete all SMS messages
         else if( id == R.id.delete_all_sms ) {
-            return repository.deleteAllSms();
+            return repository.deleteAllSms()
+                .observeOn( AndroidSchedulers.mainThread() )
+                .doOnComplete( this::clearSelection );
+        }
+        // Delete selected SMS messages (triggered from the selection bottom bar)
+        else if( id == R.id.action_delete ) {
+            final SmsListState state = getUIState().getValue();
+            if( state == null || state.selectedIds.isEmpty() ) return Completable.complete();
+            final Set<Long> idsToDelete = state.selectedIds;
+            final List<SmsListItem> items = smsLiveData.getValue();
+            if( items == null ) return Completable.complete();
+            final List<Completable> deletions = new ArrayList<>();
+            for( SmsListItem item : items ) {
+                if( idsToDelete.contains( item.entity.id )) {
+                    deletions.add( repository.deleteSms( item.entity ));
+                }
+            }
+            if( deletions.isEmpty() ) return Completable.complete();
+            return Completable.merge( deletions )
+                .observeOn( AndroidSchedulers.mainThread() )
+                .doOnComplete( this::clearSelection );
+        }
+        // Mark selected SMS messages as read (triggered from the selection bottom bar)
+        else if( id == R.id.action_mark_as_read ) {
+            // TODO: implement mark-as-read once repository supports it
+            return Completable.fromAction( this::clearSelection )
+                .subscribeOn( AndroidSchedulers.mainThread() );
         }
         return Completable.complete();
     }
 
+    /**
+     * Clears all selected items, exiting selection mode. Must be called on the main thread.
+     */
+    private void clearSelection() {
+        updateState( builder -> builder.selectedIds( Collections.emptySet() ));
+    }
+
     @NonNull
-    private static List<SmsListItem> mapToListItems( @NonNull List<SmsMessageEntity> messages ) {
+    private Set<Long> getCurrentSelection() {
+        final SmsListState state = getUIState().getValue();
+        return new HashSet<>( state != null ? state.selectedIds : Collections.emptySet() );
+    }
+
+    /**
+     * Toggles selection for the given SMS message ID.
+     * If not currently selected, it is added to the selection set.
+     * If already selected, it is removed. Must be called on the main thread.
+     */
+    private void toggleSelection( long id ) {
+        updateState( builder -> {
+            final Set<Long> ids = getCurrentSelection();
+            if( ids.contains( id )) {
+                ids.remove( id );
+            } else {
+                ids.add( id );
+            }
+            builder.selectedIds( ids );
+        });
+    }
+
+    @NonNull
+    private static List<SmsListItem> transformToListItems( @NonNull List<SmsMessageEntity> messages ) {
         final int size = messages.size();
         final List<SmsListItem> result = new ArrayList<>( size );
         for( int i = 0; i < size; i++ ) {

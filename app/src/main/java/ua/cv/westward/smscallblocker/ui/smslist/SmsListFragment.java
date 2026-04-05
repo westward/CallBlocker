@@ -74,16 +74,28 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         super.onViewCreated(view, savedInstanceState);
         // Add MeuProvider for options menu
         requireActivity().addMenuProvider( new SmsMenuProvider(), getViewLifecycleOwner() );
+
         // Setup RecyclerView with spacing between items
         binding.smsList.setLayoutManager(new LinearLayoutManager( requireContext() ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         adapter = new SmsAdapter(requireContext(), this );
         binding.smsList.setAdapter( adapter );
-        // Connect to ViewModel, observe sectioned list and screen state
+
+        // Connect to ViewModel, observe SMS list and screen state
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
+        });
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            adapter.setSelectionState( state.selectedIds );
+            updateSelectionBar( state );
+        });
+
+        // Setup bottom toolbar
+        binding.bottomBar.setOnMenuItemClickListener(item -> {
+            viewModel.post( item.getItemId() );
+            return true;
         });
     }
 
@@ -92,6 +104,45 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         super.onDestroyView();
         binding = null;
     }
+
+    // endregion
+
+    // region Adapter callbacks
+
+//    private void handleMarkAsRead() {
+//        // TODO: Implement mark as read logic for selected items
+//        Toast.makeText(getContext(), "Mark as read (not implemented)", Toast.LENGTH_SHORT).show();
+//        adapter.clearSelection();
+//        updateSelectionBar();
+//    }
+
+//    private void handleDeleteSelected() {
+//        // TODO: Implement delete logic for selected items
+//        Toast.makeText(getContext(), "Delete selected (not implemented)", Toast.LENGTH_SHORT).show();
+//        adapter.clearSelection();
+//        updateSelectionBar();
+//    }
+
+//    private void handleCopyText() {
+//        // TODO: Implement copy text logic for selected items
+//        Toast.makeText(getContext(), "Copy text (not implemented)", Toast.LENGTH_SHORT).show();
+//        adapter.clearSelection();
+//        updateSelectionBar();
+//    }
+
+//    private void handleShare() {
+//        // TODO: Implement share logic for selected items
+//        Toast.makeText(getContext(), "Share (not implemented)", Toast.LENGTH_SHORT).show();
+//        adapter.clearSelection();
+//        updateSelectionBar();
+//    }
+
+//    // Optionally handle back press to clear selection
+//    @Override
+//    public void onHiddenChanged(boolean hidden) {
+//        super.onHiddenChanged(hidden);
+//        if (!hidden) updateSelectionBar();
+//    }
 
     /* SmsAdapter.OnSmsActionListener */
 
@@ -131,6 +182,24 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     public void onSwipe( @NonNull SmsMessageEntity msg ) {
         // Post the close event to 'reset' the throttleFirst logic in the ViewModel
         viewModel.post( R.id.swipe_close, msg, SmsMessageEntity.class );
+    }
+
+    @Override
+    public void onToggleSelection( long id ) {
+        viewModel.post( R.id.selection_toggle, id, Long.class );
+    }
+
+    // endregion
+
+    // region Internal
+
+    private void updateSelectionBar( @NonNull SmsListState state ) {
+        if( state.isSelectionMode() ) {
+            binding.bottomBar.setVisibility( View.VISIBLE );
+            binding.bottomBar.setTitle( getString( R.string.selected_count, state.selectedIds.size() ));
+        } else {
+            binding.bottomBar.setVisibility( View.GONE );
+        }
     }
 
     // endregion
