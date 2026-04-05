@@ -91,7 +91,10 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 toggleSelection( itemId );
             });
         }
-
+        // Clear selection — posted by the fragment after share/copy-text actions
+        else if( id == R.id.selection_clear ) {
+            return Completable.fromAction( this::clearSelection );
+        }
         // Delete all SMS messages
         else if( id == R.id.delete_all_sms ) {
             return repository.deleteAllSms()
@@ -99,7 +102,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .doOnComplete( this::clearSelection );
         }
         // Delete selected SMS messages (triggered from the selection bottom bar)
-        else if( id == R.id.action_delete ) {
+        else if( id == R.id.selection_delete_sms ) {
             final SmsListState state = getUIState().getValue();
             if( state == null || state.selectedIds.isEmpty() ) return Completable.complete();
             final Set<Long> idsToDelete = state.selectedIds;
@@ -117,14 +120,18 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .doOnComplete( this::clearSelection );
         }
         // Mark selected SMS messages as read (triggered from the selection bottom bar)
-        else if( id == R.id.action_mark_as_read ) {
+        else if( id == R.id.selection_mark_read ) {
             // TODO: implement mark-as-read once repository supports it
             return Completable.fromAction( this::clearSelection )
                 .subscribeOn( AndroidSchedulers.mainThread() );
         }
-        // Clear selection — posted by the fragment after share/copy-text actions
-        else if( id == R.id.selection_clear ) {
-            return Completable.fromAction( this::clearSelection );
+        // Share SMS selection
+        else if( id == R.id.selection_share_sms ) {
+            // TODO:
+        }
+        // Copy SMS text selection
+        else if( id == R.id.selection_copy_text ) {
+            // TODO:
         }
         return Completable.complete();
     }

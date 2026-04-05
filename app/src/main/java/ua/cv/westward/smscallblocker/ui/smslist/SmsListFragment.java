@@ -67,8 +67,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     private SmsListFragmentBinding binding;
     private SmsViewModel viewModel;
     private SmsAdapter adapter;
-    /** Cached current SMS list for share/copy operations. */
-    private List<SmsListItem> currentSmsList;
 
 
     @Nullable
@@ -101,6 +99,12 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             adapter.setSelectionState( state.selectedIds );
             updateSelectionBar( state );
         });
+
+        // Setup floating toolbar
+        binding.selectionMarkRead.setOnClickListener( this::simpleOnClickListener );
+        binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
+        binding.selectionShareSms.setOnClickListener( this::simpleOnClickListener );
+        binding.selectionDeleteSms.setOnClickListener( this::simpleOnClickListener );
     }
 
     @Override
@@ -161,24 +165,12 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // ================================================================
     // region Internal
 
+    private void simpleOnClickListener( @NonNull View v ) {
+        viewModel.post( v.getId() );
+    }
+
     private void updateSelectionBar( @NonNull SmsListState state ) {
         if( state.isSelectionMode() ) {
-            // Update the count title and (re-)inflate the menu on every state change
-            binding.floatingToolbarInner.setTitle( getString( R.string.selected_count, state.selectedIds.size() ));
-            binding.floatingToolbarInner.getMenu().clear();
-            binding.floatingToolbarInner.inflateMenu( R.menu.menu_sms_selection );
-            binding.floatingToolbarInner.setOnMenuItemClickListener( item -> {
-                final int id = item.getItemId();
-                if( id == R.id.action_share ) {
-                    handleShare();
-                } else if( id == R.id.action_copy_text ) {
-                    handleCopyText();
-                } else {
-                    // action_delete and action_mark_as_read are handled by the ViewModel
-                    viewModel.post( id );
-                }
-                return true;
-            });
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
             if( binding.floatingToolbar.getVisibility() != View.VISIBLE ) {
                 binding.floatingToolbar.setTranslationY( 0 );
@@ -189,6 +181,9 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             binding.floatingToolbar.setVisibility( View.GONE );
         }
     }
+
+    /** Cached current SMS list for share/copy operations. */
+    private List<SmsListItem> currentSmsList;
 
     /** Shares the body text of all selected messages via the system share sheet. */
     private void handleShare() {
