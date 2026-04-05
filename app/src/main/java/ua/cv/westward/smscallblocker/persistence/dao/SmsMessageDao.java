@@ -9,6 +9,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import io.reactivex.Flowable;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 
 @Dao
@@ -31,4 +32,7 @@ public interface SmsMessageDao {
 
     @Query("DELETE FROM sms_messages")
     void deleteAll();
+
+    @Query("SELECT COUNT(*) FROM sms_messages WHERE isUnread = 1")
+    Flowable<Integer> getUnreadSmsCount();
 }

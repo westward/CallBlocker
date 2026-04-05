@@ -51,6 +51,7 @@ androidx-navigation-ui        = { group = "androidx.navigation",         name = 
 # Room
 androidx-room-runtime         = { group = "androidx.room",               name = "room-runtime",             version.ref = "room"             }
 androidx-room-compiler        = { group = "androidx.room",               name = "room-compiler",            version.ref = "room"             }
+androidx-rx-room              = { group = "androidx.room",               name = "room-rxjava2",             version.ref = "room"             }
 # Hilt
 hilt-android                  = { group = "com.google.dagger",           name = "hilt-android",             version.ref = "hilt"             }
 hilt-compiler                 = { group = "com.google.dagger",           name = "hilt-compiler",            version.ref = "hilt"             }

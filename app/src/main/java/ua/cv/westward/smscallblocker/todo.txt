@@ -1,7 +1,15 @@
     Wish list
   -------------------
-- Log screen
+- Sms viewer (dialog / screen) ??
+- Log screen.
+- When sms sender is from our contacts, show the contact's avatar.
+- Long click with context menu:
+    - Mark as read
+    - Delete entry
+    - Copy message text
+    - Share message
 
     Maybe list
   -------------------
 - Auto delete old entries in the call log  (?)
+

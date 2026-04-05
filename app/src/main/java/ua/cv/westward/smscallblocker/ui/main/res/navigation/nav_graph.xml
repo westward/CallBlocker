@@ -2,20 +2,20 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/smsListFragment">
+    app:startDestination="@id/nav_sms_list">
 
     <fragment
-        android:id="@+id/smsListFragment"
+        android:id="@+id/nav_sms_list"
         android:name="ua.cv.westward.smscallblocker.ui.smslist.SmsListFragment"
         android:label="@string/nav_sms" />
 
     <fragment
-        android:id="@+id/blacklistFragment"
+        android:id="@+id/nav_blacklist"
         android:name="ua.cv.westward.smscallblocker.ui.blacklist.BlacklistFragment"
         android:label="@string/nav_blacklist" />
 
     <fragment
-        android:id="@+id/callLogFragment"
+        android:id="@+id/nav_call_log"
         android:name="ua.cv.westward.smscallblocker.ui.calllog.CallLogFragment"
         android:label="@string/nav_call_log" />
 

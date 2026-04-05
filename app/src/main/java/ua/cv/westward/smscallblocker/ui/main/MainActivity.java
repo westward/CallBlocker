@@ -17,11 +17,14 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
+import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -43,6 +46,8 @@ public class MainActivity extends AppCompatActivity {
     // ================================================================
     // region Constants
 
+    static final String TAG = "MainActivity";
+
     /**
      *  Mapping between unique string keys and menu item IDs for main screens.
      */
@@ -51,23 +56,23 @@ public class MainActivity extends AppCompatActivity {
     public static final String SCREEN_CALL_LOG  = "call_log";
 
     private static final Map<String, Integer> SCREEN_KEY_TO_ID = Map.of(
-        SCREEN_SMS_LIST,  R.id.smsListFragment,
-        SCREEN_BLACKLIST, R.id.blacklistFragment,
-        SCREEN_CALL_LOG,  R.id.callLogFragment
+        SCREEN_SMS_LIST,  R.id.nav_sms_list,
+        SCREEN_BLACKLIST, R.id.nav_blacklist,
+        SCREEN_CALL_LOG,  R.id.nav_call_log
     );
     private static final Map<Integer, String> SCREEN_ID_TO_KEY = Map.of(
-        R.id.smsListFragment,   SCREEN_SMS_LIST,
-        R.id.blacklistFragment, SCREEN_BLACKLIST,
-        R.id.callLogFragment,   SCREEN_CALL_LOG
+        R.id.nav_sms_list,   SCREEN_SMS_LIST,
+        R.id.nav_blacklist, SCREEN_BLACKLIST,
+        R.id.nav_call_log,   SCREEN_CALL_LOG
     );
 
     /**
      * IDs of main fragments (top-level destinations)
      */
     private static final int[] MAIN_FRAGMENT_DESTINATIONS = {
-        R.id.smsListFragment,
-        R.id.blacklistFragment,
-        R.id.callLogFragment
+        R.id.nav_sms_list,
+        R.id.nav_blacklist,
+        R.id.nav_call_log
     };
 
     /**
@@ -140,6 +145,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView( binding.getRoot() );
         setSupportActionBar( binding.toolbar );
 
+        final MainViewModel viewModel = new ViewModelProvider( this ).get( MainViewModel.class );
+        viewModel.getUIState().observe( this, state -> {;
+           updateSmsBadgeCount( state.unreadSmsCount );
+        });
 
         navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
         if( navHostFragment != null ) {
@@ -323,6 +332,18 @@ public class MainActivity extends AppCompatActivity {
         }
         // Let NavigationUI handle navigation
         return NavigationUI.onNavDestinationSelected( item, navController );
+    }
+
+    private void updateSmsBadgeCount( int count ) {
+        final BottomNavigationView bottomNav = binding.bottomNav;
+        final BadgeDrawable badge = bottomNav.getOrCreateBadge( R.id.nav_sms_list );
+        if( count > 0 ) {
+            badge.setVisible( true );
+            badge.setNumber( count );
+        } else {
+            badge.clearNumber();
+            badge.setVisible( false );
+        }
     }
 
     // endregion

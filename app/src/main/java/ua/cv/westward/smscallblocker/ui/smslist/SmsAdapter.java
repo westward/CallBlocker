@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
@@ -19,8 +20,10 @@ import com.google.android.material.listitem.RevealableListItem;
 
 import java.util.Calendar;
 
+import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
 public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> {
@@ -30,22 +33,6 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
         void onBlock( @NonNull SmsMessageEntity msg );
         void onSwipe( @NonNull SmsMessageEntity msg );
     }
-
-    // to-do
-    // 1. Avatar with 1/2 letters of sender name
-
-    // 2. ??? If we're on top the list and have a new SMS, the list should scroll to show it.
-    // But if user scrolled down and new SMS arrives, the list should not scroll to top,
-    // because it can be annoying. So we need to track if user is on top of the list or not and
-    // scroll to top only if user is already there.
-
-    // 3. Show badge on the SMS bottom sheet with number of new SMS messages that arrived
-    // while user was away from top of the list. And when user clicks on it, scroll to top and
-    // hide the badge.
-    // Or when user scrolls to the top, hide the badge as well.
-
-    // When sms sender is from our contacts, show the contact's avatar.
-    // Otherwise, show a default avatar with the first letter of the sender's name.
 
     /* ---- ViewHolder ---- */
 
@@ -64,6 +51,10 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             binding.sender.setText( item.entity.sender );
             binding.smsDateTime.setText( DateUtils.formatSmartTimestamp( now, item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
+            // Build the initials avatar
+            final String initials = ContactInitialsDrawable.extractInitials( item.entity.sender );
+            final ContactInitialsDrawable initialsDrawable = new ContactInitialsDrawable( avatarTextColor, avatarBgColor, initials );
+            binding.avatar.setImageDrawable( initialsDrawable );
 
             // Set up click listeners for block and delete buttons
             binding.smsBlockBtn.setOnClickListener( v -> {
@@ -102,6 +93,8 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
     private final LayoutInflater layoutInflater;
     private final OnSmsActionListener listener;
     private final Calendar now = Calendar.getInstance();
+    private final int avatarTextColor;
+    private final int avatarBgColor;
 
     private static final DiffUtil.ItemCallback<SmsListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
@@ -123,6 +116,8 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
         super( DIFF_CALLBACK );
         this.layoutInflater = LayoutInflater.from( context );
         this.listener = listener;
+        this.avatarTextColor = ContextCompat.getColor( context, R.color.contact_initials );
+        this.avatarBgColor = ContextCompat.getColor( context, R.color.contact_background );
     }
 
     @NonNull

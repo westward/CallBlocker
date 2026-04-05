@@ -27,4 +27,8 @@
 
     <color name="transparent">#00000000</color>
 
+    <!-- Avatar background for contacts without a photo (initials placeholder) -->
+    <color name="contact_initials">@color/md_theme_primary</color>
+    <color name="contact_background">@color/md_theme_primaryContainer</color>
+
 </resources>

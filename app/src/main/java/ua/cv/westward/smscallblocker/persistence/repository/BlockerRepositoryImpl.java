@@ -10,6 +10,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import io.reactivex.Completable;
+import io.reactivex.Flowable;
 import io.reactivex.Single;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
@@ -43,6 +44,11 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     @Override
     public LiveData<List<SmsMessageEntity>> getAllSms() {
         return smsDao.getAllSms();
+    }
+
+    @Override
+    public Flowable<Integer> getUnreadSmsCount() {
+        return smsDao.getUnreadSmsCount();
     }
 
     @Override

@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData;
 import java.util.List;
 
 import io.reactivex.Completable;
-import io.reactivex.Maybe;
+import io.reactivex.Flowable;
 import io.reactivex.Single;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
@@ -17,6 +17,7 @@ public interface BlockerRepository {
     // ---- SMS ----
     LiveData<List<SmsMessageEntity>> getReceivedSms();
     LiveData<List<SmsMessageEntity>> getAllSms();
+    Flowable<Integer> getUnreadSmsCount();
     Completable insertSms( SmsMessageEntity msg );
     Completable deleteSms( SmsMessageEntity msg );
     Completable deleteAllSms();
