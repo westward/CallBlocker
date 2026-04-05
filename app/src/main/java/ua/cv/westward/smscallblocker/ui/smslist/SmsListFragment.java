@@ -1,5 +1,9 @@
 package ua.cv.westward.smscallblocker.ui.smslist;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -15,6 +19,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
@@ -61,6 +67,9 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     private SmsListFragmentBinding binding;
     private SmsViewModel viewModel;
     private SmsAdapter adapter;
+    /** Cached current SMS list for share/copy operations. */
+    private List<SmsListItem> currentSmsList;
+
 
     @Nullable
     @Override
@@ -70,32 +79,27 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        // Add MeuProvider for options menu
+    public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
+        super.onViewCreated( view, savedInstanceState );
+        // Add MenuProvider for options menu
         requireActivity().addMenuProvider( new SmsMenuProvider(), getViewLifecycleOwner() );
 
         // Setup RecyclerView with spacing between items
-        binding.smsList.setLayoutManager(new LinearLayoutManager( requireContext() ));
+        binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
-        adapter = new SmsAdapter(requireContext(), this );
+        adapter = new SmsAdapter( requireContext(), this );
         binding.smsList.setAdapter( adapter );
 
         // Connect to ViewModel, observe SMS list and screen state
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
+            currentSmsList = list;
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             adapter.setSelectionState( state.selectedIds );
             updateSelectionBar( state );
-        });
-
-        // Setup bottom toolbar
-        binding.bottomBar.setOnMenuItemClickListener(item -> {
-            viewModel.post( item.getItemId() );
-            return true;
         });
     }
 
@@ -107,47 +111,11 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     // endregion
 
-    // region Adapter callbacks
-
-//    private void handleMarkAsRead() {
-//        // TODO: Implement mark as read logic for selected items
-//        Toast.makeText(getContext(), "Mark as read (not implemented)", Toast.LENGTH_SHORT).show();
-//        adapter.clearSelection();
-//        updateSelectionBar();
-//    }
-
-//    private void handleDeleteSelected() {
-//        // TODO: Implement delete logic for selected items
-//        Toast.makeText(getContext(), "Delete selected (not implemented)", Toast.LENGTH_SHORT).show();
-//        adapter.clearSelection();
-//        updateSelectionBar();
-//    }
-
-//    private void handleCopyText() {
-//        // TODO: Implement copy text logic for selected items
-//        Toast.makeText(getContext(), "Copy text (not implemented)", Toast.LENGTH_SHORT).show();
-//        adapter.clearSelection();
-//        updateSelectionBar();
-//    }
-
-//    private void handleShare() {
-//        // TODO: Implement share logic for selected items
-//        Toast.makeText(getContext(), "Share (not implemented)", Toast.LENGTH_SHORT).show();
-//        adapter.clearSelection();
-//        updateSelectionBar();
-//    }
-
-//    // Optionally handle back press to clear selection
-//    @Override
-//    public void onHiddenChanged(boolean hidden) {
-//        super.onHiddenChanged(hidden);
-//        if (!hidden) updateSelectionBar();
-//    }
-
-    /* SmsAdapter.OnSmsActionListener */
+    // ================================================================
+    // region Adapter callbacks (SmsAdapter.OnSmsActionListener)
 
     @Override
-    public void onBlock( @NonNull SmsMessageEntity msg) {
+    public void onBlock( @NonNull SmsMessageEntity msg ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_block_title )
             .setMessage( getString( R.string.dialog_block_message, msg.sender ))
@@ -180,7 +148,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onSwipe( @NonNull SmsMessageEntity msg ) {
-        // Post the close event to 'reset' the throttleFirst logic in the ViewModel
         viewModel.post( R.id.swipe_close, msg, SmsMessageEntity.class );
     }
 
@@ -191,15 +158,77 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     // endregion
 
+    // ================================================================
     // region Internal
 
     private void updateSelectionBar( @NonNull SmsListState state ) {
         if( state.isSelectionMode() ) {
-            binding.bottomBar.setVisibility( View.VISIBLE );
-            binding.bottomBar.setTitle( getString( R.string.selected_count, state.selectedIds.size() ));
+            // Update the count title and (re-)inflate the menu on every state change
+            binding.floatingToolbarInner.setTitle( getString( R.string.selected_count, state.selectedIds.size() ));
+            binding.floatingToolbarInner.getMenu().clear();
+            binding.floatingToolbarInner.inflateMenu( R.menu.menu_sms_selection );
+            binding.floatingToolbarInner.setOnMenuItemClickListener( item -> {
+                final int id = item.getItemId();
+                if( id == R.id.action_share ) {
+                    handleShare();
+                } else if( id == R.id.action_copy_text ) {
+                    handleCopyText();
+                } else {
+                    // action_delete and action_mark_as_read are handled by the ViewModel
+                    viewModel.post( id );
+                }
+                return true;
+            });
+            // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
+            if( binding.floatingToolbar.getVisibility() != View.VISIBLE ) {
+                binding.floatingToolbar.setTranslationY( 0 );
+                binding.floatingToolbar.setAlpha( 1f );
+                binding.floatingToolbar.setVisibility( View.VISIBLE );
+            }
         } else {
-            binding.bottomBar.setVisibility( View.GONE );
+            binding.floatingToolbar.setVisibility( View.GONE );
         }
+    }
+
+    /** Shares the body text of all selected messages via the system share sheet. */
+    private void handleShare() {
+        final SmsListState state = viewModel.getUIState().getValue();
+        if( state == null || state.selectedIds.isEmpty() || currentSmsList == null ) return;
+
+        final StringBuilder sb = new StringBuilder();
+        for( SmsListItem item : currentSmsList ) {
+            if( state.selectedIds.contains( item.entity.id )) {
+                if( sb.length() > 0 ) sb.append( "\n\n" );
+                sb.append( item.entity.sender ).append( ": " ).append( item.entity.body );
+            }
+        }
+        if( sb.length() == 0 ) return;
+
+        final Intent intent = new Intent( Intent.ACTION_SEND );
+        intent.setType( "text/plain" );
+        intent.putExtra( Intent.EXTRA_TEXT, sb.toString() );
+        startActivity( Intent.createChooser( intent, getString( R.string.share ) ));
+        viewModel.post( R.id.selection_clear );
+    }
+
+    /** Copies the body text of all selected messages to the clipboard. */
+    private void handleCopyText() {
+        final SmsListState state = viewModel.getUIState().getValue();
+        if( state == null || state.selectedIds.isEmpty() || currentSmsList == null ) return;
+
+        final StringBuilder sb = new StringBuilder();
+        for( SmsListItem item : currentSmsList ) {
+            if( state.selectedIds.contains( item.entity.id )) {
+                if( sb.length() > 0 ) sb.append( "\n\n" );
+                sb.append( item.entity.body );
+            }
+        }
+        if( sb.length() == 0 ) return;
+
+        final ClipboardManager cm = (ClipboardManager) requireContext().getSystemService( Context.CLIPBOARD_SERVICE );
+        cm.setPrimaryClip( ClipData.newPlainText( "SMS", sb.toString() ));
+        showSnackbar( R.string.copied_to_clipboard );
+        viewModel.post( R.id.selection_clear );
     }
 
     // endregion

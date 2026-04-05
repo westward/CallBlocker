@@ -122,6 +122,10 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             return Completable.fromAction( this::clearSelection )
                 .subscribeOn( AndroidSchedulers.mainThread() );
         }
+        // Clear selection — posted by the fragment after share/copy-text actions
+        else if( id == R.id.selection_clear ) {
+            return Completable.fromAction( this::clearSelection );
+        }
         return Completable.complete();
     }
 

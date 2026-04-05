@@ -52,12 +52,13 @@
     <string name="share">Share</string>
 
     <!-- Snackbar messages -->
-    <string name="sms_deleted">SMS deleted</string>
+    <string name="blacklist_updated">Blacklist entry updated</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="call_deleted">Call log entry deleted</string>
+    <string name="error_number_empty">Please enter a phone number</string>
     <string name="number_blocked">%1$s blocked</string>
     <string name="number_removed">Number removed from blacklist</string>
-    <string name="blacklist_updated">Blacklist entry updated</string>
-    <string name="error_number_empty">Please enter a phone number</string>
+    <string name="sms_deleted">SMS deleted</string>
 
     <!-- Blacklist dialog fields -->
     <string name="add_to_blacklist">Add to Blacklist</string>

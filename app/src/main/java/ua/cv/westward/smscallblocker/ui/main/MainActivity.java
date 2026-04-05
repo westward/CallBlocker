@@ -146,9 +146,7 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar( binding.toolbar );
 
         final MainViewModel viewModel = new ViewModelProvider( this ).get( MainViewModel.class );
-        viewModel.getUIState().observe( this, state -> {;
-           updateSmsBadgeCount( state.unreadSmsCount );
-        });
+        viewModel.getUIState().observe( this, state -> updateSmsBadgeCount( state.unreadSmsCount ));
 
         navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
         if( navHostFragment != null ) {
