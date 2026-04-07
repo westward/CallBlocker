@@ -28,6 +28,7 @@ import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.SegmentedListDecoration;
+import ua.cv.westward.smscallblocker.ui.main.MainViewModel;
 
 @AndroidEntryPoint
 public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsActionListener {
@@ -65,6 +66,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // region Fragment
 
     private SmsListFragmentBinding binding;
+    private MainViewModel mainViewModel;
     private SmsViewModel viewModel;
     private SmsAdapter adapter;
 
@@ -88,7 +90,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         adapter = new SmsAdapter( requireContext(), this );
         binding.smsList.setAdapter( adapter );
 
-        // Connect to ViewModel, observe SMS list and screen state
+        // Connect to ViewModels, observe SMS list and screen state
+        mainViewModel = new ViewModelProvider( requireActivity() ).get( MainViewModel.class );
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             currentSmsList = list;
@@ -111,6 +114,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        mainViewModel = null;
     }
 
     // endregion
@@ -172,13 +176,15 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     private void updateSelectionBar( @NonNull SmsListState state ) {
         if( state.isSelectionMode() ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
-            if( binding.floatingToolbar.getVisibility() != View.VISIBLE ) {
-                binding.floatingToolbar.setTranslationY( 0 );
-                binding.floatingToolbar.setAlpha( 1f );
-                binding.floatingToolbar.setVisibility( View.VISIBLE );
+            if( binding.dockedToolbar.getVisibility() != View.VISIBLE ) {
+                mainViewModel.post( R.id.selection_toggle, true, Boolean.class );
+                binding.dockedToolbar.setTranslationY( 0 );
+                binding.dockedToolbar.setAlpha( 1f );
+                binding.dockedToolbar.setVisibility( View.VISIBLE );
             }
         } else {
-            binding.floatingToolbar.setVisibility( View.GONE );
+            binding.dockedToolbar.setVisibility( View.GONE );
+            mainViewModel.post( R.id.selection_toggle, false, Boolean.class );
         }
     }
 

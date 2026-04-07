@@ -1,0 +1,508 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Roboto+Mono:wght@400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#405F90;--primary-dark:#2D4878;
+  --primary-container:#D5E3F8;--on-primary-container:#0E1E45;
+  --secondary:#575E71;--secondary-container:#DBE2F9;--on-secondary-container:#131C2C;
+  --tertiary:#3D6B65;--tertiary-container:#C8E5E2;--on-tertiary-container:#0C221F;
+  --error:#B3261E;--error-container:#FFDAD6;--on-error-container:#410002;
+  --surface:#F8F9FF;
+  --surface-container-low:#F2F3FA;
+  --surface-container:#ECEEF5;
+  --surface-container-high:#E3E5EC;
+  --surface-container-highest:#DDE0E8;
+  --on-surface:#1A1C22;--on-surface-variant:#44474F;
+  --outline:#74777F;--outline-variant:#C4C6CF;
+  --inverse-surface:#2F3036;--inverse-on-surface:#F0F0F7;
+  --font:'Roboto',sans-serif;
+}
+body{font-family:var(--font);background:#D8DAE3;display:flex;justify-content:center;padding:24px 16px 40px;min-height:100vh;}
+
+.phone{width:360px;background:var(--surface);border-radius:40px;overflow:hidden;
+  box-shadow:0 12px 40px rgba(30,40,70,0.18),0 2px 8px rgba(0,0,0,0.08);
+  display:flex;flex-direction:column;min-height:780px;position:relative;user-select:none;}
+
+/* ── Status bar ── */
+.statusbar{height:28px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 24px;font-size:12px;font-weight:500;background:var(--surface-container-low);color:var(--on-surface);}
+.sb-right{display:flex;gap:5px;align-items:center;}
+.signal{display:flex;gap:1.5px;align-items:flex-end;}
+.signal span{width:3px;border-radius:1px;background:var(--on-surface);}
+.signal span:nth-child(1){height:5px;}.signal span:nth-child(2){height:8px;}
+.signal span:nth-child(3){height:11px;}.signal span:nth-child(4){height:14px;}
+
+/* ── Top App Bar — always normal, never transforms ── */
+.top-app-bar{height:64px;display:flex;align-items:center;padding:0 4px;
+  background:var(--surface-container-low);}
+.bar-nav-btn{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  color:var(--on-surface);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:22px;flex-shrink:0;transition:background 0.15s;}
+.bar-nav-btn:hover{background:rgba(0,0,0,0.06);}
+.bar-title-area{flex:1;padding:0 4px;display:flex;flex-direction:column;gap:1px;}
+.bar-title{font-size:22px;font-weight:400;color:var(--on-surface);}
+.bar-subtitle{font-size:12px;color:var(--on-surface-variant);font-weight:400;}
+.bar-actions{display:flex;}
+.bar-btn{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  color:var(--on-surface-variant);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:20px;transition:background 0.15s;}
+.bar-btn:hover{background:rgba(0,0,0,0.06);}
+
+/* ── Filter chips ── */
+.chip-row-wrap{background:var(--surface-container-low);padding:8px 16px 12px;
+  border-bottom:1px solid var(--outline-variant);}
+.chip-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
+.chip-row::-webkit-scrollbar{display:none;}
+.m3-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;
+  border-radius:8px;border:1px solid var(--outline);background:transparent;
+  font-family:var(--font);font-size:14px;font-weight:500;color:var(--on-surface-variant);
+  cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0;}
+.m3-chip:hover{background:rgba(64,95,144,0.08);}
+.m3-chip.selected{background:var(--secondary-container);border-color:transparent;color:var(--on-secondary-container);}
+.chip-check{font-size:14px;display:none;}
+.m3-chip.selected .chip-check{display:inline;}
+.chip-badge{background:var(--error);color:#fff;font-size:10px;font-weight:700;
+  min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;
+  justify-content:center;padding:0 4px;margin-left:2px;}
+.m3-chip.selected .chip-badge{background:var(--primary);}
+
+/* ── Selection count bar (appears below top bar on selection) ── */
+.sel-count-bar{height:0;overflow:hidden;background:var(--secondary-container);
+  display:flex;align-items:center;padding:0 16px;justify-content:space-between;
+  transition:height 0.22s cubic-bezier(.4,0,.2,1);}
+.sel-count-bar.visible{height:40px;}
+.sel-count-text{font-size:14px;font-weight:500;color:var(--on-secondary-container);}
+.sel-cancel-btn{background:transparent;border:none;font-family:var(--font);
+  font-size:13px;font-weight:500;color:var(--primary);cursor:pointer;padding:4px 8px;
+  border-radius:20px;}
+.sel-cancel-btn:hover{background:rgba(64,95,144,0.1);}
+
+/* ── List ── */
+.list-scroller{flex:1;overflow-y:auto;background:var(--surface);}
+
+/* M3 List Item — 72dp two-line */
+.m3-list-item{display:flex;align-items:center;min-height:72px;padding:8px 16px 8px 16px;
+  gap:16px;cursor:pointer;position:relative;overflow:hidden;transition:background 0.12s;}
+.m3-list-item::after{content:'';position:absolute;inset:0;background:var(--on-surface);
+  opacity:0;transition:opacity 0.12s;pointer-events:none;}
+.m3-list-item:hover::after{opacity:0.06;}
+.m3-list-item:active::after{opacity:0.10;}
+.m3-list-item+.m3-list-item{border-top:1px solid var(--outline-variant);}
+.m3-list-item.selected-item{background:var(--secondary-container);}
+
+/* Leading avatar — morphs to checkmark on selection */
+.leading{flex-shrink:0;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:500;transition:all 0.18s;}
+.av-blocked{background:var(--error-container);color:var(--on-error-container);}
+.av-allowed{background:var(--tertiary-container);color:var(--on-tertiary-container);}
+.av-unknown{background:var(--surface-container-highest);color:var(--on-surface-variant);}
+.av-checked{background:var(--primary);color:#fff;font-size:18px;}
+
+/* Content */
+.item-content{flex:1;min-width:0;}
+.item-headline{font-size:16px;font-weight:400;color:var(--on-surface);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}
+.item-supporting{font-size:14px;color:var(--on-surface-variant);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;margin-bottom:3px;}
+.item-meta{display:flex;align-items:center;gap:6px;}
+.assist-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;
+  border-radius:6px;font-size:11px;font-weight:500;}
+.chip-blocked{background:var(--error-container);color:var(--on-error-container);}
+.chip-allowed{background:var(--tertiary-container);color:var(--on-tertiary-container);}
+.chip-unknown{background:var(--surface-container-high);color:var(--on-surface-variant);}
+.item-count{font-size:12px;color:var(--on-surface-variant);}
+
+/* Trailing */
+.trailing{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;}
+.trail-time{font-size:12px;color:var(--on-surface-variant);}
+
+/* ── Empty state ── */
+.empty-wrap{display:none;flex:1;flex-direction:column;align-items:center;
+  justify-content:center;padding:48px 32px;gap:16px;text-align:center;}
+.empty-wrap.show{display:flex;}
+.empty-icon{width:72px;height:72px;border-radius:50%;background:var(--surface-container);
+  display:flex;align-items:center;justify-content:center;font-size:32px;}
+.empty-headline{font-size:16px;font-weight:500;color:var(--on-surface);}
+.empty-body{font-size:14px;color:var(--on-surface-variant);line-height:1.6;}
+
+/* ── FAB — M3 Extended FAB ── */
+.fab-wrap{padding:16px 16px 8px;display:flex;justify-content:flex-end;
+  background:var(--surface);transition:opacity 0.2s,transform 0.22s cubic-bezier(.4,0,.2,1);}
+.fab-wrap.hidden{opacity:0;transform:translateY(8px);pointer-events:none;}
+.m3-fab{display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 20px;
+  border-radius:16px;border:none;background:var(--tertiary-container);
+  color:var(--on-tertiary-container);font-family:var(--font);font-size:14px;font-weight:500;
+  cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,0.1),0 2px 6px rgba(0,0,0,0.08);
+  transition:box-shadow 0.2s,background 0.15s;}
+.m3-fab:hover{box-shadow:0 4px 12px rgba(0,0,0,0.12);background:#b8d8d4;}
+
+/* ── Docked Toolbar — M3 Expressive spec ──
+   colorSurfaceContainer bg, 0% corners, shorter than bottom app bar,
+   icon buttons centered via flex row                                  ── */
+.docked-toolbar{
+  background:var(--surface-container);
+  border-radius:0; /* spec: 0% rounded */
+  border-top:1px solid var(--outline-variant);
+  display:flex;align-items:center;justify-content:center;
+  padding:8px 8px 12px;gap:4px;
+  /* slide in/out */
+  transform:translateY(100%);
+  transition:transform 0.25s cubic-bezier(.4,0,.2,1);
+  position:absolute;bottom:0;left:0;right:0;
+  z-index:10;
+}
+.docked-toolbar.visible{transform:translateY(0);}
+
+/* M3 icon button inside docked toolbar */
+.dt-btn{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;transition:background 0.15s;padding:0;}
+.dt-btn:hover{background:rgba(0,0,0,0.06);}
+.dt-btn svg{flex-shrink:0;}
+.dt-btn-label{font-size:10px;font-weight:500;color:var(--on-surface-variant);
+  font-family:var(--font);line-height:1;}
+
+/* Block btn — tinted */
+.dt-btn.btn-block svg{color:var(--error);}
+.dt-btn.btn-block .dt-btn-label{color:var(--error);}
+.dt-btn.btn-unblock svg{color:var(--tertiary);}
+.dt-btn.btn-unblock .dt-btn-label{color:var(--tertiary);}
+.dt-btn.btn-neutral svg{color:var(--on-surface-variant);}
+
+/* Divider inside toolbar */
+.dt-divider{width:1px;height:32px;background:var(--outline-variant);margin:0 4px;flex-shrink:0;}
+
+/* ── Navigation bar ── */
+.nav-bar{background:var(--surface-container-low);display:flex;
+  border-top:1px solid var(--outline-variant);padding:12px 0 16px;
+  transition:opacity 0.2s;}
+.nav-bar.faded{opacity:0.35;pointer-events:none;}
+.nav-dest{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;border:none;background:transparent;font-family:var(--font);}
+.nav-ind{width:64px;height:32px;border-radius:16px;display:flex;
+  align-items:center;justify-content:center;font-size:22px;position:relative;
+  transition:background 0.2s;}
+.nav-dest.active .nav-ind{background:var(--secondary-container);}
+.nav-lbl{font-size:12px;font-weight:500;color:var(--on-surface-variant);}
+.nav-dest.active .nav-lbl{color:var(--on-surface);}
+.nav-badge{position:absolute;top:2px;right:8px;background:var(--error);color:#fff;
+  font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+  border:2px solid var(--surface-container-low);}
+
+/* ── Long-press ripple ── */
+@keyframes lp-ring{0%{transform:scale(.5);opacity:.7}100%{transform:scale(2.8);opacity:0}}
+.lp-ring{position:absolute;width:40px;height:40px;border-radius:50%;
+  border:2.5px solid var(--primary);pointer-events:none;
+  animation:lp-ring .52s ease-out forwards;}
+
+/* ── Toast ── */
+@keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.toast{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);
+  background:var(--inverse-surface);color:var(--inverse-on-surface);
+  font-size:12px;padding:8px 18px;border-radius:28px;white-space:nowrap;
+  pointer-events:none;z-index:20;animation:toast-in .22s ease-out;transition:opacity .35s;}
+.toast.fade{opacity:0;}
+</style>
+
+<div style="display:flex;justify-content:center;padding:24px 16px 32px;background:transparent;">
+<div class="phone" id="phone">
+
+  <div class="statusbar">
+    <span>9:55</span>
+    <div class="sb-right">
+      <div class="signal"><span></span><span></span><span></span><span></span></div>
+      <span style="font-size:11px;">4G</span>
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
+        <rect x=".5" y=".5" width="15" height="11" rx="2.5" stroke="currentColor" stroke-opacity=".4"/>
+        <rect x="2" y="2" width="10" height="8" rx="1" fill="currentColor" fill-opacity=".9"/>
+        <path d="M16.5 4v4a2 2 0 000-4z" fill="currentColor" fill-opacity=".4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top app bar — stays normal always -->
+  <div class="top-app-bar">
+    <button class="bar-nav-btn">☰</button>
+    <div class="bar-title-area">
+      <span class="bar-title">SMS & Call Blocker</span>
+      <span class="bar-subtitle" id="bar-subtitle">Showing all · 12 messages</span>
+    </div>
+    <div class="bar-actions">
+      <button class="bar-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      </button>
+      <button class="bar-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="bar-btn">⋮</button>
+    </div>
+  </div>
+
+  <!-- Selection count indicator (sub-bar, secondary-container) -->
+  <div class="sel-count-bar" id="sel-count-bar">
+    <span class="sel-count-text" id="sel-count-text">0 selected</span>
+    <button class="sel-cancel-btn" onclick="exitMultiselect()">Cancel</button>
+  </div>
+
+  <!-- Filter chips -->
+  <div class="chip-row-wrap">
+    <div class="chip-row">
+      <button class="m3-chip selected" id="chip-all" onclick="setFilter('all')">
+        <span class="chip-check">✓</span>All<span class="chip-badge" id="cnt-all">12</span>
+      </button>
+      <button class="m3-chip" id="chip-blocked" onclick="setFilter('blocked')">
+        <span class="chip-check">✓</span>Blocked<span class="chip-badge" id="cnt-blocked">8</span>
+      </button>
+      <button class="m3-chip" id="chip-allowed" onclick="setFilter('allowed')">
+        <span class="chip-check">✓</span>Allowed<span class="chip-badge" id="cnt-allowed">4</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="list-scroller" id="list-scroller"></div>
+  <div class="empty-wrap" id="empty-wrap">
+    <div class="empty-icon" id="empty-icon">✅</div>
+    <div class="empty-headline" id="empty-headline">No messages</div>
+    <div class="empty-body" id="empty-body"></div>
+  </div>
+
+  <!-- FAB -->
+  <div class="fab-wrap" id="fab-wrap">
+    <button class="m3-fab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add to blocklist
+    </button>
+  </div>
+
+  <!-- Navigation bar -->
+  <div class="nav-bar" id="nav-bar">
+    <button class="nav-dest active">
+      <div class="nav-ind">💬<span class="nav-badge">8</span></div>
+      <span class="nav-lbl">SMS</span>
+    </button>
+    <button class="nav-dest">
+      <div class="nav-ind">🚫</div>
+      <span class="nav-lbl">Blacklist</span>
+    </button>
+    <button class="nav-dest">
+      <div class="nav-ind">📞</div>
+      <span class="nav-lbl">Call Log</span>
+    </button>
+  </div>
+
+  <!-- Docked Toolbar — M3 Expressive, 0% corners, surface-container bg -->
+  <div class="docked-toolbar" id="docked-toolbar">
+
+    <!-- Primary action: Block or Unblock (context-aware) -->
+    <button class="dt-btn btn-block" id="dt-primary-btn" onclick="msPrimaryAction()">
+      <svg id="dt-primary-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/>
+      </svg>
+      <span class="dt-btn-label" id="dt-primary-label">Block</span>
+    </button>
+
+    <div class="dt-divider"></div>
+
+    <!-- Share -->
+    <button class="dt-btn btn-neutral">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+      </svg>
+      <span class="dt-btn-label">Share</span>
+    </button>
+
+    <!-- Delete -->
+    <button class="dt-btn btn-neutral">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+        <path d="M10 11v6M14 11v6M9 6V4h6v2"/>
+      </svg>
+      <span class="dt-btn-label">Delete</span>
+    </button>
+
+    <div class="dt-divider"></div>
+
+    <!-- More -->
+    <button class="dt-btn btn-neutral">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/>
+      </svg>
+      <span class="dt-btn-label">More</span>
+    </button>
+
+  </div>
+
+</div>
+</div>
+
+<script>
+const DATA=[
+  {id:1, name:'6505551212',    preview:'Android is always a sweet treat!',        time:'9:49 PM',  status:'blocked',count:3, initials:'65'},
+  {id:2, name:'Privat Baks',   preview:'Bask messages are garbage',                time:'9:22 PM',  status:'blocked',count:5, initials:'PB'},
+  {id:3, name:'Mom',           preview:'Can you call me when you get home?',       time:'8:14 PM',  status:'allowed',count:2, initials:'M'},
+  {id:4, name:'Dr. Ramirez',   preview:'Your appointment is tomorrow at 10am',    time:'7:30 PM',  status:'allowed',count:1, initials:'DR'},
+  {id:5, name:'Insurance Now', preview:'FINAL NOTICE: Your policy expires today',  time:'6:55 PM',  status:'blocked',count:7, initials:'IN'},
+  {id:6, name:'8005559999',    preview:'You have won a $500 gift card!',           time:'5:10 PM',  status:'blocked',count:2, initials:'80'},
+  {id:7, name:'Work Team',     preview:'Meeting moved to 3pm',                     time:'4:00 PM',  status:'allowed',count:4, initials:'WT'},
+  {id:8, name:'Loan Express',  preview:'Apply now for fast cash approval',         time:'3:44 PM',  status:'blocked',count:3, initials:'LE'},
+  {id:9, name:'Anna K.',       preview:'See you tonight! 🎉',                     time:'2:30 PM',  status:'allowed',count:6, initials:'AK'},
+  {id:10,name:'Free Trip Co.', preview:'Congratulations! Claim your free cruise',  time:'1:15 PM',  status:'blocked',count:1, initials:'FT'},
+  {id:11,name:'5005005000',    preview:'Verify your account: code 482910',         time:'11:30 AM', status:'blocked',count:4, initials:'50'},
+  {id:12,name:'Pharmacy+',     preview:'Your prescription is ready for pickup',    time:'11:00 AM', status:'allowed',count:2, initials:'PH'},
+];
+
+let filter='all', multiselect=false, selected=new Set(), lpTimer=null;
+
+const filtered=()=>filter==='all'?DATA:DATA.filter(d=>d.status===filter);
+
+function render(){
+  const sc=document.getElementById('list-scroller');
+  const ew=document.getElementById('empty-wrap');
+  const data=filtered();
+  if(!data.length){
+    sc.style.display='none'; sc.innerHTML='';
+    ew.classList.add('show');
+    const cfg={blocked:{icon:'🚫',h:'No blocked messages',b:'No senders are currently blocked.'},
+               allowed:{icon:'✅',h:'No allowed messages',b:'No messages have passed your filter yet.'}};
+    const c=cfg[filter]||{icon:'💬',h:'No messages',b:''};
+    document.getElementById('empty-icon').textContent=c.icon;
+    document.getElementById('empty-headline').textContent=c.h;
+    document.getElementById('empty-body').textContent=c.b;
+    return;
+  }
+  sc.style.display=''; ew.classList.remove('show');
+  sc.innerHTML='';
+  data.forEach(item=>{
+    const chk=selected.has(item.id);
+    const el=document.createElement('div');
+    el.className='m3-list-item'+(chk?' selected-item':'');
+    el.dataset.id=item.id;
+    el.innerHTML=`
+      <div class="leading ${chk?'av-checked':('av-'+item.status)}">${chk?'✓':item.initials}</div>
+      <div class="item-content">
+        <div class="item-headline">${item.name}</div>
+        <div class="item-supporting">${item.preview}</div>
+        <div class="item-meta">
+          <span class="assist-chip chip-${item.status}">${item.status.charAt(0).toUpperCase()+item.status.slice(1)}</span>
+          <span class="item-count">${item.count} msg${item.count>1?'s':''}</span>
+        </div>
+      </div>
+      <div class="trailing"><span class="trail-time">${item.time}</span></div>`;
+    attachPress(el,item.id);
+    sc.appendChild(el);
+  });
+}
+
+function attachPress(el,id){
+  el.addEventListener('pointerdown',e=>{
+    el.setPointerCapture(e.pointerId);
+    if(multiselect){toggleItem(id);return;}
+    lpTimer=setTimeout(()=>{lpTimer=null;enterMultiselect(id,el,e);},480);
+  });
+  el.addEventListener('pointerup',()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}});
+  el.addEventListener('pointercancel',()=>{clearTimeout(lpTimer);lpTimer=null;});
+  el.addEventListener('pointermove',()=>{clearTimeout(lpTimer);lpTimer=null;});
+  el.addEventListener('selectstart',e=>e.preventDefault());
+}
+
+function enterMultiselect(id,el,e){
+  multiselect=true; selected.add(id);
+  // ripple
+  const pr=document.getElementById('phone').getBoundingClientRect();
+  const ring=document.createElement('div');
+  ring.className='lp-ring';
+  ring.style.left=(e.clientX-pr.left-20)+'px';
+  ring.style.top=(e.clientY-pr.top-20)+'px';
+  document.getElementById('phone').appendChild(ring);
+  setTimeout(()=>ring.remove(),600);
+  // show docked toolbar, fade nav bar
+  document.getElementById('docked-toolbar').classList.add('visible');
+  document.getElementById('nav-bar').classList.add('faded');
+  document.getElementById('fab-wrap').classList.add('hidden');
+  document.getElementById('sel-count-bar').classList.add('visible');
+  updateToolbar();
+  render();
+}
+
+function toggleItem(id){
+  selected.has(id)?selected.delete(id):selected.add(id);
+  if(!selected.size){exitMultiselect();}else{updateToolbar();render();}
+}
+
+function exitMultiselect(){
+  multiselect=false; selected.clear();
+  document.getElementById('docked-toolbar').classList.remove('visible');
+  document.getElementById('nav-bar').classList.remove('faded');
+  document.getElementById('fab-wrap').classList.remove('hidden');
+  document.getElementById('sel-count-bar').classList.remove('visible');
+  render();
+}
+
+function updateToolbar(){
+  const n=selected.size;
+  document.getElementById('sel-count-text').textContent=n+' selected';
+  const items=DATA.filter(d=>selected.has(d.id));
+  const allBlocked=items.length>0&&items.every(d=>d.status==='blocked');
+  const icon=document.getElementById('dt-primary-icon');
+  const label=document.getElementById('dt-primary-label');
+  const btn=document.getElementById('dt-primary-btn');
+  if(allBlocked){
+    // unblock — show checkmark in tertiary color
+    btn.className='dt-btn btn-unblock';
+    icon.innerHTML='<polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>';
+    label.textContent='Unblock';
+  } else {
+    // block — show ban circle in error color
+    btn.className='dt-btn btn-block';
+    icon.innerHTML='<circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/>';
+    label.textContent='Block';
+  }
+}
+
+function msPrimaryAction(){
+  const items=DATA.filter(d=>selected.has(d.id));
+  const allBlocked=items.every(d=>d.status==='blocked');
+  items.forEach(i=>{i.status=allBlocked?'allowed':'blocked';});
+  updateCounts();
+  showToast(allBlocked?'Unblocked '+items.length+' sender'+(items.length>1?'s':''):'Blocked '+items.length+' sender'+(items.length>1?'s':''));
+  exitMultiselect();
+}
+
+function setFilter(f){
+  filter=f; selected.clear();
+  if(multiselect)exitMultiselect(); else render();
+  ['all','blocked','allowed'].forEach(k=>document.getElementById('chip-'+k).classList.toggle('selected',k===f));
+  updateSubtitle();
+}
+
+function updateSubtitle(){
+  const data=filtered();
+  const labels={all:'Showing all',blocked:'Blocked only',allowed:'Allowed only'};
+  document.getElementById('bar-subtitle').textContent=labels[filter]+' · '+data.length+' messages';
+}
+
+function updateCounts(){
+  const b=DATA.filter(d=>d.status==='blocked').length;
+  const a=DATA.filter(d=>d.status==='allowed').length;
+  document.getElementById('cnt-all').textContent=DATA.length;
+  document.getElementById('cnt-blocked').textContent=b;
+  document.getElementById('cnt-allowed').textContent=a;
+  updateSubtitle();
+}
+
+function showToast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.getElementById('phone').appendChild(t);
+  setTimeout(()=>{t.classList.add('fade');setTimeout(()=>t.remove(),400);},2200);
+}
+
+render();
+setTimeout(()=>showToast('💡 Hold any row to multi-select'),800);
+</script>

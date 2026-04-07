@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ShapeAppearance.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
 
-    <!-- For the app we know that toolbars will always be on top of a "surface" color,
-         so it's better for them to have no background, especially because it's common for
-         toolbars to be nested in an AppBarLayout which has its own background handling. -->
-    <style name="AppToolbar" parent="Widget.Material3Expressive.Toolbar.OnSurface" />
-
-    <style name="AppToolbar.WithCloseButton">
-        <item name="navigationContentDescription">@string/toolbar_navigation_close_description</item>
-        <item name="navigationIcon">@drawable/ic_close_24</item>
-    </style>
-
+    <!-- Custom styles for Shared preferences UI -->
     <style name="AppPreferenceThemeOverlay" parent="PreferenceThemeOverlay">
         <item name="switchPreferenceCompatStyle">@style/Preference.SwitchPreferenceCompat.App</item>
     </style>
@@ -28,6 +15,29 @@
         <item name="cornerFamily">rounded</item>
         <item name="android:colorBackground">?attr/colorSurface</item>
         <item name="android:layout">@layout/m3_alert_dialog</item>
+    </style>
+
+    <!-- Custom style for top toolbar (used in MainActivity).
+         Defines colorPrimary background color and onPrimary color for text and icons -->
+    <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.Toolbar</item>
+        <item name="titleTextColor">?attr/colorOnPrimary</item>
+        <item name="navigationIconTint">?attr/colorOnPrimary</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Toolbar" parent="">
+        <!-- Content/icon color tokens -->
+        <item name="colorOnSurface">?attr/colorOnPrimary</item>
+        <item name="colorOnSurfaceVariant">?attr/colorOnPrimary</item>
+        <!-- AppCompat action icons + overflow icon tint -->
+        <item name="colorControlNormal">?attr/colorOnPrimary</item>
+        <item name="android:textColorSecondary">?attr/colorOnPrimary</item>
+    </style>
+
+    <!-- Custom shape for circular images -->
+    <style name="ShapeAppearance.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 
 </resources>

@@ -27,19 +27,18 @@
         android:visibility="gone"
         app:drawableTopCompat="@drawable/ic_sms_empty" />
 
-    <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
-        android:id="@+id/floating_toolbar"
-        style="?attr/floatingToolbarVibrantStyle"
+    <com.google.android.material.dockedtoolbar.DockedToolbarLayout
+        android:id="@+id/docked_toolbar"
+        style="?attr/dockedToolbarStyle"
         app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="16dp"
+        android:layout_gravity="bottom"
         android:visibility="gone"
         tools:visibility="visible">
 
         <com.google.android.material.overflow.OverflowLinearLayout
-            android:id="@+id/floating_toolbar_child"
+            android:id="@+id/toolbar_child"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -53,8 +52,8 @@
                 android:checkable="true"
                 android:contentDescription="@string/mark_as_read"
                 app:icon="@drawable/ic_mark_chat_read"
-                app:layout_overflowText="@string/mark_as_read"
-                app:layout_overflowIcon="@drawable/ic_mark_chat_read" />
+                app:layout_overflowIcon="@drawable/ic_mark_chat_read"
+                app:layout_overflowText="@string/mark_as_read" />
 
             <Button
                 android:id="@+id/selection_copy_text"
@@ -91,6 +90,6 @@
 
         </com.google.android.material.overflow.OverflowLinearLayout>
 
-    </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
+    </com.google.android.material.dockedtoolbar.DockedToolbarLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

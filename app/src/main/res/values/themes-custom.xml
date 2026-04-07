@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="AppTheme.Custom">
         <item name="preferenceTheme">@style/AppPreferenceThemeOverlay</item>
-        <item name="appToolbarStyle">@style/AppToolbar</item>
-        <item name="appToolbarWithCloseButtonStyle">@style/AppToolbar.WithCloseButton</item>
         <item name="alertDialogTheme">@style/CustomAlertDialog</item>
     </style>
-
 </resources>

@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -146,7 +147,10 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar( binding.toolbar );
 
         final MainViewModel viewModel = new ViewModelProvider( this ).get( MainViewModel.class );
-        viewModel.getUIState().observe( this, state -> updateSmsBadgeCount( state.unreadSmsCount ));
+        viewModel.getUIState().observe( this, state -> {
+            updateSelectionMode( state.selectionModeActive );
+            updateSmsBadgeCount( state.unreadSmsCount );
+        });
 
         navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
         if( navHostFragment != null ) {
@@ -168,6 +172,10 @@ public class MainActivity extends AppCompatActivity {
         // Handle back press using OnBackPressedDispatcher
         getOnBackPressedDispatcher().addCallback(this, new CustomBackPressedCallback() );
     }
+
+    // endregion
+
+    // region Options menu
 
     @Override
     public boolean onCreateOptionsMenu( Menu menu ) {
@@ -262,7 +270,7 @@ public class MainActivity extends AppCompatActivity {
     // endregion
 
     // ================================================================
-    // region Screen business logic
+    // region UI business logic
 
     /**
      * Returns true if the given destination id is a full screen destination.
@@ -330,6 +338,20 @@ public class MainActivity extends AppCompatActivity {
         }
         // Let NavigationUI handle navigation
         return NavigationUI.onNavDestinationSelected( item, navController );
+    }
+
+    private void updateSelectionMode( boolean active ) {
+        binding.bottomNav.setVisibility( active ? View.GONE : View.VISIBLE );
+
+        // Adjust the fragment container's bottom margin so the fragment's
+        // own docked toolbar lands exactly at the screen bottom.
+        final int margin = active
+            ? 0
+            : (int)( 64 * getResources().getDisplayMetrics().density );  // 64dp = BottomNavigationView height
+        final ViewGroup.MarginLayoutParams lp =
+            (ViewGroup.MarginLayoutParams) binding.navHostFragment.getLayoutParams();
+        lp.bottomMargin = margin;
+        binding.navHostFragment.setLayoutParams( lp );
     }
 
     private void updateSmsBadgeCount( int count ) {
