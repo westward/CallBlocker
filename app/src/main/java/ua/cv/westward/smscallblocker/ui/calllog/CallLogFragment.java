@@ -24,7 +24,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
-import ua.cv.westward.smscallblocker.ui.SegmentedListDecoration;
+import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 
 @AndroidEntryPoint
 public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCallActionListener {

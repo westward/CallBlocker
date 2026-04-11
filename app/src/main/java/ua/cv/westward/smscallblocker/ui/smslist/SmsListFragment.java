@@ -27,7 +27,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
-import ua.cv.westward.smscallblocker.ui.SegmentedListDecoration;
+import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.smscallblocker.ui.main.MainViewModel;
 
 @AndroidEntryPoint
@@ -176,14 +176,14 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     private void updateSelectionBar( @NonNull SmsListState state ) {
         if( state.isSelectionMode() ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
-            if( binding.dockedToolbar.getVisibility() != View.VISIBLE ) {
+            if( binding.selectionToolbar.getVisibility() != View.VISIBLE ) {
                 mainViewModel.post( R.id.selection_toggle, true, Boolean.class );
-                binding.dockedToolbar.setTranslationY( 0 );
-                binding.dockedToolbar.setAlpha( 1f );
-                binding.dockedToolbar.setVisibility( View.VISIBLE );
+                binding.selectionToolbar.setTranslationY( 0 );
+                binding.selectionToolbar.setAlpha( 1f );
+                binding.selectionToolbar.setVisibility( View.VISIBLE );
             }
         } else {
-            binding.dockedToolbar.setVisibility( View.GONE );
+            binding.selectionToolbar.setVisibility( View.GONE );
             mainViewModel.post( R.id.selection_toggle, false, Boolean.class );
         }
     }

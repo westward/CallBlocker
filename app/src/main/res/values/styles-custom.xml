@@ -17,20 +17,20 @@
         <item name="android:layout">@layout/m3_alert_dialog</item>
     </style>
 
-    <!-- Custom style for top toolbar (used in MainActivity).
-         Defines colorPrimary background color and onPrimary color for text and icons -->
+    <!-- Custom styles for top toolbar (used in MainActivity) -->
+    <style name="Widget.App.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">?attr/colorPrimary</item>
+    </style>
+
     <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.Toolbar</item>
         <item name="titleTextColor">?attr/colorOnPrimary</item>
-        <item name="navigationIconTint">?attr/colorOnPrimary</item>
     </style>
 
     <style name="ThemeOverlay.App.Toolbar" parent="">
-        <!-- Content/icon color tokens -->
-        <item name="colorOnSurface">?attr/colorOnPrimary</item>
-        <item name="colorOnSurfaceVariant">?attr/colorOnPrimary</item>
-        <!-- AppCompat action icons + overflow icon tint -->
-        <item name="colorControlNormal">?attr/colorOnPrimary</item>
+        <!-- Overflow icon tint.
+         Warning: The attribute for toolbar icons color isn't defined.
+         Use the menu XML to define icon colors. -->
         <item name="android:textColorSecondary">?attr/colorOnPrimary</item>
     </style>
 

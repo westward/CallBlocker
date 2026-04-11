@@ -2,15 +2,9 @@
 <resources>
     <!-- Brand -->
     <color name="primary">#1565C0</color>
-    <color name="primary_dark">#0D47A1</color>
-    <color name="primary_container">#DBEAFE</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="secondary">#0288D1</color>
+    <color name="tertiary">#00695C</color>
 
     <!-- Surface -->
-    <color name="white">#FFFFFF</color>
-    <color name="surface">#F8FAFC</color>
-    <color name="surface_variant">#EFF4FB</color>
 
     <!-- Call type indicator colors -->
     <color name="color_incoming">#1B8A4A</color>
@@ -19,13 +13,10 @@
     <color name="color_blocked">#D32F2F</color>
 
     <!-- Avatar / icon backgrounds -->
-    <color name="color_avatar_bg">#E8F0FE</color>
     <color name="color_blocked_bg">#FDECEA</color>
 
-    <!-- Error -->
-    <color name="error">#B00020</color>
-
     <color name="transparent">#00000000</color>
+    <color name="white">#FFFFFF</color>
 
     <!-- Avatar background for contacts without a photo (initials placeholder) -->
     <color name="contact_initials">@color/md_theme_primary</color>

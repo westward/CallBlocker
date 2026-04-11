@@ -27,13 +27,14 @@
         android:visibility="gone"
         app:drawableTopCompat="@drawable/ic_sms_empty" />
 
-    <com.google.android.material.dockedtoolbar.DockedToolbarLayout
-        android:id="@+id/docked_toolbar"
-        style="?attr/dockedToolbarStyle"
+    <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+        android:id="@+id/selection_toolbar"
+        style="?attr/floatingToolbarVibrantStyle"
         app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+        android:layout_gravity="bottom|center"
+        android:layout_marginBottom="16dp"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -42,54 +43,71 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:visibility="visible"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/selection_mark_read"
-                style="?attr/materialIconButtonStyle"
+                style="?attr/materialIconButtonFilledStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
                 android:contentDescription="@string/mark_as_read"
                 app:icon="@drawable/ic_mark_chat_read"
+                app:iconGravity="textTop"
+                app:iconPadding="4dp"
+                android:text="@string/mark_as_read"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
                 app:layout_overflowIcon="@drawable/ic_mark_chat_read"
                 app:layout_overflowText="@string/mark_as_read" />
 
             <Button
                 android:id="@+id/selection_copy_text"
-                style="?attr/materialIconButtonStyle"
+                style="?attr/materialIconButtonFilledStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
                 android:contentDescription="@string/copy_text"
                 app:icon="@drawable/ic_copy"
+                app:iconGravity="textTop"
+                app:iconPadding="4dp"
+                android:text="@string/copy_text"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
                 app:layout_overflowText="@string/copy_text"
                 app:layout_overflowIcon="@drawable/ic_copy" />
 
             <Button
                 android:id="@+id/selection_share_sms"
-                style="?attr/materialIconButtonStyle"
+                style="?attr/materialIconButtonFilledStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
                 android:contentDescription="@string/share"
                 app:icon="@drawable/ic_share"
+                app:iconGravity="textTop"
+                app:iconPadding="4dp"
+                android:text="@string/share"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
                 app:layout_overflowText="@string/share"
                 app:layout_overflowIcon="@drawable/ic_share" />
 
             <Button
                 android:id="@+id/selection_delete_sms"
-                style="?attr/materialIconButtonStyle"
+                style="?attr/materialIconButtonFilledStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
                 android:contentDescription="@string/delete"
                 app:icon="@drawable/ic_delete"
+                app:iconGravity="textTop"
+                app:iconPadding="4dp"
+                android:text="@string/delete"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
                 app:layout_overflowText="@string/delete"
                 app:layout_overflowIcon="@drawable/ic_delete" />
 
         </com.google.android.material.overflow.OverflowLinearLayout>
 
-    </com.google.android.material.dockedtoolbar.DockedToolbarLayout>
+    </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

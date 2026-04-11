@@ -1,9 +1,0 @@
-
-<color name="md_theme_primary">#405F90</color>
-<color name="md_theme_secondary">#5B799F</color>
-<color name="md_theme_tertiary">#7A5F90</color>
-<color name="md_theme_error">#BA1A1A</color>
-<color name="md_theme_neutral">#E3E7EF</color>
-<color name="md_theme_neutral_variant">#C2C7D3</color>
-
-

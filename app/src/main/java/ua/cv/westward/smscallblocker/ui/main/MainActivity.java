@@ -186,7 +186,7 @@ public class MainActivity extends AppCompatActivity {
                 ? navController.getCurrentDestination().getId()
                 : -1;
             if( isFullScreenDestination( destId )) {
-                return false; // Don't show activity menu
+                return false; // Don't show activity menu for full-screen fragments
             }
         }
         getMenuInflater().inflate( R.menu.main_menu, menu );
