@@ -86,6 +86,10 @@ public class MainActivity extends AppCompatActivity {
     // ================================================================
     // region CustomBackPressedCallback
 
+    /**
+     * Back press handler to close MainActivity when back is pressed from a main fragment,
+     * instead of navigating back to a previous screen.
+     */
     private class CustomBackPressedCallback extends OnBackPressedCallback {
         public CustomBackPressedCallback() {
             super( true );
@@ -95,8 +99,10 @@ public class MainActivity extends AppCompatActivity {
         public void handleOnBackPressed() {
             if( navHostFragment != null ) {
                 final NavController navController = navHostFragment.getNavController();
-                int destId = navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1;
-                if( isMainFragmentDestination( destId ) ) {
+                final int destId = navController.getCurrentDestination() != null
+                    ? navController.getCurrentDestination().getId()
+                    : -1;
+                if( isMainFragmentDestination( destId )) {
                     finish();
                     return;
                 }

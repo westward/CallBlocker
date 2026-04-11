@@ -120,7 +120,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // endregion
 
     // ================================================================
-    // region Adapter callbacks (SmsAdapter.OnSmsActionListener)
+    // region Adapter callbacks
 
     @Override
     public void onBlock( @NonNull SmsMessageEntity msg ) {
