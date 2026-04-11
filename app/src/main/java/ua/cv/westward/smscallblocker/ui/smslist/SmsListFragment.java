@@ -12,6 +12,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
@@ -63,13 +64,37 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // endregion
 
     // ================================================================
+    // region BackPressedCallback
+
+    private class BackPressedCallback extends OnBackPressedCallback {
+        public BackPressedCallback() {
+            super( true );
+        }
+
+        @Override
+        public void handleOnBackPressed() {
+            SmsListState state = viewModel.getUIState().getValue();
+            if( state != null && state.isSelectionMode() ) {
+                viewModel.post( R.id.selection_clear );
+                // Do not propagate back press
+            } else {
+                // Not in selection mode, let back press propagate
+                setEnabled( false );
+                requireActivity().getOnBackPressedDispatcher().onBackPressed();
+                setEnabled( true );
+            }
+        }
+    }
+
+    // endregion
+
+    // ================================================================
     // region Fragment
 
     private SmsListFragmentBinding binding;
     private MainViewModel mainViewModel;
     private SmsViewModel viewModel;
     private SmsAdapter adapter;
-
 
     @Nullable
     @Override
@@ -108,6 +133,9 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
         binding.selectionShareSms.setOnClickListener( this::simpleOnClickListener );
         binding.selectionDeleteSms.setOnClickListener( this::simpleOnClickListener );
+
+        // Handle back press to dismiss selection mode
+        requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
     }
 
     @Override

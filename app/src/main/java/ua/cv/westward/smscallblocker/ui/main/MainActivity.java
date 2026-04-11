@@ -84,14 +84,14 @@ public class MainActivity extends AppCompatActivity {
     // endregion
 
     // ================================================================
-    // region CustomBackPressedCallback
+    // region BackPressedCallback
 
     /**
      * Back press handler to close MainActivity when back is pressed from a main fragment,
      * instead of navigating back to a previous screen.
      */
-    private class CustomBackPressedCallback extends OnBackPressedCallback {
-        public CustomBackPressedCallback() {
+    private class BackPressedCallback extends OnBackPressedCallback {
+        public BackPressedCallback() {
             super( true );
         }
 
@@ -176,7 +176,7 @@ public class MainActivity extends AppCompatActivity {
 
         checkAndRequestPermissions();
         // Handle back press using OnBackPressedDispatcher
-        getOnBackPressedDispatcher().addCallback(this, new CustomBackPressedCallback() );
+        getOnBackPressedDispatcher().addCallback(this, new BackPressedCallback() );
     }
 
     // endregion
