@@ -1,5 +1,16 @@
+    ToDo list
+  -------------------
+- Blocked / Ignored / Passed badge for SMS
+- Improve SMS selection toolbar
+- Replace selection checkmark image
+
     Wish list
   -------------------
+- Group messages from same sender
+- Show number of messages in the group
+- Filter All - Blocked - Allowed
+
+
 - Sms viewer (dialog / screen) ??
 - Log screen.
 - When sms sender is from our contacts, show the contact's avatar.

@@ -12,21 +12,27 @@
         android:layout_height="wrap_content"
         android:fitsSystemWindows="true"
         app:liftOnScroll="false"
-        android:background="?attr/colorPrimary">
+        >
+<!--
+        android:background="?attr/colorPrimary"
+-->
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
-            style="@style/Widget.App.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="@string/app_name" />
 
+<!--
+        style="@style/Widget.App.Toolbar"
+-->
+
     </com.google.android.material.appbar.AppBarLayout>
 
     <!--
-     Don't use a 'uniform' paddings and background.
-     At least settings screen is rendered with transparent background, which may looks bad
-     if same background chosen for all content.
+     Don't use 'uniform' paddings and background.
+     At least the settings screen is drawn with transparent background,
+     which looks bad if the same background chosen for all content.
      -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
