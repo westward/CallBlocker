@@ -191,7 +191,9 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                         .text( contextHelper.getString( R.string.sms_blocked, 1 ))
                         .action( R.id.action_undo_block_sms, contextHelper.getString( R.string.undo ))
                         .payload( entity )
-                        .build() ))) );
+                        .build() )
+                ))
+            );
     }
 
     private Completable deleteSms( @NonNull SmsEntity entity ) {

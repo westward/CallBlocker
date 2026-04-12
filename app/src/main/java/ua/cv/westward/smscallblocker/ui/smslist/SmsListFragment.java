@@ -204,12 +204,12 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // region Internal
 
     private void showSnackbar( @NonNull PopupMessage message ) {
-        final View rootView = getView();
+        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
             snackbar.setAction( message.getActionText(), v ->
                 viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
-            snackbar.show();
+            showLiftedSnackbar( snackbar );
         }
     }
 

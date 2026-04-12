@@ -1,6 +1,7 @@
 package ua.cv.westward.smscallblocker.ui;
 
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -8,7 +9,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import java.util.function.Consumer;
+import ua.cv.westward.smscallblocker.R;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.
@@ -16,34 +17,28 @@ import java.util.function.Consumer;
 public class BaseFragment extends Fragment {
 
     protected void showSnackbar( @StringRes int msgId ) {
-        final View rootView = getView();
+        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ).show();
+            showLiftedSnackbar( Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ));
         }
     }
 
     protected void showSnackbar( @NonNull String message ) {
-        final View rootView = getView();
+        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ).show();
+            showLiftedSnackbar( Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ));
         }
     }
 
-    protected void showSnackbar( @StringRes int msgId, @NonNull Consumer<Snackbar> configurator ) {
-        final View rootView = getView();
-        if( rootView != null ) {
-            final Snackbar snackbar = Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT );
-            configurator.accept( snackbar );
-            snackbar.show();
-        }
-    }
-
-    protected void showSnackbar( String msg, @NonNull Consumer<Snackbar> configurator ) {
-        final View rootView = getView();
-        if( rootView != null ) {
-            final Snackbar snackbar = Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT );
-            configurator.accept( snackbar );
-            snackbar.show();
-        }
+    /**
+     * Shows the Snackbar and moves it up by 64dp to avoid overlapping with the bottom navigation bar.
+     * @param snackbar The Snackbar to show.
+     */
+    protected void showLiftedSnackbar( @NonNull Snackbar snackbar ) {
+        final View snackbarView = snackbar.getView();
+        final ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
+        params.bottomMargin += (int) (64 * snackbarView.getResources().getDisplayMetrics().density);
+        snackbarView.setLayoutParams( params );
+        snackbar.show();
     }
 }
