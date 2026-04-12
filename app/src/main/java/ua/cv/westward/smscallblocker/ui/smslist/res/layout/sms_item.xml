@@ -78,13 +78,12 @@
 
     </com.google.android.material.listitem.ListItemCardView>
 
-    <!-- Trailing actions, revealed when the card is swiped left -->
+    <!-- Leading actions, revealed when the card is swiped right -->
     <com.google.android.material.listitem.ListItemRevealLayout
-        android:id="@+id/reveal_layout"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        app:primaryActionSwipeMode="indirect">
-
+        android:layout_gravity="start"
+        app:primaryActionSwipeMode="direct">
         <!-- Block button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sms_block_btn"
@@ -95,8 +94,14 @@
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
             android:contentDescription="@string/block_number" />
+    </com.google.android.material.listitem.ListItemRevealLayout>
 
-        <!-- Delete button -->
+    <!-- Trailing actions, revealed when the card is swiped left -->
+    <com.google.android.material.listitem.ListItemRevealLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        app:primaryActionSwipeMode="direct">
+        <!-- Delete button (swipe right to left) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sms_delete_btn"
             style="?attr/materialIconButtonFilledStyle"
@@ -107,7 +112,6 @@
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
             android:contentDescription="@string/delete" />
-
     </com.google.android.material.listitem.ListItemRevealLayout>
 
 </com.google.android.material.listitem.ListItemLayout>

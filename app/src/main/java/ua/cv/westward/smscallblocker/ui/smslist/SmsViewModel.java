@@ -6,6 +6,8 @@ import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDL
 import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
 import static ua.cv.westward.smscallblocker.ui.smslist.SmsListFragment.TAG;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
@@ -20,24 +22,33 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
+import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
-import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.ui.BaseViewModel;
+import ua.cv.westward.smscallblocker.ui.ContextHelper;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
 public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
 
+    // ================================================================
+    // region ViewModel
+
+    private final ContextHelper contextHelper;
     private final BlockerRepository repository;
     private final LiveData<List<SmsListItem>> smsLiveData;
 
     @Inject
-    public SmsViewModel( @NonNull BlockerRepository repository ) {
+    public SmsViewModel( @ApplicationContext Context context, @NonNull BlockerRepository repository ) {
+        this.contextHelper = new ContextHelper( context );
         this.repository  = repository;
         this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::transformToListItems );
 
@@ -70,19 +81,13 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         final int id = uiEvent.getId();
         // Delete single SMS message
         if( id == R.id.delete_sms ) {
-            final SmsMessageEntity msg = uiEvent.getPayload( SmsMessageEntity.class );
+            final SmsEntity msg = uiEvent.getPayload( SmsEntity.class );
             return repository.deleteSms( msg );
         }
         // Quick block: adds the sender to the blacklist blocking both calls and SMS.
-        else if( id == R.id.block_sms_sender ) {
-            final SmsMessageEntity msg = uiEvent.getPayload( SmsMessageEntity.class );
-            final BlacklistEntity entry = new BlacklistEntity.Builder()
-                .phoneNumber( repository.normalizeNumber( msg.sender ))
-                .blockSms( true )
-                .blockCalls( true )
-                .note( "Blocked from SMS list" )
-                .build();
-            return repository.addToBlacklist(entry);
+        else if( id == R.id.block_sms ) {
+            final SmsEntity smsEntity = uiEvent.getPayload( SmsEntity.class );
+            return blockSmsSender( smsEntity );
         }
         // Toggle items selection
         else if( id == R.id.selection_toggle ) {
@@ -95,35 +100,11 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         else if( id == R.id.selection_clear ) {
             return Completable.fromAction( this::clearSelection );
         }
-        // Delete all SMS messages
-        else if( id == R.id.delete_all_sms ) {
-            return repository.deleteAllSms()
-                .observeOn( AndroidSchedulers.mainThread() )
-                .doOnComplete( this::clearSelection );
-        }
-        // Delete selected SMS messages (triggered from the selection bottom bar)
-        else if( id == R.id.selection_delete_sms ) {
-            final SmsListState state = getUIState().getValue();
-            if( state == null || state.selectedIds.isEmpty() ) return Completable.complete();
-            final Set<Long> idsToDelete = state.selectedIds;
-            final List<SmsListItem> items = smsLiveData.getValue();
-            if( items == null ) return Completable.complete();
-            final List<Completable> deletions = new ArrayList<>();
-            for( SmsListItem item : items ) {
-                if( idsToDelete.contains( item.entity.id )) {
-                    deletions.add( repository.deleteSms( item.entity ));
-                }
-            }
-            if( deletions.isEmpty() ) return Completable.complete();
-            return Completable.merge( deletions )
-                .observeOn( AndroidSchedulers.mainThread() )
-                .doOnComplete( this::clearSelection );
-        }
         // Mark selected SMS messages as read (triggered from the selection bottom bar)
         else if( id == R.id.selection_mark_read ) {
-            // TODO: implement mark-as-read once repository supports it
-            return Completable.fromAction( this::clearSelection )
-                .subscribeOn( AndroidSchedulers.mainThread() );
+//            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class );
+//            return repository.markSmsAsUnread( entity, false );
+            // TODO:
         }
         // Share SMS selection
         else if( id == R.id.selection_share_sms ) {
@@ -133,8 +114,27 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         else if( id == R.id.selection_copy_text ) {
             // TODO:
         }
+        // Delete selected SMS messages (triggered from the selection bottom bar)
+        else if( id == R.id.selection_delete_sms ) {
+            return deleteSelectedSms();
+        }
+        // Undo block SMS
+        else if( id == R.id.undo_block_sms ) {
+            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class );
+            return unblockSmsSender( entity );
+        }
+        // Undo delete one SMS
+        else if( id == R.id.undo_delete_sms ) {
+            final SmsEntitySelection selection = uiEvent.getPayload( SmsEntitySelection.class );
+            return repository.insertSms( selection.messages );
+        }
         return Completable.complete();
     }
+
+    // endregion
+
+    // ================================================================
+    // region Selection
 
     /**
      * Clears all selected items, exiting selection mode. Must be called on the main thread.
@@ -144,7 +144,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     }
 
     @NonNull
-    private Set<Long> getCurrentSelection() {
+    private Set<Long> getSelectedIds() {
         final SmsListState state = getUIState().getValue();
         return new HashSet<>( state != null ? state.selectedIds : Collections.emptySet() );
     }
@@ -156,7 +156,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
      */
     private void toggleSelection( long id ) {
         updateState( builder -> {
-            final Set<Long> ids = getCurrentSelection();
+            final Set<Long> ids = getSelectedIds();
             if( ids.contains( id )) {
                 ids.remove( id );
             } else {
@@ -166,12 +166,50 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         });
     }
 
+    // endregion
+
+    // ================================================================
+    // region Business logic
+
+    private Completable blockSmsSender( @NonNull SmsEntity entity ) {
+        return Single.fromCallable( () -> repository.normalizeNumber( entity.sender ))
+            .flatMapCompletable( sender -> {
+                final BlacklistEntity blacklistEntity = new BlacklistEntity.Builder()
+                    .phoneNumber( sender )
+                    .blockSms( true )
+                    .blockCalls( true )
+                    .note( "Blocked from SMS list" )
+                    .build();
+                return repository.markAllSmsAsBlocked( sender, true )
+                    .andThen( repository.addToBlacklist( blacklistEntity ));
+            });
+    }
+
+    private Completable deleteSelectedSms() {
+        return Single.fromCallable( this::getSelectedIds )
+            .flatMapCompletable( ids -> repository.getSmsByIds( ids )
+                .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
+                    .andThen( updateStateAsync( builder ->
+                        builder.popupMessage( new PopupMessage.Builder()
+                            .text( contextHelper.getString( R.string.sms_deleted, messages.size() ))
+                            .action( R.id.undo_delete_sms, contextHelper.getString( R.string.undo ))
+                            .payload( new SmsEntitySelection( messages ))
+                            .build() )))
+                    ));
+    }
+
+    private Completable unblockSmsSender( @NonNull SmsEntity entity ) {
+        return Single.fromCallable( () -> repository.normalizeNumber( entity.sender ))
+            .flatMapCompletable( sender -> repository.markAllSmsAsBlocked( sender, false )
+                .andThen( repository.removeFromBlacklistByNumber( sender )));
+    }
+
     @NonNull
-    private static List<SmsListItem> transformToListItems( @NonNull List<SmsMessageEntity> messages ) {
+    private static List<SmsListItem> transformToListItems( @NonNull List<SmsEntity> messages ) {
         final int size = messages.size();
         final List<SmsListItem> result = new ArrayList<>( size );
         for( int i = 0; i < size; i++ ) {
-            final SmsMessageEntity entity = messages.get(i);
+            final SmsEntity entity = messages.get(i);
             final int position;
             if( size == 1 ) {
                 position = POSITION_SINGLE;
@@ -186,4 +224,6 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         }
         return result;
     }
+
+    // endregion
 }

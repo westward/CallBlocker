@@ -104,7 +104,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                         .blockSms( blockSms )
                         .note( note )
                         .build();
-                    viewModel.post( R.id.add_entity, entity, BlacklistEntity.class );
+                    viewModel.post( R.id.add_entity, entity );
                     showSnackbar( getString( R.string.number_blocked, number ));
                 } else {
                     final BlacklistEntity updated = existing.newBuilder()
@@ -113,7 +113,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                         .blockSms( blockSms )
                         .note( note )
                         .build();
-                    viewModel.post( R.id.update_entity, updated, BlacklistEntity.class );
+                    viewModel.post( R.id.update_entity, updated );
                     showSnackbar( R.string.blacklist_updated );
                 }
             } )
@@ -133,7 +133,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
             .setTitle( R.string.dialog_remove_title )
             .setMessage( getString( R.string.dialog_remove_message, entity.phoneNumber ))
             .setPositiveButton( R.string.remove, ( d, w ) -> {
-                viewModel.post( R.id.remove_entity, entity, BlacklistEntity.class );
+                viewModel.post( R.id.remove_entity, entity );
                 showSnackbar( R.string.number_removed );
             })
             .setNegativeButton( R.string.cancel, null )

@@ -1,10 +1,12 @@
 package ua.cv.westward.smscallblocker.persistence.repository;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
 import org.apache.commons.lang3.ObjectUtils;
 
 import java.util.List;
+import java.util.Set;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -14,21 +16,21 @@ import io.reactivex.Flowable;
 import io.reactivex.Single;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
-import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
 import ua.cv.westward.smscallblocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.smscallblocker.persistence.dao.CallLogDao;
-import ua.cv.westward.smscallblocker.persistence.dao.SmsMessageDao;
+import ua.cv.westward.smscallblocker.persistence.dao.SmsDao;
 import ua.cv.westward.smscallblocker.utils.RxUtils;
 
 @Singleton
 public class BlockerRepositoryImpl implements BlockerRepository {
 
-    private final SmsMessageDao smsDao;
+    private final SmsDao smsDao;
     private final CallLogDao callDao;
     private final BlacklistDao blacklistDao;
 
     @Inject
-    public BlockerRepositoryImpl( SmsMessageDao smsDao, CallLogDao callDao, BlacklistDao blacklistDao ) {
+    public BlockerRepositoryImpl( SmsDao smsDao, CallLogDao callDao, BlacklistDao blacklistDao ) {
         this.smsDao      = smsDao;
         this.callDao     = callDao;
         this.blacklistDao = blacklistDao;
@@ -37,12 +39,12 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     // ---- SMS ----
 
     @Override
-    public LiveData<List<SmsMessageEntity>> getReceivedSms() {
+    public LiveData<List<SmsEntity>> getReceivedSms() {
         return smsDao.getReceivedSms();
     }
 
     @Override
-    public LiveData<List<SmsMessageEntity>> getAllSms() {
+    public LiveData<List<SmsEntity>> getAllSms() {
         return smsDao.getAllSms();
     }
 
@@ -52,20 +54,44 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public Completable insertSms( SmsMessageEntity msg ) {
+    public Completable insertSms( @NonNull SmsEntity msg ) {
         return Completable.fromAction( () -> smsDao.insert( msg ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public Completable deleteSms( SmsMessageEntity msg ) {
+    public Completable insertSms( @NonNull List<SmsEntity> messages ) {
+        return Completable.fromAction( () -> smsDao.insert( messages ))
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    @Override
+    public Completable deleteSms( @NonNull SmsEntity msg ) {
         return Completable.fromAction( () -> smsDao.delete( msg ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public Completable deleteAllSms() {
-        return Completable.fromAction( smsDao::deleteAll )
+    public Completable deleteSelectedSms( @NonNull Set<Long> ids ) {
+        return Completable.fromAction( () -> smsDao.deleteSelectedSms( ids ))
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    @Override
+    public Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids ) {
+        return Single.fromCallable( () -> smsDao.getSmsByIds( ids ))
+            .compose( RxUtils.applySingleSchedulers() );
+    }
+
+    @Override
+    public Completable markAllSmsAsBlocked( @NonNull String sender, boolean isBlocked ) {
+        return Completable.fromAction( () -> smsDao.markAllAsBlocked( sender, isBlocked ))
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    @Override
+    public Completable markSmsAsUnread( @NonNull SmsEntity entity, boolean isUnread ) {
+        return Completable.fromAction( () -> smsDao.markAsUnread( entity.id, isUnread ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 

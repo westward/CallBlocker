@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
 import ua.cv.westward.smscallblocker.di.ReceiverEntryPoint;
-import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 
 public class SmsReceiver extends BroadcastReceiver {
@@ -58,7 +58,7 @@ public class SmsReceiver extends BroadcastReceiver {
         repository.isNumberBlocked( finalSender )
             .flatMapCompletable( entry -> {
                 final boolean blocked = entry != null && entry.blockSms;
-                return repository.insertSms( new SmsMessageEntity.Builder()
+                return repository.insertSms( new SmsEntity.Builder()
                     .sender( finalSender )
                     .body( finalBody )
                     .timestamp( finalTimestamp )

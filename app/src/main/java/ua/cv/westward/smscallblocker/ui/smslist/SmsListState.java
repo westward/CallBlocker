@@ -5,6 +5,8 @@ import androidx.annotation.NonNull;
 import java.util.HashSet;
 import java.util.Set;
 
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
+import ua.cv.westward.smscallblocker.ui.MessageTrigger;
 import ua.cv.westward.smscallblocker.ui.ScreenState;
 
 /**
@@ -12,14 +14,13 @@ import ua.cv.westward.smscallblocker.ui.ScreenState;
  */
 public class SmsListState extends ScreenState<SmsListState.Builder> {
 
-    /**
-     * The set of selected SMS message IDs. Empty when not in selection mode.
-     */
-    @NonNull
-    public final Set<Long> selectedIds;
+    // The set of selected SMS message IDs. Empty when not in selection mode.
+    @NonNull public final Set<Long> selectedIds;
+    @NonNull public final MessageTrigger messageTrigger;
 
     private SmsListState( @NonNull Builder builder ) {
         this.selectedIds = Set.copyOf( builder.selectedIds );
+        this.messageTrigger = builder.messageTrigger;
     }
 
     /**
@@ -40,11 +41,21 @@ public class SmsListState extends ScreenState<SmsListState.Builder> {
     public static class Builder extends ScreenState.Builder<Builder> {
 
         private Set<Long> selectedIds = new HashSet<>();
+        private final MessageTrigger messageTrigger;
 
-        public Builder() {}
+        public Builder() {
+            messageTrigger = new MessageTrigger();
+        }
 
         private Builder( @NonNull SmsListState state ) {
             this.selectedIds = new HashSet<>( state.selectedIds );
+            this.messageTrigger = state.messageTrigger;
+        }
+
+        @NonNull
+        public Builder popupMessage( @NonNull PopupMessage message ) {
+            messageTrigger.setMessage( message );
+            return this;
         }
 
         @NonNull

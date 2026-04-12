@@ -10,6 +10,7 @@ import com.jakewharton.rxrelay2.PublishRelay;
 
 import java.util.function.Consumer;
 
+import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
@@ -87,10 +88,9 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
      * @param eventId The event identifier.
      * @param payload The event payload.
      * @param <T> The type of the event payload.
-     * @param payloadType The class of the event payload, used for type safety when retrieving the payload.
      */
-    public <T> void post( int eventId, T payload, Class<T> payloadType ) {
-        uiEventsRelay.accept( new UIEvent( eventId, payload, payloadType ));
+    public <T> void post( int eventId, T payload ) {
+        uiEventsRelay.accept( new UIEvent( eventId, payload ));
     }
 
     /**
@@ -104,5 +104,10 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
         final B builder = state == null ? getInitialStateBuilder() : state.newBuilder();
         consumer.accept( builder );
         uiState.setValue( (S) builder.build() );
+    }
+
+    @MainThread
+    protected Completable updateStateAsync( @NonNull Consumer<B> consumer ) {
+        return Completable.fromAction( () -> updateState( consumer ));
     }
 }

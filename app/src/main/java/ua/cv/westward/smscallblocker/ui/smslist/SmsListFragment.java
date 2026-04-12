@@ -20,13 +20,15 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
-import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.smscallblocker.ui.main.MainViewModel;
@@ -108,6 +110,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         super.onViewCreated( view, savedInstanceState );
         // Add MenuProvider for options menu
         requireActivity().addMenuProvider( new SmsMenuProvider(), getViewLifecycleOwner() );
+        // Add back press to dismiss selection mode
+        requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
 
         // Setup RecyclerView with spacing between items
         binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
@@ -125,7 +129,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             adapter.setSelectionState( state.selectedIds );
-            updateSelectionBar( state );
+            updateSelectionToolbar( state.isSelectionMode() );
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
         });
 
         // Setup floating toolbar
@@ -133,9 +138,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
         binding.selectionShareSms.setOnClickListener( this::simpleOnClickListener );
         binding.selectionDeleteSms.setOnClickListener( this::simpleOnClickListener );
-
-        // Handle back press to dismiss selection mode
-        requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
     }
 
     @Override
@@ -151,46 +153,56 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // region Adapter callbacks
 
     @Override
-    public void onBlock( @NonNull SmsMessageEntity msg ) {
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_block_title )
-            .setMessage( getString( R.string.dialog_block_message, msg.sender ))
-            .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.post( R.id.block_sms_sender, msg, SmsMessageEntity.class );
-                showSnackbar( getString( R.string.number_blocked, msg.sender ));
-            })
-            .setNegativeButton( R.string.cancel, null )
-            .setCancelable( false )
-            .show();
+    public void onItemBlock( @NonNull SmsEntity entity ) {
+        final String msg = getString( R.string.sms_deleted, 1 );
+        showSnackbar( msg, snackbar -> snackbar.setAction( R.string.undo,
+            v -> viewModel.post( R.id.undo_block_sms, entity )));
+        viewModel.post( R.id.block_sms, entity );
     }
 
     @Override
-    public void onDelete( @NonNull SmsMessageEntity msg, boolean confirm ) {
-        if( confirm ) {
+    public void onItemDelete( @NonNull SmsEntity entity ) {
+        final String msg = getString( R.string.sms_deleted, 1 );
+        showSnackbar( msg, snackbar -> snackbar.setAction( R.string.undo,
+            v -> viewModel.post( R.id.undo_delete_sms, entity )));
+        viewModel.post( R.id.delete_sms, entity );
+    }
+
+    @Override
+    public void onItemSwipe( @NonNull SmsEntity entity ) {
+        viewModel.post( R.id.swipe_close, entity );
+    }
+
+    @Override
+    public void onToggleSelection( long id ) {
+        viewModel.post( R.id.selection_toggle, id );
+    }
+
+    /*
             new MaterialAlertDialogBuilder( requireContext() )
                 .setTitle( R.string.dialog_delete_title )
                 .setMessage( R.string.dialog_delete_sms_message )
                 .setPositiveButton( R.string.delete, ( d, w ) -> {
-                    viewModel.post( R.id.delete_sms, msg, SmsMessageEntity.class );
+                    viewModel.post( R.id.delete_sms, msg, SmsEntity.class );
                     showSnackbar( R.string.sms_deleted );
                 })
                 .setNegativeButton( R.string.cancel, null )
                 .setCancelable( false )
                 .show();
-        } else {
-            viewModel.post( R.id.delete_sms, msg, SmsMessageEntity.class );
-        }
-    }
+    */
 
-    @Override
-    public void onSwipe( @NonNull SmsMessageEntity msg ) {
-        viewModel.post( R.id.swipe_close, msg, SmsMessageEntity.class );
-    }
-
-    @Override
-    public void onToggleSelection( long id ) {
-        viewModel.post( R.id.selection_toggle, id, Long.class );
-    }
+    /*
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.dialog_block_title )
+            .setMessage( getString( R.string.dialog_block_message, entity.sender ))
+            .setPositiveButton( R.string.block, ( d, w ) -> {
+                viewModel.post( R.id.block_sms_sender, entity, SmsEntity.class );
+                showSnackbar( getString( R.string.number_blocked, entity.sender ));
+            })
+            .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
+            .show();
+    */
 
     // endregion
 
@@ -201,18 +213,28 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         viewModel.post( v.getId() );
     }
 
-    private void updateSelectionBar( @NonNull SmsListState state ) {
-        if( state.isSelectionMode() ) {
+    private void showSnackbar( @NonNull PopupMessage message ) {
+        final View rootView = getView();
+        if( rootView != null ) {
+            final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
+            snackbar.setAction( message.getActionText(), v ->
+                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
+            snackbar.show();
+        }
+    }
+
+    private void updateSelectionToolbar( boolean isSelectionMode ) {
+        if( isSelectionMode ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
             if( binding.selectionToolbar.getVisibility() != View.VISIBLE ) {
-                mainViewModel.post( R.id.selection_toggle, true, Boolean.class );
+                mainViewModel.post( R.id.selection_toggle, true );
                 binding.selectionToolbar.setTranslationY( 0 );
                 binding.selectionToolbar.setAlpha( 1f );
                 binding.selectionToolbar.setVisibility( View.VISIBLE );
             }
         } else {
             binding.selectionToolbar.setVisibility( View.GONE );
-            mainViewModel.post( R.id.selection_toggle, false, Boolean.class );
+            mainViewModel.post( R.id.selection_toggle, false );
         }
     }
 
@@ -222,7 +244,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     /** Shares the body text of all selected messages via the system share sheet. */
     private void handleShare() {
         final SmsListState state = viewModel.getUIState().getValue();
-        if( state == null || state.selectedIds.isEmpty() || currentSmsList == null ) return;
+        if( state == null || !state.isSelectionMode() || currentSmsList == null ) return;
 
         final StringBuilder sb = new StringBuilder();
         for( SmsListItem item : currentSmsList ) {
@@ -243,7 +265,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     /** Copies the body text of all selected messages to the clipboard. */
     private void handleCopyText() {
         final SmsListState state = viewModel.getUIState().getValue();
-        if( state == null || state.selectedIds.isEmpty() || currentSmsList == null ) return;
+        if( state == null || !state.isSelectionMode() || currentSmsList == null ) return;
 
         final StringBuilder sb = new StringBuilder();
         for( SmsListItem item : currentSmsList ) {

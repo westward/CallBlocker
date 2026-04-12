@@ -18,19 +18,18 @@ public class UIEvent {
      * @param id The action ID, typically it's an Android widget ID.
      */
     public UIEvent( int id ) {
-        this( id, null, null );
+        this( id, null );
     }
 
     /**
      * Constructor, creates a new UI event.
      * @param id The action ID, typically it's an Android widget ID.
      * @param payload The payload object attached to this event.
-     * @param payloadType The class of the payload object, used for type-checking when retrieving the payload.
      */
-    public <T> UIEvent( int id, T payload, Class<T> payloadType ) {
+    public <T> UIEvent( int id, T payload ) {
         this.id = id;
         this.payload = payload;
-        this.payloadType = payloadType;
+        this.payloadType = payload != null ? payload.getClass() : null;
     }
 
     /**

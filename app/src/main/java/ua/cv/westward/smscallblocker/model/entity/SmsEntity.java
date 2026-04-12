@@ -3,8 +3,8 @@ package ua.cv.westward.smscallblocker.model.entity;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "sms_messages")
-public class SmsMessageEntity {
+@Entity(tableName = "sms")
+public class SmsEntity {
 
     @PrimaryKey(autoGenerate = true)
     public final long id;
@@ -14,8 +14,8 @@ public class SmsMessageEntity {
     public final boolean isBlocked;
     public final boolean isUnread;
 
-    public SmsMessageEntity( long id, String sender, String body, long timestamp,
-                             boolean isBlocked, boolean isUnread ) {
+    public SmsEntity( long id, String sender, String body, long timestamp,
+                      boolean isBlocked, boolean isUnread ) {
         this.id = id;
         this.sender    = sender;
         this.body      = body;
@@ -44,8 +44,8 @@ public class SmsMessageEntity {
 
         public Builder() {}
 
-        public SmsMessageEntity build() {
-            return new SmsMessageEntity( 0, sender, body, timestamp, isBlocked, isUnread );
+        public SmsEntity build() {
+            return new SmsEntity( 0, sender, body, timestamp, isBlocked, isUnread );
         }
 
         public Builder sender( String sender ) {

@@ -14,7 +14,7 @@ import dagger.hilt.components.SingletonComponent;
 import ua.cv.westward.smscallblocker.persistence.AppDatabase;
 import ua.cv.westward.smscallblocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.smscallblocker.persistence.dao.CallLogDao;
-import ua.cv.westward.smscallblocker.persistence.dao.SmsMessageDao;
+import ua.cv.westward.smscallblocker.persistence.dao.SmsDao;
 
 /**
  * Hilt module installed in SingletonComponent.
@@ -33,7 +33,7 @@ public final class DatabaseModule {
 
     @Provides
     @Singleton
-    public static SmsMessageDao provideSmsMessageDao(AppDatabase db) {
+    public static SmsDao provideSmsMessageDao( AppDatabase db) {
         return db.smsMessageDao();
     }
 

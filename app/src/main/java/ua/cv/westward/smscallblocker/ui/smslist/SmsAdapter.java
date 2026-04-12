@@ -17,26 +17,24 @@ import androidx.recyclerview.widget.ListAdapter;
 import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
-import com.google.android.material.listitem.SwipeableListItem;
 
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsItemBinding;
-import ua.cv.westward.smscallblocker.model.entity.SmsMessageEntity;
+import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
 import ua.cv.westward.smscallblocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
 public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> {
 
     public interface OnSmsActionListener {
-        void onDelete( @NonNull SmsMessageEntity msg, boolean confirm );
-        void onBlock( @NonNull SmsMessageEntity msg );
-        void onSwipe( @NonNull SmsMessageEntity msg );
+        void onItemBlock( @NonNull SmsEntity entity );
+        void onItemDelete( @NonNull SmsEntity entity );
+        void onItemSwipe( @NonNull SmsEntity entity );
         /** Called when the user clicks a selected item or long-presses any item. */
         void onToggleSelection( long id );
     }
@@ -69,18 +67,8 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
                 binding.cardView.setChecked( false );
             }
             // Set up click/long-click for selection
-            binding.cardView.setOnClickListener( v -> handleItemClick( item, binding.itemLayout.getSwipeState() ));
-            binding.cardView.setOnLongClickListener( v -> handleItemLongClick( item, binding.itemLayout.getSwipeState() ));
-
-            // Set up click listeners for swipe-to-reveal block and delete buttons
-            binding.smsBlockBtn.setOnClickListener( v -> {
-                listener.onBlock( item.entity );
-                binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
-            });
-            binding.smsDeleteBtn.setOnClickListener( v -> {
-                listener.onDelete( item.entity, true );
-                binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
-            });
+            binding.cardView.setOnClickListener( v -> handleItemClick( item ));
+            binding.cardView.setOnLongClickListener( v -> handleItemLongClick( item ));
 
             // Set up swipe callback for the item card view
             binding.cardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
@@ -92,12 +80,14 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
                 @Override
                 public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
                     if( newState == STATE_CLOSED ) {
-                        listener.onSwipe( item.entity );
+                        listener.onItemSwipe( item.entity );
                     } else if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
-                        listener.onDelete( item.entity, false );
-                        if( revealGravity == Gravity.END ) {
-                            itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
+                        if( revealGravity == Gravity.START ) {
+                            listener.onItemBlock( item.entity );
+                        } else if( revealGravity == Gravity.END ) {
+                            listener.onItemDelete( item.entity );
                         }
+                        itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
                     }
                 }
             });
@@ -155,7 +145,7 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
      */
     public void setSelectionState( @NonNull Set<Long> newSelectedIds ) {
         final Set<Long> old = this.selectedIds;
-        this.selectedIds = new HashSet<>( newSelectedIds );
+        this.selectedIds = newSelectedIds;
         // Rebind only items whose selection status actually changed.
         final List<SmsListItem> list = getCurrentList();
         for( int i = 0; i < list.size(); i++ ) {
@@ -174,20 +164,16 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
 
     /* Internal */
 
-    private void handleItemClick( @NonNull SmsListItem item, @SwipeableListItem.SwipeState int swipeState ) {
-        if( isSelectionMode() && swipeState == STATE_CLOSED ) {
+    private void handleItemClick( @NonNull SmsListItem item ) {
+        if( isSelectionMode()  ) {
             listener.onToggleSelection( item.entity.id );
         }
         // Normal click when not in selection mode: reserved for future SMS viewer
     }
 
-    private boolean handleItemLongClick( @NonNull SmsListItem item, @SwipeableListItem.SwipeState int swipeState ) {
-        // Don't toggle selection if the long click was on an already swiped item, to avoid conflicts with swipe actions
-        if( swipeState == STATE_CLOSED ) {
-            listener.onToggleSelection( item.entity.id );
-            return true;
-        }
-        return false;
+    private boolean handleItemLongClick( @NonNull SmsListItem item ) {
+        listener.onToggleSelection( item.entity.id );
+        return true;
     }
 
     private boolean isSelected( long id ) {
