@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="action_add_entity" type="id"/>
+    <item name="action_delete_entity" type="id"/>
+    <item name="action_remove_entity" type="id"/>
+    <item name="action_update_entity" type="id"/>
+
+    <item name="action_block_phone_number" type="id"/>
+    <item name="action_block_sms" type="id"/>
+    <item name="action_bulk_delete_sms" type="id"/>
+    <item name="action_delete_sms" type="id"/>
+    <item name="action_delete_all_calls" type="id" />
+    <item name="action_selection_clear" type="id"/>
+    <item name="action_selection_toggle" type="id"/>
+    <item name="action_swipe_close" type="id"/>
+    <item name="action_undo_block_sms" type="id"/>
+    <item name="action_undo_delete_sms" type="id"/>
+    <item name="action_undo_delete_sms_selection" type="id"/>
+
+
+    <!-- Deprecated -->
+    <item name="delete_all_sms" type="id" />
+
+</resources>
+

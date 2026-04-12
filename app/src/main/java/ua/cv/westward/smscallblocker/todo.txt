@@ -1,6 +1,7 @@
     ToDo list
   -------------------
-- Block SMS by swipe right, delete by swipe left !!
+- Add to blacklist only if the same sender/phone is not already exists in blacklist
+- Snackbar is partially overlapped by navigation bar
 
 - Blocked / Ignored / Passed badge for SMS
 - Improve SMS selection toolbar

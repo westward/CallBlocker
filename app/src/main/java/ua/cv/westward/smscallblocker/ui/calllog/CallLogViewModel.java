@@ -68,12 +68,12 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Delete a call log entry.
-        if( id == R.id.delete_entity ) {
+        if( id == R.id.action_delete_entity ) {
             final CallLogEntity entry = uiEvent.getPayload( CallLogEntity.class );
             return repository.deleteCall( entry );
         }
         // Quick block: adds the caller to the blacklist blocking both calls and SMS.
-        else if( id == R.id.block_phone_number ) {
+        else if( id == R.id.action_block_phone_number ) {
             final String payload = uiEvent.getPayload( String.class );
             return repository.addToBlacklist( new BlacklistEntity.Builder()
                 .phoneNumber( repository.normalizeNumber( payload ))
@@ -83,7 +83,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
                 .build() );
         }
         // Delete all call log entries.
-        else if( id == R.id.delete_all_calls ) {
+        else if( id == R.id.action_delete_all_calls ) {
             return repository.deleteAllCalls();
         }
         return Completable.complete();

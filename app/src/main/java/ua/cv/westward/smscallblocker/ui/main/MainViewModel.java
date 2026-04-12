@@ -53,7 +53,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
 
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
-        if( id == R.id.selection_toggle ) {
+        if( id == R.id.action_selection_toggle ) {
             return Completable.fromAction( () -> updateState( builder -> {
                 final boolean hasSelection = uiEvent.getPayload( Boolean.class );
                 builder.selectionModeActive( hasSelection );

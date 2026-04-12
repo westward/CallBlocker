@@ -77,7 +77,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         public void handleOnBackPressed() {
             SmsListState state = viewModel.getUIState().getValue();
             if( state != null && state.isSelectionMode() ) {
-                viewModel.post( R.id.selection_clear );
+                viewModel.post( R.id.action_selection_clear );
                 // Do not propagate back press
             } else {
                 // Not in selection mode, let back press propagate
@@ -134,10 +134,10 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         });
 
         // Setup floating toolbar
-        binding.selectionMarkRead.setOnClickListener( this::simpleOnClickListener );
-        binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
-        binding.selectionShareSms.setOnClickListener( this::simpleOnClickListener );
-        binding.selectionDeleteSms.setOnClickListener( this::simpleOnClickListener );
+//        binding.selectionMarkRead.setOnClickListener( this::simpleOnClickListener );
+//        binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
+//        binding.selectionShareSms.setOnClickListener( this::simpleOnClickListener );
+        binding.selectionDeleteSms.setOnClickListener( v -> viewModel.post( R.id.action_bulk_delete_sms ));
     }
 
     @Override
@@ -154,28 +154,25 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onItemBlock( @NonNull SmsEntity entity ) {
-        final String msg = getString( R.string.sms_deleted, 1 );
-        showSnackbar( msg, snackbar -> snackbar.setAction( R.string.undo,
-            v -> viewModel.post( R.id.undo_block_sms, entity )));
-        viewModel.post( R.id.block_sms, entity );
+        viewModel.post( R.id.action_block_sms, entity );
     }
 
     @Override
     public void onItemDelete( @NonNull SmsEntity entity ) {
         final String msg = getString( R.string.sms_deleted, 1 );
         showSnackbar( msg, snackbar -> snackbar.setAction( R.string.undo,
-            v -> viewModel.post( R.id.undo_delete_sms, entity )));
-        viewModel.post( R.id.delete_sms, entity );
+            v -> viewModel.post( R.id.action_undo_delete_sms, entity )));
+        viewModel.post( R.id.action_delete_sms, entity );
     }
 
     @Override
     public void onItemSwipe( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.swipe_close, entity );
+        viewModel.post( R.id.action_swipe_close, entity );
     }
 
     @Override
     public void onToggleSelection( long id ) {
-        viewModel.post( R.id.selection_toggle, id );
+        viewModel.post( R.id.action_selection_toggle, id );
     }
 
     /*
@@ -209,10 +206,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // ================================================================
     // region Internal
 
-    private void simpleOnClickListener( @NonNull View v ) {
-        viewModel.post( v.getId() );
-    }
-
     private void showSnackbar( @NonNull PopupMessage message ) {
         final View rootView = getView();
         if( rootView != null ) {
@@ -227,14 +220,14 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         if( isSelectionMode ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
             if( binding.selectionToolbar.getVisibility() != View.VISIBLE ) {
-                mainViewModel.post( R.id.selection_toggle, true );
+                mainViewModel.post( R.id.action_selection_toggle, true );
                 binding.selectionToolbar.setTranslationY( 0 );
                 binding.selectionToolbar.setAlpha( 1f );
                 binding.selectionToolbar.setVisibility( View.VISIBLE );
             }
         } else {
             binding.selectionToolbar.setVisibility( View.GONE );
-            mainViewModel.post( R.id.selection_toggle, false );
+            mainViewModel.post( R.id.action_selection_toggle, false );
         }
     }
 
@@ -259,7 +252,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         intent.setType( "text/plain" );
         intent.putExtra( Intent.EXTRA_TEXT, sb.toString() );
         startActivity( Intent.createChooser( intent, getString( R.string.share ) ));
-        viewModel.post( R.id.selection_clear );
+        viewModel.post( R.id.action_selection_clear );
     }
 
     /** Copies the body text of all selected messages to the clipboard. */
@@ -279,7 +272,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         final ClipboardManager cm = (ClipboardManager) requireContext().getSystemService( Context.CLIPBOARD_SERVICE );
         cm.setPrimaryClip( ClipData.newPlainText( "SMS", sb.toString() ));
         showSnackbar( R.string.copied_to_clipboard );
-        viewModel.post( R.id.selection_clear );
+        viewModel.post( R.id.action_selection_clear );
     }
 
     // endregion
