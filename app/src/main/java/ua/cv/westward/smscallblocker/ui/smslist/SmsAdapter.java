@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
+import com.google.android.material.listitem.SwipeableListItem;
 
 import java.util.Calendar;
 import java.util.Collections;
@@ -68,11 +69,8 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
                 binding.cardView.setChecked( false );
             }
             // Set up click/long-click for selection
-            binding.cardView.setOnClickListener( v -> handleItemClick( item ));
-            binding.cardView.setOnLongClickListener( v -> {
-                handleItemLongClick( item );
-                return true;
-            });
+            binding.cardView.setOnClickListener( v -> handleItemClick( item, binding.itemLayout.getSwipeState() ));
+            binding.cardView.setOnLongClickListener( v -> handleItemLongClick( item, binding.itemLayout.getSwipeState() ));
 
             // Set up click listeners for swipe-to-reveal block and delete buttons
             binding.smsBlockBtn.setOnClickListener( v -> {
@@ -176,15 +174,20 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
 
     /* Internal */
 
-    private void handleItemClick( @NonNull SmsListItem item ) {
-        if( isSelectionMode() ) {
+    private void handleItemClick( @NonNull SmsListItem item, @SwipeableListItem.SwipeState int swipeState ) {
+        if( isSelectionMode() && swipeState == STATE_CLOSED ) {
             listener.onToggleSelection( item.entity.id );
         }
         // Normal click when not in selection mode: reserved for future SMS viewer
     }
 
-    private void handleItemLongClick( @NonNull SmsListItem item ) {
-        listener.onToggleSelection( item.entity.id );
+    private boolean handleItemLongClick( @NonNull SmsListItem item, @SwipeableListItem.SwipeState int swipeState ) {
+        // Don't toggle selection if the long click was on an already swiped item, to avoid conflicts with swipe actions
+        if( swipeState == STATE_CLOSED ) {
+            listener.onToggleSelection( item.entity.id );
+            return true;
+        }
+        return false;
     }
 
     private boolean isSelected( long id ) {

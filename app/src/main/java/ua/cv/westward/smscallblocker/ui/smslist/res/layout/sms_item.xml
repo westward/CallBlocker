@@ -25,11 +25,11 @@
                 android:id="@+id/avatar"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="?attr/colorTertiaryContainer"
-                android:src="@drawable/ic_person"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                tools:background="?attr/colorPrimaryContainer"
+                tools:src="@drawable/ic_person" />
 
             <!-- Sender -->
             <TextView
