@@ -15,7 +15,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
-import ua.cv.westward.smscallblocker.ui.BaseViewModel;
+import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel

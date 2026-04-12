@@ -19,7 +19,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.BlacklistFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
-import ua.cv.westward.smscallblocker.ui.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 
 @AndroidEntryPoint

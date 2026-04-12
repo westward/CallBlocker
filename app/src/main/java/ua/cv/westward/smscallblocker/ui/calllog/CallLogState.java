@@ -2,7 +2,7 @@ package ua.cv.westward.smscallblocker.ui.calllog;
 
 import androidx.annotation.NonNull;
 
-import ua.cv.westward.smscallblocker.ui.ScreenState;
+import ua.cv.westward.smscallblocker.ui.base.ScreenState;
 
 public class CallLogState extends ScreenState<CallLogState.Builder> {
 

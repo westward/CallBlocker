@@ -17,7 +17,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -25,15 +24,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
 import io.reactivex.Single;
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
-import ua.cv.westward.smscallblocker.ui.BaseViewModel;
-import ua.cv.westward.smscallblocker.ui.ContextHelper;
+import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
+import ua.cv.westward.smscallblocker.ui.base.ContextHelper;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
@@ -53,8 +51,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::transformToListItems );
 
         addSubscription( getUIEvents()
-            .throttleFirst( 100, TimeUnit.MILLISECONDS )
-            .observeOn( AndroidSchedulers.mainThread() )
+            .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> {
                     Utils.logError( TAG, "Failed to handle UIEvent", ex );

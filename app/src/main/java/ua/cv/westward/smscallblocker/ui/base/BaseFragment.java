@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.ui;
+package ua.cv.westward.smscallblocker.ui.base;
 
 import android.view.View;
 import android.view.ViewGroup;

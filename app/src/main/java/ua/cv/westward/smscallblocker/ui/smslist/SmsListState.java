@@ -6,8 +6,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
-import ua.cv.westward.smscallblocker.ui.MessageTrigger;
-import ua.cv.westward.smscallblocker.ui.ScreenState;
+import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
+import ua.cv.westward.smscallblocker.ui.base.ScreenState;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.

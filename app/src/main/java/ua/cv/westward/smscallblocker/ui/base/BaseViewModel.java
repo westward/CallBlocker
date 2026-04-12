@@ -1,4 +1,4 @@
-package ua.cv.westward.smscallblocker.ui;
+package ua.cv.westward.smscallblocker.ui.base;
 
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;

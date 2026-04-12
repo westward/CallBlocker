@@ -2,7 +2,7 @@ package ua.cv.westward.smscallblocker.ui.blacklist;
 
 import androidx.annotation.NonNull;
 
-import ua.cv.westward.smscallblocker.ui.ScreenState;
+import ua.cv.westward.smscallblocker.ui.base.ScreenState;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.

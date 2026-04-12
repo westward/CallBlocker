@@ -29,7 +29,7 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
-import ua.cv.westward.smscallblocker.ui.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.smscallblocker.ui.main.MainViewModel;
 
@@ -207,6 +207,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
+            // Action is optional, only set if action text is provided
             snackbar.setAction( message.getActionText(), v ->
                 viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
             showLiftedSnackbar( snackbar );

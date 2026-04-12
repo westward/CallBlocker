@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.CallLogEntity;
-import ua.cv.westward.smscallblocker.ui.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 
 @AndroidEntryPoint
