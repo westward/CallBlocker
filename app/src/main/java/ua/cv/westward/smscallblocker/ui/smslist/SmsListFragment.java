@@ -159,9 +159,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onItemDelete( @NonNull SmsEntity entity ) {
-        final String msg = getString( R.string.sms_deleted, 1 );
-        showSnackbar( msg, snackbar -> snackbar.setAction( R.string.undo,
-            v -> viewModel.post( R.id.action_undo_delete_sms, entity )));
         viewModel.post( R.id.action_delete_sms, entity );
     }
 

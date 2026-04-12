@@ -82,7 +82,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         // Delete single SMS message
         if( id == R.id.action_delete_sms ) {
             return Single.fromCallable( () -> uiEvent.getPayload( SmsEntity.class ))
-                .flatMapCompletable( repository::deleteSms );
+                .flatMapCompletable( this::deleteSms );
         }
         // Quick block: adds the sender to the blacklist blocking both calls and SMS.
         else if( id == R.id.action_block_sms ) {
@@ -120,7 +120,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         }
         // Undo block SMS
         else if( id == R.id.action_undo_block_sms ) {
-            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class );
+            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class ); //fixme
             return unblockSmsSender( entity );
         }
         // Undo delete one SMS
@@ -192,6 +192,23 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                         .action( R.id.action_undo_block_sms, contextHelper.getString( R.string.undo ))
                         .payload( entity )
                         .build() ))) );
+    }
+
+    private Completable deleteSms( @NonNull SmsEntity entity ) {
+        return repository.deleteSms( entity )
+            .andThen( updateStateAsync( builder -> {
+                builder.popupMessage( new PopupMessage.Builder()
+                    .text( contextHelper.getString( R.string.sms_deleted, 1 ))
+                    .action( R.id.action_undo_delete_sms, contextHelper.getString( R.string.undo ))
+                    .payload( entity )
+                    .build() );
+                // If the deleted SMS was selected, also remove it from the selection set.
+                final Set<Long> selectedIds = getSelectedIds();
+                if( selectedIds.contains( entity.id )) {
+                    selectedIds.remove( entity.id );
+                    builder.selectedIds( selectedIds );
+                }
+            }));
     }
 
     private Completable deleteSelectedSms() {

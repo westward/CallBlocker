@@ -69,7 +69,6 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             // Set up click/long-click for selection
             binding.cardView.setOnClickListener( v -> handleItemClick( item ));
             binding.cardView.setOnLongClickListener( v -> handleItemLongClick( item ));
-
             // Set up swipe callback for the item card view
             binding.cardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
                 @Override

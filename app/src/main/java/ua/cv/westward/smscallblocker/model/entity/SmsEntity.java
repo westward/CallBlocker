@@ -14,8 +14,7 @@ public class SmsEntity {
     public final boolean isBlocked;
     public final boolean isUnread;
 
-    public SmsEntity( long id, String sender, String body, long timestamp,
-                      boolean isBlocked, boolean isUnread ) {
+    public SmsEntity( long id, String sender, String body, long timestamp, boolean isBlocked, boolean isUnread ) {
         this.id = id;
         this.sender    = sender;
         this.body      = body;
