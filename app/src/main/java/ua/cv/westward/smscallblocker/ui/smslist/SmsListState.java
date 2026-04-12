@@ -7,6 +7,7 @@ import java.util.Set;
 
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
+import ua.cv.westward.smscallblocker.ui.base.NavTrigger;
 import ua.cv.westward.smscallblocker.ui.base.ScreenState;
 
 /**
@@ -14,13 +15,25 @@ import ua.cv.westward.smscallblocker.ui.base.ScreenState;
  */
 public class SmsListState extends ScreenState<SmsListState.Builder> {
 
+    /* Navigation */
+
+    /**
+     * Represents possible navigation actions from the log screen.
+     */
+    public enum Navigation {SHARE_SMS}
+
+
+    /* SmsListState */
+
     // The set of selected SMS message IDs. Empty when not in selection mode.
     @NonNull public final Set<Long> selectedIds;
     @NonNull public final MessageTrigger messageTrigger;
+    @NonNull public final NavTrigger<Navigation> navigation;
 
     private SmsListState( @NonNull Builder builder ) {
-        this.selectedIds = Set.copyOf( builder.selectedIds );
-        this.messageTrigger = builder.messageTrigger;
+        selectedIds = Set.copyOf( builder.selectedIds );
+        messageTrigger = builder.messageTrigger;
+        navigation = builder.navigation;
     }
 
     /**
@@ -42,14 +55,27 @@ public class SmsListState extends ScreenState<SmsListState.Builder> {
 
         private Set<Long> selectedIds = new HashSet<>();
         private final MessageTrigger messageTrigger;
+        private final NavTrigger<Navigation> navigation;
 
         public Builder() {
             messageTrigger = new MessageTrigger();
+            navigation = new NavTrigger<>();
         }
 
         private Builder( @NonNull SmsListState state ) {
-            this.selectedIds = new HashSet<>( state.selectedIds );
-            this.messageTrigger = state.messageTrigger;
+            selectedIds = new HashSet<>( state.selectedIds );
+            messageTrigger = new MessageTrigger( state.messageTrigger );
+            navigation = new NavTrigger<>( state.navigation );
+        }
+
+        Builder navigateTo( @NonNull Navigation where ) {
+            navigation.setTarget( where );
+            return this;
+        }
+
+        Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
+            navigation.setTarget( where, payload );
+            return this;
         }
 
         @NonNull

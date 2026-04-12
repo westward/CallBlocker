@@ -1,5 +1,6 @@
 package ua.cv.westward.smscallblocker.ui.base;
 
+import android.content.Intent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -9,12 +10,26 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
 
+import timber.log.Timber;
 import ua.cv.westward.smscallblocker.R;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.
  */
 public class BaseFragment extends Fragment {
+
+    protected void safeStartActivity( @NonNull Intent intent ) {
+
+        //todo getTag()  research fragment tag or nad destination labels
+
+        if( intent.resolveActivity( requireContext().getPackageManager() ) != null ) {
+            startActivity( intent );
+        } else {
+            final String msg = getString( R.string.msg_activity_not_found_error );
+            showSnackbar( msg, R.color.snackbar_error_bg );
+            Timber.tag( TAG ).e("%s (%s): %s", intent.getAction(), intent.getData(), msg );
+        }
+    }
 
     protected void showSnackbar( @StringRes int msgId ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );

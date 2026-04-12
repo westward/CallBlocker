@@ -1,5 +1,7 @@
 package ua.cv.westward.smscallblocker.ui.smslist;
 
+import static ua.cv.westward.smscallblocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
+
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -30,13 +32,14 @@ import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.base.NavTarget;
 import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.smscallblocker.ui.main.MainViewModel;
 
 @AndroidEntryPoint
 public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsActionListener {
 
-    static final String TAG = "SmsList";
+    static final String TAG = "SmsListScreen";
 
     // ================================================================
     // region MenuProvider
@@ -131,6 +134,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             adapter.setSelectionState( state.selectedIds );
             updateSelectionToolbar( state.isSelectionMode() );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+            state.navigation.getTarget().ifPresent( this::dispatchNavigation );
         });
 
         // Setup floating toolbar
@@ -202,6 +206,16 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     // ================================================================
     // region Internal
+
+
+    private void dispatchNavigation( @NonNull NavTarget<SmsListState.Navigation> target ) {
+        if( target.where() == SHARE_SMS ) {
+            final Intent shareIntent = new Intent( Intent.ACTION_SEND );
+            shareIntent.setType( "text/plain" );
+            shareIntent.putExtra( Intent.EXTRA_TEXT, shareText );
+            safeStartActivity( Intent.createChooser( shareIntent, "Share SMS via" ));
+        }
+    }
 
     private void showSnackbar( @NonNull PopupMessage message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );

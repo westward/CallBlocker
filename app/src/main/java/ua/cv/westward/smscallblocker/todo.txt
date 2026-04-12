@@ -1,10 +1,10 @@
     ToDo list
   -------------------
 - Add to blacklist only if the same sender/phone is not already exists in blacklist
-
 - Blocked / Ignored / Passed badge for SMS
-- Improve SMS selection toolbar
-- Replace selection checkmark image
+- Mark as read for selection
+- Copy for selection
+- Share for selection
 
     Wish list
   -------------------

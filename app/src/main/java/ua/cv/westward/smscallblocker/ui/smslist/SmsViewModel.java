@@ -232,6 +232,33 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .andThen( repository.removeFromBlacklistByNumber( sender )));
     }
 
+    private Completable shareSelectedSMS() {
+        return Single.fromCallable( this::getSelectedIds )
+            .flatMapCompletable( ids -> repository.getSmsByIds( ids )
+                .flatMapCompletable( messages -> {
+                    String shareText = formatSmsForSharing( messages );
+                    // Post a UI event for the Fragment to handle
+                    return updateStateAsync( builder -> builder.shareText( shareText ));
+                })
+            );
+    }
+
+    private String formatSmsForSharing(List<SmsEntity> messages) {
+        StringBuilder sb = new StringBuilder();
+        for (SmsEntity sms : messages) {
+            sb.append("From: ").append(sms.sender)
+              .append("\nDate: ").append(sms.date) // format as needed
+              .append("\nMessage: ").append(sms.body)
+              .append("\n\n");
+        }
+        return sb.toString();
+    }
+
+    // endregion
+
+    // ================================================================
+    // region Mappers
+
     @NonNull
     private static List<SmsListItem> transformToListItems( @NonNull List<SmsEntity> messages ) {
         final int size = messages.size();
