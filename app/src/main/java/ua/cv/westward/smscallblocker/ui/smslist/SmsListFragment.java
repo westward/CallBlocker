@@ -140,7 +140,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         // Setup floating toolbar
 //        binding.selectionMarkRead.setOnClickListener( this::simpleOnClickListener );
 //        binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
-//        binding.selectionShareSms.setOnClickListener( this::simpleOnClickListener );
+        binding.selectionShareSms.setOnClickListener( v -> viewModel.post( R.id.action_bulk_share_sms ));
         binding.selectionDeleteSms.setOnClickListener( v -> viewModel.post( R.id.action_bulk_delete_sms ));
     }
 
@@ -210,10 +210,12 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     private void dispatchNavigation( @NonNull NavTarget<SmsListState.Navigation> target ) {
         if( target.where() == SHARE_SMS ) {
-            final Intent shareIntent = new Intent( Intent.ACTION_SEND );
-            shareIntent.setType( "text/plain" );
-            shareIntent.putExtra( Intent.EXTRA_TEXT, shareText );
-            safeStartActivity( Intent.createChooser( shareIntent, "Share SMS via" ));
+            target.payload().ifPresent( text -> {
+                final Intent shareIntent = new Intent( Intent.ACTION_SEND );
+                shareIntent.setType( "text/plain" );
+                shareIntent.putExtra( Intent.EXTRA_TEXT, (String) text );
+                safeStartActivity( Intent.createChooser( shareIntent, "Share SMS via" ));
+            });
         }
     }
 

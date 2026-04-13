@@ -22,4 +22,7 @@
     <color name="contact_initials">@color/md_theme_primary</color>
     <color name="contact_background">@color/md_theme_primaryContainer</color>
 
+    <!-- Snackbar colors -->
+    <color name="snackbar_error">@color/md_theme_error</color>
+
 </resources>

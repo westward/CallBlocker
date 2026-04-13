@@ -34,13 +34,13 @@ public final class DateUtils {
     private DateUtils() {}
 
     @NonNull
-    public static String formatDate( long ts)        { return DATE_FMT.format(new Date(ts)); }
+    public static String formatDate( long ts )       { return DATE_FMT.format(new Date(ts)); }
 
     @NonNull
-    public static String formatTime( long ts)        { return TIME_FMT.format(new Date(ts)); }
+    public static String formatTime( long ts )       { return TIME_FMT.format(new Date(ts)); }
 
     @NonNull
-    public static String formatDateTime( long ts)    { return DATETIME_FMT.format(new Date(ts)); }
+    public static String formatDateTime( long ts )   { return DATETIME_FMT.format(new Date(ts)); }
 
     public static String formatDuration(int seconds) {
         MeasureFormat fmt = MeasureFormat.getInstance(

@@ -8,6 +8,7 @@
     <item name="action_block_phone_number" type="id"/>
     <item name="action_block_sms" type="id"/>
     <item name="action_bulk_delete_sms" type="id"/>
+    <item name="action_bulk_share_sms" type="id"/>
     <item name="action_delete_sms" type="id"/>
     <item name="action_delete_all_calls" type="id" />
     <item name="action_selection_clear" type="id"/>

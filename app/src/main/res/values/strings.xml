@@ -61,6 +61,7 @@
     <string name="number_removed">Number removed from blacklist</string>
     <string name="sms_blocked">SMS blocked: %d</string>
     <string name="sms_deleted">SMS deleted: %d</string>
+    <string name="no_activity_for_intent">No activity found to handle this action</string>
 
     <!-- Blacklist dialog fields -->
     <string name="add_to_blacklist">Add to Blacklist</string>

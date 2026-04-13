@@ -5,6 +5,7 @@ import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDLE;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
 import static ua.cv.westward.smscallblocker.ui.smslist.SmsListFragment.TAG;
+import static ua.cv.westward.smscallblocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
 
 import android.content.Context;
 
@@ -32,6 +33,7 @@ import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
 import ua.cv.westward.smscallblocker.ui.base.ContextHelper;
+import ua.cv.westward.smscallblocker.utils.DateUtils;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
@@ -54,7 +56,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> {
-                    Utils.logError( TAG, "Failed to handle UIEvent", ex );
+                    Utils.logError( TAG, "Failed to handle UIEvent", ex );  //todo show error message to user?
                     return true;
                 })
             )
@@ -104,8 +106,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             // TODO:
         }
         // Share SMS selection
-        else if( id == R.id.selection_share_sms ) {
-            // TODO:
+        else if( id == R.id.action_bulk_share_sms ) {
+            return shareSelectedSMS();
         }
         // Copy SMS text selection
         else if( id == R.id.selection_copy_text ) {
@@ -214,15 +216,28 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         return Single.fromCallable( this::getSelectedIds )
             .flatMapCompletable( ids -> repository.getSmsByIds( ids )
                 .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
-                    .andThen( updateStateAsync( builder -> {
-                        builder.popupMessage( new PopupMessage.Builder()
+                    .andThen( updateStateAsync( builder -> builder
+                        .selectedIds( Collections.emptySet() )
+                        .popupMessage( new PopupMessage.Builder()
                             .text( contextHelper.getString( R.string.sms_deleted, messages.size() ))
                             .action( R.id.action_undo_delete_sms_selection, contextHelper.getString( R.string.undo ))
                             .payload( new SmsEntitySelection( messages ))
-                            .build() );
-                        builder.selectedIds( Collections.emptySet() );
-                    }))
+                            .build() ))
+                    )
                 )
+            );
+    }
+
+    private Completable shareSelectedSMS() {
+        return Single.fromCallable( this::getSelectedIds )
+            .flatMapCompletable( ids -> repository.getSmsByIds( ids )
+                .flatMapCompletable( messages -> {
+                    // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
+                    final String shareText = formatSmsListAsText( messages );
+                    return updateStateAsync( builder -> builder
+                        .selectedIds( Collections.emptySet() )
+                        .navigateTo( SHARE_SMS, shareText ));
+                })
             );
     }
 
@@ -232,32 +247,28 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .andThen( repository.removeFromBlacklistByNumber( sender )));
     }
 
-    private Completable shareSelectedSMS() {
-        return Single.fromCallable( this::getSelectedIds )
-            .flatMapCompletable( ids -> repository.getSmsByIds( ids )
-                .flatMapCompletable( messages -> {
-                    String shareText = formatSmsForSharing( messages );
-                    // Post a UI event for the Fragment to handle
-                    return updateStateAsync( builder -> builder.shareText( shareText ));
-                })
-            );
-    }
-
-    private String formatSmsForSharing(List<SmsEntity> messages) {
-        StringBuilder sb = new StringBuilder();
-        for (SmsEntity sms : messages) {
-            sb.append("From: ").append(sms.sender)
-              .append("\nDate: ").append(sms.date) // format as needed
-              .append("\nMessage: ").append(sms.body)
-              .append("\n\n");
-        }
-        return sb.toString();
-    }
 
     // endregion
 
     // ================================================================
     // region Mappers
+
+    @NonNull
+    private static String formatSmsListAsText( @NonNull List<SmsEntity> list ) {
+        final StringBuilder sb = new StringBuilder();
+        for( int i = 0; i < list.size(); i++ ) {
+            if (i > 0) sb.append( "\n\n---\n\n" );      // clear separator between messages
+            sb.append( formatSmsAsText( list.get( i )));
+        }
+        return sb.toString();
+    }
+
+    @NonNull
+    private static String formatSmsAsText( @NonNull SmsEntity sms ) {
+        return "From: "    + sms.sender + "\n"
+            +  "Date: "    + DateUtils.formatDateTime( sms.timestamp ) + "\n"
+            +  "Message: " + sms.body;
+    }
 
     @NonNull
     private static List<SmsListItem> transformToListItems( @NonNull List<SmsEntity> messages ) {
