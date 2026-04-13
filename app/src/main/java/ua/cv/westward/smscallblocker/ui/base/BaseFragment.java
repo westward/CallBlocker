@@ -31,6 +31,20 @@ public class BaseFragment extends Fragment {
         }
     }
 
+    private void startAction(Intent intent) {
+        // resolveActivity() may return null on Android 11+ (API 30+) due to Package Visibility
+        // restrictions even when the target app is installed. Additionally, even a non-null result
+        // from resolveActivity() is no guarantee that startActivity() will succeed (race conditions,
+        // component disabled at runtime, etc.), so we always guard with a single try/catch.
+        try {
+            startActivity( intent );
+        } catch (android.content.ActivityNotFoundException e) {
+            Timber.tag(TAG).w("startAction: no activity found for intent %s", intent.getAction());
+            showSnackbar( R.string.msg_activity_not_found_error, R.color.snackbar_error_bg );
+        }
+    }
+
+
     protected void showSnackbar( @StringRes int msgId ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
