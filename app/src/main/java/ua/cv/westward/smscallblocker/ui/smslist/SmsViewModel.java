@@ -117,8 +117,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         }
         // Undo block SMS
         else if( id == R.id.action_undo_block_sms ) {
-            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class ); //fixme
-            return unblockSmsSender( entity );
+            return Single.fromCallable( () -> uiEvent.getPayload( SmsEntity.class ))
+                .flatMapCompletable( this::unblockSmsSender );
         }
         // Undo delete one SMS
         else if( id == R.id.action_undo_delete_sms ) {
