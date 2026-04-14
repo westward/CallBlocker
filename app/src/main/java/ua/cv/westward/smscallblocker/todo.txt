@@ -4,14 +4,13 @@
 - Blocked / Ignored / Passed badge for SMS
 - Mark as read for selection
 - Copy for selection
-- Share for selection
 
     Wish list
   -------------------
 - Group messages from same sender
 - Show number of messages in the group
 - Filter All - Blocked - Allowed
-
+- Formatted sender number (with country code, etc.)
 
 - Sms viewer (dialog / screen) ??
 - Log screen.
