@@ -11,7 +11,6 @@ import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepositoryImp
 
 /**
  * Hilt module that binds the repository interface to its implementation
- * and provides a background ExecutorService.
  */
 @Module
 @InstallIn(SingletonComponent.class)
