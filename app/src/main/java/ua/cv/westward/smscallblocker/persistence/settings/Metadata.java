@@ -16,7 +16,10 @@ import androidx.annotation.NonNull;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN( "SELECTED_SCREEN", SCREEN_SMS_LIST );      // SMS screen is the default
+    COMMON_SELECTED_SCREEN( "SELECTED_SCREEN", SCREEN_SMS_LIST ),      // SMS screen is the default
+
+    LOG_AUTOSCROLL( "LOG_AUTOSCROLL", Boolean.TRUE ),
+    LOG_CLEANUP_HOURS( "LOG_CLEANUP_HOURS", 24L );         // 1 day default
 
     final String key;
     @Settings.Type

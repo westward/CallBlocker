@@ -1,175 +1,187 @@
 package ua.cv.westward.smscallblocker.ui.log;
 
-public class LogViewModel {
+import android.content.Context;
+import android.os.Build;
+import android.os.ParcelFileDescriptor;
 
-//    public static final String TAG = PersistentLog.class.getSimpleName();
-//    private static final int CHUNK_SIZE = 1024;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
 
-    // 1. There is a system 1 megabyte limit for Android Binder transaction data. Unfortunately, limiting
-    // the log size to 1 megabyte is not enough. The TransactionTooLargeException appears in logcat
-    // far earlier, at 300-500k Bundle size. I found in the Android sources a constant LOG_TRANSACTIONS_OVER_SIZE
-    // of 300 k. Because we don't have a way to ask the system "how much is enough", let's use that value.
-    // 2. The value is divided by 2, because the log is written in UTF encoding (2 bytes per character).
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
+import io.reactivex.Completable;
+import io.reactivex.Single;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
+import ua.cv.westward.smscallblocker.BuildConfig;
+import ua.cv.westward.smscallblocker.R;
+import ua.cv.westward.smscallblocker.model.entity.LogEntity;
+import ua.cv.westward.smscallblocker.model.ui.UIEvent;
+import ua.cv.westward.smscallblocker.persistence.repository.LogRepository;
+import ua.cv.westward.smscallblocker.persistence.settings.Metadata;
+import ua.cv.westward.smscallblocker.persistence.settings.Settings;
+import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
+import ua.cv.westward.smscallblocker.utils.Utils;
+
+@HiltViewModel
+public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
+
+    static final String TAG = "LogViewModel";
+
+    /**
+     * Android Binder transaction has a ~300 KB practical limit for text sharing.
+     * Divided by 2 because Java strings are UTF-16 (2 bytes per char).
+     */
     private static final int MAX_SHARED_LOG_SIZE = (300 * 1024) / 2;
 
-//    private final Context context;
-//    private final LogDao logDao;
-//    private final PublishRelay<Boolean> eventsRelay = PublishRelay.create();
+    private final LogRepository repository;
+    private final Settings settings;
 
-//    @Inject
-//    public PersistentLog( Context context, LogDao logDao ) {
-//        this.context = context;
-//        this.logDao = logDao;
-//    }
+    @Inject
+    public LogViewModel( @NonNull LogRepository repository, @NonNull Settings settings ) {
+        this.repository = repository;
+        this.settings   = settings;
 
-    /**
-     * Removes a log history from storage. Caller must handle a possible error.
-     */
-//    @SuppressLint( "LogNotTimber" )
-//    public Completable cleanup() {
-//        return Completable.fromAction( logDao::cleanDatabase )
-//            // Write an error directly to Android log because it happens in the Timber log cleanup flow.
-//            .doOnError( ex -> Log.e( TAG, String.format( "Failed to cleanup the log db: %s", ex.getMessage() )))
-//            .compose( RxUtils.applyCompletableSchedulers() );
-//    }
+        addSubscription( getUIEvents()
+            .throttleFirst( 100, TimeUnit.MILLISECONDS )
+            .observeOn( AndroidSchedulers.mainThread() )
+            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
+                .onErrorComplete( ex -> {
+                    Utils.logError( TAG, "Failed to handle UIEvent", ex );
+                    return true;
+                })
+            )
+            .subscribe() );
+    }
 
-    /**
-     * Returns an observable which notifies on new log database updates.
-     * Warning: Events are emitted on I/O thread (not main), because there is only one subscriber
-     * which has it's own background thread logic. So it's redundant to pass events via main thread.
-     */
-//    public Observable<Boolean> getEvents() {
-//        return eventsRelay;
-//    }
+    @NonNull
+    @Override
+    protected LogState.Builder getInitialStateBuilder() {
+        return new LogState.Builder()
+            .autoScroll( settings.getBoolean( Metadata.LOG_AUTOSCROLL ) )
+            .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ) );
+    }
 
-    /**
-     * Fetches recent logs as async collection. Caller must handle a possible error.
-     */
-//    @SuppressLint( "LogNotTimber" )
-//    public Single<List<LogEntry>> getLog() {
-//        return Single.fromCallable( logDao::getRecentLogEntries )
-//            .doOnError( ex -> Log.e( TAG, String.format( "Failed to read the log: %s", ex.getMessage() )))
-//            .compose( RxUtils.applySingleSchedulers() );
-//    }
+    @NonNull
+    public LiveData<List<LogEntity>> getAllLog() {
+        return repository.getAllLog();
+    }
+
+    // ================================================================
+    // region Export
 
     /**
-     * Fetches recent logs as String. Caller must handle a possible error.
+     * Assembles all log entries as a plain-text String, capped at the Binder limit.
+     * Runs on an IO thread; result is delivered on the main thread.
      */
-//    @SuppressLint( "LogNotTimber" )
-//    public Single<String> getLogAsText() {
-//        return Single.fromCallable( () -> {
-//                // Assemble Log lines in a builder
-//                final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
-//                final StringBuilder linesBuilder = new StringBuilder( 128 * 1024 );
-//                for( LogEntry entry: logDao.getRecentLogEntries() ) {
-//                    makeSharedLogLine( entry, df, linesBuilder );
-//                }
-//                // Assemble log header in a builder
-//                final int logSize = linesBuilder.length();
-//                final int totalSize = Math.min( logSize, MAX_SHARED_LOG_SIZE );
-//                final StringBuilder logBuilder = new StringBuilder( totalSize + 512 );
-//                makeExportLogHeader( logBuilder );
-//                // Append log lines below the header
-//                // Optionally cut off the beginning of log lines, if their size bigger than 1 megabyte
-//                if( logSize > MAX_SHARED_LOG_SIZE ) {
-//                    for( int i = logSize - MAX_SHARED_LOG_SIZE; i < logSize; i++ ) {
-//                        if( linesBuilder.charAt( i ) == '\n' ) {
-//                            logBuilder.append( linesBuilder, i + 1, logSize );
-//                            break;
-//                        }
-//                    }
-//                } else {
-//                    logBuilder.append( linesBuilder );
-//                }
-//                return logBuilder.toString();
-//            })
-//            .doOnError( ex -> Log.e( TAG, String.format( "Failed to read the log: %s", ex.getMessage() )))
-//            .compose( RxUtils.applySingleSchedulers() );
-//    }
+    @NonNull
+    public Single<String> getLogAsText() {
+        return Single.fromCallable( () -> {
+                final List<LogEntity> entries = repository.getAllLogSync();
+                final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
+                final StringBuilder sb = new StringBuilder( 64 * 1024 );
+                makeExportHeader( sb );
+                for( LogEntity entry : entries ) appendLogLine( entry, df, sb );
+                // Trim to max shareable size at line boundary.
+                final int size = sb.length();
+                if( size > MAX_SHARED_LOG_SIZE ) {
+                    int start = size - MAX_SHARED_LOG_SIZE;
+                    while( start < size && sb.charAt( start ) != '\n' ) start++;
+                    return sb.substring( start + 1 );
+                }
+                return sb.toString();
+            })
+            .subscribeOn( Schedulers.io() )
+            .observeOn( AndroidSchedulers.mainThread() );
+    }
 
     /**
-     * Exports the log into a file. Caller must handle a possible error.
+     * Writes all log entries to the file at the given URI (from Storage Access Framework).
+     * Runs on an IO thread; completion/error delivered on the main thread.
      */
-//    @SuppressWarnings( "java:S6300" )       // False sonar warning, Logfile cannot be encrypted
-//    public Completable exportToFile( @NonNull Uri fileUri ) {
-//        return Completable.fromAction( () -> {
-//                try( ParcelFileDescriptor pfd = context.getContentResolver().openFileDescriptor( fileUri, "w" )) {
-//                    try( BufferedWriter writer = new BufferedWriter( new FileWriter( pfd.getFileDescriptor() ))) {
-//                        final StringBuilder lineBuilder = new StringBuilder( 512 );
-//                        final char[] chunk = new char[CHUNK_SIZE];
-//                        final SimpleDateFormat formatter = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
-//                        // Header
-//                        makeExportLogHeader( lineBuilder );
-//                        write( lineBuilder, chunk, writer );
-//                        // Log lines
-//                        try( Cursor cursor = logDao.getLogCursor() ) {
-//                            if( cursor.moveToFirst() ) {
-//                                do {
-//                                    lineBuilder.setLength( 0 );
-//                                    makeExportLogLine( cursor, formatter, lineBuilder );
-//                                    write( lineBuilder, chunk, writer );
-//                                } while( cursor.moveToNext() );
-//                            }
-//                        }
-//                        // Finalize the task
-//                        writer.flush();
-//                        Timber.tag( TAG ).i( "Log is successfully exported" );
-//                    }
-//                }
-//            })
-//            .doOnError( ex -> Timber.tag( TAG ).e( "Failed to export a log file: %s", ex.getMessage() ))
-//            .compose( RxUtils.applyCompletableSchedulers() );
-//    }
+    @NonNull
+    public Completable saveLogToUri( @NonNull Context context, @NonNull android.net.Uri uri ) {
+        return Completable.fromAction( () -> {
+                final List<LogEntity> entries = repository.getAllLogSync();
+                final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
+                try( ParcelFileDescriptor pfd = context.getContentResolver().openFileDescriptor( uri, "w" )) {
+                    if( pfd == null ) throw new IOException( "Cannot open file descriptor for " + uri );
+                    try( BufferedWriter writer = new BufferedWriter( new FileWriter( pfd.getFileDescriptor() ))) {
+                        final StringBuilder sb = new StringBuilder( 512 );
+                        makeExportHeader( sb );
+                        writer.write( sb.toString() );
+                        for( LogEntity entry : entries ) {
+                            sb.setLength( 0 );
+                            appendLogLine( entry, df, sb );
+                            writer.write( sb.toString() );
+                        }
+                        writer.flush();
+                    }
+                }
+            })
+            .subscribeOn( Schedulers.io() )
+            .observeOn( AndroidSchedulers.mainThread() );
+    }
 
-    /**
-     * Writes a new entry to the persistent log.
-     */
-//    @SuppressLint( "LogNotTimber" )
-//    public void write( @NonNull LogEntry entry ) {
-//        Completable.fromAction( () -> {
-//                logDao.insert( entry );
-//                eventsRelay.accept( true );
-//            })
-//            .onErrorComplete( ex -> {
-//                // Write an error directly to Android log because it happens in the Timber log
-//                // writing flow.
-//                Log.e( TAG, String.format( "Failed to write an entry to the persistent log: %s", ex.getMessage() ));
-//                return true;
-//            })
-//            .compose( RxUtils.applyCompletableSchedulers() )
-//            .subscribe();
-//    }
+    // endregion
 
-//    private static void makeExportLogHeader( @NonNull StringBuilder sb ) {
-//        sb.append( String.format( "Device name: %s%n", Utils.getDeviceName() ));
-//        sb.append( String.format( Locale.US, "Android version: %s, API level %d%n", Build.VERSION.RELEASE, Build.VERSION.SDK_INT ));
-//        sb.append( String.format("SmartApp version: %s (%s)%n", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE ));
-//        sb.append( "----------------\n" );
-//    }
+    // ================================================================
+    // region Internal
 
-//    private static void makeExportLogLine( @NonNull Cursor cursor, @NonNull SimpleDateFormat formatter, @NonNull StringBuilder sb ) {
-//        sb.append( String.format( "%s [%-5s] [%-20.20s] - %s%n",
-//            formatter.format( new Date( cursor.getLong( LogDaoSchema.CURSOR_TIMESTAMP ))),
-//            cursor.getString( LogDaoSchema.CURSOR_LEVEL ),
-//            cursor.getString( LogDaoSchema.CURSOR_TAG ),
-//            cursor.getString( LogDaoSchema.CURSOR_MESSAGE )));
-//    }
+    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+        final int id = uiEvent.getId();
 
-//    private static void makeSharedLogLine( @NonNull LogEntry entry, @NonNull SimpleDateFormat formatter, @NonNull StringBuilder sb ) {
-//        sb.append( String.format( "%s [%-5s] [%-20.20s] - %s%n",
-//            formatter.format( new Date( entry.getTimestamp() )),
-//            entry.getLevel().name(),
-//            entry.getTag(),
-//            entry.getMessage() ));
-//    }
+        // Toggle autoscroll and persist the preference.
+        if( id == R.id.action_log_autoscroll ) {
+            final Boolean value = uiEvent.getPayload( Boolean.class );
+            if( value != null ) {
+                settings.setBoolean( Metadata.LOG_AUTOSCROLL, value );
+                updateState( b -> b.autoScroll( value ) );
+            }
+            return Completable.complete();
+        }
+        // Save cleanup-horizon preference and delete entries older than that.
+        else if( id == R.id.action_log_set_cleanup_hours ) {
+            final Long hours = uiEvent.getPayload( Long.class );
+            if( hours != null ) {
+                settings.setLong( Metadata.LOG_CLEANUP_HOURS, hours );
+                updateState( b -> b.cleanupHours( hours ) );
+                final long cutoff = System.currentTimeMillis() - hours * 3_600_000L;
+                return repository.deleteOldLog( cutoff );
+            }
+            return Completable.complete();
+        }
+        // Delete the entire log.
+        else if( id == R.id.action_log_delete ) {
+            return repository.deleteLog();
+        }
 
-//    private static void write( StringBuilder sb, char[] chunk, BufferedWriter writer ) throws IOException {
-//        final int len = sb.length();
-//        for( int start = 0; start < len; start += CHUNK_SIZE ) {
-//            final int end = Math.min( start + CHUNK_SIZE, len );
-//            sb.getChars( start, end, chunk, 0 );        // Create no new buffer
-//            writer.write( chunk, 0, end - start );      // This is faster than just copying one byte at the time
-//        }
-//    }
+        return Completable.complete();
+    }
 
+    private static void makeExportHeader( @NonNull StringBuilder sb ) {
+        sb.append( String.format( "App version : %s (%s)%n", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE ) );
+        sb.append( String.format( Locale.US, "Android API : %d%n", Build.VERSION.SDK_INT ) );
+        sb.append( "----------------\n" );
+    }
+
+    private static void appendLogLine( @NonNull LogEntity e, @NonNull SimpleDateFormat df, @NonNull StringBuilder sb ) {
+        sb.append( String.format( "%s [%-5s] [%-24.24s] %s%n",
+            df.format( new Date( e.timestamp ) ),
+            e.level  != null ? e.level.name() : "INFO",
+            e.tag    != null ? e.tag           : "",
+            e.message != null ? e.message      : "" ) );
+    }
+
+    // endregion
 }

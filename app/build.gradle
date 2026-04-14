@@ -30,12 +30,13 @@ android {
     }
     sourceSets {
         main {
-            def resDirs = []
-            new File("${projectDir}/src/main/java").eachDirRecurse { dir ->
-                if (dir.name == 'res') {
-                    resDirs << dir
-                }
-            }
+            // Use fileTree so the configuration cache is properly invalidated
+            // when new res/ directories are added inside src/main/java.
+            def resDirs = fileTree(dir: "${projectDir}/src/main/java", include: '**/res/**/*.xml')
+                .files
+                .collect { it.parentFile.parentFile }   // xml -> layout -> res
+                .findAll { it.name == 'res' && it.isDirectory() }
+                .unique()
             res.srcDirs += resDirs
         }
     }

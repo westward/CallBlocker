@@ -22,5 +22,9 @@
     <!-- Deprecated -->
     <item name="action_delete_all_sms" type="id" />
 
+    <!-- Log actions -->
+    <item name="action_log_delete" type="id" />
+    <item name="action_log_set_cleanup_hours" type="id" />
+
 </resources>
 

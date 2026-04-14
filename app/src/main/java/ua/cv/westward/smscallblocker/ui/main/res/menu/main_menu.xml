@@ -2,6 +2,10 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_view_log"
+        android:title="@string/toolbar_menu_view_log"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_outline_settings_24"
         android:title="@string/toolbar_menu_settings_title"

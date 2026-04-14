@@ -14,6 +14,7 @@ import dagger.hilt.components.SingletonComponent;
 import ua.cv.westward.smscallblocker.persistence.AppDatabase;
 import ua.cv.westward.smscallblocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.smscallblocker.persistence.dao.CallLogDao;
+import ua.cv.westward.smscallblocker.persistence.dao.LogDao;
 import ua.cv.westward.smscallblocker.persistence.dao.SmsDao;
 
 /**
@@ -47,5 +48,11 @@ public final class DatabaseModule {
     @Singleton
     public static BlacklistDao provideBlacklistDao(AppDatabase db) {
         return db.blacklistDao();
+    }
+
+    @Provides
+    @Singleton
+    public static LogDao provideLogDao( AppDatabase db ) {
+        return db.logDao();
     }
 }

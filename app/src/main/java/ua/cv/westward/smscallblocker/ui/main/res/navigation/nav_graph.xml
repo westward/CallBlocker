@@ -24,4 +24,9 @@
         android:name="ua.cv.westward.smscallblocker.ui.settings.SettingsFragment"
         android:label="@string/toolbar_menu_settings_title" />
 
+    <fragment
+        android:id="@+id/logFragment"
+        android:name="ua.cv.westward.smscallblocker.ui.log.LogFragment"
+        android:label="@string/log_screen_title" />
+
 </navigation>

@@ -11,6 +11,8 @@ import ua.cv.westward.smscallblocker.model.entity.LogEntity;
 public interface LogRepository {
 
     LiveData<List<LogEntity>> getAllLog();
+    List<LogEntity> getAllLogSync();
     Completable insertLog( @NonNull LogEntity msg );
     Completable deleteLog();
+    Completable deleteOldLog( long cutoffTimestamp );
 }

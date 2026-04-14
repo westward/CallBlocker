@@ -2,5 +2,11 @@
 <resources>
     <!-- Brand -->
 
+    <!-- Log level indicator colors (night theme) -->
+    <color name="log_level_debug">#9E9E9E</color>
+    <color name="log_level_info">#90A4AE</color>
+    <color name="log_level_warn">#FF8F00</color>
+    <color name="log_level_error">#EF5350</color>
+    <color name="log_level_panic">#F06292</color>
 
 </resources>

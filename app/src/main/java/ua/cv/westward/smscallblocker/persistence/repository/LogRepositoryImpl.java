@@ -29,6 +29,11 @@ public class LogRepositoryImpl implements LogRepository {
     }
 
     @Override
+    public List<LogEntity> getAllLogSync() {
+        return logDao.getAllLogSync();
+    }
+
+    @Override
     public Completable insertLog( @NonNull LogEntity msg ) {
         return Completable.fromAction( () -> logDao.insert( msg ))
             .compose( RxUtils.applyCompletableSchedulers() );
@@ -37,6 +42,12 @@ public class LogRepositoryImpl implements LogRepository {
     @Override
     public Completable deleteLog() {
         return Completable.fromAction( logDao::deleteAllLog )
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    @Override
+    public Completable deleteOldLog( long cutoffTimestamp ) {
+        return Completable.fromAction( () -> logDao.deleteOldLog( cutoffTimestamp ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 }

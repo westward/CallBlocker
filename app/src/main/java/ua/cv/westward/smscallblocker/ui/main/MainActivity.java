@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * List of fragment IDs that should be considered full screen.
      */
-    private static final int[] FULL_SCREEN_DESTINATIONS = { R.id.settingsFragment };
+    private static final int[] FULL_SCREEN_DESTINATIONS = { R.id.settingsFragment, R.id.logFragment };
 
     // endregion
 
@@ -205,6 +205,13 @@ public class MainActivity extends AppCompatActivity {
             if( navHostFragment != null ) {
                 final NavController navController = navHostFragment.getNavController();
                 navController.navigate( R.id.settingsFragment );
+            }
+            return true;
+        }
+        if( item.getItemId() == R.id.action_view_log ) {
+            if( navHostFragment != null ) {
+                final NavController navController = navHostFragment.getNavController();
+                navController.navigate( R.id.logFragment );
             }
             return true;
         }

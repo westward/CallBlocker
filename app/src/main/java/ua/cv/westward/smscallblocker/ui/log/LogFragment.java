@@ -1,0 +1,216 @@
+package ua.cv.westward.smscallblocker.ui.log;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.List;
+
+import dagger.hilt.android.AndroidEntryPoint;
+import io.reactivex.disposables.Disposable;
+import ua.cv.westward.smscallblocker.R;
+import ua.cv.westward.smscallblocker.databinding.LogFragmentBinding;
+import ua.cv.westward.smscallblocker.model.entity.LogEntity;
+import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
+
+@AndroidEntryPoint
+public class LogFragment extends BaseFragment {
+
+    // ================================================================
+    // region MenuProvider
+
+    private class LogMenuProvider implements MenuProvider {
+
+        @Override
+        public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
+            menuInflater.inflate( R.menu.menu_log, menu );
+        }
+
+        @Override
+        public void onPrepareMenu( @NonNull Menu menu ) {
+            // Reflect the current autoscroll state in the checkable menu item.
+            final MenuItem item = menu.findItem( R.id.action_log_autoscroll );
+            if( item != null ) {
+                final LogState state = viewModel.getUIState().getValue();
+                item.setChecked( state != null && state.autoScroll );
+            }
+        }
+
+        @Override
+        public boolean onMenuItemSelected( @NonNull MenuItem item ) {
+            final int id = item.getItemId();
+
+            if( id == R.id.action_log_share ) {
+                shareLog();
+                return true;
+            }
+            if( id == R.id.action_log_save ) {
+                saveLog();
+                return true;
+            }
+            if( id == R.id.action_log_autoscroll ) {
+                // Toggle and let the ViewModel persist the new value.
+                viewModel.post( R.id.action_log_autoscroll, !item.isChecked() );
+                return true;
+            }
+            if( id == R.id.action_log_cleanup_time ) {
+                showCleanupDialog();
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // endregion
+
+    // ================================================================
+    // region Fragment lifecycle
+
+    private LogFragmentBinding binding;
+    private LogViewModel viewModel;
+    private LogAdapter adapter;
+    private LinearLayoutManager layoutManager;
+
+    /** SAF launcher – lets the user choose a file path for saving the log. */
+    private final ActivityResultLauncher<String> createDocumentLauncher = registerForActivityResult(
+        new ActivityResultContracts.CreateDocument( "text/plain" ),
+        uri -> {
+            if( uri == null ) return;
+            final Disposable d = viewModel.saveLogToUri( requireContext(), uri )
+                .subscribe(
+                    ()   -> showSnackbar( R.string.log_saved ),
+                    err  -> showSnackbar( R.string.log_save_failed )
+                );
+            // Disposable is fire-and-forget here; ViewModel lifecycle manages cancellation.
+        }
+    );
+
+    @Nullable
+    @Override
+    public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                               @Nullable Bundle savedInstanceState ) {
+        binding = LogFragmentBinding.inflate( inflater, container, false );
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
+        super.onViewCreated( view, savedInstanceState );
+
+        // Register the fragment's menu with the host activity.
+        requireActivity().addMenuProvider( new LogMenuProvider(), getViewLifecycleOwner() );
+
+        // Setup RecyclerView
+        layoutManager = new LinearLayoutManager( requireContext() );
+        binding.logRecycler.setLayoutManager( layoutManager );
+        adapter = new LogAdapter( requireContext() );
+        binding.logRecycler.setAdapter( adapter );
+
+        // Connect ViewModel
+        viewModel = new ViewModelProvider( this ).get( LogViewModel.class );
+
+        viewModel.getAllLog().observe( getViewLifecycleOwner(), this::onLogUpdated );
+
+        // Invalidate menu when state changes so autoscroll checkmark stays in sync.
+        viewModel.getUIState().observe( getViewLifecycleOwner(),
+            state -> requireActivity().invalidateOptionsMenu() );
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    // endregion
+
+    // ================================================================
+    // region Private helpers
+
+    private void onLogUpdated( @Nullable List<LogEntity> entries ) {
+        adapter.submitList( entries );
+
+        final boolean empty = entries == null || entries.isEmpty();
+        binding.emptyView.setVisibility( empty ? View.VISIBLE : View.GONE );
+
+        // Auto-scroll to the newest (bottom) entry when enabled.
+        if( !empty ) {
+            final LogState state = viewModel.getUIState().getValue();
+            if( state != null && state.autoScroll ) {
+                binding.logRecycler.post( () -> {
+                    if( binding != null ) {
+                        binding.logRecycler.scrollToPosition( adapter.getItemCount() - 1 );
+                    }
+                });
+            }
+        }
+    }
+
+    private void shareLog() {
+        final Disposable d = viewModel.getLogAsText()
+            .subscribe(
+                text -> {
+                    final Intent intent = new Intent( Intent.ACTION_SEND )
+                        .setType( "text/plain" )
+                        .putExtra( Intent.EXTRA_TEXT, text )
+                        .putExtra( Intent.EXTRA_SUBJECT, getString( R.string.log_screen_title ) );
+                    safeStartActivity( Intent.createChooser( intent, getString( R.string.log_share ) ) );
+                },
+                err -> showSnackbar( R.string.log_save_failed )
+            );
+    }
+
+    private void saveLog() {
+        final String fileName = "sms_call_blocker_log.txt";
+        createDocumentLauncher.launch( fileName );
+    }
+
+    private void showCleanupDialog() {
+        final String[] labels = {
+            getString( R.string.log_cleanup_3h ),
+            getString( R.string.log_cleanup_6h ),
+            getString( R.string.log_cleanup_12h ),
+            getString( R.string.log_cleanup_1d ),
+            getString( R.string.log_cleanup_3d ),
+            getString( R.string.log_cleanup_7d ),
+        };
+        final long[] hours = { 3L, 6L, 12L, 24L, 72L, 168L };
+
+        // Pre-select the currently saved value.
+        final LogState state = viewModel.getUIState().getValue();
+        final long currentHours = state != null ? state.cleanupHours : 24L;
+        int checkedItem = 3; // default: 1 day
+        for( int i = 0; i < hours.length; i++ ) {
+            if( hours[i] == currentHours ) { checkedItem = i; break; }
+        }
+
+        final int preselected = checkedItem;
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.log_cleanup_time )
+            .setSingleChoiceItems( labels, preselected, ( dialog, which ) -> {
+                viewModel.post( R.id.action_log_set_cleanup_hours, hours[which] );
+                showSnackbar( R.string.log_cleanup_done );
+                dialog.dismiss();
+            })
+            .setNegativeButton( R.string.cancel, null )
+            .show();
+    }
+
+    // endregion
+}
+

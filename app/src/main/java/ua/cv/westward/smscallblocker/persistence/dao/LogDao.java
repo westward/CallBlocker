@@ -16,10 +16,15 @@ public interface LogDao {
     @Insert( onConflict = OnConflictStrategy.REPLACE )
     void insert( LogEntity entity );
 
-    @Query( "SELECT * FROM log ORDER BY timestamp DESC" )
+    @Query( "SELECT * FROM log ORDER BY timestamp ASC" )
     LiveData<List<LogEntity>> getAllLog();
 
+    @Query( "SELECT * FROM log ORDER BY timestamp ASC" )
+    List<LogEntity> getAllLogSync();
 
     @Query( "DELETE FROM log" )
     void deleteAllLog();
+
+    @Query( "DELETE FROM log WHERE timestamp < :cutoffTimestamp" )
+    void deleteOldLog( long cutoffTimestamp );
 }
