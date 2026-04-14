@@ -14,6 +14,8 @@ import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import ua.cv.westward.smscallblocker.utils.Utils;
+
 /**
  * A convenient way to work with shared preferences.
  * Created by Vladimir Kuts on 24.02.2021.
@@ -21,6 +23,8 @@ import javax.inject.Singleton;
 @SuppressWarnings("unused")
 @Singleton
 public class Settings {
+
+    private static final String TAG = "Settings";
 
     /**
      * Available settings types.
@@ -193,7 +197,7 @@ public class Settings {
                 result.put( meta.key, rawPrefs.get( meta.key ));
             }
         } catch( Exception ex ) {
-            //todo
+            Utils.logError( TAG, "Failed to get raw copy of settings", ex );
         }
         return result;
     }

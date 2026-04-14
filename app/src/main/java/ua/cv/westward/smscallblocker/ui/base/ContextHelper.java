@@ -1,6 +1,7 @@
 package ua.cv.westward.smscallblocker.ui.base;
 
 import android.content.Context;
+import android.content.res.Resources;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -14,6 +15,15 @@ public class ContextHelper {
 
     public ContextHelper( Context context ) {
         this.context = context;
+    }
+
+    @NonNull
+    public String getResourceName( int resId ) {
+        try {
+            return context.getResources().getResourceEntryName( resId );
+        } catch( Resources.NotFoundException e ) {
+            return "<?>";
+        }
     }
 
     @NonNull

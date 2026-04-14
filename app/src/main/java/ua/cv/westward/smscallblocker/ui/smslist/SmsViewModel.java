@@ -56,7 +56,12 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> {
-                    Utils.logError( TAG, "Failed to handle UIEvent", ex );  //todo show error message to user?
+                    final String actionName = contextHelper.getResourceName( uiEvent.getId() );
+                    Utils.logError( TAG, "Failed to handle action %s", ex, actionName );
+                    updateState( builder -> builder.popupMessage( new PopupMessage.Builder()
+                        .text( contextHelper.getString( R.string.ui_event_failed ))
+                        .backgroundColor( R.color.snackbar_error )
+                        .build() ));
                     return true;
                 })
             )

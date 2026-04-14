@@ -2,8 +2,9 @@
   -------------------
 - Add to blacklist only if the same sender/phone is not already exists in blacklist
 - Blocked / Ignored / Passed badge for SMS
-- Mark as read for selection
-- Copy for selection
+- Mark as read for sms selection
+- Replace Copy with Block for sms selection
+
 
     Wish list
   -------------------
@@ -20,6 +21,9 @@
     - Delete entry
     - Copy message text
     - Share message
+
+- Add Crashlytics (if it's free)
+- Add global error handler
 
     Maybe list
   -------------------

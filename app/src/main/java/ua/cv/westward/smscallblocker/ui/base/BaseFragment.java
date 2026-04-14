@@ -21,6 +21,8 @@ import ua.cv.westward.smscallblocker.R;
  */
 public class BaseFragment extends Fragment {
 
+    private static final String TAG = "BaseFragment";
+
     protected void safeStartActivity( @NonNull Intent intent ) {
         // resolveActivity() may return null on Android 11+ (API 30+) due to Package Visibility
         // restrictions even when the target app is installed. Additionally, even a non-null result
@@ -29,9 +31,7 @@ public class BaseFragment extends Fragment {
         try {
             startActivity( intent );
         } catch( ActivityNotFoundException e ) {
-            final String tag = getTag() != null ? getTag() : "BaseFragment";
-            Timber.tag( tag ).w("No activity found for intent %s (%s)", intent.getAction(), intent.getData() );
-            showSnackbar( R.string.no_activity_for_intent, R.color.snackbar_error );    //fixme ? remove snackbar ?
+            Timber.tag( TAG ).w("No activity found for intent %s (%s)", intent.getAction(), intent.getData() );
         }
     }
 

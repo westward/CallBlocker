@@ -20,7 +20,7 @@
 
 
     <!-- Deprecated -->
-    <item name="delete_all_sms" type="id" />
+    <item name="action_delete_all_sms" type="id" />
 
 </resources>
 

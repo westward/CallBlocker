@@ -56,7 +56,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
                 new MaterialAlertDialogBuilder( requireContext() )
                     .setTitle( R.string.dialog_delete_title )
                     .setMessage( R.string.sms_delete_all_confirm )
-                    .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.delete_all_sms ))
+                    .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.action_delete_all_sms ))
                     .setNegativeButton( R.string.cancel, null )
                     .setCancelable( false )
                     .show();
@@ -223,9 +223,9 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
-            // Action is optional, only set if action text is provided
+            // Action is optional. Snackbar applies it ONLY if action text is provided.
             snackbar.setAction( message.getActionText(), v ->
-                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
+                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));        // todo how to make this generic?
             showLiftedSnackbar( snackbar );
         }
     }
