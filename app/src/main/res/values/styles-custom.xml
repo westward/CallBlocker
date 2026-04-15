@@ -28,9 +28,8 @@
     </style>
 
     <style name="ThemeOverlay.App.Toolbar" parent="">
-        <!-- Overflow icon tint.
-         Warning: The attribute for toolbar icons color isn't defined.
-         Use the menu XML to define icon colors. -->
+        <!-- Warning: The attribute for toolbar icons color isn't defined. Use the menu XML to define icon colors. -->
+        <!-- Overflow icon tint -->
         <item name="android:textColorSecondary">?attr/colorOnPrimary</item>
     </style>
 

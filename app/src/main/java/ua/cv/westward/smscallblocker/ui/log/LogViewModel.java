@@ -14,29 +14,32 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
+import timber.log.Timber;
 import ua.cv.westward.smscallblocker.BuildConfig;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.LogRepository;
 import ua.cv.westward.smscallblocker.persistence.settings.Metadata;
 import ua.cv.westward.smscallblocker.persistence.settings.Settings;
 import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
+import ua.cv.westward.smscallblocker.ui.base.ContextHelper;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
 public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
-    static final String TAG = "LogViewModel";
+    private static final String TAG = LogFragment.TAG;
 
     /**
      * Android Binder transaction has a ~300 KB practical limit for text sharing.
@@ -44,23 +47,26 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
      */
     private static final int MAX_SHARED_LOG_SIZE = (300 * 1024) / 2;
 
+    // region ViewModel
+
+    private final ContextHelper contextHelper;
     private final LogRepository repository;
     private final Settings settings;
 
     @Inject
-    public LogViewModel( @NonNull LogRepository repository, @NonNull Settings settings ) {
+    public LogViewModel( @ApplicationContext Context context, @NonNull LogRepository repository, @NonNull Settings settings ) {
+        this.contextHelper = new ContextHelper( context );
         this.repository = repository;
         this.settings   = settings;
 
         addSubscription( getUIEvents()
-            .throttleFirst( 100, TimeUnit.MILLISECONDS )
-            .observeOn( AndroidSchedulers.mainThread() )
-            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
-                .onErrorComplete( ex -> {
-                    Utils.logError( TAG, "Failed to handle UIEvent", ex );
-                    return true;
-                })
-            )
+            .distinctUntilChanged()
+            .concatMapCompletable( uiEvent -> {
+                final String action = contextHelper.getResourceName( uiEvent.getId() );
+                Timber.tag( TAG ).d("UI event %s", action );
+                return handleUIEvent( uiEvent )
+                    .onErrorComplete( e -> handleUIEventError( e, action ));
+            })
             .subscribe() );
     }
 
@@ -68,8 +74,8 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     @Override
     protected LogState.Builder getInitialStateBuilder() {
         return new LogState.Builder()
-            .autoScroll( settings.getBoolean( Metadata.LOG_AUTOSCROLL ) )
-            .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ) );
+            .autoScroll( settings.getBoolean( Metadata.LOG_AUTOSCROLL ))
+            .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ));
     }
 
     @NonNull
@@ -77,33 +83,10 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         return repository.getAllLog();
     }
 
+    // endregion
+
     // ================================================================
     // region Export
-
-    /**
-     * Assembles all log entries as a plain-text String, capped at the Binder limit.
-     * Runs on an IO thread; result is delivered on the main thread.
-     */
-    @NonNull
-    public Single<String> getLogAsText() {
-        return Single.fromCallable( () -> {
-                final List<LogEntity> entries = repository.getAllLogSync();
-                final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
-                final StringBuilder sb = new StringBuilder( 64 * 1024 );
-                makeExportHeader( sb );
-                for( LogEntity entry : entries ) appendLogLine( entry, df, sb );
-                // Trim to max shareable size at line boundary.
-                final int size = sb.length();
-                if( size > MAX_SHARED_LOG_SIZE ) {
-                    int start = size - MAX_SHARED_LOG_SIZE;
-                    while( start < size && sb.charAt( start ) != '\n' ) start++;
-                    return sb.substring( start + 1 );
-                }
-                return sb.toString();
-            })
-            .subscribeOn( Schedulers.io() )
-            .observeOn( AndroidSchedulers.mainThread() );
-    }
 
     /**
      * Writes all log entries to the file at the given URI (from Storage Access Framework).
@@ -140,7 +123,6 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
-
         // Toggle autoscroll and persist the preference.
         if( id == R.id.action_log_autoscroll ) {
             final Boolean value = uiEvent.getPayload( Boolean.class );
@@ -165,9 +147,55 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         else if( id == R.id.action_log_delete ) {
             return repository.deleteLog();
         }
-
+        // Share log
+        else if( id == R.id.action_log_share ) {
+            return shareLog();
+        }
         return Completable.complete();
     }
+
+    private boolean handleUIEventError( @NonNull Throwable e, @NonNull String action ) {
+        Utils.logError( TAG, "Failed to handle %s", e, action );
+        updateState( builder -> builder.popupMessage( new PopupMessage.Builder()
+            .text( contextHelper.getString( R.string.ui_event_failed ))
+            .backgroundColor( R.color.snackbar_error )
+            .build() ));
+        return true;
+    }
+
+    /**
+     * Assembles all log entries as a plain-text String, capped at the Binder limit.
+     * Runs on an IO thread; result is delivered on the main thread.
+     */
+    @NonNull
+    public Single<String> getLogAsText() {
+        return Single.fromCallable( () -> {
+                final List<LogEntity> entries = repository.getAllLogSync();
+                final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
+                final StringBuilder sb = new StringBuilder( 64 * 1024 );
+                makeExportHeader( sb );
+                for( LogEntity entry : entries ) appendLogLine( entry, df, sb );
+                // Trim to max shareable size at line boundary.
+                final int size = sb.length();
+                if( size > MAX_SHARED_LOG_SIZE ) {
+                    int start = size - MAX_SHARED_LOG_SIZE;
+                    while( start < size && sb.charAt( start ) != '\n' ) start++;
+                    return sb.substring( start + 1 );
+                }
+                return sb.toString();
+            })
+            .subscribeOn( Schedulers.io() )
+            .observeOn( AndroidSchedulers.mainThread() );
+    }
+
+
+    private Completable shareLog() {
+        return getLogAsText()
+            .doOnSuccess( text -> updateState( builder ->
+                builder.navigateTo( LogState.Navigation.SHARE_LOG, text )))
+            .ignoreElement();
+    }
+
 
     private static void makeExportHeader( @NonNull StringBuilder sb ) {
         sb.append( String.format( "App version : %s (%s)%n", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE ) );

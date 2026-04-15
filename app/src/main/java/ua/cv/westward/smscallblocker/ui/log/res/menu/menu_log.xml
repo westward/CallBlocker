@@ -7,6 +7,7 @@
         android:id="@+id/action_log_share"
         android:title="@string/log_share"
         android:icon="@drawable/ic_share"
+        app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="ifRoom" />
 
     <item

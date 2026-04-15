@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
@@ -15,6 +14,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import timber.log.Timber;
 import ua.cv.westward.smscallblocker.R;
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.
@@ -42,11 +42,11 @@ public class BaseFragment extends Fragment {
         }
     }
 
-    protected void showSnackbar( @StringRes int msgId, @ColorRes int colorRes ) {
+    protected void showSnackbar( @NonNull PopupMessage message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            final Snackbar snackbar = Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT );
-            snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), colorRes ));
+            final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
+            snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), message.getBackgroundColor() ));
             showLiftedSnackbar( snackbar );
         }
     }

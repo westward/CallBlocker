@@ -1,5 +1,7 @@
 package ua.cv.westward.smscallblocker.ui.log;
 
+import static ua.cv.westward.smscallblocker.ui.log.LogState.Navigation.SHARE_LOG;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -27,9 +29,12 @@ import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.LogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
 import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
+import ua.cv.westward.smscallblocker.ui.base.NavTarget;
 
 @AndroidEntryPoint
 public class LogFragment extends BaseFragment {
+
+    static final String TAG = "LogScreen";
 
     // ================================================================
     // region MenuProvider
@@ -54,9 +59,8 @@ public class LogFragment extends BaseFragment {
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
             final int id = item.getItemId();
-
             if( id == R.id.action_log_share ) {
-                shareLog();
+                viewModel.post( R.id.action_log_share );
                 return true;
             }
             if( id == R.id.action_log_save ) {
@@ -84,14 +88,13 @@ public class LogFragment extends BaseFragment {
     private LogFragmentBinding binding;
     private LogViewModel viewModel;
     private LogAdapter adapter;
-    private LinearLayoutManager layoutManager;
 
     /** SAF launcher – lets the user choose a file path for saving the log. */
     private final ActivityResultLauncher<String> createDocumentLauncher = registerForActivityResult(
         new ActivityResultContracts.CreateDocument( "text/plain" ),
         uri -> {
             if( uri == null ) return;
-            final Disposable d = viewModel.saveLogToUri( requireContext(), uri )
+            final Disposable d = viewModel.saveLogToUri( requireContext(), uri )            //todo let viewModel decide what to show and do
                 .subscribe(
                     ()   -> showSnackbar( R.string.log_saved ),
                     err  -> showSnackbar( R.string.log_save_failed )
@@ -102,8 +105,7 @@ public class LogFragment extends BaseFragment {
 
     @Nullable
     @Override
-    public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                               @Nullable Bundle savedInstanceState ) {
+    public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
         binding = LogFragmentBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
@@ -116,19 +118,19 @@ public class LogFragment extends BaseFragment {
         requireActivity().addMenuProvider( new LogMenuProvider(), getViewLifecycleOwner() );
 
         // Setup RecyclerView
-        layoutManager = new LinearLayoutManager( requireContext() );
-        binding.logRecycler.setLayoutManager( layoutManager );
+        binding.logRecycler.setLayoutManager( new LinearLayoutManager( requireContext() ));
         adapter = new LogAdapter( requireContext() );
         binding.logRecycler.setAdapter( adapter );
 
         // Connect ViewModel
         viewModel = new ViewModelProvider( this ).get( LogViewModel.class );
-
         viewModel.getAllLog().observe( getViewLifecycleOwner(), this::onLogUpdated );
-
-        // Invalidate menu when state changes so autoscroll checkmark stays in sync.
-        viewModel.getUIState().observe( getViewLifecycleOwner(),
-            state -> requireActivity().invalidateOptionsMenu() );
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            // Invalidate menu when state changes so autoscroll checkmark stays in sync.
+            requireActivity().invalidateOptionsMenu();
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+            state.navigation.getTarget().ifPresent( this::dispatchNavigation );
+        });
     }
 
     @Override
@@ -141,6 +143,22 @@ public class LogFragment extends BaseFragment {
 
     // ================================================================
     // region Private helpers
+
+    private void dispatchNavigation( @NonNull NavTarget<LogState.Navigation> target ) {
+        // Share log as plain text via Android Sharesheet.
+        // The actual text content is passed via the NavTarget payload to avoid unnecessary
+        // re-generation of the log text when the user cancels the share action and tries again.
+        if( target.where() == SHARE_LOG ) {
+            target.payload().ifPresent( text -> {
+                final Intent intent = new Intent( Intent.ACTION_SEND )
+                    .setType( "text/plain" )
+                    .putExtra( Intent.EXTRA_TEXT, (String) text )
+                    .putExtra( Intent.EXTRA_SUBJECT, getString( R.string.log_screen_title ) );
+                safeStartActivity( Intent.createChooser( intent, getString( R.string.log_share )));
+            });
+        }
+    }
+
 
     private void onLogUpdated( @Nullable List<LogEntity> entries ) {
         adapter.submitList( entries );
@@ -159,20 +177,6 @@ public class LogFragment extends BaseFragment {
                 });
             }
         }
-    }
-
-    private void shareLog() {
-        final Disposable d = viewModel.getLogAsText()
-            .subscribe(
-                text -> {
-                    final Intent intent = new Intent( Intent.ACTION_SEND )
-                        .setType( "text/plain" )
-                        .putExtra( Intent.EXTRA_TEXT, text )
-                        .putExtra( Intent.EXTRA_SUBJECT, getString( R.string.log_screen_title ) );
-                    safeStartActivity( Intent.createChooser( intent, getString( R.string.log_share ) ) );
-                },
-                err -> showSnackbar( R.string.log_save_failed )
-            );
     }
 
     private void saveLog() {

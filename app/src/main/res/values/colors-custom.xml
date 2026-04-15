@@ -26,9 +26,9 @@
     <color name="snackbar_error">@color/md_theme_error</color>
 
     <!-- Log level indicator colors (light theme) -->
-    <color name="log_level_debug">#757575</color>
-    <color name="log_level_info">#37474F</color>
-    <color name="log_level_warn">#E65100</color>
+    <color name="log_level_debug">#388E3C</color>
+    <color name="log_level_info">#212121</color>
+    <color name="log_level_warn">#F9A825</color>
     <color name="log_level_error">#C62828</color>
     <color name="log_level_panic">#AD1457</color>
 

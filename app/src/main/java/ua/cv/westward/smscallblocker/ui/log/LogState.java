@@ -2,46 +2,86 @@ package ua.cv.westward.smscallblocker.ui.log;
 
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
+import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
+import ua.cv.westward.smscallblocker.ui.base.NavTrigger;
 import ua.cv.westward.smscallblocker.ui.base.ScreenState;
 
 public class LogState extends ScreenState<LogState.Builder> {
 
+    /* Navigation */
+
+    public enum Navigation {SHARE_LOG}
+
+    /* LogState */
+
+    @NonNull public final MessageTrigger messageTrigger;
+    @NonNull public final NavTrigger<Navigation> navigation;
     public final boolean autoScroll;
     public final long    cleanupHours;
 
     private LogState( @NonNull Builder b ) {
-        this.autoScroll   = b.autoScroll;
-        this.cleanupHours = b.cleanupHours;
+        messageTrigger = b.messageTrigger;
+        navigation = b.navigation;
+        autoScroll   = b.autoScroll;
+        cleanupHours = b.cleanupHours;
     }
 
     @Override
     public Builder newBuilder() {
-        return new Builder()
-            .autoScroll( autoScroll )
-            .cleanupHours( cleanupHours );
+        return new Builder( this );
     }
 
     /* Builder */
 
+    @SuppressWarnings("UnusedReturnValue")
     public static class Builder extends ScreenState.Builder<Builder> {
 
-        boolean autoScroll   = true;
-        long    cleanupHours = 24L;   // 1 day
+        private final MessageTrigger messageTrigger;
+        private final NavTrigger<Navigation> navigation;
+        private boolean autoScroll   = true;
+        private long    cleanupHours = 24L;   // 1 day
 
-        public Builder autoScroll( boolean value ) {
-            this.autoScroll = value;
-            return this;
+        public Builder() {
+            messageTrigger = new MessageTrigger();
+            navigation = new NavTrigger<>();
         }
 
-        public Builder cleanupHours( long value ) {
-            this.cleanupHours = value;
-            return this;
+        private Builder( @NonNull LogState state ) {
+            messageTrigger = new MessageTrigger( state.messageTrigger );
+            navigation = new NavTrigger<>( state.navigation );
+            autoScroll = state.autoScroll;
+            cleanupHours = state.cleanupHours;
         }
 
         @NonNull
         @Override
         protected LogState build() {
             return new LogState( this );
+        }
+
+        @NonNull
+        public Builder autoScroll( boolean value ) {
+            this.autoScroll = value;
+            return this;
+        }
+
+        @NonNull
+        public Builder cleanupHours( long value ) {
+            this.cleanupHours = value;
+            return this;
+        }
+
+        @NonNull
+        Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
+            navigation.setTarget( where, payload );
+            return this;
+        }
+
+        @NonNull
+        public Builder popupMessage( @NonNull PopupMessage message ) {
+            messageTrigger.setMessage( message );
+            return this;
         }
     }
 }
