@@ -10,9 +10,9 @@ import ua.cv.westward.smscallblocker.model.entity.LogEntity;
 
 public interface LogRepository {
 
-    LiveData<List<LogEntity>> getAllLog();
+    LiveData<List<LogEntity>> getFilteredLog( int priority );
     List<LogEntity> getAllLogSync();
-    Completable insertLog( @NonNull LogEntity msg );
+    void insertLogSync( @NonNull LogEntity entity );
     Completable deleteLog();
     Completable deleteOldLog( long cutoffTimestamp );
 }

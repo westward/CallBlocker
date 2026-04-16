@@ -9,14 +9,14 @@ public class LogEntity {
     @PrimaryKey(autoGenerate = true)
     public final long id;
     public final long timestamp;
-    public final LogLevel level;
+    public final int priority;
     public final String tag;
     public final String message;
 
-    public LogEntity( long id, long timestamp, LogLevel level, String tag, String message ) {
+    public LogEntity( long id, long timestamp, int priority, String tag, String message ) {
         this.id = id;
         this.timestamp = timestamp;
-        this.level = level;
+        this.priority = priority;
         this.tag = tag;
         this.message = message;
     }

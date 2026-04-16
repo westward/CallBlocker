@@ -24,8 +24,8 @@ public class LogRepositoryImpl implements LogRepository {
     }
 
     @Override
-    public LiveData<List<LogEntity>> getAllLog() {
-        return logDao.getAllLog();
+    public LiveData<List<LogEntity>> getFilteredLog( int priority ) {
+        return logDao.getFilteredLog( priority );
     }
 
     @Override
@@ -34,9 +34,8 @@ public class LogRepositoryImpl implements LogRepository {
     }
 
     @Override
-    public Completable insertLog( @NonNull LogEntity msg ) {
-        return Completable.fromAction( () -> logDao.insert( msg ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+    public void insertLogSync( @NonNull LogEntity entity ) {
+        logDao.insert( entity );
     }
 
     @Override

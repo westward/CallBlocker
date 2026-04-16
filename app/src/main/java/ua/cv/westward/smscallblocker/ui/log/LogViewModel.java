@@ -6,6 +6,8 @@ import android.os.ParcelFileDescriptor;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -27,6 +29,7 @@ import timber.log.Timber;
 import ua.cv.westward.smscallblocker.BuildConfig;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
+import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.LogRepository;
@@ -52,6 +55,8 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private final ContextHelper contextHelper;
     private final LogRepository repository;
     private final Settings settings;
+    private final MutableLiveData<LogLevel> logLevelTrigger = new MutableLiveData<>();
+    private final LiveData<List<LogEntity>> logLiveData;
 
     @Inject
     public LogViewModel( @ApplicationContext Context context, @NonNull LogRepository repository, @NonNull Settings settings ) {
@@ -59,13 +64,18 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         this.repository = repository;
         this.settings   = settings;
 
+        // Switch to a new LiveData whenever logLevelTrigger changes
+        logLiveData = Transformations.switchMap( logLevelTrigger, level ->
+            repository.getFilteredLog( LogLevel.toPriority( level ))
+        );
+
         addSubscription( getUIEvents()
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> {
                 final String action = contextHelper.getResourceName( uiEvent.getId() );
                 Timber.tag( TAG ).d("UI event %s", action );
                 return handleUIEvent( uiEvent )
-                    .onErrorComplete( e -> handleUIEventError( e, action ));
+                    .onErrorComplete( e -> handleUIEventError( action, e ));
             })
             .subscribe() );
     }
@@ -75,12 +85,13 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     protected LogState.Builder getInitialStateBuilder() {
         return new LogState.Builder()
             .autoScroll( settings.getBoolean( Metadata.LOG_AUTOSCROLL ))
-            .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ));
+            .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ))
+            .logLevel( LogLevel.fromString( settings.getString( Metadata.LOG_LEVEL )));
     }
 
     @NonNull
-    public LiveData<List<LogEntity>> getAllLog() {
-        return repository.getAllLog();
+    public LiveData<List<LogEntity>> getLog() {
+        return logLiveData;
     }
 
     // endregion
@@ -151,10 +162,14 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         else if( id == R.id.action_log_share ) {
             return shareLog();
         }
+        // Set log level filter
+        else if( id == R.id.action_set_log_level ) {
+            return setLogLevelFilter( uiEvent.getPayload( LogLevel.class ));
+        }
         return Completable.complete();
     }
 
-    private boolean handleUIEventError( @NonNull Throwable e, @NonNull String action ) {
+    private boolean handleUIEventError( @NonNull String action, @NonNull Throwable e ) {
         Utils.logError( TAG, "Failed to handle %s", e, action );
         updateState( builder -> builder.popupMessage( new PopupMessage.Builder()
             .text( contextHelper.getString( R.string.ui_event_failed ))
@@ -189,6 +204,26 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     }
 
 
+    private void applyLogLevel( @NonNull LogLevel level, boolean savePreference ) {
+        if( logLevelTrigger.getValue() == null || logLevelTrigger.getValue() != level ) {
+            if( savePreference ) {
+                settings.setString( Metadata.LOG_LEVEL, level.name() );
+            }
+            logLevelTrigger.setValue( level );
+        }
+    }
+
+    private Completable setLogLevelFilter( @NonNull LogLevel level ) {
+        return Completable.fromAction( () -> {
+                applyLogLevel( level, true );
+                updateState( builder -> builder
+                    .logLevel( level )
+                    .popupMessage( new PopupMessage.Builder()
+                        .text( contextHelper.getString( R.string.log_level_changed ))
+                        .build() ));
+            });
+    }
+
     private Completable shareLog() {
         return getLogAsText()
             .doOnSuccess( text -> updateState( builder ->
@@ -206,7 +241,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private static void appendLogLine( @NonNull LogEntity e, @NonNull SimpleDateFormat df, @NonNull StringBuilder sb ) {
         sb.append( String.format( "%s [%-5s] [%-24.24s] %s%n",
             df.format( new Date( e.timestamp ) ),
-            e.level  != null ? e.level.name() : "INFO",
+            LogLevel.toString( e.priority ),
             e.tag    != null ? e.tag           : "",
             e.message != null ? e.message      : "" ) );
     }

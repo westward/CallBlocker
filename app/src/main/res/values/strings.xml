@@ -104,9 +104,11 @@
     <string name="log_save_failed">Failed to save log</string>
     <string name="log_cleanup_done">Log cleaned up</string>
 
-    <!-- SMS list -->
-    <string name="sms_delete_all">Delete all</string>
-    <string name="sms_delete_all_confirm">Do you really want to delete all SMS messages?</string>
-    <string name="selected_count">%1$d selected</string>
+    <string name="log_level_set">Set log level…</string>
+    <string name="log_level_debug">Debug</string>
+    <string name="log_level_info">Info</string>
+    <string name="log_level_warning">Warning</string>
+    <string name="log_level_error">Error</string>
+    <string name="log_level_changed">Log level changed</string>
 
 </resources>

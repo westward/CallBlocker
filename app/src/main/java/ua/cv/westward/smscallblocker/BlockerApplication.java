@@ -1,13 +1,19 @@
 package ua.cv.westward.smscallblocker;
 
+import static ua.cv.westward.smscallblocker.persistence.settings.Metadata.LOG_LEVEL;
+
 import android.app.Application;
 
 import java.util.Objects;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.HiltAndroidApp;
 import io.reactivex.exceptions.UndeliverableException;
 import io.reactivex.plugins.RxJavaPlugins;
 import timber.log.Timber;
+import ua.cv.westward.smscallblocker.model.entity.LogLevel;
+import ua.cv.westward.smscallblocker.persistence.settings.Settings;
 
 /**
  * Application class annotated with @HiltAndroidApp so Hilt can generate
@@ -18,17 +24,15 @@ public class BlockerApplication extends Application {
 
     private static final String ERROR_TAG = "RxErrorHandler";
 
+    @Inject TimberAppLogTree appLogTree;
+    @Inject Settings settings;
+
     @Override
     public void onCreate() {
         super.onCreate();
-        // Initialize logging
-        if( BuildConfig.DEBUG ) {
-            Timber.plant( new Timber.DebugTree() );
-        }
         // DI already instantiated core dependencies.
         // Now it's OK to adjust logging.
-//        appLogTree.setLogLevel( LogLevel.fromString( settings.getString( LOG_LEVEL )));
-
+        appLogTree.setLogLevel( LogLevel.fromString( settings.getString( LOG_LEVEL )));
         // A global RxJava error handler which catches some exceptions
         RxJavaPlugins.setErrorHandler( BlockerApplication::globalRxErrorHandler );
     }

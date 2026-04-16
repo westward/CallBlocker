@@ -18,10 +18,6 @@
     <item name="action_undo_delete_sms" type="id"/>
     <item name="action_undo_delete_sms_selection" type="id"/>
 
-
-    <!-- Deprecated -->
-    <item name="action_delete_all_sms" type="id" />
-
     <!-- Log actions -->
     <item name="action_log_delete" type="id" />
     <item name="action_log_set_cleanup_hours" type="id" />

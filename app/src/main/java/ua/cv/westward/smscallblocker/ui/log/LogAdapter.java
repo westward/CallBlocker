@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.LogItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
-import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 
 public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder> {
@@ -86,18 +85,17 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
     @Override
     public void onBindViewHolder( @NonNull LogViewHolder holder, int position ) {
         final LogEntity entry = getItem( position );
-        holder.bind( entry, resolveColor( entry.level ));
+        holder.bind( entry, resolveColor( entry.priority ));
     }
 
-    private int resolveColor( LogLevel level ) {
-        if( level == null ) return colorInfo;
-        switch( level ) {
-            case DEBUG: return colorDebug;
-            case WARN:  return colorWarn;
-            case ERROR: return colorError;
-            case PANIC: return colorPanic;
-            case INFO:
-            default:    return colorInfo;
+    private int resolveColor( int priority ) {
+        switch( priority ) {
+            case android.util.Log.DEBUG:    return colorDebug;
+            case android.util.Log.WARN:     return colorWarn;
+            case android.util.Log.ERROR:    return colorError;
+            case android.util.Log.ASSERT:   return colorPanic;
+            case android.util.Log.INFO:
+            default:                        return colorInfo;
         }
     }
 

@@ -8,6 +8,8 @@ import dagger.hilt.InstallIn;
 import dagger.hilt.components.SingletonComponent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepositoryImpl;
+import ua.cv.westward.smscallblocker.persistence.repository.LogRepository;
+import ua.cv.westward.smscallblocker.persistence.repository.LogRepositoryImpl;
 
 /**
  * Hilt module that binds the repository interface to its implementation
@@ -18,5 +20,10 @@ public abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    public abstract BlockerRepository bindBlockerRepository(BlockerRepositoryImpl impl);
+    public abstract BlockerRepository bindBlockerRepository( BlockerRepositoryImpl impl );
+
+
+    @Binds
+    @Singleton
+    public abstract LogRepository bindLogRepository( LogRepositoryImpl impl );
 }

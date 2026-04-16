@@ -28,6 +28,7 @@ import io.reactivex.disposables.Disposable;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.LogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
+import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.base.NavTarget;
 
@@ -58,25 +59,25 @@ public class LogFragment extends BaseFragment {
 
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
-            final int id = item.getItemId();
-            if( id == R.id.action_log_share ) {
-                viewModel.post( R.id.action_log_share );
-                return true;
-            }
-            if( id == R.id.action_log_save ) {
+            final int actionId = item.getItemId();
+            if( actionId == R.id.action_log_save ) {
                 saveLog();
-                return true;
             }
-            if( id == R.id.action_log_autoscroll ) {
+            else if( actionId == R.id.action_log_autoscroll ) {
                 // Toggle and let the ViewModel persist the new value.
                 viewModel.post( R.id.action_log_autoscroll, !item.isChecked() );
-                return true;
             }
-            if( id == R.id.action_log_cleanup_time ) {
+            else if( actionId == R.id.action_log_cleanup_time ) {
                 showCleanupDialog();
-                return true;
             }
-            return false;
+            else if( actionId == R.id.action_set_log_level ) {
+                showLogLevelDialog();
+            }
+            else {
+                // action_log_share
+                viewModel.post( actionId );
+            }
+            return true;
         }
     }
 
@@ -124,7 +125,7 @@ public class LogFragment extends BaseFragment {
 
         // Connect ViewModel
         viewModel = new ViewModelProvider( this ).get( LogViewModel.class );
-        viewModel.getAllLog().observe( getViewLifecycleOwner(), this::onLogUpdated );
+        viewModel.getLog().observe( getViewLifecycleOwner(), this::onLogUpdated );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             // Invalidate menu when state changes so autoscroll checkmark stays in sync.
             requireActivity().invalidateOptionsMenu();
@@ -213,6 +214,45 @@ public class LogFragment extends BaseFragment {
             })
             .setNegativeButton( R.string.cancel, null )
             .show();
+    }
+
+    private void showLogLevelDialog() {
+        final String[] labels = {
+            getString( R.string.log_level_debug ),
+            getString( R.string.log_level_info ),
+            getString( R.string.log_level_warning ),
+            getString( R.string.log_level_error )
+        };
+        final LogState state = viewModel.getUIState().getValue();
+        final LogLevel level = state != null ? state.logLevel : LogLevel.INFO;    // default: INFO
+        final int checkedItem = mapLogLevelToChoice( level );
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.log_level_set )
+            .setSingleChoiceItems( labels, checkedItem, ( dialog, which ) -> {
+                final LogLevel selectedLevel = mapChoiceToLogLevel( which );
+                viewModel.post( R.id.action_set_log_level, selectedLevel );
+                dialog.dismiss();
+            })
+            .setNegativeButton( R.string.cancel, null )
+            .show();
+    }
+
+    private static LogLevel mapChoiceToLogLevel( int choice ) {
+        switch( choice ) {
+            case 0:     return LogLevel.DEBUG;
+            case 2:     return LogLevel.WARN;
+            case 3:     return LogLevel.ERROR;
+            default:    return LogLevel.INFO;
+        }
+    }
+
+    private static int mapLogLevelToChoice( @NonNull LogLevel level ) {
+        switch( level ) {
+            case DEBUG: return 0;
+            case WARN:  return 2;
+            case ERROR: return 3;
+            default:    return 1;   // INFO
+        }
     }
 
     // endregion

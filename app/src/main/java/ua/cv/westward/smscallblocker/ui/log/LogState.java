@@ -2,6 +2,7 @@ package ua.cv.westward.smscallblocker.ui.log;
 
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
 import ua.cv.westward.smscallblocker.ui.base.NavTrigger;
@@ -17,14 +18,16 @@ public class LogState extends ScreenState<LogState.Builder> {
 
     @NonNull public final MessageTrigger messageTrigger;
     @NonNull public final NavTrigger<Navigation> navigation;
-    public final boolean autoScroll;
-    public final long    cleanupHours;
+    public final boolean  autoScroll;
+    public final long     cleanupHours;
+    public final LogLevel logLevel;
 
     private LogState( @NonNull Builder b ) {
         messageTrigger = b.messageTrigger;
         navigation = b.navigation;
         autoScroll   = b.autoScroll;
         cleanupHours = b.cleanupHours;
+        logLevel = b.logLevel;
     }
 
     @Override
@@ -37,10 +40,11 @@ public class LogState extends ScreenState<LogState.Builder> {
     @SuppressWarnings("UnusedReturnValue")
     public static class Builder extends ScreenState.Builder<Builder> {
 
-        private final MessageTrigger messageTrigger;
-        private final NavTrigger<Navigation> navigation;
+        private final   MessageTrigger messageTrigger;
+        private final   NavTrigger<Navigation> navigation;
         private boolean autoScroll   = true;
         private long    cleanupHours = 24L;   // 1 day
+        private LogLevel logLevel = LogLevel.INFO;
 
         public Builder() {
             messageTrigger = new MessageTrigger();
@@ -52,6 +56,7 @@ public class LogState extends ScreenState<LogState.Builder> {
             navigation = new NavTrigger<>( state.navigation );
             autoScroll = state.autoScroll;
             cleanupHours = state.cleanupHours;
+            logLevel = state.logLevel;
         }
 
         @NonNull
@@ -69,6 +74,12 @@ public class LogState extends ScreenState<LogState.Builder> {
         @NonNull
         public Builder cleanupHours( long value ) {
             this.cleanupHours = value;
+            return this;
+        }
+
+        @NonNull
+        public Builder logLevel( @NonNull LogLevel value ) {
+            this.logLevel = value;
             return this;
         }
 

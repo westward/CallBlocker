@@ -4,6 +4,8 @@ import static ua.cv.westward.smscallblocker.ui.main.MainActivity.SCREEN_SMS_LIST
 
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.smscallblocker.model.entity.LogLevel;
+
 /**************************************************************************
  * Settings metadata
  * A unified way to access preferences using simple get( Metadata meta ) methods.
@@ -16,10 +18,11 @@ import androidx.annotation.NonNull;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN", SCREEN_SMS_LIST ),   // SMS screen is the default
+    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     SCREEN_SMS_LIST ),          // SMS screen is the default
 
-    LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL", Boolean.TRUE ),
-    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS", 24L );         // 1 day default
+    LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),     // INFO is the default log level
+    LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),
+    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS", 24L );                    // 1 day default
 
     final String key;
     @Settings.Type

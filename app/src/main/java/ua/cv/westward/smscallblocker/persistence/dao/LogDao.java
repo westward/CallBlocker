@@ -16,8 +16,8 @@ public interface LogDao {
     @Insert( onConflict = OnConflictStrategy.REPLACE )
     void insert( LogEntity entity );
 
-    @Query( "SELECT * FROM log ORDER BY timestamp ASC" )
-    LiveData<List<LogEntity>> getAllLog();
+    @Query( "SELECT * FROM log WHERE priority >= :priority ORDER BY timestamp ASC" )
+    LiveData<List<LogEntity>> getFilteredLog( int priority );
 
     @Query( "SELECT * FROM log ORDER BY timestamp ASC" )
     List<LogEntity> getAllLogSync();

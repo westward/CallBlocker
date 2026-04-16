@@ -8,20 +8,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.MenuProvider;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -40,33 +35,6 @@ import ua.cv.westward.smscallblocker.ui.main.MainViewModel;
 public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsActionListener {
 
     static final String TAG = "SmsListScreen";
-
-    // ================================================================
-    // region MenuProvider
-
-    private class SmsMenuProvider implements MenuProvider {
-        @Override
-        public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
-            menuInflater.inflate( R.menu.menu_sms_list, menu );
-        }
-
-        @Override
-        public boolean onMenuItemSelected( @NonNull MenuItem item ) {
-            if( item.getItemId() == R.id.action_delete_all_sms ) {
-                new MaterialAlertDialogBuilder( requireContext() )
-                    .setTitle( R.string.dialog_delete_title )
-                    .setMessage( R.string.sms_delete_all_confirm )
-                    .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.action_delete_all_sms ))
-                    .setNegativeButton( R.string.cancel, null )
-                    .setCancelable( false )
-                    .show();
-                return true;
-            }
-            return false;
-        }
-    }
-
-    // endregion
 
     // ================================================================
     // region BackPressedCallback
@@ -111,8 +79,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
-        // Add MenuProvider for options menu
-        requireActivity().addMenuProvider( new SmsMenuProvider(), getViewLifecycleOwner() );
         // Add back press to dismiss selection mode
         requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
 

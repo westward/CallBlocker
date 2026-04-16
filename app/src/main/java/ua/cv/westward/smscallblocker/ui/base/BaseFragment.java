@@ -46,7 +46,10 @@ public class BaseFragment extends Fragment {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
-            snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), message.getBackgroundColor() ));
+            final int color = message.getBackgroundColor();
+            if( color != 0 ) {
+                snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), color ));
+            }
             showLiftedSnackbar( snackbar );
         }
     }
