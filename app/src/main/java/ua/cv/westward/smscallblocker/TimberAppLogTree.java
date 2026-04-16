@@ -51,12 +51,12 @@ public class TimberAppLogTree extends Timber.Tree {
         if( priority == Log.DEBUG ) {
             if( logLevel == LogLevel.DEBUG ) {
                 if( tag == null ) tag = DEFAULT_TAG;
-                write( new LogEntity( -1, System.currentTimeMillis(), priority, tag, message ));
+                write( new LogEntity( priority, tag, message ));
             }
         } else if( priority >= Log.INFO ) {
             // Business logic rule "No tag - no log entry"
             if( tag != null ) {
-                write( new LogEntity( -1, System.currentTimeMillis(), priority, tag, message ));
+                write( new LogEntity( priority, tag, message ));
             }
             // In release builds Timber by default excludes all app logs which is unwanted for the support.
             if( !BuildConfig.DEBUG ) {

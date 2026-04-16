@@ -10,6 +10,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.apache.commons.lang3.StringUtils;
+
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.LogItemBinding;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
@@ -31,9 +33,8 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
         void bind( @NonNull LogEntity entry, int color ) {
             binding.logLevelIndicator.setBackgroundColor( color );
             binding.logTimestamp.setText( DateUtils.formatDateTime( entry.timestamp ) );
-            binding.logTag.setText( entry.tag != null ? entry.tag : "" );
-            binding.logMessage.setText( entry.message != null ? entry.message : "" );
-            binding.logMessage.setTextColor( color );
+            binding.logTag.setText( StringUtils.defaultString( entry.tag ));
+            binding.logMessage.setText( StringUtils.defaultString( entry.message ));
         }
     }
 

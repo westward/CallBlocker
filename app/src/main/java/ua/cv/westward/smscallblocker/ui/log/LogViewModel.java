@@ -68,16 +68,23 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         logLiveData = Transformations.switchMap( logLevelTrigger, level ->
             repository.getFilteredLog( LogLevel.toPriority( level ))
         );
+        applyLogLevel( getCurrentState().logLevel, false );
 
         addSubscription( getUIEvents()
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> {
-                final String action = contextHelper.getResourceName( uiEvent.getId() );
-                Timber.tag( TAG ).d("UI event %s", action );
+                logUiEvent( uiEvent );
                 return handleUIEvent( uiEvent )
-                    .onErrorComplete( e -> handleUIEventError( action, e ));
+                    .onErrorComplete( this::handleUIEventError );
             })
             .subscribe() );
+    }
+
+    private void logUiEvent( @NonNull UIEvent event ) {
+        final String action = contextHelper.getResourceName( event.getId() );
+        event.getPayloadUnchecked().ifPresentOrElse(
+            o -> Timber.tag( TAG ).d("UIEvent %s %s", action, o.toString() ),
+            () -> Timber.tag( TAG ).d("UIEvent %s", action ));
     }
 
     @NonNull
@@ -169,8 +176,8 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         return Completable.complete();
     }
 
-    private boolean handleUIEventError( @NonNull String action, @NonNull Throwable e ) {
-        Utils.logError( TAG, "Failed to handle %s", e, action );
+    private boolean handleUIEventError( @NonNull Throwable e ) {
+        Utils.logError( TAG, "Failed to handle UIEvent", e );
         updateState( builder -> builder.popupMessage( new PopupMessage.Builder()
             .text( contextHelper.getString( R.string.ui_event_failed ))
             .backgroundColor( R.color.snackbar_error )

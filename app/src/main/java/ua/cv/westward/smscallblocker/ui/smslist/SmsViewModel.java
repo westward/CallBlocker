@@ -190,7 +190,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                     .note( "Blocked from SMS list" )
                     .build() ))
                 .flatMapCompletable( repository::addToBlacklist )
-                .andThen( updateStateAsync( builder ->
+                .andThen( rxUpdateState( builder ->
                     builder.popupMessage( new PopupMessage.Builder()
                         .text( contextHelper.getString( R.string.sms_blocked, 1 ))
                         .action( R.id.action_undo_block_sms, contextHelper.getString( R.string.undo ))
@@ -202,7 +202,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 
     private Completable deleteSms( @NonNull SmsEntity entity ) {
         return repository.deleteSms( entity )
-            .andThen( updateStateAsync( builder -> {
+            .andThen( rxUpdateState( builder -> {
                 builder.popupMessage( new PopupMessage.Builder()
                     .text( contextHelper.getString( R.string.sms_deleted, 1 ))
                     .action( R.id.action_undo_delete_sms, contextHelper.getString( R.string.undo ))
@@ -221,7 +221,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         return Single.fromCallable( this::getSelectedIds )
             .flatMapCompletable( ids -> repository.getSmsByIds( ids )
                 .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
-                    .andThen( updateStateAsync( builder -> builder
+                    .andThen( rxUpdateState( builder -> builder
                         .selectedIds( Collections.emptySet() )
                         .popupMessage( new PopupMessage.Builder()
                             .text( contextHelper.getString( R.string.sms_deleted, messages.size() ))
@@ -239,7 +239,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .flatMapCompletable( messages -> {
                     // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
                     final String shareText = formatSmsListAsText( messages );
-                    return updateStateAsync( builder -> builder
+                    return rxUpdateState( builder -> builder
                         .selectedIds( Collections.emptySet() )
                         .navigateTo( SHARE_SMS, shareText ));
                 })

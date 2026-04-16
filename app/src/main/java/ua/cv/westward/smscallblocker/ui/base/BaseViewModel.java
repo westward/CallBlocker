@@ -58,11 +58,29 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
     protected abstract B getInitialStateBuilder();
 
     /**
+     * Returns the current UI state, or a new initial state if the current state is null.
+     * @return The current UI state.
+     */
+    protected S getCurrentState() {
+        S state = uiState.getValue();
+        if( state == null ) {
+            //noinspection unchecked
+            state = (S) getInitialStateBuilder().build();
+            uiState.setValue( state );
+        }
+        return state;
+    }
+
+    /**
      * Returns the current UI state that can be observed by the UI layer.
      * @return The LiveData of the UI state.
      */
     @NonNull
     public LiveData<S> getUIState() {
+        if( uiState.getValue() == null ) {
+            //noinspection unchecked
+            uiState.setValue( (S) getInitialStateBuilder().build() );
+        }
         return uiState;
     }
 
@@ -107,7 +125,7 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
     }
 
     @MainThread
-    protected Completable updateStateAsync( @NonNull Consumer<B> consumer ) {
+    protected Completable rxUpdateState( @NonNull Consumer<B> consumer ) {
         return Completable.fromAction( () -> updateState( consumer ));
     }
 }

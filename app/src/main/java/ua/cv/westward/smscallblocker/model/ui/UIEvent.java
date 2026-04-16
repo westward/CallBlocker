@@ -3,6 +3,7 @@ package ua.cv.westward.smscallblocker.model.ui;
 import static java.lang.Math.abs;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A View to business logic event.
@@ -59,6 +60,11 @@ public class UIEvent {
             throw new ClassCastException( "Payload is not of type " + type.getName() );
         }
         return type.cast( payload );
+    }
+
+    public <T> Optional<T> getPayloadUnchecked() {
+        //noinspection unchecked
+        return payload != null ? Optional.of( (T) payload ) : Optional.empty();
     }
 
     /* Support for distinctUntilChanged */
