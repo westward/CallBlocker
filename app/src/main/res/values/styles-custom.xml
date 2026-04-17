@@ -10,6 +10,7 @@
         <item name="android:widgetLayout">@layout/preference_widget_material_switch</item>
     </style>
 
+    <!-- Apply Material style to preferences screen(s) alert dialogs -->
     <style name="App.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="dialogCornerRadius">28dp</item>
         <item name="cornerFamily">rounded</item>

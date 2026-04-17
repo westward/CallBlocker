@@ -24,8 +24,9 @@
         android:text="@string/no_sms_received"
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="?attr/colorOnSurfaceVariant"
+        app:drawableTopCompat="@drawable/ic_sms_empty"
         android:visibility="gone"
-        app:drawableTopCompat="@drawable/ic_sms_empty" />
+        tools:visibility="visible"/>
 
     <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
         android:id="@+id/selection_toolbar"

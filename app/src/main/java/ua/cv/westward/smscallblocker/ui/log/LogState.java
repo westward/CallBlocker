@@ -1,7 +1,9 @@
 package ua.cv.westward.smscallblocker.ui.log;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.smscallblocker.AppConstants;
 import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
@@ -43,8 +45,8 @@ public class LogState extends ScreenState<LogState.Builder> {
         private final   MessageTrigger messageTrigger;
         private final   NavTrigger<Navigation> navigation;
         private boolean autoScroll   = true;
-        private long    cleanupHours = 24L;   // 1 day
-        private LogLevel logLevel = LogLevel.INFO;
+        private long    cleanupHours = AppConstants.LOG_DEFAULT_CLEANUP_HOURS;
+        private LogLevel logLevel    = LogLevel.INFO;
 
         public Builder() {
             messageTrigger = new MessageTrigger();
@@ -92,6 +94,18 @@ public class LogState extends ScreenState<LogState.Builder> {
         @NonNull
         public Builder popupMessage( @NonNull PopupMessage message ) {
             messageTrigger.setMessage( message );
+            return this;
+        }
+
+        @NonNull
+        public Builder popupMessage( @NonNull String text ) {
+            messageTrigger.setMessage( PopupMessage.create( text ));
+            return this;
+        }
+
+        @NonNull
+        public Builder popupMessage( @NonNull String text, @ColorRes int color ) {
+            messageTrigger.setMessage( PopupMessage.create( text, color ));
             return this;
         }
     }

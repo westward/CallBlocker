@@ -14,5 +14,4 @@ public interface LogRepository {
     List<LogEntity> getAllLogSync();
     void insertLogSync( @NonNull LogEntity entity );
     Completable deleteLog();
-    Completable deleteOldLog( long cutoffTimestamp );
 }

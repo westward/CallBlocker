@@ -2,6 +2,8 @@ package ua.cv.westward.smscallblocker.model.ui;
 
 import static java.lang.Math.abs;
 
+import androidx.annotation.NonNull;
+
 import java.util.Objects;
 import java.util.Optional;
 
@@ -52,14 +54,15 @@ public class UIEvent {
      * @return The payload object if it exists and is of the expected type, otherwise null.
      * @throws ClassCastException if the payload exists but is not of the expected type.
      */
-    public <T> T getPayload( Class<T> type ) {
+    public <T> T getPayload( @NonNull Class<T> type ) {
         if( payload == null ) {
             return null;
         }
-        if( payloadType != null && !type.equals( payloadType )) {
+        if( type.isAssignableFrom( payloadType )) {
+            return type.cast( payload );
+        } else {
             throw new ClassCastException( "Payload is not of type " + type.getName() );
         }
-        return type.cast( payload );
     }
 
     public <T> Optional<T> getPayloadUnchecked() {

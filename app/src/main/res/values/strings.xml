@@ -2,9 +2,14 @@
 <resources>
     <string name="app_name">SMS &amp; Call Blocker</string>
 
+    <!-- Common -->
+    <string name="common_enabled">Enabled</string>
+    <string name="common_disabled">Disabled</string>
+
     <!-- Top toolbar -->
     <string name="toolbar_navigation_close_description">Close</string>
     <string name="toolbar_menu_settings_title">Settings</string>
+    <string name="toolbar_menu_view_log">View Log</string>
 
     <!-- Navigation -->
     <string name="nav_sms">SMS</string>
@@ -87,11 +92,12 @@
     <string name="call_log_delete_all_confirm">Do you really want to delete all call log entries?</string>
 
     <!-- Log screen -->
-    <string name="toolbar_menu_view_log">View Log</string>
     <string name="log_screen_title">App Log</string>
+    <string name="log_clear">Clear log</string>
     <string name="log_share">Share log</string>
     <string name="log_save_to_file">Save to file</string>
     <string name="log_autoscroll">Autoscroll</string>
+    <string name="log_autoscroll_changed">Log autoscroll %s</string>
     <string name="log_cleanup_time">Cleanup log…</string>
     <string name="log_cleanup_3h">3 hours</string>
     <string name="log_cleanup_6h">6 hours</string>
@@ -99,16 +105,17 @@
     <string name="log_cleanup_1d">1 day</string>
     <string name="log_cleanup_3d">3 days</string>
     <string name="log_cleanup_7d">7 days</string>
-    <string name="no_log_entries">No log entries</string>
+    <string name="log_no_entries">No log entries</string>
     <string name="log_saved">Log saved successfully</string>
     <string name="log_save_failed">Failed to save log</string>
     <string name="log_cleanup_done">Log cleaned up</string>
+    <string name="log_cleanup_time_changed">Cleanup log time changed</string>
 
     <string name="log_level_set">Set log level…</string>
     <string name="log_level_debug">Debug</string>
     <string name="log_level_info">Info</string>
     <string name="log_level_warning">Warning</string>
     <string name="log_level_error">Error</string>
-    <string name="log_level_changed">Log level changed</string>
+    <string name="log_level_changed">Log level changed to %s</string>
 
 </resources>

@@ -1,11 +1,25 @@
 package ua.cv.westward.smscallblocker.utils;
 
+import static org.apache.commons.lang3.StringUtils.capitalize;
+
+import android.os.Build;
+
 import androidx.annotation.NonNull;
 
 import io.reactivex.exceptions.CompositeException;
 import timber.log.Timber;
 
 public class Utils {
+
+    public static String getDeviceName() {
+        String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER : "Unknown manufacturer";
+        String model = Build.MODEL != null ? Build.MODEL : "Unknown model";
+        if( model.startsWith( manufacturer )) {
+            return capitalize( model );
+        } else {
+            return capitalize( manufacturer ) + " " + model;
+        }
+    }
 
     public static void logError( @NonNull String tag, @NonNull String prefix, @NonNull Throwable ex ) {
         if( ex instanceof CompositeException ) {

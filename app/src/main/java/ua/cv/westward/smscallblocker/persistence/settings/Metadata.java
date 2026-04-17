@@ -4,6 +4,7 @@ import static ua.cv.westward.smscallblocker.ui.main.MainActivity.SCREEN_SMS_LIST
 
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.smscallblocker.AppConstants;
 import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 
 /**************************************************************************
@@ -22,7 +23,7 @@ public enum Metadata {
 
     LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),     // INFO is the default log level
     LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),
-    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS", 24L );                    // 1 day default
+    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",   AppConstants.LOG_DEFAULT_CLEANUP_HOURS );
 
     final String key;
     @Settings.Type

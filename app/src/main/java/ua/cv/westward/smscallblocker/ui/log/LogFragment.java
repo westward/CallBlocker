@@ -24,7 +24,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import io.reactivex.disposables.Disposable;
+import ua.cv.westward.smscallblocker.AppConstants;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.LogFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.LogEntity;
@@ -60,21 +60,24 @@ public class LogFragment extends BaseFragment {
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
             final int actionId = item.getItemId();
+            // Save log to file
             if( actionId == R.id.action_log_save ) {
-                saveLog();
+                showSaveLogFileChooser();
             }
+            // Toggle autoscroll log list when new entries are added
             else if( actionId == R.id.action_log_autoscroll ) {
-                // Toggle and let the ViewModel persist the new value.
                 viewModel.post( R.id.action_log_autoscroll, !item.isChecked() );
             }
+            // Set log auto cleanup time
             else if( actionId == R.id.action_log_cleanup_time ) {
                 showCleanupDialog();
             }
+            // Set log level filter
             else if( actionId == R.id.action_set_log_level ) {
                 showLogLevelDialog();
             }
+            // action_log_share, action_log_clear, etc. – just forward to ViewModel.
             else {
-                // action_log_share
                 viewModel.post( actionId );
             }
             return true;
@@ -95,12 +98,7 @@ public class LogFragment extends BaseFragment {
         new ActivityResultContracts.CreateDocument( "text/plain" ),
         uri -> {
             if( uri == null ) return;
-            final Disposable d = viewModel.saveLogToUri( requireContext(), uri )            //todo let viewModel decide what to show and do
-                .subscribe(
-                    ()   -> showSnackbar( R.string.log_saved ),
-                    err  -> showSnackbar( R.string.log_save_failed )
-                );
-            // Disposable is fire-and-forget here; ViewModel lifecycle manages cancellation.
+            viewModel.post( R.id.action_log_save, uri );
         }
     );
 
@@ -180,11 +178,6 @@ public class LogFragment extends BaseFragment {
         }
     }
 
-    private void saveLog() {
-        final String fileName = "sms_call_blocker_log.txt";
-        createDocumentLauncher.launch( fileName );
-    }
-
     private void showCleanupDialog() {
         final String[] labels = {
             getString( R.string.log_cleanup_3h ),
@@ -198,18 +191,16 @@ public class LogFragment extends BaseFragment {
 
         // Pre-select the currently saved value.
         final LogState state = viewModel.getUIState().getValue();
-        final long currentHours = state != null ? state.cleanupHours : 24L;
+        final long currentHours = state != null ? state.cleanupHours : AppConstants.LOG_DEFAULT_CLEANUP_HOURS;
         int checkedItem = 3; // default: 1 day
         for( int i = 0; i < hours.length; i++ ) {
             if( hours[i] == currentHours ) { checkedItem = i; break; }
         }
 
-        final int preselected = checkedItem;
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.log_cleanup_time )
-            .setSingleChoiceItems( labels, preselected, ( dialog, which ) -> {
+            .setSingleChoiceItems( labels, checkedItem, ( dialog, which ) -> {
                 viewModel.post( R.id.action_log_set_cleanup_hours, hours[which] );
-                showSnackbar( R.string.log_cleanup_done );
                 dialog.dismiss();
             })
             .setNegativeButton( R.string.cancel, null )
@@ -235,6 +226,11 @@ public class LogFragment extends BaseFragment {
             })
             .setNegativeButton( R.string.cancel, null )
             .show();
+    }
+
+    private void showSaveLogFileChooser() {
+        final String fileName = "sms_call_blocker_log.txt";
+        createDocumentLauncher.launch( fileName );
     }
 
     private static LogLevel mapChoiceToLogLevel( int choice ) {

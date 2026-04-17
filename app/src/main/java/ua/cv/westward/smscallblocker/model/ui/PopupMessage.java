@@ -5,6 +5,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 public class PopupMessage {
+
+    @NonNull
+    public static PopupMessage create( @NonNull String text ) {
+        return new Builder().text( text ).build();
+    }
+
+    @NonNull
+    public static PopupMessage create( @NonNull String text, @ColorRes int backgroundColor ) {
+        return new Builder().text( text ).backgroundColor( backgroundColor ).build();
+    }
+
     private final String text;
     private final int backgroundColor;
     private final int actionId;
