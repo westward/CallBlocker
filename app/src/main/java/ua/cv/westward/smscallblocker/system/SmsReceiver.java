@@ -8,6 +8,9 @@ import android.telephony.SmsMessage;
 
 import androidx.annotation.NonNull;
 
+import java.util.Date;
+import java.util.Locale;
+
 import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
 import ua.cv.westward.smscallblocker.di.ReceiverEntryPoint;
@@ -34,12 +37,45 @@ public class SmsReceiver extends BroadcastReceiver {
         String sender = null;
         long timestamp = System.currentTimeMillis();
 
-        for( Object pdu : pdus ) {
-            final SmsMessage sms = SmsMessage.createFromPdu( (byte[]) pdu, format );
+        for( int i = 0; i < pdus.length; i++ ) {
+            final SmsMessage sms = SmsMessage.createFromPdu( (byte[]) pdus[i], format );
             if( sms == null ) continue;
             if( sender == null ) {
                 sender = sms.getDisplayOriginatingAddress();
                 timestamp = sms.getTimestampMillis();
+
+                // --- Debug: dump all available SMS metadata ---
+                Timber.tag( TAG ).d(
+                    "=== Incoming SMS [part %d/%d] ===\n" +
+                    "  PDU format          : %s\n" +
+                    "  DisplayOriginAddr   : %s\n" +
+                    "  OriginatingAddress  : %s\n" +
+                    "  Timestamp           : %s\n" +
+                    "  EmailFrom           : %s  |  isEmail: %b\n" +
+                    "  isReplyPathPresent  : %b  |  MessageClass: %s\n" +
+                    "  ProtocolIdentifier  : %d  |  Status: %d\n" +
+                    "  StatusOnIcc         : %d  |  IndexOnIcc: %d\n" +
+                    "  PseudoSubject       : %s\n" +
+                    "  ServiceCenterAddress: %s\n" +
+                    "  UserData (hex)      : %s\n" +
+                    "  Body                : %s",
+                    i + 1, pdus.length,
+                    format,
+                    sms.getDisplayOriginatingAddress(),
+                    sms.getOriginatingAddress(),
+                    new java.text.SimpleDateFormat( "yyyy-MM-dd HH:mm:ss", Locale.US )
+                        .format( new Date( sms.getTimestampMillis() )),
+                    sms.getEmailFrom(), sms.isEmail(),
+                    sms.isReplyPathPresent(), sms.getMessageClass(),
+                    sms.getProtocolIdentifier(), sms.getStatus(),
+                    sms.getStatusOnIcc(), sms.getIndexOnIcc(),
+                    sms.getPseudoSubject(),
+                    sms.getServiceCenterAddress(),
+                    bytesToHex( sms.getUserData() ),
+                    sms.getDisplayMessageBody()
+                );
+            } else {
+                Timber.tag( TAG ).d( "=== Incoming SMS [part %d/%d] body continuation ===", i + 1, pdus.length );
             }
             body.append( sms.getMessageBody() );
         }
@@ -54,6 +90,7 @@ public class SmsReceiver extends BroadcastReceiver {
         final BlockerRepository repository = EntryPointAccessors
             .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class )
             .getBlockerRepository();
+
 
         repository.isNumberBlocked( finalSender )
             .flatMapCompletable( entry -> {
@@ -78,5 +115,13 @@ public class SmsReceiver extends BroadcastReceiver {
                 return true;
             })
             .subscribe();
+    }
+
+    @NonNull
+    private static String bytesToHex( byte[] bytes ) {
+        if( bytes == null ) return "null";
+        final StringBuilder sb = new StringBuilder( bytes.length * 2 );
+        for( byte b : bytes ) sb.append( String.format( "%02X", b ) );
+        return sb.toString();
     }
 }

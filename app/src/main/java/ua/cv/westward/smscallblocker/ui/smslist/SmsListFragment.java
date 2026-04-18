@@ -192,7 +192,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             // Action is optional. Snackbar applies it ONLY if action text is provided.
             snackbar.setAction( message.getActionText(), v ->
                 viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));        // todo how to make this generic?
-            showLiftedSnackbar( snackbar );
+            //showLiftedSnackbar( snackbar );
+            snackbar.show();
         }
     }
 

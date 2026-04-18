@@ -38,7 +38,7 @@ public class BaseFragment extends Fragment {
     protected void showSnackbar( @StringRes int msgId ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            showLiftedSnackbar( Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ));
+            Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ).show();
         }
     }
 
@@ -50,14 +50,14 @@ public class BaseFragment extends Fragment {
             if( color != 0 ) {
                 snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), color ));
             }
-            showLiftedSnackbar( snackbar );
+            snackbar.show();
         }
     }
 
     protected void showSnackbar( @NonNull String message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            showLiftedSnackbar( Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ));
+            Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ).show();
         }
     }
 
