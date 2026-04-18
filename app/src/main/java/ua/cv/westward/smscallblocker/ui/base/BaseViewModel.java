@@ -1,6 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.base;
 
-import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -8,9 +7,6 @@ import androidx.lifecycle.ViewModel;
 
 import com.jakewharton.rxrelay2.PublishRelay;
 
-import java.util.function.Consumer;
-
-import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
@@ -22,7 +18,7 @@ import ua.cv.westward.smscallblocker.model.ui.UIEvent;
  * <p>
  * Created by Vladimir Kuts on 21.03.2026.
  */
-public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenState.Builder<B>> extends ViewModel {
+public abstract class BaseViewModel<S extends ViewModelState, B extends ViewModelState.Builder> extends ViewModel {
 
     private final MutableLiveData<S> uiState = new MutableLiveData<>();
     private final PublishRelay<UIEvent> uiEventsRelay = PublishRelay.create();
@@ -51,35 +47,22 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
     }
 
     /**
-     * Makes a fresh new builder for the screen UI state.
-     * @return The initial state builder.
+     * Creates the initial UI state for this ViewModel.
+     * This method is called when the UI state is accessed for the first time and is not initialized yet.
+     * @return The builder for the initial UI state.
      */
-    @NonNull
-    protected abstract B getInitialStateBuilder();
-
-    /**
-     * Returns the current UI state, or a new initial state if the current state is null.
-     * @return The current UI state.
-     */
-    protected S getCurrentState() {
-        S state = uiState.getValue();
-        if( state == null ) {
-            //noinspection unchecked
-            state = (S) getInitialStateBuilder().build();
-            uiState.setValue( state );
-        }
-        return state;
-    }
+    protected abstract B makeInitialState();
 
     /**
      * Returns the current UI state that can be observed by the UI layer.
+     * If the state is not initialized yet, it will be created using the {@link #makeInitialState()} method.
      * @return The LiveData of the UI state.
      */
     @NonNull
     public LiveData<S> getUIState() {
         if( uiState.getValue() == null ) {
             //noinspection unchecked
-            uiState.setValue( (S) getInitialStateBuilder().build() );
+            uiState.setValue( (S) makeInitialState().build() );
         }
         return uiState;
     }
@@ -112,20 +95,21 @@ public abstract class BaseViewModel<S extends ScreenState<B>, B extends ScreenSt
     }
 
     /**
-     * Sets the new state by applying the given consumer to the current state builder.
-     * @param consumer A consumer that modifies the state builder.
+     * Updates the current UI state with a new state.
+     * @param state The new UI state to set.
      */
-    @SuppressWarnings("unchecked")
-    @MainThread
-    protected void updateState( @NonNull Consumer<B> consumer ) {
-        final S state = uiState.getValue();
-        final B builder = state == null ? getInitialStateBuilder() : state.newBuilder();
-        consumer.accept( builder );
-        uiState.setValue( (S) builder.build() );
+    protected void setState( @NonNull S state ) {
+        uiState.setValue( state );
     }
 
-    @MainThread
-    protected Completable rxUpdateState( @NonNull Consumer<B> consumer ) {
-        return Completable.fromAction( () -> updateState( consumer ));
+    /**
+     * Creates a builder for the current UI state.
+     * If the state is not initialized yet, it will be created using the {@link #makeInitialState()} method.
+     * @return The builder for the current UI state.
+     */
+    protected B stateBuilder() {
+        final S state = uiState.getValue();
+        //noinspection unchecked
+        return state == null ? makeInitialState() : (B) state.newBuilder();
     }
 }

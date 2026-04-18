@@ -8,9 +8,9 @@ import ua.cv.westward.smscallblocker.model.entity.LogLevel;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
 import ua.cv.westward.smscallblocker.ui.base.NavTrigger;
-import ua.cv.westward.smscallblocker.ui.base.ScreenState;
+import ua.cv.westward.smscallblocker.ui.base.ViewModelState;
 
-public class LogState extends ScreenState<LogState.Builder> {
+public class LogState extends ViewModelState {
 
     /* Navigation */
 
@@ -39,13 +39,12 @@ public class LogState extends ScreenState<LogState.Builder> {
 
     /* Builder */
 
-    @SuppressWarnings("UnusedReturnValue")
-    public static class Builder extends ScreenState.Builder<Builder> {
+    public static class Builder extends ViewModelState.Builder {
 
-        private final   MessageTrigger messageTrigger;
-        private final   NavTrigger<Navigation> navigation;
-        private boolean autoScroll   = true;
-        private long    cleanupHours = AppConstants.LOG_DEFAULT_CLEANUP_HOURS;
+        private final    MessageTrigger messageTrigger;
+        private final    NavTrigger<Navigation> navigation;
+        private boolean  autoScroll   = true;
+        private long     cleanupHours = AppConstants.LOG_DEFAULT_CLEANUP_HOURS;
         private LogLevel logLevel    = LogLevel.INFO;
 
         public Builder() {
@@ -86,14 +85,8 @@ public class LogState extends ScreenState<LogState.Builder> {
         }
 
         @NonNull
-        Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
+        public Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
             navigation.setTarget( where, payload );
-            return this;
-        }
-
-        @NonNull
-        public Builder popupMessage( @NonNull PopupMessage message ) {
-            messageTrigger.setMessage( message );
             return this;
         }
 
@@ -110,4 +103,3 @@ public class LogState extends ScreenState<LogState.Builder> {
         }
     }
 }
-

@@ -43,9 +43,8 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
             .subscribe() );
     }
 
-    @NonNull
     @Override
-    protected BlacklistState.Builder getInitialStateBuilder() {
+    protected BlacklistState.Builder makeInitialState() {
         return new BlacklistState.Builder();
     }
 

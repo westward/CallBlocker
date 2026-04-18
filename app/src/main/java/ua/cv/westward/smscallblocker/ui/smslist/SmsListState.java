@@ -8,12 +8,12 @@ import java.util.Set;
 import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.MessageTrigger;
 import ua.cv.westward.smscallblocker.ui.base.NavTrigger;
-import ua.cv.westward.smscallblocker.ui.base.ScreenState;
+import ua.cv.westward.smscallblocker.ui.base.ViewModelState;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.
  */
-public class SmsListState extends ScreenState<SmsListState.Builder> {
+public class SmsListState extends ViewModelState {
 
     /* Navigation */
 
@@ -51,7 +51,7 @@ public class SmsListState extends ScreenState<SmsListState.Builder> {
     /* Builder */
 
     @SuppressWarnings("UnusedReturnValue")
-    public static class Builder extends ScreenState.Builder<Builder> {
+    public static class Builder extends ViewModelState.Builder {
 
         private Set<Long> selectedIds = new HashSet<>();
         private final MessageTrigger messageTrigger;
@@ -66,6 +66,12 @@ public class SmsListState extends ScreenState<SmsListState.Builder> {
             selectedIds = new HashSet<>( state.selectedIds );
             messageTrigger = new MessageTrigger( state.messageTrigger );
             navigation = new NavTrigger<>( state.navigation );
+        }
+
+        @NonNull
+        @Override
+        protected SmsListState build() {
+            return new SmsListState( this );
         }
 
         Builder navigateTo( @NonNull Navigation where ) {
@@ -88,12 +94,6 @@ public class SmsListState extends ScreenState<SmsListState.Builder> {
         public Builder selectedIds( @NonNull Set<Long> ids ) {
             this.selectedIds = new HashSet<>( ids );
             return this;
-        }
-
-        @NonNull
-        @Override
-        protected SmsListState build() {
-            return new SmsListState( this );
         }
     }
 }

@@ -22,7 +22,9 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
     public MainViewModel( @NonNull BlockerRepository repository ) {
         addSubscription( repository.getUnreadSmsCount()
             .observeOn( AndroidSchedulers.mainThread() )
-            .doOnNext( count -> updateState( builder -> builder.unreadSmsCount( count )))
+            .doOnNext( count -> setState( stateBuilder()
+                .unreadSmsCount( count )
+                .build() ))
             .ignoreElements()
             .onErrorComplete( ex -> {
                 Utils.logError( TAG, "Failed to handle unread SMS count", ex );
@@ -45,7 +47,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
 
     @NonNull
     @Override
-    protected MainState.Builder getInitialStateBuilder() {
+    protected MainState.Builder makeInitialState() {
         return new MainState.Builder();
     }
 
@@ -54,10 +56,9 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         if( id == R.id.action_selection_toggle ) {
-            return Completable.fromAction( () -> updateState( builder -> {
-                final boolean hasSelection = uiEvent.getPayload( Boolean.class );
-                builder.selectionModeActive( hasSelection );
-            }));
+            return Completable.fromAction( () -> setState( stateBuilder()
+                .selectionModeActive( uiEvent.getPayload( Boolean.class ))
+                .build() ) );
         }
         return Completable.complete();
     }

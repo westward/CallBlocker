@@ -2,12 +2,12 @@ package ua.cv.westward.smscallblocker.ui.main;
 
 import androidx.annotation.NonNull;
 
-import ua.cv.westward.smscallblocker.ui.base.ScreenState;
+import ua.cv.westward.smscallblocker.ui.base.ViewModelState;
 
 /**
  * Created by Vladimir Kuts on 05.04.2026.
  */
-public class MainState extends ScreenState<MainState.Builder> {
+public class MainState extends ViewModelState {
 
     public final int unreadSmsCount;
     public final boolean selectionModeActive;
@@ -26,7 +26,7 @@ public class MainState extends ScreenState<MainState.Builder> {
     /* Builder */
 
     @SuppressWarnings("UnusedReturnValue")
-    public static class Builder extends ScreenState.Builder<Builder> {
+    public static class Builder extends ViewModelState.Builder {
 
         private int unreadSmsCount;
         private boolean selectionModeActive;

@@ -59,7 +59,6 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private final LogRepository repository;
     private final Settings settings;
     private final MutableLiveData<LogLevel> logLevelTrigger = new MutableLiveData<>();
-    private final LiveData<List<LogEntity>> logLiveData;
 
     @Inject
     public LogViewModel( @ApplicationContext Context context, @NonNull LogRepository repository, @NonNull Settings settings ) {
@@ -67,12 +66,12 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         this.repository = repository;
         this.settings   = settings;
 
-        // Switch to a new LiveData whenever logLevelTrigger changes
-        logLiveData = Transformations.switchMap( logLevelTrigger, level ->
-            repository.getFilteredLog( LogLevel.toPriority( level ))
-        );
-        applyLogLevel( getCurrentState().logLevel, false );
+//        // Switch to a new LiveData whenever logLevelTrigger changes
+//        logLiveData = Transformations.switchMap( logLevelTrigger, level ->
+//            repository.getFilteredLog( LogLevel.toPriority( level ))
+//        );
 
+        // Subscribe to UI events
         addSubscription( getUIEvents()
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> {
@@ -81,18 +80,21 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
                     .onErrorComplete( this::handleUIError );
             })
             .subscribe() );
+
+        // Trigger initial log load with the current log level filter
+        final LogLevel logLevel = LogLevel.fromString( settings.getString( Metadata.LOG_LEVEL ));
+        applyLogLevel( logLevel, false );
     }
 
-    private void logEvent( @NonNull UIEvent event ) {
+    private void logEvent( @NonNull UIEvent event ) {                           //todo rewrite?
         final String action = contextHelper.getResourceName( event.getId() );
         event.getPayloadUnchecked().ifPresentOrElse(
             o -> Timber.tag( TAG ).d("UIEvent %s %s", action, o.toString() ),
             () -> Timber.tag( TAG ).d("UIEvent %s", action ));
     }
 
-    @NonNull
     @Override
-    protected LogState.Builder getInitialStateBuilder() {
+    protected LogState.Builder makeInitialState() {
         return new LogState.Builder()
             .autoScroll( settings.getBoolean( Metadata.LOG_AUTOSCROLL ))
             .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ))
@@ -101,7 +103,10 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
     @NonNull
     public LiveData<List<LogEntity>> getLog() {
-        return logLiveData;
+        // Switch to a new LiveData whenever logLevelTrigger changes
+        return Transformations.switchMap( logLevelTrigger, level ->
+            repository.getFilteredLog( LogLevel.toPriority( level ))
+        );
     }
 
     // endregion
@@ -144,10 +149,9 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
     private boolean handleUIError( @NonNull Throwable e ) {
         Utils.logError( TAG, "Failed to handle UIEvent", e );
-        updateState( builder -> {
-            final String msg = contextHelper.getString( R.string.ui_event_failed );
-            builder.popupMessage( msg, R.color.snackbar_error );
-        });
+        setState( stateBuilder()
+            .popupMessage( contextHelper.getString( R.string.ui_event_failed ), R.color.snackbar_error )
+            .build() );
         return true;
     }
 
@@ -162,8 +166,9 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
     private Completable clearLog() {
         return repository.deleteLog()
-            .doOnComplete( () -> updateState( builder ->
-                builder.popupMessage( contextHelper.getString( R.string.log_cleanup_done ) )));
+            .doOnComplete( () -> setState( stateBuilder()
+                .popupMessage( contextHelper.getString( R.string.log_cleanup_done ))
+                .build() ));
     }
 
     /**
@@ -239,7 +244,9 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
             Utils.logError( TAG, "Failed to save log to URI: " + uri, ex );
             return contextHelper.getString( R.string.log_save_failed );
         })
-        .doOnSuccess( msg -> updateState( builder -> builder.popupMessage( msg )))
+        .doOnSuccess( msg -> setState( stateBuilder()
+            .popupMessage( msg )
+            .build() ))
         .ignoreElement();
     }
 
@@ -250,27 +257,28 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private Completable setLogCleanupTime( long hours ) {
         return Completable.fromAction( () -> {
             settings.setLong( Metadata.LOG_CLEANUP_HOURS, hours );
-            updateState( builder -> builder
+            setState( stateBuilder()
                 .cleanupHours( hours )
-                .popupMessage( contextHelper.getString( R.string.log_cleanup_time_changed ) ));
+                .popupMessage( contextHelper.getString( R.string.log_cleanup_time_changed ))
+                .build() );
         });
     }
 
     private Completable setLogLevelFilter( @NonNull LogLevel level ) {
         return Completable.fromAction( () -> {
             applyLogLevel( level, true );
-            updateState( builder -> builder
+            setState( stateBuilder()
                 .logLevel( level )
-                .popupMessage( contextHelper.getString( R.string.log_level_changed, level.name() )));
+                .popupMessage( contextHelper.getString( R.string.log_level_changed, level.name() ))
+                .build() );
         });
     }
 
     private Completable shareLog() {
         return getLogAsText()
-
-
-            .doOnSuccess( text -> updateState( builder ->
-                builder.navigateTo( LogState.Navigation.SHARE_LOG, text )))
+            .doOnSuccess( text -> setState( stateBuilder()
+                .navigateTo( LogState.Navigation.SHARE_LOG, text )
+                .build() ))
             .ignoreElement();
     }
 

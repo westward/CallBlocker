@@ -58,10 +58,12 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .onErrorComplete( ex -> {
                     final String actionName = contextHelper.getResourceName( uiEvent.getId() );
                     Utils.logError( TAG, "Failed to handle action %s", ex, actionName );
-                    updateState( builder -> builder.popupMessage( new PopupMessage.Builder()
-                        .text( contextHelper.getString( R.string.ui_event_failed ))
-                        .backgroundColor( R.color.snackbar_error )
-                        .build() ));
+                    setState( stateBuilder()
+                        .popupMessage( new PopupMessage.Builder()
+                            .text( contextHelper.getString( R.string.ui_event_failed ))
+                            .backgroundColor( R.color.snackbar_error )
+                            .build() )
+                        .build() );
                     return true;
                 })
             )
@@ -70,7 +72,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 
     @NonNull
     @Override
-    protected SmsListState.Builder getInitialStateBuilder() {
+    protected SmsListState.Builder makeInitialState() {
         return new SmsListState.Builder();
     }
 
@@ -149,7 +151,9 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
      * Clears all selected items, exiting selection mode. Must be called on the main thread.
      */
     private void clearSelection() {
-        updateState( builder -> builder.selectedIds( Collections.emptySet() ));
+        setState( stateBuilder()
+            .selectedIds( Collections.emptySet() )
+            .build() );
     }
 
     @NonNull
@@ -158,21 +162,26 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         return new HashSet<>( state != null ? state.selectedIds : Collections.emptySet() );
     }
 
+    @NonNull
+    private Set<Long> toggleSelectedId( long id ) {
+        final Set<Long> ids = getSelectedIds();
+        if( ids.contains( id )) {
+            ids.remove( id );
+        } else {
+            ids.add( id );
+        }
+        return ids;
+    }
+
     /**
      * Toggles selection for the given SMS message ID.
      * If not currently selected, it is added to the selection set.
      * If already selected, it is removed. Must be called on the main thread.
      */
     private void toggleSelection( long id ) {
-        updateState( builder -> {
-            final Set<Long> ids = getSelectedIds();
-            if( ids.contains( id )) {
-                ids.remove( id );
-            } else {
-                ids.add( id );
-            }
-            builder.selectedIds( ids );
-        });
+        setState( stateBuilder()
+            .selectedIds( toggleSelectedId( id ))
+            .build() );
     }
 
     // endregion
@@ -190,24 +199,30 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                     .note( "Blocked from SMS list" )
                     .build() ))
                 .flatMapCompletable( repository::addToBlacklist )
-                .andThen( rxUpdateState( builder ->
-                    builder.popupMessage( new PopupMessage.Builder()
+                .andThen( Completable.fromAction( () -> setState( stateBuilder()
+                    .popupMessage( new PopupMessage.Builder()
                         .text( contextHelper.getString( R.string.sms_blocked, 1 ))
                         .action( R.id.action_undo_block_sms, contextHelper.getString( R.string.undo ))
                         .payload( entity )
                         .build() )
-                ))
+                    .build() )))
             );
     }
 
     private Completable deleteSms( @NonNull SmsEntity entity ) {
         return repository.deleteSms( entity )
-            .andThen( rxUpdateState( builder -> {
-                builder.popupMessage( new PopupMessage.Builder()
-                    .text( contextHelper.getString( R.string.sms_deleted, 1 ))
-                    .action( R.id.action_undo_delete_sms, contextHelper.getString( R.string.undo ))
-                    .payload( entity )
+            .andThen( Completable.fromAction( () -> {
+                setState( stateBuilder()
+                    .popupMessage( new PopupMessage.Builder()
+                        .text( contextHelper.getString( R.string.sms_deleted, 1 ))
+                        .action( R.id.action_undo_delete_sms, contextHelper.getString( R.string.undo ))
+                        .payload( entity )
+                        .build() )
                     .build() );
+            } ));
+
+        //fixme
+/*
                 // If the deleted SMS was selected, also remove it from the selection set.
                 final Set<Long> selectedIds = getSelectedIds();
                 if( selectedIds.contains( entity.id )) {
@@ -215,20 +230,21 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                     builder.selectedIds( selectedIds );
                 }
             }));
+*/
     }
 
     private Completable deleteSelectedSms() {
         return Single.fromCallable( this::getSelectedIds )
             .flatMapCompletable( ids -> repository.getSmsByIds( ids )
                 .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
-                    .andThen( rxUpdateState( builder -> builder
+                    .andThen( Completable.fromAction( () -> setState( stateBuilder()
                         .selectedIds( Collections.emptySet() )
                         .popupMessage( new PopupMessage.Builder()
                             .text( contextHelper.getString( R.string.sms_deleted, messages.size() ))
                             .action( R.id.action_undo_delete_sms_selection, contextHelper.getString( R.string.undo ))
                             .payload( new SmsEntitySelection( messages ))
-                            .build() ))
-                    )
+                            .build() )
+                        .build() )))
                 )
             );
     }
@@ -238,10 +254,12 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .flatMapCompletable( ids -> repository.getSmsByIds( ids )
                 .flatMapCompletable( messages -> {
                     // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
-                    final String shareText = formatSmsListAsText( messages );
-                    return rxUpdateState( builder -> builder
-                        .selectedIds( Collections.emptySet() )
-                        .navigateTo( SHARE_SMS, shareText ));
+                    return Single.fromCallable( () -> formatSmsListAsText( messages ))
+                        .doOnSuccess( shareText -> setState( stateBuilder()
+                            .selectedIds( Collections.emptySet() )
+                            .navigateTo( SHARE_SMS, shareText )
+                            .build() ))
+                        .ignoreElement();
                 })
             );
     }

@@ -49,7 +49,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     @NonNull
     @Override
-    protected CallLogState.Builder getInitialStateBuilder() {
+    protected CallLogState.Builder makeInitialState() {
         return new CallLogState.Builder();
     }
 

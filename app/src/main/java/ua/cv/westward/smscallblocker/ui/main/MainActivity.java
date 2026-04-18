@@ -158,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
             updateSmsBadgeCount( state.unreadSmsCount );
         });
 
-        navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host_fragment );
+        navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host );
         if( navHostFragment != null ) {
             final NavController navController = navHostFragment.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
@@ -321,7 +321,7 @@ public class MainActivity extends AppCompatActivity {
             binding.toolbar.setNavigationOnClickListener( null );
         }
         // Hide bottom nav for full screen
-        binding.bottomNav.setVisibility( isFullScreen ? View.GONE : View.VISIBLE );
+        setBottomNavVisibility( !isFullScreen );
         // Invalidate options menu to allow fragment to provide its own
         invalidateOptionsMenu();
     }
@@ -353,18 +353,28 @@ public class MainActivity extends AppCompatActivity {
         return NavigationUI.onNavDestinationSelected( item, navController );
     }
 
-    private void updateSelectionMode( boolean active ) {
-        binding.bottomNav.setVisibility( active ? View.GONE : View.VISIBLE );
+    private void setBottomNavVisibility( boolean visible ) {
+        // CoordinatorLayout places BottomNavigationView as an overlay (layout_gravity="bottom").
+        // navHost needs a bottom margin equal to the nav bar height so its content isn't hidden
+        // behind the overlay when the nav bar is visible. When hidden (fullscreen), the margin
+        // must be cleared so the fragment fills all the way to the bottom.
+        binding.bottomNav.setVisibility( visible ? View.VISIBLE : View.GONE );
+        final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.navHost.getLayoutParams();
+        if( visible ) {
+            binding.bottomNav.post( () -> {
+                lp.bottomMargin = binding.bottomNav.getHeight();
+                binding.navHost.setLayoutParams( lp );
+            });
+        } else {
+            lp.bottomMargin = 0;
+            binding.navHost.setLayoutParams( lp );
+        }
+    }
 
-        // Adjust the fragment container's bottom margin so the fragment's
-        // own docked toolbar lands exactly at the screen bottom.
-        final int margin = active
-            ? 0
-            : (int)( 64 * getResources().getDisplayMetrics().density );  // 64dp = BottomNavigationView height
-        final ViewGroup.MarginLayoutParams lp =
-            (ViewGroup.MarginLayoutParams) binding.navHostFragment.getLayoutParams();
-        lp.bottomMargin = margin;
-        binding.navHostFragment.setLayoutParams( lp );
+    private void updateSelectionMode( boolean active ) {
+        // Delegate visibility + margin management to setBottomNavVisibility so both
+        // selection-mode changes and fullscreen navigation stay consistent.
+        setBottomNavVisibility( !active );
     }
 
     private void updateSmsBadgeCount( int count ) {
