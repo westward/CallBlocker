@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -103,11 +104,11 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             state.navigation.getTarget().ifPresent( this::dispatchNavigation );
         });
 
-        // Setup floating toolbar
-//        binding.selectionMarkRead.setOnClickListener( this::simpleOnClickListener );
-//        binding.selectionCopyText.setOnClickListener( this::simpleOnClickListener );
-        binding.selectionShareSms.setOnClickListener( v -> viewModel.post( R.id.action_bulk_share_sms ));
-        binding.selectionDeleteSms.setOnClickListener( v -> viewModel.post( R.id.action_bulk_delete_sms ));
+        // Setup docked toolbar
+        setupButtonClickAndTooltip( binding.selectionBlockSms );
+        setupButtonClickAndTooltip( binding.selectionMarkReadSms );
+        setupButtonClickAndTooltip( binding.selectionShareSms );
+        setupButtonClickAndTooltip( binding.selectionDeleteSms );
     }
 
     @Override
@@ -185,6 +186,14 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         }
     }
 
+    private void setupButtonClickAndTooltip( @NonNull View view ) {
+        view.setOnClickListener( v -> {
+            final int actionId = viewToActionId( v );
+            if( actionId != 0 ) viewModel.post( actionId );
+        });
+        TooltipCompat.setTooltipText( view, view.getContentDescription() );
+    }
+
     protected void showSnackbar( @NonNull PopupMessage message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
@@ -254,6 +263,19 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         cm.setPrimaryClip( ClipData.newPlainText( "SMS", sb.toString() ));
         showSnackbar( R.string.copied_to_clipboard );
         viewModel.post( R.id.action_selection_clear );
+    }
+
+    // endregion
+
+    // region Mappers
+
+    private static int viewToActionId( @NonNull View view ) {
+        final int id = view.getId();
+        if( id == R.id.selection_block_sms )        return R.id.action_bulk_block_sms;
+        if( id == R.id.selection_mark_read_sms )    return R.id.action_bulk_mark_read_sms;
+        if( id == R.id.selection_share_sms )        return R.id.action_bulk_share_sms;
+        if( id == R.id.selection_delete_sms )       return R.id.action_bulk_delete_sms;
+        return 0; // Unknown or invalid ID, no action
     }
 
     // endregion

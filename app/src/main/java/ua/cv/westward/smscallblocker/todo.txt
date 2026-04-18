@@ -3,7 +3,7 @@
 - Add to blacklist only if the same sender/phone is not already exists in blacklist
 - Blocked / Ignored / Passed badge for SMS
 - Mark as read for sms selection
-- Replace Copy with Block for sms selection
+- Block for sms selection
 - Sms viewer (dialog / screen) ??
 
 
@@ -22,7 +22,7 @@
     - Share message
 
 - Add Crashlytics (if it's free)
-- Add global error handler
+
 
     Maybe list
   -------------------

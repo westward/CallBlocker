@@ -107,7 +107,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             return Completable.fromAction( this::clearSelection );
         }
         // Mark selected SMS messages as read (triggered from the selection bottom bar)
-        else if( id == R.id.selection_mark_read ) {
+        else if( id == R.id.action_bulk_mark_read_sms ) {
 //            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class );
 //            return repository.markSmsAsUnread( entity, false );
             // TODO:
@@ -115,10 +115,6 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         // Share SMS selection
         else if( id == R.id.action_bulk_share_sms ) {
             return shareSelectedSMS();
-        }
-        // Copy SMS text selection
-        else if( id == R.id.selection_copy_text ) {
-            // TODO:
         }
         // Delete selected SMS messages
         else if( id == R.id.action_bulk_delete_sms ) {
@@ -129,7 +125,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             return Single.fromCallable( () -> uiEvent.getPayload( SmsEntity.class ))
                 .flatMapCompletable( this::unblockSmsSender );
         }
-        // Undo delete one SMS
+        // Undo delete single SMS
         else if( id == R.id.action_undo_delete_sms ) {
             return Single.fromCallable( () -> uiEvent.getPayload( SmsEntity.class ))
                 .flatMapCompletable( repository::insertSms );

@@ -37,7 +37,6 @@ public class BlockerApplication extends Application {
         RxJavaPlugins.setErrorHandler( BlockerApplication::globalRxErrorHandler );
     }
 
-
     private static void globalRxErrorHandler( Throwable e ) {
         if( e instanceof UndeliverableException ) {
             e = e.getCause();
