@@ -7,9 +7,13 @@ import androidx.lifecycle.ViewModel;
 
 import com.jakewharton.rxrelay2.PublishRelay;
 
+import dagger.hilt.android.EntryPointAccessors;
 import io.reactivex.Observable;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
+import timber.log.Timber;
+import ua.cv.westward.smscallblocker.BlockerApplication;
+import ua.cv.westward.smscallblocker.di.BaseViewModelEntryPoint;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 
 /**
@@ -20,9 +24,14 @@ import ua.cv.westward.smscallblocker.model.ui.UIEvent;
  */
 public abstract class BaseViewModel<S extends ViewModelState, B extends ViewModelState.Builder> extends ViewModel {
 
+    private static final String UIEVENT = "UIEvent";
+
     private final MutableLiveData<S> uiState = new MutableLiveData<>();
     private final PublishRelay<UIEvent> uiEventsRelay = PublishRelay.create();
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private final ContextHelper contextHelper = EntryPointAccessors
+        .fromApplication( BlockerApplication.getInstance(), BaseViewModelEntryPoint.class )
+        .contextHelper();
 
     @Override
     protected void onCleared() {
@@ -69,11 +78,18 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
 
     /**
      * Returns a flow of UI events that can be observed by the UI layer.
+     * Each emitted event is automatically logged via Timber before reaching the subscriber.
      * @return The RxJava flow of UI events.
      */
     @NonNull
     protected Observable<UIEvent> getUIEvents() {
-        return uiEventsRelay;
+        return uiEventsRelay.doOnNext( event -> {
+            final String action = contextHelper.getResourceName( event.getId() );
+            event.getPayloadUnchecked().ifPresentOrElse(
+                o -> Timber.tag( UIEVENT ).d( "%s %s", action, o ),
+                () -> Timber.tag( UIEVENT ).d( "%s", action )
+            );
+        });
     }
 
     /**

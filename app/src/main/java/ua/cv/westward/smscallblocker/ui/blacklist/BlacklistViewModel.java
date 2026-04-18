@@ -27,7 +27,7 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
     private final LiveData<List<BlacklistEntity>> blacklist;
 
     @Inject
-    public BlacklistViewModel( @NonNull BlockerRepository repository) {
+    public BlacklistViewModel( @NonNull BlockerRepository repository ) {
         this.repository = repository;
         this.blacklist  = repository.getBlacklist();
 

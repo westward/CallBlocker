@@ -72,23 +72,15 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         // Subscribe to UI events
         addSubscription( getUIEvents()
             .distinctUntilChanged()
-            .concatMapCompletable( uiEvent -> {
-                logEvent( uiEvent );
-                return handleUIEvent( uiEvent )
-                    .onErrorComplete( this::handleUIError );
-            })
+            .concatMapCompletable( uiEvent ->
+                handleUIEvent( uiEvent )
+                    .onErrorComplete( this::handleUIError )
+            )
             .subscribe() );
 
         // Trigger initial log load with the current log level filter
         final LogLevel logLevel = LogLevel.fromString( settings.getString( Metadata.LOG_LEVEL ));
         applyLogLevel( logLevel, false );
-    }
-
-    private void logEvent( @NonNull UIEvent event ) {                           //todo rewrite?
-        final String action = contextHelper.getResourceName( event.getId() );
-        event.getPayloadUnchecked().ifPresentOrElse(
-            o -> Timber.tag( TAG ).d("UIEvent %s %s", action, o.toString() ),
-            () -> Timber.tag( TAG ).d("UIEvent %s", action ));
     }
 
     @Override

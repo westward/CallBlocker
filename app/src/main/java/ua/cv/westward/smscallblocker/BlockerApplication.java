@@ -4,6 +4,8 @@ import static ua.cv.westward.smscallblocker.persistence.settings.Metadata.LOG_LE
 
 import android.app.Application;
 
+import androidx.annotation.NonNull;
+
 import java.util.Objects;
 
 import javax.inject.Inject;
@@ -24,11 +26,20 @@ public class BlockerApplication extends Application {
 
     private static final String ERROR_TAG = "RxErrorHandler";
 
+    private static BlockerApplication instance;
+
+    /** Returns the singleton Application instance for use by non-injectable classes (e.g. BaseViewModel). */
+    @NonNull
+    public static BlockerApplication getInstance() {
+        return instance;
+    }
+
     @Inject TimberAppLogTree appLogTree;
     @Inject Settings settings;
 
     @Override
     public void onCreate() {
+        instance = this;
         super.onCreate();
         // DI already instantiated core dependencies.
         // Now it's OK to adjust logging.

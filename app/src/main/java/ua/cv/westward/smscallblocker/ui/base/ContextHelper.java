@@ -10,16 +10,22 @@ import androidx.annotation.StringRes;
 
 import java.io.FileNotFoundException;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import ua.cv.westward.smscallblocker.R;
 
 /**
  * Created by Vladimir Kuts on 12.04.2026.
  */
+@Singleton
 public class ContextHelper {
 
     private final Context context;
 
-    public ContextHelper( Context context ) {
+    @Inject
+    public ContextHelper( @ApplicationContext Context context ) {
         this.context = context;
     }
 
