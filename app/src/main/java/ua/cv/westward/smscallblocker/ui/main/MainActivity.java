@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -354,21 +353,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setBottomNavVisibility( boolean visible ) {
-        // CoordinatorLayout places BottomNavigationView as an overlay (layout_gravity="bottom").
-        // navHost needs a bottom margin equal to the nav bar height so its content isn't hidden
-        // behind the overlay when the nav bar is visible. When hidden (fullscreen), the margin
-        // must be cleared so the fragment fills all the way to the bottom.
+        // FragmentContainerView and BottomNavigationView are stacked vertically inside a
+        // LinearLayout, so toggling GONE/VISIBLE on the bottom nav automatically resizes the
+        // fragment view — no bottom-margin manipulation needed.
         binding.bottomNav.setVisibility( visible ? View.VISIBLE : View.GONE );
-        final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.navHost.getLayoutParams();
-        if( visible ) {
-            binding.bottomNav.post( () -> {
-                lp.bottomMargin = binding.bottomNav.getHeight();
-                binding.navHost.setLayoutParams( lp );
-            });
-        } else {
-            lp.bottomMargin = 0;
-            binding.navHost.setLayoutParams( lp );
-        }
     }
 
     private void updateSelectionMode( boolean active ) {
