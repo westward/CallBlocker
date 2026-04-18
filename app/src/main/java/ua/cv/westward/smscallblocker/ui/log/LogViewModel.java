@@ -46,10 +46,13 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private static final String TAG = LogFragment.TAG;
     private static final int CHUNK_SIZE = 1024;
 
+    // Useful information about the log size limit for sharing:
+    //
     // 1. There is a system 1 megabyte limit for Android Binder transaction data. Unfortunately, limiting
     // the log size to 1 megabyte is not enough. The TransactionTooLargeException appears in logcat
     // far earlier, at 300-500k Bundle size. I found in the Android sources a constant LOG_TRANSACTIONS_OVER_SIZE
     // of 300 k. Because we don't have a way to ask the system "how much is enough", let's use that value.
+    //
     // 2. The value is divided by 2, because the log is written in UTF encoding (2 bytes per character).
     private static final int MAX_SHARED_LOG_SIZE = (300 * 1024) / 2;
 
@@ -65,11 +68,6 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         this.contextHelper = new ContextHelper( context );
         this.repository = repository;
         this.settings   = settings;
-
-//        // Switch to a new LiveData whenever logLevelTrigger changes
-//        logLiveData = Transformations.switchMap( logLevelTrigger, level ->
-//            repository.getFilteredLog( LogLevel.toPriority( level ))
-//        );
 
         // Subscribe to UI events
         addSubscription( getUIEvents()

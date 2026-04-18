@@ -143,8 +143,12 @@ public class LogFragment extends BaseFragment {
     // ================================================================
     // region Private helpers
 
+    /**
+     * Handles navigation events emitted by the ViewModel.
+     * @param target The navigation target containing the destination and any associated payload.
+     */
     private void dispatchNavigation( @NonNull NavTarget<LogState.Navigation> target ) {
-        // Share log as plain text via Android Sharesheet.
+        // Share log as plain text via Android Share-sheet.
         // The actual text content is passed via the NavTarget payload to avoid unnecessary
         // re-generation of the log text when the user cancels the share action and tries again.
         if( target.where() == SHARE_LOG ) {
@@ -158,7 +162,10 @@ public class LogFragment extends BaseFragment {
         }
     }
 
-
+    /**
+     * Updates the log list in the UI when the log data changes.
+     * Also handles auto-scrolling to the newest entry if enabled.
+     */
     private void onLogUpdated( @Nullable List<LogEntity> entries ) {
         adapter.submitList( entries );
 
@@ -178,6 +185,11 @@ public class LogFragment extends BaseFragment {
         }
     }
 
+    /**
+     * Shows a dialog for selecting the log auto-cleanup time.
+     * When the user selects an option, the selected value is posted to the ViewModel
+     * to be saved in the app settings.
+     */
     private void showCleanupDialog() {
         final String[] labels = {
             getString( R.string.log_cleanup_3h ),
@@ -207,6 +219,11 @@ public class LogFragment extends BaseFragment {
             .show();
     }
 
+    /**
+     * Shows a dialog for selecting the log level filter.
+     * When the user selects an option, the selected value is posted to the ViewModel
+     * to be saved in the app settings.
+     */
     private void showLogLevelDialog() {
         final String[] labels = {
             getString( R.string.log_level_debug ),
@@ -228,10 +245,20 @@ public class LogFragment extends BaseFragment {
             .show();
     }
 
+    /**
+     * Launches the SAF file chooser to let the user select a location for saving the log file.
+     * The actual saving of the log content to the selected file is handled by the ViewModel
+     * when it receives the resulting URI from the SAF launcher.
+     */
     private void showSaveLogFileChooser() {
         final String fileName = "sms_call_blocker_log.txt";
         createDocumentLauncher.launch( fileName );
     }
+
+    // endregion
+
+    // ================================================================
+    // region Mappers
 
     private static LogLevel mapChoiceToLogLevel( int choice ) {
         switch( choice ) {
