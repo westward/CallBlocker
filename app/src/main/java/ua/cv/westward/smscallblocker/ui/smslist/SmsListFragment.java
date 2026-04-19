@@ -18,15 +18,12 @@ import androidx.appcompat.widget.TooltipCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.snackbar.Snackbar;
-
 import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
-import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.ui.base.BaseFragment;
 import ua.cv.westward.smscallblocker.ui.base.NavTarget;
 import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
@@ -194,17 +191,16 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         TooltipCompat.setTooltipText( view, view.getContentDescription() );
     }
 
-    protected void showSnackbar( @NonNull PopupMessage message ) {
-        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
-        if( rootView != null ) {
-            final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
-            // Action is optional. Snackbar applies it ONLY if action text is provided.
-            snackbar.setAction( message.getActionText(), v ->
-                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));        //todo how to make this generic?
-            //showLiftedSnackbar( snackbar );
-            snackbar.show();
-        }
-    }
+//    protected void showSnackbar( @NonNull PopupMessage message ) {
+//        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
+//        if( rootView != null ) {
+//            final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
+//            // Action is optional. Snackbar applies it ONLY if action text is provided.
+//            snackbar.setAction( message.getActionText(), v ->
+//                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
+//            snackbar.show();
+//        }
+//    }
 
     private void updateSelectionToolbar( boolean isSelectionMode ) {
         if( isSelectionMode ) {

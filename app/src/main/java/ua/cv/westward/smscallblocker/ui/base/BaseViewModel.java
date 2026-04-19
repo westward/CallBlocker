@@ -59,6 +59,7 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
      * Adds multiple RxJava subscriptions to be managed by this ViewModel.
      * @param disposables The disposable subscriptions to add.
      */
+    @SuppressWarnings("unused")
     protected void addSubscriptions( @NonNull Disposable... disposables ) {
         compositeDisposable.addAll( disposables );
     }
@@ -70,14 +71,25 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
      */
     protected abstract B buildInitialState();
 
+    /**
+     * Returns the human-readable name of an action given its resource ID, used for logging purposes.
+     * @param actionId The resource ID of the action to get the name for.
+     */
     @NonNull
     protected String getActionName( int actionId ) {
         return contextHelper.getResourceName( actionId );
     }
 
+    /**
+     * Returns the log tag for this ViewModel, used in Timber logging.
+     */
     @NonNull
     protected abstract String getTag();
 
+    /**
+     * Returns a string from the application's resources given its resource ID.
+     * @param resId The resource ID of the string to retrieve.
+     */
     @NonNull
     protected String getString( @StringRes int resId ) {
         return contextHelper.getString( resId );
@@ -117,6 +129,11 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
         return uiState;
     }
 
+    /**
+     * Opens a file descriptor for the given URI using the ContextHelper.
+     * @param uri The URI of the file to open.
+     * @return The ParcelFileDescriptor for the opened file.
+     */
     @NonNull
     protected ParcelFileDescriptor openFileDescriptor( @NonNull Uri uri ) throws FileNotFoundException {
         return contextHelper.openFileDescriptor( uri );

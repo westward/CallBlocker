@@ -35,13 +35,6 @@ public class BaseFragment extends Fragment {
         }
     }
 
-    protected void showSnackbar( @StringRes int msgId ) {
-        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
-        if( rootView != null ) {
-            Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ).show();
-        }
-    }
-
     protected void showSnackbar( @NonNull PopupMessage message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
@@ -54,6 +47,15 @@ public class BaseFragment extends Fragment {
         }
     }
 
+    @Deprecated
+    protected void showSnackbar( @StringRes int msgId ) {
+        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
+        if( rootView != null ) {
+            Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ).show();
+        }
+    }
+
+    @Deprecated
     protected void showSnackbar( @NonNull String message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
