@@ -6,30 +6,15 @@ import androidx.annotation.Nullable;
 
 public class PopupMessage {
 
-    @NonNull
-    public static PopupMessage create( @NonNull String text ) {
-        return new Builder().text( text ).build();
-    }
-
-    @NonNull
-    public static PopupMessage create( @NonNull String text, @ColorRes int backgroundColor ) {
-        return new Builder().text( text ).backgroundColor( backgroundColor ).build();
-    }
-
     private final String text;
-    private final int backgroundColor;
-    private final int actionId;
-    private final String actionText;
-    private final Object payload;
-    private final Class<?> payloadType;
+    private int backgroundColor;
+    private int actionId;
+    private String actionText;
+    private Object payload;
+    private Class<?> payloadType;
 
-    private PopupMessage( @NonNull Builder builder ) {
-        this.text = builder.text;
-        this.backgroundColor = builder.backgroundColor;
-        this.actionId = builder.actionId;
-        this.actionText = builder.actionText;
-        this.payload = builder.payload;
-        this.payloadType = builder.payloadType;
+    public PopupMessage( @NonNull String text ) {
+        this.text = text;
     }
 
     @NonNull
@@ -61,7 +46,7 @@ public class PopupMessage {
         if( payload == null ) {
             return null;
         }
-        if( payloadType != null && !type.equals( payloadType )) {
+        if( payloadType != null && !type.equals( payloadType ) ) {
             throw new ClassCastException( "Payload is not of type " + type.getName() );
         }
         return type.cast( payload );
@@ -72,40 +57,26 @@ public class PopupMessage {
         return (T) payload;
     }
 
-    /* Builder */
+    public void setBackgroundColor( @ColorRes int backgroundColor ) {
+        this.backgroundColor = backgroundColor;
+    }
 
-    public static class Builder {
-        private String text;
-        private int backgroundColor;
-        private int actionId;
-        private String actionText;
-        private Object payload;
-        private Class<?> payloadType;
+    @NonNull
+    public PopupMessage setActionId( int actionId ) {
+        this.actionId = actionId;
+        return this;
+    }
 
-        public PopupMessage build() {
-            return new PopupMessage( this );
-        }
+    @NonNull
+    public PopupMessage setActionText( @Nullable String actionText ) {
+        this.actionText = actionText;
+        return this;
+    }
 
-        public Builder text( @NonNull String text ) {
-            this.text = text;
-            return this;
-        }
-
-        public Builder backgroundColor( @ColorRes int colorId ) {
-            this.backgroundColor = colorId;
-            return this;
-        }
-
-        public Builder action( int actionId, @NonNull String actionText ) {
-            this.actionId = actionId;
-            this.actionText = actionText;
-            return this;
-        }
-
-        public <T> Builder payload( @NonNull T payload ) {
-            this.payload = payload;
-            this.payloadType = payload.getClass();
-            return this;
-        }
+    @NonNull
+    public <T> PopupMessage setPayload( @NonNull T payload ) {
+        this.payload = payload;
+        this.payloadType = payload.getClass();
+        return this;
     }
 }

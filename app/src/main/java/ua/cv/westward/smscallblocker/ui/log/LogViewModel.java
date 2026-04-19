@@ -1,6 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.log;
 
-import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
@@ -21,7 +20,6 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
-import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -62,8 +60,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private final MutableLiveData<LogLevel> logLevelTrigger = new MutableLiveData<>();
 
     @Inject
-    public LogViewModel( @ApplicationContext Context context, @NonNull LogRepository repository, @NonNull Settings settings ) {
-//        this.contextHelper = new ContextHelper( context );
+    public LogViewModel( @NonNull LogRepository repository, @NonNull Settings settings ) {
         this.repository = repository;
         this.settings   = settings;
 
@@ -72,8 +69,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent ->
                 handleUIEvent( uiEvent )
-                    .onErrorComplete( this::handleUIError )
-            )
+                    .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
             .subscribe() );
 
         // Trigger initial log load with the current log level filter
@@ -106,7 +102,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     // endregion
 
     // ================================================================
-    // region Internal
+    // region UI Events
 
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
@@ -141,13 +137,18 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         return Completable.complete();
     }
 
-    private boolean handleUIError( @NonNull Throwable e ) {
-        Utils.logError( TAG, "Failed to handle UIEvent", e );
+    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
+        Utils.logError( TAG, "Failed to handle UIEvent %s", ex, event.getId() );
         setState( stateBuilder()
             .popupMessage( makePopupMessage( R.string.ui_event_failed ))
             .build() );
         return true;
     }
+
+    // endregion
+
+    // ================================================================
+    // region Business logic
 
     private void applyLogLevel( @NonNull LogLevel level, boolean savePreference ) {
         if( logLevelTrigger.getValue() == null || logLevelTrigger.getValue() != level ) {

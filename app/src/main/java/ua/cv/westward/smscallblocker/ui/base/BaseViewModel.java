@@ -71,7 +71,37 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     protected abstract B buildInitialState();
 
     @NonNull
+    protected String getActionName( int actionId ) {
+        return contextHelper.getResourceName( actionId );
+    }
+
+    @NonNull
     protected abstract String getTag();
+
+    @NonNull
+    protected String getString( @StringRes int resId ) {
+        return contextHelper.getString( resId );
+    }
+
+    /**
+     * Returns a flow of UI events that can be observed by the UI layer.
+     * Each emitted event is automatically logged via Timber before reaching the subscriber.
+     * @return The RxJava flow of UI events.
+     */
+    @NonNull
+    protected Observable<UIEvent> getUIEvents() {
+        return uiEventsRelay
+            .doOnNext( event -> {
+                // Suppress logging for specific UI events
+                if( suppressedUIEvents.contains( event.getId() )) return;
+                // Log the event ID and payload (if present)
+                final String action = getActionName( event.getId() );
+                event.getPayloadUnchecked().ifPresentOrElse(
+                    o -> Timber.tag( getTag() ).d( "%s %s", action, o ),
+                    () -> Timber.tag( getTag() ).d( "%s", action )
+                );
+            });
+    }
 
     /**
      * Returns the current UI state that can be observed by the UI layer.
@@ -93,33 +123,15 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     }
 
     /**
-     * Returns a flow of UI events that can be observed by the UI layer.
-     * Each emitted event is automatically logged via Timber before reaching the subscriber.
-     * @return The RxJava flow of UI events.
-     */
-    @NonNull
-    protected Observable<UIEvent> getUIEvents() {
-        return uiEventsRelay
-            .doOnNext( event -> {
-                // Suppress logging for specific UI events
-                if( suppressedUIEvents.contains( event.getId() )) return;
-                // Log the event ID and payload (if present)
-                final String action = contextHelper.getResourceName( event.getId() );
-                event.getPayloadUnchecked().ifPresentOrElse(
-                    o -> Timber.tag( getTag() ).d( "%s %s", action, o ),
-                    () -> Timber.tag( getTag() ).d( "%s", action )
-                );
-            });
-    }
-
-    /**
      * Creates a PopupMessage with the text from the given string resource ID and the error background color.
      * @param msgId The string resource ID for the message text.
      * @return The created PopupMessage with error styling.
      */
     @NonNull
     protected PopupMessage makeErrorMessage( @StringRes int msgId ) {
-        return PopupMessage.create( contextHelper.getString( msgId ), R.color.snackbar_error );
+        final PopupMessage message = new PopupMessage( contextHelper.getString( msgId ));
+        message.setBackgroundColor( R.color.snackbar_error );
+        return message;
     }
 
     /**
@@ -129,7 +141,7 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
      */
     @NonNull
     protected PopupMessage makePopupMessage( @StringRes int msgId ) {
-        return PopupMessage.create( contextHelper.getString( msgId ));
+        return new PopupMessage( contextHelper.getString( msgId ));
     }
 
     /**
@@ -141,7 +153,7 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
      */
     @NonNull
     protected PopupMessage makePopupMessage( @StringRes int msgId, Object... formatArgs ) {
-        return PopupMessage.create( contextHelper.getString( msgId, formatArgs ));
+        return new PopupMessage( contextHelper.getString( msgId, formatArgs ));
     }
 
     /**

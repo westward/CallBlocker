@@ -27,7 +27,6 @@ import io.reactivex.Single;
 import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.model.entity.BlacklistEntity;
 import ua.cv.westward.smscallblocker.model.entity.SmsEntity;
-import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
@@ -53,18 +52,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         addSubscription( getUIEvents()
             .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
-                .onErrorComplete( ex -> {
-                    final String actionName = contextHelper.getResourceName( uiEvent.getId() );
-                    Utils.logError( TAG, "Failed to handle action %s", ex, actionName );
-                    setState( stateBuilder()
-                        .popupMessage( new PopupMessage.Builder()
-                            .text( contextHelper.getString( R.string.ui_event_failed ))
-                            .backgroundColor( R.color.snackbar_error )
-                            .build() )
-                        .build() );
-                    return true;
-                })
-            )
+                .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
             .subscribe() );
     }
 
@@ -85,7 +73,10 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         return smsLiveData;
     }
 
-    /* Internal */
+    // endregion
+
+    // ================================================================
+    // region UI Events
 
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
@@ -140,6 +131,14 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .flatMapCompletable( selection -> repository.insertSms( selection.messages ));
         }
         return Completable.complete();
+    }
+
+    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
+        Utils.logError( TAG, "Failed to handle UIEvent %s", ex, event.getId() );
+        setState( stateBuilder()
+            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
+            .build() );
+        return true;
     }
 
     // endregion
@@ -200,11 +199,10 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                     .build() ))
                 .flatMapCompletable( repository::addToBlacklist )
                 .andThen( Completable.fromAction( () -> setState( stateBuilder()
-                    .popupMessage( new PopupMessage.Builder()
-                        .text( contextHelper.getString( R.string.sms_blocked, 1 ))
-                        .action( R.id.action_undo_block_sms, contextHelper.getString( R.string.undo ))
-                        .payload( entity )
-                        .build() )
+                    .popupMessage( makePopupMessage( R.string.sms_blocked, 1 )
+                        .setActionId( R.id.action_undo_block_sms )
+                        .setActionText( getString( R.string.undo ))
+                        .setPayload( entity ))
                     .build() )))
             );
     }
@@ -213,11 +211,10 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         return repository.deleteSms( entity )
             .andThen( Completable.fromAction( () -> {
                 setState( stateBuilder()
-                    .popupMessage( new PopupMessage.Builder()
-                        .text( contextHelper.getString( R.string.sms_deleted, 1 ))
-                        .action( R.id.action_undo_delete_sms, contextHelper.getString( R.string.undo ))
-                        .payload( entity )
-                        .build() )
+                    .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
+                        .setActionId( R.id.action_undo_delete_sms )
+                        .setActionText( getString( R.string.undo ))
+                        .setPayload( entity ))
                     .build() );
             } ));
 
@@ -239,13 +236,10 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
                     .andThen( Completable.fromAction( () -> setState( stateBuilder()
                         .selectedIds( Collections.emptySet() )
-                        .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() ) )
-
-                        .popupMessage( new PopupMessage.Builder()
-                            .text( contextHelper.getString( R.string.sms_deleted, messages.size() ))
-                            .action( R.id.action_undo_delete_sms_selection, contextHelper.getString( R.string.undo ))
-                            .payload( new SmsEntitySelection( messages ))
-                            .build() )
+                        .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() )
+                            .setActionId( R.id.action_undo_delete_sms_selection )
+                            .setActionText( getString( R.string.undo ))
+                            .setPayload( new SmsEntitySelection( messages )))
                         .build() )))
                 )
             );
