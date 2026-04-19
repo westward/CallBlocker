@@ -39,10 +39,18 @@ public class BaseFragment extends Fragment {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
-            final int color = message.getBackgroundColor();
-            if( color != 0 ) {
-                snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), color ));
+            if( message.getColor() != 0 ) {
+                snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), message.getColor() ));
             }
+            if( message.getActionId() != 0 && message.getActionText() != null ) {
+                snackbar.setAction( message.getActionText(), v ->
+                    viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
+            }
+
+//            // Action is optional. Snackbar applies it ONLY if action text is provided.
+//            snackbar.setAction( message.getActionText(), v ->
+//                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
+
             snackbar.show();
         }
     }

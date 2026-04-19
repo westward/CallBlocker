@@ -147,7 +147,7 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     @NonNull
     protected PopupMessage makeErrorMessage( @StringRes int msgId ) {
         final PopupMessage message = new PopupMessage( contextHelper.getString( msgId ));
-        message.setBackgroundColor( R.color.snackbar_error );
+        message.setColor( R.color.snackbar_error );
         return message;
     }
 

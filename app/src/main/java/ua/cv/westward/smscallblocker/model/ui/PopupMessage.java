@@ -23,7 +23,7 @@ public class PopupMessage {
     }
 
     @ColorRes
-    public int getBackgroundColor() {
+    public int getColor() {
         return backgroundColor;
     }
 
@@ -57,7 +57,7 @@ public class PopupMessage {
         return (T) payload;
     }
 
-    public void setBackgroundColor( @ColorRes int backgroundColor ) {
+    public void setColor( @ColorRes int backgroundColor ) {
         this.backgroundColor = backgroundColor;
     }
 
