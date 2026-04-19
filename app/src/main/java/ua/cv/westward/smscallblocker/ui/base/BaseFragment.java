@@ -3,7 +3,6 @@ package ua.cv.westward.smscallblocker.ui.base;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -42,15 +41,9 @@ public class BaseFragment extends Fragment {
             if( message.getColor() != 0 ) {
                 snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), message.getColor() ));
             }
-            if( message.getActionId() != 0 && message.getActionText() != null ) {
-                snackbar.setAction( message.getActionText(), v ->
-                    viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
+            if( message.getActionText() != null && message.getActionCallback() != null ) {
+                snackbar.setAction( message.getActionText(), v -> message.getActionCallback().run() );
             }
-
-//            // Action is optional. Snackbar applies it ONLY if action text is provided.
-//            snackbar.setAction( message.getActionText(), v ->
-//                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
-
             snackbar.show();
         }
     }
@@ -69,17 +62,5 @@ public class BaseFragment extends Fragment {
         if( rootView != null ) {
             Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ).show();
         }
-    }
-
-    /**
-     * Shows the Snackbar and moves it up by 64dp to avoid overlapping with the bottom navigation bar.
-     * @param snackbar The Snackbar to show.
-     */
-    protected void showLiftedSnackbar( @NonNull Snackbar snackbar ) {
-        final View snackbarView = snackbar.getView();
-        final ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
-        params.bottomMargin += (int) (64 * snackbarView.getResources().getDisplayMetrics().density);
-        snackbarView.setLayoutParams( params );
-        snackbar.show();
     }
 }

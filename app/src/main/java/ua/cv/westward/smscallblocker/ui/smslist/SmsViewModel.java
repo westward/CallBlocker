@@ -101,11 +101,15 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         else if( id == R.id.action_selection_clear ) {
             return Completable.fromAction( this::clearSelection );
         }
-        // Mark selected SMS messages as read (triggered from the selection bottom bar)
+        // Block selected SMS messages
+        else if( id == R.id.action_bulk_block_sms ) {
+            // TODO
+        }
+        // Mark selected SMS messages as read
         else if( id == R.id.action_bulk_mark_read_sms ) {
 //            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class );
 //            return repository.markSmsAsUnread( entity, false );
-            // TODO:
+            // TODO
         }
         // Share SMS selection
         else if( id == R.id.action_bulk_share_sms ) {
@@ -126,7 +130,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .flatMapCompletable( repository::insertSms );
         }
         // Undo delete SMS selection
-        else if( id == R.id.action_undo_delete_sms_selection ) {
+        else if( id == R.id.action_undo_bulk_delete_sms ) {
             return Single.fromCallable( () -> uiEvent.getPayload( SmsEntitySelection.class ))
                 .flatMapCompletable( selection -> repository.insertSms( selection.messages ));
         }
@@ -200,9 +204,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .flatMapCompletable( repository::addToBlacklist )
                 .andThen( Completable.fromAction( () -> setState( stateBuilder()
                     .popupMessage( makePopupMessage( R.string.sms_blocked, 1 )
-                        .setActionId( R.id.action_undo_block_sms )
                         .setActionText( getString( R.string.undo ))
-                        .setPayload( entity ))
+                        .setActionCallback( () -> post( R.id.action_undo_block_sms, entity )))
                     .build() )))
             );
     }
@@ -212,9 +215,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .andThen( Completable.fromAction( () -> {
                 setState( stateBuilder()
                     .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
-                        .setActionId( R.id.action_undo_delete_sms )
                         .setActionText( getString( R.string.undo ))
-                        .setPayload( entity ))
+                        .setActionCallback( () -> post( R.id.action_undo_delete_sms, entity )))
                     .build() );
             } ));
 
@@ -237,9 +239,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                     .andThen( Completable.fromAction( () -> setState( stateBuilder()
                         .selectedIds( Collections.emptySet() )
                         .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() )
-                            .setActionId( R.id.action_undo_delete_sms_selection )
                             .setActionText( getString( R.string.undo ))
-                            .setPayload( new SmsEntitySelection( messages )))
+                            .setActionCallback( () -> post( R.id.action_undo_bulk_delete_sms, new SmsEntitySelection( messages ))))
                         .build() )))
                 )
             );

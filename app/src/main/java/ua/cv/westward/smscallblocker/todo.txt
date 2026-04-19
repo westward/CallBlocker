@@ -1,8 +1,5 @@
     ToDo list
   -------------------
-- FIXME actionId / actionText in PopupMessage is not applied
-- FIXME Undo in SMS list doesn't work ?
-
 - Add to blacklist only if the same sender/phone is not already exists in blacklist
 - Blocked / Ignored / Passed badge for SMS
 - Mark as read for sms selection

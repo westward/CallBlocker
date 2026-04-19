@@ -8,14 +8,14 @@ public class PopupMessage {
 
     private final String text;
     private int backgroundColor;
-    private int actionId;
     private String actionText;
-    private Object payload;
-    private Class<?> payloadType;
+    private Runnable actionCallback;
 
     public PopupMessage( @NonNull String text ) {
         this.text = text;
     }
+
+    /* Getters */
 
     @NonNull
     public String getText() {
@@ -27,43 +27,21 @@ public class PopupMessage {
         return backgroundColor;
     }
 
-    public int getActionId() {
-        return actionId;
-    }
-
     @Nullable
     public String getActionText() {
         return actionText;
     }
 
-    /**
-     * Returns the payload object of this event, if any.
-     * @param type The expected class of the payload object, used for type-checking.
-     * @return The payload object if it exists and is of the expected type, otherwise null.
-     * @throws ClassCastException if the payload exists but is not of the expected type.
-     */
-    public <T> T getPayload( @NonNull Class<T> type ) {
-        if( payload == null ) {
-            return null;
-        }
-        if( payloadType != null && !type.equals( payloadType ) ) {
-            throw new ClassCastException( "Payload is not of type " + type.getName() );
-        }
-        return type.cast( payload );
+    @Nullable
+    public Runnable getActionCallback() {
+        return actionCallback;
     }
 
-    public <T> T getPayloadUnchecked() {
-        //noinspection unchecked
-        return (T) payload;
-    }
-
-    public void setColor( @ColorRes int backgroundColor ) {
-        this.backgroundColor = backgroundColor;
-    }
+    /* Setters */
 
     @NonNull
-    public PopupMessage setActionId( int actionId ) {
-        this.actionId = actionId;
+    public PopupMessage setColor( @ColorRes int backgroundColor ) {
+        this.backgroundColor = backgroundColor;
         return this;
     }
 
@@ -74,9 +52,8 @@ public class PopupMessage {
     }
 
     @NonNull
-    public <T> PopupMessage setPayload( @NonNull T payload ) {
-        this.payload = payload;
-        this.payloadType = payload.getClass();
+    public PopupMessage setActionCallback( @NonNull Runnable actionCallback ) {
+        this.actionCallback = actionCallback;
         return this;
     }
 }
