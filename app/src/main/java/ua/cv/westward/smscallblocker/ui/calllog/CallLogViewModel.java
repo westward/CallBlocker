@@ -1,7 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.calllog;
 
-import static ua.cv.westward.smscallblocker.ui.calllog.CallLogFragment.TAG;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
@@ -27,6 +25,8 @@ import ua.cv.westward.smscallblocker.utils.Utils;
 @HiltViewModel
 public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.Builder> {
 
+    private static final String TAG = CallLogFragment.TAG;
+
     private final BlockerRepository repository;
     private final LiveData<List<CallLogListItem>> sectionedCalls;
 
@@ -49,8 +49,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     @NonNull
     @Override
-    protected CallLogState.Builder makeInitialState() {
+    protected CallLogState.Builder buildInitialState() {
         return new CallLogState.Builder();
+    }
+
+    @NonNull
+    @Override
+    protected String getTag() {
+        return TAG;
     }
 
     /**

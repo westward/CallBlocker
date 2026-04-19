@@ -21,7 +21,7 @@ import ua.cv.westward.smscallblocker.utils.Utils;
 @HiltViewModel
 public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistState.Builder> {
 
-    private static final String TAG = "Blacklist";
+    private static final String TAG = BlacklistFragment.TAG;
 
     private final BlockerRepository repository;
     private final LiveData<List<BlacklistEntity>> blacklist;
@@ -44,8 +44,14 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
     }
 
     @Override
-    protected BlacklistState.Builder makeInitialState() {
+    protected BlacklistState.Builder buildInitialState() {
         return new BlacklistState.Builder();
+    }
+
+    @NonNull
+    @Override
+    protected String getTag() {
+        return TAG;
     }
 
     public LiveData<List<BlacklistEntity>> getBlacklist() {

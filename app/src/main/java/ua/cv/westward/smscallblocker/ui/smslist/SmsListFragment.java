@@ -200,7 +200,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
             // Action is optional. Snackbar applies it ONLY if action text is provided.
             snackbar.setAction( message.getActionText(), v ->
-                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));        // todo how to make this generic?
+                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));        //todo how to make this generic?
             //showLiftedSnackbar( snackbar );
             snackbar.show();
         }
@@ -210,14 +210,14 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         if( isSelectionMode ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
             if( binding.selectionToolbar.getVisibility() != View.VISIBLE ) {
-                mainViewModel.post( R.id.action_selection_toggle, true );
+                mainViewModel.post( R.id.action_selection_started );
                 binding.selectionToolbar.setTranslationY( 0 );
                 binding.selectionToolbar.setAlpha( 1f );
                 binding.selectionToolbar.setVisibility( View.VISIBLE );
             }
         } else {
             binding.selectionToolbar.setVisibility( View.GONE );
-            mainViewModel.post( R.id.action_selection_toggle, false );
+            mainViewModel.post( R.id.action_selection_done );
         }
     }
 

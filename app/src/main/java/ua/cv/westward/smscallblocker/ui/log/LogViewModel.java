@@ -36,7 +36,6 @@ import ua.cv.westward.smscallblocker.persistence.repository.LogRepository;
 import ua.cv.westward.smscallblocker.persistence.settings.Metadata;
 import ua.cv.westward.smscallblocker.persistence.settings.Settings;
 import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
-import ua.cv.westward.smscallblocker.ui.base.ContextHelper;
 import ua.cv.westward.smscallblocker.utils.RxUtils;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
@@ -58,14 +57,13 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
     // region ViewModel
 
-    private final ContextHelper contextHelper;
     private final LogRepository repository;
     private final Settings settings;
     private final MutableLiveData<LogLevel> logLevelTrigger = new MutableLiveData<>();
 
     @Inject
     public LogViewModel( @ApplicationContext Context context, @NonNull LogRepository repository, @NonNull Settings settings ) {
-        this.contextHelper = new ContextHelper( context );
+//        this.contextHelper = new ContextHelper( context );
         this.repository = repository;
         this.settings   = settings;
 
@@ -84,11 +82,17 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     }
 
     @Override
-    protected LogState.Builder makeInitialState() {
+    protected LogState.Builder buildInitialState() {
         return new LogState.Builder()
             .autoScroll( settings.getBoolean( Metadata.LOG_AUTOSCROLL ))
             .cleanupHours( settings.getLong( Metadata.LOG_CLEANUP_HOURS ))
             .logLevel( LogLevel.fromString( settings.getString( Metadata.LOG_LEVEL )));
+    }
+
+    @NonNull
+    @Override
+    protected String getTag() {
+        return TAG;
     }
 
     @NonNull
@@ -140,7 +144,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private boolean handleUIError( @NonNull Throwable e ) {
         Utils.logError( TAG, "Failed to handle UIEvent", e );
         setState( stateBuilder()
-            .popupMessage( contextHelper.getString( R.string.ui_event_failed ), R.color.snackbar_error )
+            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
             .build() );
         return true;
     }
@@ -157,7 +161,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     private Completable clearLog() {
         return repository.deleteLog()
             .doOnComplete( () -> setState( stateBuilder()
-                .popupMessage( contextHelper.getString( R.string.log_cleanup_done ))
+                .popupMessage( makePopupMessage( R.string.log_cleanup_done ))
                 .build() ));
     }
 
@@ -205,7 +209,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
      */
     private Completable saveLogToUri( @NonNull Uri uri ) {
         return Completable.fromAction( () -> {
-            try( ParcelFileDescriptor pfd = contextHelper.openFileDescriptor( uri )) {
+            try( ParcelFileDescriptor pfd = openFileDescriptor( uri )) {
                 try( BufferedWriter writer = new BufferedWriter( new FileWriter( pfd.getFileDescriptor() ))) {
                     final StringBuilder lineBuilder = new StringBuilder( 512 );
                     final char[] chunk = new char[CHUNK_SIZE];
@@ -228,11 +232,11 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         .compose( RxUtils.applyCompletableSchedulers() )
         .toSingle( () -> {
             Timber.tag( TAG ).i( "Log successfully saved to %s", uri );
-            return contextHelper.getString( R.string.log_saved );
+            return makePopupMessage( R.string.log_saved );
         })
         .onErrorReturn( ex -> {
             Utils.logError( TAG, "Failed to save log to URI: " + uri, ex );
-            return contextHelper.getString( R.string.log_save_failed );
+            return makeErrorMessage( R.string.log_save_failed );
         })
         .doOnSuccess( msg -> setState( stateBuilder()
             .popupMessage( msg )
@@ -249,7 +253,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
             settings.setLong( Metadata.LOG_CLEANUP_HOURS, hours );
             setState( stateBuilder()
                 .cleanupHours( hours )
-                .popupMessage( contextHelper.getString( R.string.log_cleanup_time_changed ))
+                .popupMessage( makePopupMessage( R.string.log_cleanup_time_changed ))
                 .build() );
         });
     }
@@ -259,7 +263,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
             applyLogLevel( level, true );
             setState( stateBuilder()
                 .logLevel( level )
-                .popupMessage( contextHelper.getString( R.string.log_level_changed, level.name() ))
+                .popupMessage( makePopupMessage( R.string.log_level_changed, level.name() ))
                 .build() );
         });
     }
@@ -297,4 +301,5 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     }
 
     // endregion
+
 }

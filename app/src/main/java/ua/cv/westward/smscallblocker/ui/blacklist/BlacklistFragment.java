@@ -25,6 +25,8 @@ import ua.cv.westward.smscallblocker.ui.component.SegmentedListDecoration;
 @AndroidEntryPoint
 public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.OnBlacklistActionListener {
 
+    static final String TAG = "Blacklist";
+
     private BlacklistFragmentBinding binding;
     private BlacklistViewModel viewModel;
     private BlacklistAdapter adapter;

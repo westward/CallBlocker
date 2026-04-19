@@ -1,7 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.main;
 
-import static ua.cv.westward.smscallblocker.ui.main.MainActivity.TAG;
-
 import androidx.annotation.NonNull;
 
 import javax.inject.Inject;
@@ -17,6 +15,8 @@ import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
 public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
+
+    private static final String TAG = MainActivity.TAG;
 
     @Inject
     public MainViewModel( @NonNull BlockerRepository repository ) {
@@ -47,17 +47,28 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
 
     @NonNull
     @Override
-    protected MainState.Builder makeInitialState() {
+    protected MainState.Builder buildInitialState() {
         return new MainState.Builder();
+    }
+
+    @NonNull
+    @Override
+    protected String getTag() {
+        return TAG;
     }
 
     /* Internal */
 
     private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
-        if( id == R.id.action_selection_toggle ) {
+        if( id == R.id.action_selection_started ) {
             return Completable.fromAction( () -> setState( stateBuilder()
-                .selectionModeActive( uiEvent.getPayload( Boolean.class ))
+                .selectionModeActive( true )
+                .build() ) );
+        }
+        else if( id == R.id.action_selection_done ) {
+            return Completable.fromAction( () -> setState( stateBuilder()
+                .selectionModeActive( false )
                 .build() ) );
         }
         return Completable.complete();

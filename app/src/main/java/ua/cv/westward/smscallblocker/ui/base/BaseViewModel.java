@@ -1,11 +1,18 @@
 package ua.cv.westward.smscallblocker.ui.base;
 
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.jakewharton.rxrelay2.PublishRelay;
+
+import java.io.FileNotFoundException;
+import java.util.Set;
 
 import dagger.hilt.android.EntryPointAccessors;
 import io.reactivex.Observable;
@@ -13,7 +20,9 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import timber.log.Timber;
 import ua.cv.westward.smscallblocker.BlockerApplication;
+import ua.cv.westward.smscallblocker.R;
 import ua.cv.westward.smscallblocker.di.BaseViewModelEntryPoint;
+import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 
 /**
@@ -24,14 +33,13 @@ import ua.cv.westward.smscallblocker.model.ui.UIEvent;
  */
 public abstract class BaseViewModel<S extends ViewModelState, B extends ViewModelState.Builder> extends ViewModel {
 
-    private static final String UIEVENT = "UIEvent";
-
     private final MutableLiveData<S> uiState = new MutableLiveData<>();
     private final PublishRelay<UIEvent> uiEventsRelay = PublishRelay.create();
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
     private final ContextHelper contextHelper = EntryPointAccessors
         .fromApplication( BlockerApplication.getInstance(), BaseViewModelEntryPoint.class )
         .contextHelper();
+    private final Set<Integer> suppressedUIEvents = contextHelper.getSuppressedUIEvents();
 
     @Override
     protected void onCleared() {
@@ -60,20 +68,28 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
      * This method is called when the UI state is accessed for the first time and is not initialized yet.
      * @return The builder for the initial UI state.
      */
-    protected abstract B makeInitialState();
+    protected abstract B buildInitialState();
+
+    @NonNull
+    protected abstract String getTag();
 
     /**
      * Returns the current UI state that can be observed by the UI layer.
-     * If the state is not initialized yet, it will be created using the {@link #makeInitialState()} method.
+     * If the state is not initialized yet, it will be created using the {@link #buildInitialState()} method.
      * @return The LiveData of the UI state.
      */
     @NonNull
     public LiveData<S> getUIState() {
         if( uiState.getValue() == null ) {
             //noinspection unchecked
-            uiState.setValue( (S) makeInitialState().build() );
+            uiState.setValue( (S) buildInitialState().build() );
         }
         return uiState;
+    }
+
+    @NonNull
+    protected ParcelFileDescriptor openFileDescriptor( @NonNull Uri uri ) throws FileNotFoundException {
+        return contextHelper.openFileDescriptor( uri );
     }
 
     /**
@@ -83,13 +99,49 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
      */
     @NonNull
     protected Observable<UIEvent> getUIEvents() {
-        return uiEventsRelay.doOnNext( event -> {
-            final String action = contextHelper.getResourceName( event.getId() );
-            event.getPayloadUnchecked().ifPresentOrElse(
-                o -> Timber.tag( UIEVENT ).d( "%s %s", action, o ),
-                () -> Timber.tag( UIEVENT ).d( "%s", action )
-            );
-        });
+        return uiEventsRelay
+            .doOnNext( event -> {
+                // Suppress logging for specific UI events
+                if( suppressedUIEvents.contains( event.getId() )) return;
+                // Log the event ID and payload (if present)
+                final String action = contextHelper.getResourceName( event.getId() );
+                event.getPayloadUnchecked().ifPresentOrElse(
+                    o -> Timber.tag( getTag() ).d( "%s %s", action, o ),
+                    () -> Timber.tag( getTag() ).d( "%s", action )
+                );
+            });
+    }
+
+    /**
+     * Creates a PopupMessage with the text from the given string resource ID and the error background color.
+     * @param msgId The string resource ID for the message text.
+     * @return The created PopupMessage with error styling.
+     */
+    @NonNull
+    protected PopupMessage makeErrorMessage( @StringRes int msgId ) {
+        return PopupMessage.create( contextHelper.getString( msgId ), R.color.snackbar_error );
+    }
+
+    /**
+     * Creates a PopupMessage with the text from the given string resource ID and default background color.
+     * @param msgId The string resource ID for the message text.
+     * @return The created PopupMessage with default styling.
+     */
+    @NonNull
+    protected PopupMessage makePopupMessage( @StringRes int msgId ) {
+        return PopupMessage.create( contextHelper.getString( msgId ));
+    }
+
+    /**
+     * Creates a PopupMessage with the text from the given string resource ID formatted with
+     * the provided arguments and default background color.
+     * @param msgId The string resource ID for the message text.
+     * @param formatArgs The arguments to format the string resource with.
+     * @return The created PopupMessage with default styling.
+     */
+    @NonNull
+    protected PopupMessage makePopupMessage( @StringRes int msgId, Object... formatArgs ) {
+        return PopupMessage.create( contextHelper.getString( msgId, formatArgs ));
     }
 
     /**
@@ -120,12 +172,12 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
 
     /**
      * Creates a builder for the current UI state.
-     * If the state is not initialized yet, it will be created using the {@link #makeInitialState()} method.
+     * If the state is not initialized yet, it will be created using the {@link #buildInitialState()} method.
      * @return The builder for the current UI state.
      */
     protected B stateBuilder() {
         final S state = uiState.getValue();
         //noinspection unchecked
-        return state == null ? makeInitialState() : (B) state.newBuilder();
+        return state == null ? buildInitialState() : (B) state.newBuilder();
     }
 }

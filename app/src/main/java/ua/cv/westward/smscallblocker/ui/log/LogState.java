@@ -1,6 +1,5 @@
 package ua.cv.westward.smscallblocker.ui.log;
 
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 
 import ua.cv.westward.smscallblocker.AppConstants;
@@ -91,14 +90,8 @@ public class LogState extends ViewModelState {
         }
 
         @NonNull
-        public Builder popupMessage( @NonNull String text ) {
-            messageTrigger.setMessage( PopupMessage.create( text ));
-            return this;
-        }
-
-        @NonNull
-        public Builder popupMessage( @NonNull String text, @ColorRes int color ) {
-            messageTrigger.setMessage( PopupMessage.create( text, color ));
+        public Builder popupMessage( @NonNull PopupMessage message ) {
+            messageTrigger.setMessage( message );
             return this;
         }
     }

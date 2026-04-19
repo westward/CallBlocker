@@ -4,7 +4,6 @@ import static com.google.android.material.listitem.ListItemLayout.POSITION_FIRST
 import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDLE;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
-import static ua.cv.westward.smscallblocker.ui.smslist.SmsListFragment.TAG;
 import static ua.cv.westward.smscallblocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
 
 import android.content.Context;
@@ -32,23 +31,22 @@ import ua.cv.westward.smscallblocker.model.ui.PopupMessage;
 import ua.cv.westward.smscallblocker.model.ui.UIEvent;
 import ua.cv.westward.smscallblocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.smscallblocker.ui.base.BaseViewModel;
-import ua.cv.westward.smscallblocker.ui.base.ContextHelper;
 import ua.cv.westward.smscallblocker.utils.DateUtils;
 import ua.cv.westward.smscallblocker.utils.Utils;
 
 @HiltViewModel
 public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
 
+    private static final String TAG = SmsListFragment.TAG;
+
     // ================================================================
     // region ViewModel
 
-    private final ContextHelper contextHelper;
     private final BlockerRepository repository;
     private final LiveData<List<SmsListItem>> smsLiveData;
 
     @Inject
     public SmsViewModel( @ApplicationContext Context context, @NonNull BlockerRepository repository ) {
-        this.contextHelper = new ContextHelper( context );
         this.repository  = repository;
         this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::transformToListItems );
 
@@ -72,8 +70,14 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 
     @NonNull
     @Override
-    protected SmsListState.Builder makeInitialState() {
+    protected SmsListState.Builder buildInitialState() {
         return new SmsListState.Builder();
+    }
+
+    @NonNull
+    @Override
+    protected String getTag() {
+        return TAG;
     }
 
     @NonNull
@@ -235,6 +239,8 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                 .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
                     .andThen( Completable.fromAction( () -> setState( stateBuilder()
                         .selectedIds( Collections.emptySet() )
+                        .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() ) )
+
                         .popupMessage( new PopupMessage.Builder()
                             .text( contextHelper.getString( R.string.sms_deleted, messages.size() ))
                             .action( R.id.action_undo_delete_sms_selection, contextHelper.getString( R.string.undo ))

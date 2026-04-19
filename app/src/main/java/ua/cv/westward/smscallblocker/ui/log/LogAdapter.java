@@ -51,6 +51,7 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
 
         @Override
         public boolean areContentsTheSame( @NonNull LogEntity a, @NonNull LogEntity b ) {
+            // Since LogEntity is immutable, if the IDs are the same, the contents are also the same.
             return a.id == b.id;
         }
     };
