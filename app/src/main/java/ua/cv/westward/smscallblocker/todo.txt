@@ -15,12 +15,6 @@
 - Formatted sender number (with country code, etc.)
 
 - When sms sender is from our contacts, show the contact's avatar.
-- Long click with context menu:
-    - Mark as read
-    - Delete entry
-    - Copy message text
-    - Share message
-
 - Add Crashlytics (if it's free)
 
 
