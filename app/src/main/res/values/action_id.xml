@@ -16,6 +16,7 @@
     <item name="action_swipe_close" type="id"/>
     <item name="action_undo_block_sms" type="id"/>
     <item name="action_undo_delete_sms" type="id"/>
+    <item name="action_undo_bulk_block_sms" type="id"/>
     <item name="action_undo_bulk_delete_sms" type="id"/>
 
     <!-- Selection -->

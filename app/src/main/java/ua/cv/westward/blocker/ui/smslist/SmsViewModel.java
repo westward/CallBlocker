@@ -23,6 +23,7 @@ import javax.inject.Inject;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
+import io.reactivex.Observable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
@@ -31,6 +32,7 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.DateUtils;
+import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
@@ -103,7 +105,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         }
         // Block selected SMS messages
         else if( id == R.id.action_bulk_block_sms ) {
-            // TODO
+            return blockSelectedSms();
         }
         // Mark selected SMS messages as read
         else if( id == R.id.action_bulk_mark_read_sms ) {
@@ -127,12 +129,19 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         // Undo delete single SMS
         else if( id == R.id.action_undo_delete_sms ) {
             return Single.fromCallable( () -> uiEvent.getPayload( SmsEntity.class ))
-                .flatMapCompletable( repository::insertSms );
+                .flatMapCompletable( repository::insertSms )
+                .compose( RxUtils.applyCompletableSchedulers() );
+        }
+        // Undo block SMS selection
+        else if( id == R.id.action_undo_bulk_block_sms ) {
+            return Single.fromCallable( () -> uiEvent.getPayload( SmsEntitySelection.class ))
+                .flatMapCompletable( this::unblockSmsSelection );
         }
         // Undo delete SMS selection
         else if( id == R.id.action_undo_bulk_delete_sms ) {
             return Single.fromCallable( () -> uiEvent.getPayload( SmsEntitySelection.class ))
-                .flatMapCompletable( selection -> repository.insertSms( selection.messages ));
+                .flatMapCompletable( selection -> repository.insertSms( selection.messages ))
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         return Completable.complete();
     }
@@ -202,6 +211,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                     .note( "Blocked from SMS list" )
                     .build() ))
                 .flatMapCompletable( repository::addToBlacklist )
+                .compose( RxUtils.applyCompletableSchedulers() )
                 .andThen( Completable.fromAction( () -> setState( stateBuilder()
                     .popupMessage( makePopupMessage( R.string.sms_blocked, 1 )
                         .setActionText( getString( R.string.undo ))
@@ -212,6 +222,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 
     private Completable deleteSms( @NonNull SmsEntity entity ) {
         return repository.deleteSms( entity )
+            .compose( RxUtils.applyCompletableSchedulers() )
             .andThen( Completable.fromAction( () -> {
                 setState( stateBuilder()
                     .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
@@ -232,10 +243,42 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 */
     }
 
+    private Completable blockSelectedSms() {
+        return Single.fromCallable( this::getSelectedIds )
+            .flatMap( repository::getSmsByIds )
+            .flatMapCompletable( messages ->
+                Observable.fromIterable( messages )
+                    // Get unique senders from the selected messages
+                    .map( entity -> repository.normalizeNumber( entity.sender ))
+                    .distinct()
+                    // Mark all SMS from these senders as blocked
+                    .flatMapCompletable( sender -> repository.markAllSmsAsBlocked( sender, true )
+                        .andThen( Single.fromCallable( () -> new BlacklistEntity.Builder()
+                            .phoneNumber( sender )
+                            .blockSms( true )
+                            .blockCalls( true )
+                            .note( "Blocked from SMS list" )
+                            .build() ))
+                        .flatMapCompletable( repository::addToBlacklist ))
+                    .compose( RxUtils.applyCompletableSchedulers() )
+                    // After all senders are blocked, show a single popup message with the
+                    // total count of blocked messages and an undo option.
+                    .andThen( Completable.fromAction( () -> setState( stateBuilder()
+                        .selectedIds( Collections.emptySet() )
+                        .popupMessage( makePopupMessage( R.string.sms_blocked, messages.size() )
+                            .setActionText( getString( R.string.undo ))
+                            .setActionCallback( () -> post( R.id.action_undo_bulk_block_sms, new SmsEntitySelection( messages ))))
+                        .build() )))
+            );
+    }
+
     private Completable deleteSelectedSms() {
         return Single.fromCallable( this::getSelectedIds )
             .flatMapCompletable( ids -> repository.getSmsByIds( ids )
                 .flatMapCompletable( messages -> repository.deleteSelectedSms( ids )
+                    .compose( RxUtils.applyCompletableSchedulers() )
+                    // After deletion, show a single popup message with the total count
+                    // of deleted messages and an undo option.
                     .andThen( Completable.fromAction( () -> setState( stateBuilder()
                         .selectedIds( Collections.emptySet() )
                         .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() )
@@ -249,22 +292,31 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     private Completable shareSelectedSMS() {
         return Single.fromCallable( this::getSelectedIds )
             .flatMapCompletable( ids -> repository.getSmsByIds( ids )
-                .flatMapCompletable( messages -> {
-                    // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
-                    return Single.fromCallable( () -> formatSmsListAsText( messages ))
-                        .doOnSuccess( shareText -> setState( stateBuilder()
-                            .selectedIds( Collections.emptySet() )
-                            .navigateTo( SHARE_SMS, shareText )
-                            .build() ))
-                        .ignoreElement();
-                })
-            );
+                .map( SmsViewModel::formatSmsListAsText )
+                .compose( RxUtils.applySingleSchedulers() )
+                // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
+                .doOnSuccess( shareText -> setState( stateBuilder()
+                    .selectedIds( Collections.emptySet() )
+                    .navigateTo( SHARE_SMS, shareText )
+                    .build() ))
+                .ignoreElement() );
+    }
+
+    private Completable unblockSmsSelection( @NonNull SmsEntitySelection selection ) {
+        // Unblock each sender from the selection and mark their SMS as unblocked
+        return Observable.fromIterable( selection.messages )
+            .map( entity -> repository.normalizeNumber( entity.sender ))
+            .distinct()
+            .flatMapCompletable( sender -> repository.markAllSmsAsBlocked( sender, false )
+                .andThen( repository.removeFromBlacklistByNumber( sender )))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     private Completable unblockSmsSender( @NonNull SmsEntity entity ) {
         return Single.fromCallable( () -> repository.normalizeNumber( entity.sender ))
             .flatMapCompletable( sender -> repository.markAllSmsAsBlocked( sender, false )
-                .andThen( repository.removeFromBlacklistByNumber( sender )));
+                .andThen( repository.removeFromBlacklistByNumber( sender )))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
 

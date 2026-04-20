@@ -15,8 +15,8 @@ import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 @Dao
 public interface BlacklistDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert( BlacklistEntity entry );
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    void insertOrIgnore( BlacklistEntity entry );
 
     @Update
     void update( BlacklistEntity entry );

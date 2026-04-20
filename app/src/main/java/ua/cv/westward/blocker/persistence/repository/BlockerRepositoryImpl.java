@@ -39,11 +39,6 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     // ---- SMS ----
 
     @Override
-    public LiveData<List<SmsEntity>> getReceivedSms() {
-        return smsDao.getReceivedSms();
-    }
-
-    @Override
     public LiveData<List<SmsEntity>> getAllSms() {
         return smsDao.getAllSms();
     }
@@ -55,44 +50,37 @@ public class BlockerRepositoryImpl implements BlockerRepository {
 
     @Override
     public Completable insertSms( @NonNull SmsEntity msg ) {
-        return Completable.fromAction( () -> smsDao.insert( msg ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> smsDao.insert( msg ));
     }
 
     @Override
     public Completable insertSms( @NonNull List<SmsEntity> messages ) {
-        return Completable.fromAction( () -> smsDao.insert( messages ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> smsDao.insert( messages ));
     }
 
     @Override
     public Completable deleteSms( @NonNull SmsEntity msg ) {
-        return Completable.fromAction( () -> smsDao.delete( msg ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> smsDao.delete( msg ));
     }
 
     @Override
     public Completable deleteSelectedSms( @NonNull Set<Long> ids ) {
-        return Completable.fromAction( () -> smsDao.deleteSelectedSms( ids ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> smsDao.deleteSelectedSms( ids ));
     }
 
     @Override
     public Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids ) {
-        return Single.fromCallable( () -> smsDao.getSmsByIds( ids ))
-            .compose( RxUtils.applySingleSchedulers() );
+        return Single.fromCallable( () -> smsDao.getSmsByIds( ids ));
     }
 
     @Override
     public Completable markAllSmsAsBlocked( @NonNull String sender, boolean isBlocked ) {
-        return Completable.fromAction( () -> smsDao.markAllAsBlocked( sender, isBlocked ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> smsDao.markAllAsBlocked( sender, isBlocked ));
     }
 
     @Override
     public Completable markSmsAsUnread( @NonNull SmsEntity entity, boolean isUnread ) {
-        return Completable.fromAction( () -> smsDao.markAsUnread( entity.id, isUnread ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> smsDao.markAsUnread( entity.id, isUnread ));
     }
 
     // ---- Call log ----
@@ -103,19 +91,19 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public Completable insertCall( CallLogEntity entry ) {
+    public Completable insertCallAsync( CallLogEntity entry ) {
         return Completable.fromAction( () -> callDao.insert( entry ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public Completable deleteCall( CallLogEntity entry ) {
+    public Completable deleteCallAsync( CallLogEntity entry ) {
         return Completable.fromAction( () -> callDao.delete( entry ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public Completable deleteAllCalls() {
+    public Completable deleteAllCallsAsync() {
         return Completable.fromAction( callDao::deleteAll )
             .compose( RxUtils.applyCompletableSchedulers() );
     }
@@ -128,33 +116,37 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public Completable addToBlacklist( BlacklistEntity entry ) {
-        return Completable.fromAction( () -> blacklistDao.insert( entry ))
+    public Completable addToBlacklistAsync( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.insertOrIgnore( entry ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public Completable updateBlacklist( BlacklistEntity entry ) {
+    public Completable addToBlacklist( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.insertOrIgnore( entry ));
+    }
+
+    @Override
+    public Completable updateBlacklistAsync( BlacklistEntity entry ) {
         return Completable.fromAction( () -> blacklistDao.update( entry ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
-    public Completable removeFromBlacklist( BlacklistEntity entry ) {
+    public Completable removeFromBlacklistAsync( BlacklistEntity entry ) {
         return Completable.fromAction( () -> blacklistDao.delete( entry ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     @Override
     public Completable removeFromBlacklistByNumber( String number ) {
-        return Completable.fromAction( () -> blacklistDao.deleteByNumber( number ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( () -> blacklistDao.deleteByNumber( number ));
     }
 
     // ---- Utility ----
 
     @Override
-    public Single<BlacklistEntity> isNumberBlocked( String number ) {
+    public Single<BlacklistEntity> isNumberBlockedAsync( String number ) {
         return Single.fromCallable( () -> {
             final String normalized = normalizeNumber( number );
             final BlacklistEntity entity = blacklistDao.findByNumber( normalized );

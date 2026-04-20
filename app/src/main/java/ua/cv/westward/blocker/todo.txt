@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- Add to blacklist only if the same sender/phone is not already exists in blacklist
 - Blocked / Ignored / Passed badge for SMS
 - Mark as read for sms selection
 - Block for sms selection

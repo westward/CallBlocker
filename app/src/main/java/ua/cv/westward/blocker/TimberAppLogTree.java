@@ -67,7 +67,7 @@ public class TimberAppLogTree extends Timber.Tree {
 
     @SuppressLint("LogNotTimber")
     private void write( @NonNull LogEntity entity ) {
-        Completable.fromAction( () -> repository.insertLogSync( entity ))
+        Completable.fromAction( () -> repository.insertLog( entity ))
             .onErrorComplete( ex -> {
                 // Write an error directly to Android log because it happens in the Timber log
                 Log.e( TAG, String.format( "Failed to write a log entity: %s", ex.getMessage() ));

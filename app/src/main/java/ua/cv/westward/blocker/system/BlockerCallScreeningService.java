@@ -31,7 +31,7 @@ public class BlockerCallScreeningService extends CallScreeningService {
             .fromApplication( getApplicationContext(), ReceiverEntryPoint.class )
             .getBlockerRepository();
 
-        repository.isNumberBlocked( number )
+        repository.isNumberBlockedAsync( number )
             .flatMapCompletable( entity -> entity.blockCalls
                 // Call is blocked
                 ? blockIncomingCall( callDetails, number )
@@ -74,7 +74,7 @@ public class BlockerCallScreeningService extends CallScreeningService {
      * Record blocked call in our DB
      */
     private Completable recordBlockedCall( @NonNull BlockerRepository repository, @NonNull String number ) {
-        return repository.insertCall( new CallLogEntity.Builder()
+        return repository.insertCallAsync( new CallLogEntity.Builder()
             .phoneNumber( number )
             .callType( CallLogEntity.TYPE_BLOCKED )
             .duration( 0 )

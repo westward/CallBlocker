@@ -16,6 +16,7 @@ import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.utils.RxUtils;
 
 public class SmsReceiver extends BroadcastReceiver {
 
@@ -92,7 +93,7 @@ public class SmsReceiver extends BroadcastReceiver {
             .getBlockerRepository();
 
 
-        repository.isNumberBlocked( finalSender )
+        repository.isNumberBlockedAsync( finalSender )
             .flatMapCompletable( entry -> {
                 final boolean blocked = entry != null && entry.blockSms;
                 return repository.insertSms( new SmsEntity.Builder()
@@ -101,6 +102,7 @@ public class SmsReceiver extends BroadcastReceiver {
                     .timestamp( finalTimestamp )
                     .isBlocked( blocked )
                     .build() )
+                    .compose( RxUtils.applyCompletableSchedulers() )
                     .doOnComplete(() -> {
                         if( blocked ) {
                             Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );

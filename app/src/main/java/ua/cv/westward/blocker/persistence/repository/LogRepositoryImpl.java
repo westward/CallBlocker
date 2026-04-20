@@ -14,7 +14,6 @@ import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.persistence.dao.LogDao;
 import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;
-import ua.cv.westward.blocker.utils.RxUtils;
 
 @Singleton
 public class LogRepositoryImpl implements LogRepository {
@@ -35,12 +34,12 @@ public class LogRepositoryImpl implements LogRepository {
     }
 
     @Override
-    public List<LogEntity> getAllLogSync() {
+    public List<LogEntity> getAllLog() {
         return logDao.getAllLogSync();
     }
 
     @Override
-    public void insertLogSync( @NonNull LogEntity entity ) {
+    public void insertLog( @NonNull LogEntity entity ) {
         logDao.insert( entity );
         // periodic old entries cleanup
         final long now = System.currentTimeMillis();
@@ -53,7 +52,6 @@ public class LogRepositoryImpl implements LogRepository {
 
     @Override
     public Completable deleteLog() {
-        return Completable.fromAction( logDao::deleteAllLog )
-            .compose( RxUtils.applyCompletableSchedulers() );
+        return Completable.fromAction( logDao::deleteAllLog );
     }
 }

@@ -17,7 +17,6 @@ import ua.cv.westward.blocker.model.entity.SmsEntity;
 public interface BlockerRepository {
 
     // ---- SMS ----
-    LiveData<List<SmsEntity>> getReceivedSms();
     LiveData<List<SmsEntity>> getAllSms();
     Flowable<Integer> getUnreadSmsCount();
     Completable insertSms( @NonNull SmsEntity msg );
@@ -30,18 +29,19 @@ public interface BlockerRepository {
 
     // ---- Call log ----
     LiveData<List<CallLogEntity>> getAllCalls();
-    Completable insertCall( CallLogEntity entry );
-    Completable deleteCall( CallLogEntity entry );
-    Completable deleteAllCalls();
+    Completable insertCallAsync( CallLogEntity entry );
+    Completable deleteCallAsync( CallLogEntity entry );
+    Completable deleteAllCallsAsync();
 
     // ---- Blacklist ----
     LiveData<List<BlacklistEntity>> getBlacklist();
+    Completable addToBlacklistAsync( BlacklistEntity entry );       //todo remove async
     Completable addToBlacklist( BlacklistEntity entry );
-    Completable updateBlacklist( BlacklistEntity entry );
-    Completable removeFromBlacklist( BlacklistEntity entry );
+    Completable updateBlacklistAsync( BlacklistEntity entry );      //todo remove async
+    Completable removeFromBlacklistAsync( BlacklistEntity entry );  //todo remove async
     Completable removeFromBlacklistByNumber( String number );
 
     // ---- Utility ----
-    Single<BlacklistEntity> isNumberBlocked( String number );
+    Single<BlacklistEntity> isNumberBlockedAsync( String number );
     String normalizeNumber( String number );
 }

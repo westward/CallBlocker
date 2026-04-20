@@ -1,9 +1,10 @@
 package ua.cv.westward.blocker.model.entity;
 
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "blacklist")
+@Entity(tableName = "blacklist", indices = {@Index(value = {"phoneNumber"}, unique = true)})
 public class BlacklistEntity {
 
     @PrimaryKey(autoGenerate = true)

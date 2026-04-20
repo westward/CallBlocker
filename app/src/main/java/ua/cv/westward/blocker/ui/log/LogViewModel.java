@@ -161,6 +161,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
 
     private Completable clearLog() {
         return repository.deleteLog()
+            .compose( RxUtils.applyCompletableSchedulers() )
             .doOnComplete( () -> setState( stateBuilder()
                 .popupMessage( makePopupMessage( R.string.log_cleanup_done ))
                 .build() ));
@@ -173,7 +174,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     @NonNull
     private Single<String> getLogAsText() {
         return Single.fromCallable( () -> {
-            final List<LogEntity> entries = repository.getAllLogSync();
+            final List<LogEntity> entries = repository.getAllLog();
             final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
             // Assemble Log lines in a builder
             final StringBuilder linesBuilder = new StringBuilder( 128 * 1024 );
@@ -219,7 +220,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
                     appendExportHeader( lineBuilder );
                     writeLog( lineBuilder, chunk, writer );
                     // Log lines
-                    final List<LogEntity> entries = repository.getAllLogSync();
+                    final List<LogEntity> entries = repository.getAllLog();
                     for( LogEntity entry : entries ) {
                         lineBuilder.setLength( 0 );
                         appendLogLine( entry, df, lineBuilder );

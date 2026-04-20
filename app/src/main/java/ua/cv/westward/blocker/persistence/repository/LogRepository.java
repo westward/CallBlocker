@@ -11,7 +11,7 @@ import ua.cv.westward.blocker.model.entity.LogEntity;
 public interface LogRepository {
 
     LiveData<List<LogEntity>> getFilteredLog( int priority );
-    List<LogEntity> getAllLogSync();
-    void insertLogSync( @NonNull LogEntity entity );
+    List<LogEntity> getAllLog();
+    void insertLog( @NonNull LogEntity entity );
     Completable deleteLog();
 }
