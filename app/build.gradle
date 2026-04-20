@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = 'ua.cv.westward.smscallblocker'
+    namespace = 'ua.cv.westward.blocker'
     defaultConfig {
         applicationId "ua.cv.westward.smscallblocker"
         minSdk libs.versions.minSdk.get().toInteger()
