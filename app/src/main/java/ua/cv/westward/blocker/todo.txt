@@ -1,0 +1,24 @@
+    ToDo list
+  -------------------
+- Add to blacklist only if the same sender/phone is not already exists in blacklist
+- Blocked / Ignored / Passed badge for SMS
+- Mark as read for sms selection
+- Block for sms selection
+- Sms viewer (dialog / screen) ??
+
+
+    Wish list
+  -------------------
+- Group messages from same sender
+- Show number of messages in the group
+- Filter All - Blocked - Allowed
+- Formatted sender number (with country code, etc.)
+
+- When sms sender is from our contacts, show the contact's avatar.
+- Add Crashlytics (if it's free)
+
+
+    Maybe list
+  -------------------
+- Auto delete old entries in the call log  (?)
+

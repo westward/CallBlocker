@@ -1,0 +1,69 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="Incoming calls"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            app:key="enable_blacklist_calls"
+            app:title="Enable blacklist for phone calls"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="block_hidden_number_calls"
+            app:title="Block incoming calls with hidden numbers"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="block_calls_except_contacts"
+            app:title="Block all phone call numbers except ones from the device contacts"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+        <ListPreference
+            app:key="block_call_action"
+            app:title="Block incoming calls by"
+            app:entries="@array/block_call_action_entries"
+            app:entryValues="@array/block_call_action_values"
+            app:iconSpaceReserved="false"
+            app:defaultValue="ignore" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="SMS"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            app:key="enable_blacklist_sms"
+            app:title="Enable blacklist for SMS"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="block_sms_except_contacts"
+            app:title="Block SMS from everyone except ones from the device contacts"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="block_sms_alphanumeric"
+            app:title="Block SMS from alphanumeric numbers"
+            app:iconSpaceReserved="false"
+            app:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="Notifications"
+        app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="enable_sms_notification"
+            app:title="Enable notification on new SMS"
+            app:iconSpaceReserved="false"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="enable_call_block_notification"
+            app:title="Enable notification of blocking incoming call"
+            app:iconSpaceReserved="false"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>
+
