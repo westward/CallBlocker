@@ -1,8 +1,6 @@
     ToDo list
   -------------------
 - Blocked / Ignored / Passed badge for SMS
-- Mark as read for sms selection
-- Block for sms selection
 - Sms viewer (dialog / screen) ??
 
 

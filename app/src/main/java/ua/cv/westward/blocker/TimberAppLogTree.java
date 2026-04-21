@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.inject.Inject;
 
-import io.reactivex.Completable;
 import timber.log.Timber;
 import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.model.entity.LogLevel;
@@ -67,10 +66,10 @@ public class TimberAppLogTree extends Timber.Tree {
 
     @SuppressLint("LogNotTimber")
     private void write( @NonNull LogEntity entity ) {
-        Completable.fromAction( () -> repository.insertLog( entity ))
+        repository.insertLog( entity )
             .onErrorComplete( ex -> {
                 // Write an error directly to Android log because it happens in the Timber log
-                Log.e( TAG, String.format( "Failed to write a log entity: %s", ex.getMessage() ));
+                Log.e( TAG, String.format( "Failed to write log record: %s", ex.getMessage() ));
                 return true;
             })
             .compose( RxUtils.applyCompletableSchedulers() )

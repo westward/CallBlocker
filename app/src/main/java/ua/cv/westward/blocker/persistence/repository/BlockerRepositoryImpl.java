@@ -20,7 +20,6 @@ import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
-import ua.cv.westward.blocker.utils.RxUtils;
 
 @Singleton
 public class BlockerRepositoryImpl implements BlockerRepository {
@@ -79,8 +78,8 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public Completable markSmsAsUnread( @NonNull SmsEntity entity, boolean isUnread ) {
-        return Completable.fromAction( () -> smsDao.markAsUnread( entity.id, isUnread ));
+    public Completable markSelectedSmsAsUnread( @NonNull Set<Long> ids, boolean isUnread ) {
+        return Completable.fromAction( () -> smsDao.markSelectedSmsAsUnread( ids, isUnread ));
     }
 
     // ---- Call log ----
@@ -91,21 +90,18 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public Completable insertCallAsync( CallLogEntity entry ) {
-        return Completable.fromAction( () -> callDao.insert( entry ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+    public Completable insertCall( CallLogEntity entry ) {
+        return Completable.fromAction( () -> callDao.insert( entry ));
     }
 
     @Override
-    public Completable deleteCallAsync( CallLogEntity entry ) {
-        return Completable.fromAction( () -> callDao.delete( entry ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+    public Completable deleteCall( CallLogEntity entry ) {
+        return Completable.fromAction( () -> callDao.delete( entry ));
     }
 
     @Override
-    public Completable deleteAllCallsAsync() {
-        return Completable.fromAction( callDao::deleteAll )
-            .compose( RxUtils.applyCompletableSchedulers() );
+    public Completable deleteAllCalls() {
+        return Completable.fromAction( callDao::deleteAll );
     }
 
     // ---- Blacklist ----
@@ -116,26 +112,18 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
-    public Completable addToBlacklistAsync( BlacklistEntity entry ) {
-        return Completable.fromAction( () -> blacklistDao.insertOrIgnore( entry ))
-            .compose( RxUtils.applyCompletableSchedulers() );
-    }
-
-    @Override
     public Completable addToBlacklist( BlacklistEntity entry ) {
         return Completable.fromAction( () -> blacklistDao.insertOrIgnore( entry ));
     }
 
     @Override
-    public Completable updateBlacklistAsync( BlacklistEntity entry ) {
-        return Completable.fromAction( () -> blacklistDao.update( entry ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+    public Completable updateBlacklist( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.update( entry ));
     }
 
     @Override
-    public Completable removeFromBlacklistAsync( BlacklistEntity entry ) {
-        return Completable.fromAction( () -> blacklistDao.delete( entry ))
-            .compose( RxUtils.applyCompletableSchedulers() );
+    public Completable removeFromBlacklist( BlacklistEntity entry ) {
+        return Completable.fromAction( () -> blacklistDao.delete( entry ));
     }
 
     @Override
@@ -146,7 +134,7 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     // ---- Utility ----
 
     @Override
-    public Single<BlacklistEntity> isNumberBlockedAsync( String number ) {
+    public Single<BlacklistEntity> isNumberBlocked( String number ) {
         return Single.fromCallable( () -> {
             final String normalized = normalizeNumber( number );
             final BlacklistEntity entity = blacklistDao.findByNumber( normalized );
@@ -156,8 +144,7 @@ public class BlockerRepositoryImpl implements BlockerRepository {
                 .blockSms( false )
                 .note( "Not a blacklisted number" )
                 .build() );
-            })
-            .compose( RxUtils.applySingleSchedulers() );
+            });
     }
 
     @Override

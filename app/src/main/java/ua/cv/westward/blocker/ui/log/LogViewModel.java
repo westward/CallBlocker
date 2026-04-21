@@ -22,8 +22,6 @@ import javax.inject.Inject;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
 import io.reactivex.Single;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.schedulers.Schedulers;
 import timber.log.Timber;
 import ua.cv.westward.blocker.BuildConfig;
 import ua.cv.westward.blocker.R;
@@ -123,7 +121,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         // Save log to file
         else if( id == R.id.action_log_save ) {
             return Single.fromCallable( () -> uiEvent.getPayload( Uri.class ))
-                .flatMapCompletable( this::saveLogToUri );
+                .flatMapCompletable( this::saveLogToFile );
         }
         // Share log
         else if( id == R.id.action_log_share ) {
@@ -168,69 +166,11 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     }
 
     /**
-     * Assembles all log entries as a plain-text String, capped at the Binder limit.
-     * Runs on an IO thread; result is delivered on the main thread.
-     */
-    @NonNull
-    private Single<String> getLogAsText() {
-        return Single.fromCallable( () -> {
-            final List<LogEntity> entries = repository.getAllLog();
-            final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
-            // Assemble Log lines in a builder
-            final StringBuilder linesBuilder = new StringBuilder( 128 * 1024 );
-            for( LogEntity entry: entries ) {
-                appendLogLine( entry, df, linesBuilder );
-            }
-            // Assemble log header in a builder
-            final int logSize = linesBuilder.length();
-            final int totalSize = Math.min( logSize, MAX_SHARED_LOG_SIZE );
-            final StringBuilder logBuilder = new StringBuilder( totalSize + 512 );
-            appendExportHeader( logBuilder );
-            // Append log lines below the header
-            // Optionally cut off the beginning of log lines, if their size bigger than 1 megabyte
-            if( logSize > MAX_SHARED_LOG_SIZE ) {
-                for( int i = logSize - MAX_SHARED_LOG_SIZE; i < logSize; i++ ) {
-                    if( linesBuilder.charAt( i ) == '\n' ) {
-                        logBuilder.append( linesBuilder, i + 1, logSize );
-                        break;
-                    }
-                }
-            } else {
-                logBuilder.append( linesBuilder );
-            }
-            return logBuilder.toString();
-        })
-        .subscribeOn( Schedulers.io() )
-        .observeOn( AndroidSchedulers.mainThread() )
-        .doOnError( ex -> Utils.logError( TAG, "Failed to make a text log", ex ));
-    }
-
-    /**
      * Writes all log entries to the file at the given URI (from Storage Access Framework).
      * Runs on an IO thread; completion/error delivered on the main thread.
      */
-    private Completable saveLogToUri( @NonNull Uri uri ) {
-        return Completable.fromAction( () -> {
-            try( ParcelFileDescriptor pfd = openFileDescriptor( uri )) {
-                try( BufferedWriter writer = new BufferedWriter( new FileWriter( pfd.getFileDescriptor() ))) {
-                    final StringBuilder lineBuilder = new StringBuilder( 512 );
-                    final char[] chunk = new char[CHUNK_SIZE];
-                    final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
-                    // Header
-                    appendExportHeader( lineBuilder );
-                    writeLog( lineBuilder, chunk, writer );
-                    // Log lines
-                    final List<LogEntity> entries = repository.getAllLog();
-                    for( LogEntity entry : entries ) {
-                        lineBuilder.setLength( 0 );
-                        appendLogLine( entry, df, lineBuilder );
-                        writeLog( lineBuilder, chunk, writer );
-                    }
-                    // Finalize the task
-                    writer.flush();
-                }
-            }
-        })
+    private Completable saveLogToFile( @NonNull Uri uri ) {
+        return Completable.fromAction( () -> writeLogToFile( uri ))
         .compose( RxUtils.applyCompletableSchedulers() )
         .toSingle( () -> {
             Timber.tag( TAG ).i( "Log successfully saved to %s", uri );
@@ -271,11 +211,70 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     }
 
     private Completable shareLog() {
-        return getLogAsText()
+        return Single.fromCallable( this::exportLogAsText )
+            .compose( RxUtils.applySingleSchedulers() )
             .doOnSuccess( text -> setState( stateBuilder()
                 .navigateTo( LogState.Navigation.SHARE_LOG, text )
                 .build() ))
-            .ignoreElement();
+            .ignoreElement()
+            .onErrorComplete( ex -> {
+                Utils.logError( TAG, "Failed to share log", ex );
+                return true;
+            });
+    }
+
+    /**
+     * Assembles all log entries as a plain-text String, capped at the Binder limit.
+     */
+    @NonNull
+    private String exportLogAsText() {
+        final List<LogEntity> entries = repository.getAllLog();
+        final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
+        // Assemble Log lines in a builder
+        final StringBuilder linesBuilder = new StringBuilder( 128 * 1024 );
+        for( LogEntity entry: entries ) {
+            appendLogLine( entry, df, linesBuilder );
+        }
+        // Assemble log header in a builder
+        final int logSize = linesBuilder.length();
+        final int totalSize = Math.min( logSize, MAX_SHARED_LOG_SIZE );
+        final StringBuilder logBuilder = new StringBuilder( totalSize + 512 );
+        appendExportHeader( logBuilder );
+        // Append log lines below the header
+        // Optionally cut off the beginning of log lines, if their size bigger than 1 megabyte
+        if( logSize > MAX_SHARED_LOG_SIZE ) {
+            for( int i = logSize - MAX_SHARED_LOG_SIZE; i < logSize; i++ ) {
+                if( linesBuilder.charAt( i ) == '\n' ) {
+                    logBuilder.append( linesBuilder, i + 1, logSize );
+                    break;
+                }
+            }
+        } else {
+            logBuilder.append( linesBuilder );
+        }
+        return logBuilder.toString();
+    }
+
+    private void writeLogToFile( @NonNull Uri uri ) throws IOException {
+        try( ParcelFileDescriptor pfd = openFileDescriptor( uri )) {
+            try( BufferedWriter writer = new BufferedWriter( new FileWriter( pfd.getFileDescriptor() ))) {
+                final StringBuilder lineBuilder = new StringBuilder( 512 );
+                final char[] chunk = new char[CHUNK_SIZE];
+                final SimpleDateFormat df = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
+                // Header
+                appendExportHeader( lineBuilder );
+                writeLogChunk( lineBuilder, chunk, writer );
+                // Log lines
+                final List<LogEntity> entries = repository.getAllLog();
+                for( LogEntity entry : entries ) {
+                    lineBuilder.setLength( 0 );
+                    appendLogLine( entry, df, lineBuilder );
+                    writeLogChunk( lineBuilder, chunk, writer );
+                }
+                // Finalize the task
+                writer.flush();
+            }
+        }
     }
 
     private static void appendExportHeader( @NonNull StringBuilder sb ) {
@@ -293,7 +292,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
             e.message != null ? e.message      : "" ));
     }
 
-    private static void writeLog( @NonNull StringBuilder sb, char[] chunk, BufferedWriter writer ) throws IOException {
+    private static void writeLogChunk( @NonNull StringBuilder sb, char[] chunk, BufferedWriter writer ) throws IOException {
         final int len = sb.length();
         for( int start = 0; start < len; start += CHUNK_SIZE ) {
             final int end = Math.min( start + CHUNK_SIZE, len );
@@ -303,5 +302,4 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     }
 
     // endregion
-
 }

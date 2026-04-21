@@ -20,6 +20,7 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.DateUtils;
+import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
@@ -76,21 +77,24 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         // Delete a call log entry.
         if( id == R.id.action_delete_entity ) {
             final CallLogEntity entry = uiEvent.getPayload( CallLogEntity.class );
-            return repository.deleteCallAsync( entry );
+            return repository.deleteCall( entry )
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Quick block: adds the caller to the blacklist blocking both calls and SMS.
         else if( id == R.id.action_block_phone_number ) {
             final String payload = uiEvent.getPayload( String.class );
-            return repository.addToBlacklistAsync( new BlacklistEntity.Builder()
-                .phoneNumber( repository.normalizeNumber( payload ))
-                .blockCalls( true )
-                .blockSms( true )
-                .note( "Blocked from call log" )
-                .build() );
+            return repository.addToBlacklist( new BlacklistEntity.Builder()
+                    .phoneNumber( repository.normalizeNumber( payload ))
+                    .blockCalls( true )
+                    .blockSms( true )
+                    .note( "Blocked from call log" )
+                    .build() )
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Delete all call log entries.
         else if( id == R.id.action_delete_all_calls ) {
-            return repository.deleteAllCallsAsync();
+            return repository.deleteAllCalls()
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         return Completable.complete();
     }

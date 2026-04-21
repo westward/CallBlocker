@@ -43,6 +43,6 @@ public interface SmsDao {
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
     void markAllAsBlocked( String sender, boolean isBlocked );
 
-    @Query( "UPDATE sms SET isUnread = :isUnread WHERE id = :id" )
-    void markAsUnread( long id, boolean isUnread );
+    @Query( "UPDATE sms SET isUnread = :isUnread WHERE id IN (:ids)" )
+    void markSelectedSmsAsUnread( Set<Long> ids, boolean isUnread );
 }

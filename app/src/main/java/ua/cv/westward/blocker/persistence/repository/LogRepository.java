@@ -12,6 +12,6 @@ public interface LogRepository {
 
     LiveData<List<LogEntity>> getFilteredLog( int priority );
     List<LogEntity> getAllLog();
-    void insertLog( @NonNull LogEntity entity );
+    Completable insertLog( @NonNull LogEntity entity );
     Completable deleteLog();
 }

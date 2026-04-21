@@ -13,6 +13,7 @@ import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 public class BlockerCallScreeningService extends CallScreeningService {
@@ -31,13 +32,14 @@ public class BlockerCallScreeningService extends CallScreeningService {
             .fromApplication( getApplicationContext(), ReceiverEntryPoint.class )
             .getBlockerRepository();
 
-        repository.isNumberBlockedAsync( number )
+        repository.isNumberBlocked( number )
             .flatMapCompletable( entity -> entity.blockCalls
                 // Call is blocked
                 ? blockIncomingCall( callDetails, number )
                     .andThen( recordBlockedCall( repository, number ))
                 // Call is allowed, respond accordingly
                 : allowIncomingCall( callDetails ))
+            .compose( RxUtils.applyCompletableSchedulers() )
             .onErrorComplete(ex -> handleError( callDetails, number, ex ))
             .subscribe();
     }
@@ -74,7 +76,7 @@ public class BlockerCallScreeningService extends CallScreeningService {
      * Record blocked call in our DB
      */
     private Completable recordBlockedCall( @NonNull BlockerRepository repository, @NonNull String number ) {
-        return repository.insertCallAsync( new CallLogEntity.Builder()
+        return repository.insertCall( new CallLogEntity.Builder()
             .phoneNumber( number )
             .callType( CallLogEntity.TYPE_BLOCKED )
             .duration( 0 )

@@ -93,15 +93,15 @@ public class SmsReceiver extends BroadcastReceiver {
             .getBlockerRepository();
 
 
-        repository.isNumberBlockedAsync( finalSender )
+        repository.isNumberBlocked( finalSender )
             .flatMapCompletable( entry -> {
                 final boolean blocked = entry != null && entry.blockSms;
                 return repository.insertSms( new SmsEntity.Builder()
-                    .sender( finalSender )
-                    .body( finalBody )
-                    .timestamp( finalTimestamp )
-                    .isBlocked( blocked )
-                    .build() )
+                        .sender( finalSender )
+                        .body( finalBody )
+                        .timestamp( finalTimestamp )
+                        .isBlocked( blocked )
+                        .build() )
                     .compose( RxUtils.applyCompletableSchedulers() )
                     .doOnComplete(() -> {
                         if( blocked ) {

@@ -16,6 +16,7 @@ import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
+import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
@@ -65,19 +66,22 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
         // Add new entry
         if( id == R.id.action_add_entity ) {
             final BlacklistEntity entity = uiEvent.getPayload( BlacklistEntity.class );
-            return repository.addToBlacklistAsync( entity.newBuilder()
-                .phoneNumber( repository.normalizeNumber( entity.phoneNumber ))
-                .build() );
+            return repository.addToBlacklist( entity.newBuilder()
+                    .phoneNumber( repository.normalizeNumber( entity.phoneNumber ))
+                    .build() )
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Remove entry
         else if( id == R.id.action_remove_entity ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
-            return repository.removeFromBlacklistAsync( entry );
+            return repository.removeFromBlacklist( entry )
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Update entry
         else if( id == R.id.action_update_entity ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
-            return repository.updateBlacklistAsync( entry );
+            return repository.updateBlacklist( entry )
+                .compose( RxUtils.applyCompletableSchedulers() );
         }
         return Completable.complete();
     }

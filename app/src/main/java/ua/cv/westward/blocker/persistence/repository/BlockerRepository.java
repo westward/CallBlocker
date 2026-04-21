@@ -25,23 +25,22 @@ public interface BlockerRepository {
     Completable deleteSelectedSms( @NonNull Set<Long> ids );
     Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids );
     Completable markAllSmsAsBlocked( @NonNull String sender, boolean isBlocked );
-    Completable markSmsAsUnread( @NonNull SmsEntity entity, boolean isUnread );
+    Completable markSelectedSmsAsUnread( @NonNull Set<Long> ids, boolean isUnread );
 
     // ---- Call log ----
     LiveData<List<CallLogEntity>> getAllCalls();
-    Completable insertCallAsync( CallLogEntity entry );
-    Completable deleteCallAsync( CallLogEntity entry );
-    Completable deleteAllCallsAsync();
+    Completable insertCall( CallLogEntity entry );
+    Completable deleteCall( CallLogEntity entry );
+    Completable deleteAllCalls();
 
     // ---- Blacklist ----
     LiveData<List<BlacklistEntity>> getBlacklist();
-    Completable addToBlacklistAsync( BlacklistEntity entry );       //todo remove async
     Completable addToBlacklist( BlacklistEntity entry );
-    Completable updateBlacklistAsync( BlacklistEntity entry );      //todo remove async
-    Completable removeFromBlacklistAsync( BlacklistEntity entry );  //todo remove async
+    Completable updateBlacklist( BlacklistEntity entry );
+    Completable removeFromBlacklist( BlacklistEntity entry );
     Completable removeFromBlacklistByNumber( String number );
 
     // ---- Utility ----
-    Single<BlacklistEntity> isNumberBlockedAsync( String number );
+    Single<BlacklistEntity> isNumberBlocked( String number );
     String normalizeNumber( String number );
 }

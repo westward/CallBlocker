@@ -6,8 +6,6 @@ import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDL
 import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
 import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
 
-import android.content.Context;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
@@ -21,7 +19,6 @@ import java.util.Set;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
-import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
@@ -47,7 +44,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     private final LiveData<List<SmsListItem>> smsLiveData;
 
     @Inject
-    public SmsViewModel( @ApplicationContext Context context, @NonNull BlockerRepository repository ) {
+    public SmsViewModel( @NonNull BlockerRepository repository ) {
         this.repository  = repository;
         this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::transformToListItems );
 
@@ -109,9 +106,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         }
         // Mark selected SMS messages as read
         else if( id == R.id.action_bulk_mark_read_sms ) {
-//            final SmsEntity entity = uiEvent.getPayload( SmsEntity.class );
-//            return repository.markSmsAsUnread( entity, false );
-            // TODO
+            return markAsReadSelectedSms();
         }
         // Share SMS selection
         else if( id == R.id.action_bulk_share_sms ) {
@@ -287,6 +282,16 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
                         .build() )))
                 )
             );
+    }
+
+    private Completable markAsReadSelectedSms() {
+        return Single.fromCallable( this::getSelectedIds )
+            .flatMapCompletable( ids -> repository.markSelectedSmsAsUnread( ids, false ))
+            .compose( RxUtils.applyCompletableSchedulers() )
+            .andThen( Completable.fromAction( () -> setState( stateBuilder()
+                .selectedIds( Collections.emptySet() )
+                .popupMessage( makePopupMessage( R.string.sms_marked_read, getSelectedIds().size() ))
+                .build() )));
     }
 
     private Completable shareSelectedSMS() {

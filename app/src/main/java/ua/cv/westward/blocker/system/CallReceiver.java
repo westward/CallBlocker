@@ -12,6 +12,7 @@ import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.utils.RxUtils;
 
 public class CallReceiver extends BroadcastReceiver {
 
@@ -65,18 +66,18 @@ public class CallReceiver extends BroadcastReceiver {
             .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class )
             .getBlockerRepository();
 
-        repository.isNumberBlockedAsync( number )
+        repository.isNumberBlocked( number )
             .flatMapCompletable( entry -> {
                 final boolean blocked = entry != null && entry.blockCalls;
                 final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
-                Timber.tag( TAG ).i( "Logged call from: %s, type: %d, duration: %ds, blocked: %b",
-                    number, callType, duration, blocked );
-                return repository.insertCallAsync( new CallLogEntity.Builder()
+                Timber.tag( TAG ).i( "Logged call from: %s, type: %d, duration: %ds, blocked: %b", number, callType, duration, blocked );
+                return repository.insertCall( new CallLogEntity.Builder()
                     .phoneNumber( number )
                     .callType( callType )
                     .isBlocked( blocked )
                     .duration( duration )
-                    .build() );
+                    .build() )
+                    .compose( RxUtils.applyCompletableSchedulers() );
             })
             .onErrorComplete(ex -> {
                 Timber.tag( TAG ).e( ex, "Failed to log call from: %s", number );
