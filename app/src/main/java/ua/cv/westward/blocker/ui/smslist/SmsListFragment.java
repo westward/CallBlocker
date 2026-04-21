@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -127,6 +128,14 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     @Override
     public void onItemSwipe( @NonNull SmsEntity entity ) {
         //viewModel.post( R.id.action_swipe_close, entity );    //fixme remove
+    }
+
+    @Override
+    public void onItemOpen( @NonNull SmsEntity entity ) {
+        final Bundle args = new Bundle();
+        args.putString( "sender", entity.sender );
+        NavHostFragment.findNavController( this )
+            .navigate( R.id.action_smsListFragment_to_smsDetailFragment, args );
     }
 
     @Override

@@ -32,6 +32,8 @@ public interface BlockerRepository {
     Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids );
     /** Returns all messages from the given sender. */
     Single<List<SmsEntity>> getSmsBySender( @NonNull String sender );
+    /** Returns a live, reactive list of all messages from the given sender. */
+    LiveData<List<SmsEntity>> getSmsBySenderLive( @NonNull String sender );
     /** Returns all messages from any of the given senders. */
     Single<List<SmsEntity>> getSmsBySenders( @NonNull Set<String> senders );
     Completable markAllSmsAsBlocked( @NonNull String sender, boolean isBlocked );

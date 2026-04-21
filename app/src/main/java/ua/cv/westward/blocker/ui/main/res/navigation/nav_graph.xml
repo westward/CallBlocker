@@ -7,7 +7,20 @@
     <fragment
         android:id="@+id/nav_sms_list"
         android:name="ua.cv.westward.blocker.ui.smslist.SmsListFragment"
-        android:label="@string/nav_sms" />
+        android:label="@string/nav_sms">
+        <action
+            android:id="@+id/action_smsListFragment_to_smsDetailFragment"
+            app:destination="@id/smsDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/smsDetailFragment"
+        android:name="ua.cv.westward.blocker.ui.smsdetail.SmsDetailFragment"
+        android:label="{sender}">
+        <argument
+            android:name="sender"
+            app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/nav_blacklist"

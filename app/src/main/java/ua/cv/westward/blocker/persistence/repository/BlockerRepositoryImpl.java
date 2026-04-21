@@ -94,6 +94,11 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
+    public LiveData<List<SmsEntity>> getSmsBySenderLive( @NonNull String sender ) {
+        return smsDao.getSmsBySenderLive( sender );
+    }
+
+    @Override
     public Single<List<SmsEntity>> getSmsBySenders( @NonNull Set<String> senders ) {
         return Single.fromCallable( () -> smsDao.getSmsBySenders( senders ));
     }

@@ -67,6 +67,10 @@ public interface SmsDao {
     @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
     List<SmsEntity> getSmsBySender( String sender );
 
+    /** Returns a live, reactive list of all messages from the given sender. */
+    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
+    LiveData<List<SmsEntity>> getSmsBySenderLive( String sender );
+
     /** Returns all messages from any of the given senders. */
     @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
     List<SmsEntity> getSmsBySenders( Set<String> senders );

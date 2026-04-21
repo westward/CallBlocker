@@ -78,7 +78,11 @@ public class MainActivity extends AppCompatActivity {
     /**
      * List of fragment IDs that should be considered full screen.
      */
-    private static final int[] FULL_SCREEN_DESTINATIONS = { R.id.settingsFragment, R.id.logFragment };
+    private static final int[] FULL_SCREEN_DESTINATIONS = {
+        R.id.settingsFragment,
+        R.id.logFragment,
+        R.id.smsDetailFragment
+    };
 
     // endregion
 

@@ -32,6 +32,7 @@
 
     <!-- Empty states -->
     <string name="no_sms_received">No SMS messages yet</string>
+    <string name="no_sms_from_sender">No messages from this sender</string>
     <string name="no_blacklist_entries">Blacklist is empty.\nTap + to add a number.</string>
     <string name="no_call_logs">No call history yet</string>
 

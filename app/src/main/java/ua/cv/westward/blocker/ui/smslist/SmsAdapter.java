@@ -36,6 +36,8 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
         void onItemDelete( @NonNull SmsEntity entity );
         @Deprecated
         void onItemSwipe( @NonNull SmsEntity entity );
+        /** Called when the user taps a group item outside selection mode to open the detail view. */
+        void onItemOpen( @NonNull SmsEntity entity );
         /** Called when the user clicks a selected item or long-presses any item. */
         void onToggleSelection( long id );
     }
@@ -53,8 +55,10 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             // Set up click/long-click for selection
             binding.cardView.setOnClickListener( v -> {
                 final SmsListItem item = getItem( getBindingAdapterPosition() );
-                if( isSelectionMode()  ) {
+                if( isSelectionMode() ) {
                     listener.onToggleSelection( item.entity.id );
+                } else {
+                    listener.onItemOpen( item.entity );
                 }
             });
             binding.cardView.setOnLongClickListener( v -> {
