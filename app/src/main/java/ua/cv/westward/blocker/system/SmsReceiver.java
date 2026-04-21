@@ -94,24 +94,22 @@ public class SmsReceiver extends BroadcastReceiver {
 
 
         repository.isNumberBlocked( finalSender )
-            .flatMapCompletable( entry -> {
-                final boolean blocked = entry != null && entry.blockSms;
-                return repository.insertSms( new SmsEntity.Builder()
-                        .sender( finalSender )
-                        .body( finalBody )
-                        .timestamp( finalTimestamp )
-                        .isBlocked( blocked )
-                        .build() )
-                    .compose( RxUtils.applyCompletableSchedulers() )
-                    .doOnComplete(() -> {
-                        if( blocked ) {
-                            Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );
-                            abortBroadcast();
-                        } else {
-                            Timber.tag( TAG ).i( "SMS received from: %s", finalSender );
-                        }
-                    });
-            })
+            .map( entity -> entity.blockSms )
+            .flatMapCompletable( blocked -> repository.insertSms( new SmsEntity.Builder()
+                    .sender( finalSender )
+                    .body( finalBody )
+                    .timestamp( finalTimestamp )
+                    .isBlocked( blocked )
+                    .build() )
+                .doOnComplete(() -> {
+                    if( blocked ) {
+                        Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );
+                        abortBroadcast();
+                    } else {
+                        Timber.tag( TAG ).i( "SMS received from: %s", finalSender );
+                    }
+                }))
+            .compose( RxUtils.applyCompletableSchedulers() )
             .onErrorComplete(ex -> {
                 Timber.tag( TAG ).e( ex, "Failed to process incoming SMS from: %s", finalSender );
                 return true;

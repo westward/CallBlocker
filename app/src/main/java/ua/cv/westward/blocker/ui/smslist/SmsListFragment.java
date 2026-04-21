@@ -2,9 +2,6 @@ package ua.cv.westward.blocker.ui.smslist;
 
 import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -17,8 +14,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
-import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
@@ -90,7 +85,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         mainViewModel = new ViewModelProvider( requireActivity() ).get( MainViewModel.class );
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
-            currentSmsList = list;
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });
@@ -132,39 +126,13 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onItemSwipe( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_swipe_close, entity );
+        //viewModel.post( R.id.action_swipe_close, entity );    //fixme remove
     }
 
     @Override
     public void onToggleSelection( long id ) {
         viewModel.post( R.id.action_selection_toggle, id );
     }
-
-    /*
-            new MaterialAlertDialogBuilder( requireContext() )
-                .setTitle( R.string.dialog_delete_title )
-                .setMessage( R.string.dialog_delete_sms_message )
-                .setPositiveButton( R.string.delete, ( d, w ) -> {
-                    viewModel.post( R.id.delete_sms, msg, SmsEntity.class );
-                    showSnackbar( R.string.sms_deleted );
-                })
-                .setNegativeButton( R.string.cancel, null )
-                .setCancelable( false )
-                .show();
-    */
-
-    /*
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_block_title )
-            .setMessage( getString( R.string.dialog_block_message, entity.sender ))
-            .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.post( R.id.block_sms_sender, entity, SmsEntity.class );
-                showSnackbar( getString( R.string.number_blocked, entity.sender ));
-            })
-            .setNegativeButton( R.string.cancel, null )
-            .setCancelable( false )
-            .show();
-    */
 
     // endregion
 
@@ -191,17 +159,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         TooltipCompat.setTooltipText( view, view.getContentDescription() );
     }
 
-//    protected void showSnackbar( @NonNull PopupMessage message ) {
-//        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
-//        if( rootView != null ) {
-//            final Snackbar snackbar = Snackbar.make( rootView, message.getText(), Snackbar.LENGTH_SHORT );
-//            // Action is optional. Snackbar applies it ONLY if action text is provided.
-//            snackbar.setAction( message.getActionText(), v ->
-//                viewModel.post( message.getActionId(), message.getPayloadUnchecked() ));
-//            snackbar.show();
-//        }
-//    }
-
     private void updateSelectionToolbar( boolean isSelectionMode ) {
         if( isSelectionMode ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
@@ -217,50 +174,6 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         }
     }
 
-    /** Cached current SMS list for share/copy operations. */
-    private List<SmsListItem> currentSmsList;
-
-    /** Shares the body text of all selected messages via the system share sheet. */
-    private void handleShare() {
-        final SmsListState state = viewModel.getUIState().getValue();
-        if( state == null || !state.isSelectionMode() || currentSmsList == null ) return;
-
-        final StringBuilder sb = new StringBuilder();
-        for( SmsListItem item : currentSmsList ) {
-            if( state.selectedIds.contains( item.entity.id )) {
-                if( sb.length() > 0 ) sb.append( "\n\n" );
-                sb.append( item.entity.sender ).append( ": " ).append( item.entity.body );
-            }
-        }
-        if( sb.length() == 0 ) return;
-
-        final Intent intent = new Intent( Intent.ACTION_SEND );
-        intent.setType( "text/plain" );
-        intent.putExtra( Intent.EXTRA_TEXT, sb.toString() );
-        startActivity( Intent.createChooser( intent, getString( R.string.share ) ));
-        viewModel.post( R.id.action_selection_clear );
-    }
-
-    /** Copies the body text of all selected messages to the clipboard. */
-    private void handleCopyText() {
-        final SmsListState state = viewModel.getUIState().getValue();
-        if( state == null || !state.isSelectionMode() || currentSmsList == null ) return;
-
-        final StringBuilder sb = new StringBuilder();
-        for( SmsListItem item : currentSmsList ) {
-            if( state.selectedIds.contains( item.entity.id )) {
-                if( sb.length() > 0 ) sb.append( "\n\n" );
-                sb.append( item.entity.body );
-            }
-        }
-        if( sb.length() == 0 ) return;
-
-        final ClipboardManager cm = (ClipboardManager) requireContext().getSystemService( Context.CLIPBOARD_SERVICE );
-        cm.setPrimaryClip( ClipData.newPlainText( "SMS", sb.toString() ));
-        showSnackbar( R.string.copied_to_clipboard );
-        viewModel.post( R.id.action_selection_clear );
-    }
-
     // endregion
 
     // region Mappers
@@ -271,7 +184,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         if( id == R.id.selection_mark_read_sms )    return R.id.action_bulk_mark_read_sms;
         if( id == R.id.selection_share_sms )        return R.id.action_bulk_share_sms;
         if( id == R.id.selection_delete_sms )       return R.id.action_bulk_delete_sms;
-        return 0; // Unknown or invalid ID, no action
+        return 0;                                   // Unknown or invalid ID, no action
     }
 
     // endregion

@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- These actions aren't logged -->
+    <integer-array name="no_log_actions">
+        <item>@id/action_selection_started</item>
+        <item>@id/action_selection_done</item>
+        <item>@id/action_selection_toggle</item>
+        <item>@id/action_selection_clear</item>
+    </integer-array>
+
     <item name="action_add_entity" type="id"/>
     <item name="action_delete_entity" type="id"/>
     <item name="action_remove_entity" type="id"/>
@@ -27,14 +35,6 @@
 
     <!-- Log actions -->
     <item name="action_log_set_cleanup_hours" type="id" />
-
-    <!-- These actions aren't logged -->
-    <integer-array name="no_log_actions">
-        <item>@id/action_selection_started</item>
-        <item>@id/action_selection_done</item>
-        <item>@id/action_selection_toggle</item>
-        <item>@id/action_selection_clear</item>
-    </integer-array>
 
 </resources>
 

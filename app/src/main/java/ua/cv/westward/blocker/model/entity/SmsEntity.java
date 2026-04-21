@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.model.entity;
 
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -30,6 +31,12 @@ public class SmsEntity {
             .timestamp( timestamp )
             .isBlocked( isBlocked )
             .isUnread( isUnread );
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return String.format( "SmsEntity {sender=%s}", sender );
     }
 
     /* Builder */
