@@ -12,12 +12,14 @@ import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 
 @SuppressWarnings("UnusedReturnValue")
 public interface BlockerRepository {
 
     // ---- SMS ----
     LiveData<List<SmsEntity>> getAllSms();
+    LiveData<List<SmsGroupSummary>> getGroupedSmsSummaries();
     Flowable<Integer> getUnreadSmsCount();
     Completable insertSms( @NonNull SmsEntity msg );
     Completable insertSms( @NonNull List<SmsEntity> messages );

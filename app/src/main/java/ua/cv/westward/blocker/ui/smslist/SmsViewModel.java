@@ -25,6 +25,7 @@ import io.reactivex.Single;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
@@ -46,7 +47,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     @Inject
     public SmsViewModel( @NonNull BlockerRepository repository ) {
         this.repository  = repository;
-        this.smsLiveData = Transformations.map( repository.getAllSms(), SmsViewModel::transformToListItems );
+        this.smsLiveData = Transformations.map( repository.getGroupedSmsSummaries(), SmsViewModel::transformToListItems );
 
         addSubscription( getUIEvents()
             .distinctUntilChanged()
@@ -350,11 +351,11 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     }
 
     @NonNull
-    private static List<SmsListItem> transformToListItems( @NonNull List<SmsEntity> messages ) {
+    private static List<SmsListItem> transformToListItems( @NonNull List<SmsGroupSummary> messages ) {
         final int size = messages.size();
         final List<SmsListItem> result = new ArrayList<>( size );
         for( int i = 0; i < size; i++ ) {
-            final SmsEntity entity = messages.get(i);
+            final SmsGroupSummary summary = messages.get(i);
             final int position;
             if( size == 1 ) {
                 position = POSITION_SINGLE;
@@ -365,7 +366,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             } else {
                 position = POSITION_MIDDLE;
             }
-            result.add( new SmsListItem( entity, position ));
+            result.add( new SmsListItem( summary, position ));
         }
         return result;
     }

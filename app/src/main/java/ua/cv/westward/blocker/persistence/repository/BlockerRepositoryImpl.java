@@ -17,6 +17,7 @@ import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
@@ -40,6 +41,11 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     @Override
     public LiveData<List<SmsEntity>> getAllSms() {
         return smsDao.getAllSms();
+    }
+
+    @Override
+    public LiveData<List<SmsGroupSummary>> getGroupedSmsSummaries() {
+        return smsDao.getGroupedSmsSummaries();
     }
 
     @Override

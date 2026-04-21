@@ -93,6 +93,13 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             binding.sender.setText( item.entity.sender );
             binding.smsDateTime.setText( DateUtils.formatSmartTimestamp( now, item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
+            // Message count badge: show when there are multiple messages from this sender
+            if( item.totalCount > 1 ) {
+                binding.messageCount.setVisibility( View.VISIBLE );
+                binding.messageCount.setText( String.valueOf( item.totalCount ));
+            } else {
+                binding.messageCount.setVisibility( View.GONE );
+            }
             // Avatar: show check mark if selected, otherwise initials avatar
             if( isSelected( item.entity.id )) {
                 binding.avatar.setImageResource( R.drawable.ic_check_circle );
@@ -127,7 +134,9 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
                 && a.entity.body.equals( b.entity.body )
                 && a.entity.timestamp == b.entity.timestamp
                 && a.entity.isBlocked == b.entity.isBlocked
-                && a.position == b.position;
+                && a.position == b.position
+                && a.totalCount == b.totalCount
+                && a.unreadCount == b.unreadCount;
         }
     };
 

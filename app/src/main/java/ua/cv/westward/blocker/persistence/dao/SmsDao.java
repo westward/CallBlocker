@@ -12,6 +12,7 @@ import java.util.Set;
 
 import io.reactivex.Flowable;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 
 @Dao
 public interface SmsDao {
@@ -30,6 +31,22 @@ public interface SmsDao {
 
     @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAllSms();
+
+    /**
+     * Returns one row per sender: the most-recent message fields plus aggregate counts.
+     * Results are ordered by the most-recent message timestamp descending.
+     */
+    @Query(
+        "SELECT s1.id, s1.sender, s1.body, s1.timestamp, s1.isBlocked, s1.isUnread, " +
+            "COUNT(*) AS totalCount, " +
+            "SUM(CASE WHEN s2.isUnread = 1 THEN 1 ELSE 0 END) AS unreadCount " +
+            "FROM sms s1 " +
+            "JOIN sms s2 ON s1.sender = s2.sender " +
+            "WHERE s1.timestamp = (SELECT MAX(timestamp) FROM sms WHERE sender = s1.sender) " +
+            "GROUP BY s1.sender " +
+            "ORDER BY s1.timestamp DESC"
+    )
+    LiveData<List<SmsGroupSummary>> getGroupedSmsSummaries();
 
     @Query( "SELECT * FROM sms WHERE isBlocked = 0 ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getReceivedSms();
