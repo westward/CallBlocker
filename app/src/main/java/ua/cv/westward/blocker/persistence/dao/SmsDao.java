@@ -62,4 +62,24 @@ public interface SmsDao {
 
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE id IN (:ids)" )
     void markSelectedSmsAsUnread( Set<Long> ids, boolean isUnread );
+
+    /** Returns all messages from the given sender. */
+    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
+    List<SmsEntity> getSmsBySender( String sender );
+
+    /** Returns all messages from any of the given senders. */
+    @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
+    List<SmsEntity> getSmsBySenders( Set<String> senders );
+
+    /** Deletes all messages from the given sender. */
+    @Query( "DELETE FROM sms WHERE sender = :sender" )
+    void deleteAllBySender( String sender );
+
+    /** Deletes all messages from any of the given senders. */
+    @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
+    void deleteAllBySenders( Set<String> senders );
+
+    /** Marks all messages from the given sender as read/unread. */
+    @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )
+    void markAllBySenderAsUnread( String sender, boolean isUnread );
 }

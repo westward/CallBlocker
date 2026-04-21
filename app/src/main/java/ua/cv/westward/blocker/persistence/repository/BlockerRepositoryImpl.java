@@ -74,8 +74,28 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     }
 
     @Override
+    public Completable deleteAllSmsBySender( @NonNull String sender ) {
+        return Completable.fromAction( () -> smsDao.deleteAllBySender( sender ));
+    }
+
+    @Override
+    public Completable deleteAllSmsBySenders( @NonNull Set<String> senders ) {
+        return Completable.fromAction( () -> smsDao.deleteAllBySenders( senders ));
+    }
+
+    @Override
     public Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids ) {
         return Single.fromCallable( () -> smsDao.getSmsByIds( ids ));
+    }
+
+    @Override
+    public Single<List<SmsEntity>> getSmsBySender( @NonNull String sender ) {
+        return Single.fromCallable( () -> smsDao.getSmsBySender( sender ));
+    }
+
+    @Override
+    public Single<List<SmsEntity>> getSmsBySenders( @NonNull Set<String> senders ) {
+        return Single.fromCallable( () -> smsDao.getSmsBySenders( senders ));
     }
 
     @Override
@@ -86,6 +106,11 @@ public class BlockerRepositoryImpl implements BlockerRepository {
     @Override
     public Completable markSelectedSmsAsUnread( @NonNull Set<Long> ids, boolean isUnread ) {
         return Completable.fromAction( () -> smsDao.markSelectedSmsAsUnread( ids, isUnread ));
+    }
+
+    @Override
+    public Completable markAllSmsBySenderAsUnread( @NonNull String sender, boolean isUnread ) {
+        return Completable.fromAction( () -> smsDao.markAllBySenderAsUnread( sender, isUnread ));
     }
 
     // ---- Call log ----

@@ -25,9 +25,19 @@ public interface BlockerRepository {
     Completable insertSms( @NonNull List<SmsEntity> messages );
     Completable deleteSms( @NonNull SmsEntity msg );
     Completable deleteSelectedSms( @NonNull Set<Long> ids );
+    /** Deletes every message whose sender equals {@code sender}. */
+    Completable deleteAllSmsBySender( @NonNull String sender );
+    /** Deletes every message whose sender is in {@code senders}. */
+    Completable deleteAllSmsBySenders( @NonNull Set<String> senders );
     Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids );
+    /** Returns all messages from the given sender. */
+    Single<List<SmsEntity>> getSmsBySender( @NonNull String sender );
+    /** Returns all messages from any of the given senders. */
+    Single<List<SmsEntity>> getSmsBySenders( @NonNull Set<String> senders );
     Completable markAllSmsAsBlocked( @NonNull String sender, boolean isBlocked );
     Completable markSelectedSmsAsUnread( @NonNull Set<Long> ids, boolean isUnread );
+    /** Marks all messages from the given sender as read or unread. */
+    Completable markAllSmsBySenderAsUnread( @NonNull String sender, boolean isUnread );
 
     // ---- Call log ----
     LiveData<List<CallLogEntity>> getAllCalls();
