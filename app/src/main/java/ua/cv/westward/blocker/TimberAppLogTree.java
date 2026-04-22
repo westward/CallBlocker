@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
 import timber.log.Timber;
 import ua.cv.westward.blocker.model.entity.LogEntity;
@@ -22,6 +23,7 @@ import ua.cv.westward.blocker.utils.RxUtils;
  * <p>
  * Created by Vladimir Kuts on 17.02.2021.
  */
+@Singleton
 public class TimberAppLogTree extends Timber.Tree {
 
     static final String TAG = "AppLogTree";

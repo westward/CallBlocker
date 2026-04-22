@@ -79,8 +79,8 @@ public class SmsRepository {
         return smsDao.getUnreadCount();
     }
 
-    public Completable markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
-        return Completable.fromAction( () -> smsDao.markAllAsBlocked( sender, isBlocked ));
+    public Single<Integer> markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
+        return Single.fromCallable( () -> smsDao.markAllBySenderAsBlocked( sender, isBlocked ));
     }
 
     public Completable markSelectedAsUnread( @NonNull Set<Long> ids, boolean isUnread ) {

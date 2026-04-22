@@ -104,14 +104,17 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     protected Observable<UIEvent> getUIEvents() {
         return uiEventsRelay
             .doOnNext( event -> {
-                // Suppress logging for specific UI events
+                // Suppress logging for specific UI events.
                 if( suppressedUIEvents.contains( event.getId() )) return;
-                // Log the event ID and payload (if present)
+                // Log the event ID and payload (if present).
+                // The payload toString() method should be implemented to provide meaningful information for logging.
                 final String action = getActionName( event.getId() );
-                event.getPayloadUnchecked().ifPresentOrElse(
-                    o -> Timber.tag( getTag() ).d( "%s %s", action, o ),
-                    () -> Timber.tag( getTag() ).d( "%s", action )
-                );
+                final Object payload = event.getRawPayload();
+                if( payload == null ) {
+                    Timber.tag( getTag() ).d( "%s", action );
+                } else {
+                    Timber.tag( getTag() ).d( "%s %s", action, payload );
+                }
             });
     }
 

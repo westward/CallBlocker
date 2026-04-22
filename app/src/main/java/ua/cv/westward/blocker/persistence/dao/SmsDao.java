@@ -31,11 +31,11 @@ public interface SmsDao {
 
     /** Deletes all messages from the given sender. */
     @Query( "DELETE FROM sms WHERE sender = :sender" )
-    void deleteAllBySender( String sender );
+    int deleteAllBySender( String sender );
 
     /** Deletes all messages from any of the given senders. */
     @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
-    void deleteAllBySenders( Set<String> senders );
+    int deleteAllBySenders( Set<String> senders );
 
     @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAll();
@@ -75,11 +75,11 @@ public interface SmsDao {
     Flowable<Integer> getUnreadCount();
 
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
-    void markAllAsBlocked( String sender, boolean isBlocked );
+    int markAllBySenderAsBlocked( String sender, boolean isBlocked );
 
     /** Marks all messages from the given sender as read/unread. */
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )
-    void markAllBySenderAsUnread( String sender, boolean isUnread );
+    int markAllBySenderAsUnread( String sender, boolean isUnread );
 
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE id IN (:ids)" )
     void markSelectedAsUnread( Set<Long> ids, boolean isUnread );

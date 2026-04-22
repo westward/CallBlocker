@@ -1,5 +1,8 @@
     ToDo list
   -------------------
+- Swipe to block / swipe to delete -> remove entity id from selection
+- block single sms > make selection / delete single sms > make selection -> use selection methods
+
 - Blocked / Ignored / Passed badge for SMS
 - Sms viewer (dialog / screen) ??
 

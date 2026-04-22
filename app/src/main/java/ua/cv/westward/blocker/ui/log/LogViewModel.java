@@ -25,6 +25,7 @@ import io.reactivex.Single;
 import timber.log.Timber;
 import ua.cv.westward.blocker.BuildConfig;
 import ua.cv.westward.blocker.R;
+import ua.cv.westward.blocker.TimberAppLogTree;
 import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.model.entity.LogLevel;
 import ua.cv.westward.blocker.model.ui.UIEvent;
@@ -54,12 +55,14 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     // region ViewModel
 
     private final LogRepository repository;
+    private final TimberAppLogTree logTree;
     private final Settings settings;
     private final MutableLiveData<LogLevel> logLevelTrigger = new MutableLiveData<>();
 
     @Inject
-    public LogViewModel( @NonNull LogRepository repository, @NonNull Settings settings ) {
+    public LogViewModel( @NonNull LogRepository repository, @NonNull TimberAppLogTree logTree, @NonNull Settings settings ) {
         this.repository = repository;
+        this.logTree = logTree;
         this.settings   = settings;
 
         // Subscribe to UI events
@@ -152,6 +155,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         if( logLevelTrigger.getValue() == null || logLevelTrigger.getValue() != level ) {
             if( savePreference ) {
                 settings.setString( Metadata.LOG_LEVEL, level.name() );
+                logTree.setLogLevel( level );
             }
             logLevelTrigger.setValue( level );
         }

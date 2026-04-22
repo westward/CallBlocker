@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.model.entity;
 
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
@@ -31,6 +32,12 @@ public class BlacklistEntity {
             .blockCalls( blockCalls )
             .blockSms( blockSms )
             .note( note );
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return String.format( "BlacklistEntity {phone=%s}", phoneNumber );
     }
 
     /* Builder */

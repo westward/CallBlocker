@@ -5,7 +5,6 @@ import static java.lang.Math.abs;
 import androidx.annotation.NonNull;
 
 import java.util.Objects;
-import java.util.Optional;
 
 import io.reactivex.Single;
 
@@ -72,9 +71,9 @@ public class UIEvent {
         return Single.fromCallable( () -> getPayload( type ));
     }
 
-    public <T> Optional<T> getPayloadUnchecked() {
+    public <T> T getRawPayload() {
         //noinspection unchecked
-        return payload != null ? Optional.of( (T) payload ) : Optional.empty();
+        return (T) payload;
     }
 
     /* Support for distinctUntilChanged */

@@ -65,7 +65,7 @@
     <string name="error_number_empty">Please enter a phone number</string>
     <string name="number_blocked">%1$s blocked</string>
     <string name="number_removed">Number removed from blacklist</string>
-    <string name="sms_blocked">SMS blocked: %d</string>
+    <string name="sms_senders_blocked">SMS senders blocked: %d</string>
     <string name="sms_deleted">SMS deleted: %d</string>
     <string name="sms_marked_read">SMS marked as read: %d</string>
     <string name="no_activity_for_intent">No activity found to handle this action</string>
