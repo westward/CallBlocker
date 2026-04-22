@@ -20,7 +20,7 @@ public interface LogDao {
     LiveData<List<LogEntity>> getFilteredLog( int priority );
 
     @Query( "SELECT * FROM log ORDER BY timestamp ASC" )
-    List<LogEntity> getAllLogSync();
+    List<LogEntity> getAllLog();
 
     @Query( "DELETE FROM log" )
     void deleteAllLog();
