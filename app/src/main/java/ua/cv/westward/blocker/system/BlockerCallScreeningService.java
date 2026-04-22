@@ -12,7 +12,8 @@ import io.reactivex.Completable;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
-import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -28,15 +29,16 @@ public class BlockerCallScreeningService extends CallScreeningService {
             : StringUtils.EMPTY;
 
         // CallScreeningService is not a Hilt component — use EntryPoint accessor
-        final BlockerRepository repository = EntryPointAccessors
-            .fromApplication( getApplicationContext(), ReceiverEntryPoint.class )
-            .getBlockerRepository();
+        final ReceiverEntryPoint ep = EntryPointAccessors
+            .fromApplication( getApplicationContext(), ReceiverEntryPoint.class );
+        final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
+        final CallLogRepository callLogRepository = ep.getCallLogRepository();
 
-        repository.isNumberBlocked( number )
+        blacklistRepository.isNumberBlocked( number )
             .flatMapCompletable( entity -> entity.blockCalls
                 // Call is blocked
                 ? blockIncomingCall( callDetails, number )
-                    .andThen( recordBlockedCall( repository, number ))
+                    .andThen( recordBlockedCall( callLogRepository, number ))
                 // Call is allowed, respond accordingly
                 : allowIncomingCall( callDetails ))
             .compose( RxUtils.applyCompletableSchedulers() )
@@ -75,8 +77,8 @@ public class BlockerCallScreeningService extends CallScreeningService {
     /**
      * Record blocked call in our DB
      */
-    private Completable recordBlockedCall( @NonNull BlockerRepository repository, @NonNull String number ) {
-        return repository.insertCall( new CallLogEntity.Builder()
+    private Completable recordBlockedCall( @NonNull CallLogRepository callLogRepository, @NonNull String number ) {
+        return callLogRepository.insertCall( new CallLogEntity.Builder()
             .phoneNumber( number )
             .callType( CallLogEntity.TYPE_BLOCKED )
             .duration( 0 )

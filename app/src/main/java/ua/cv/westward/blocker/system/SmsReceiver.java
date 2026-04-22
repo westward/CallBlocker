@@ -15,7 +15,8 @@ import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.utils.RxUtils;
 
 public class SmsReceiver extends BroadcastReceiver {
@@ -87,15 +88,15 @@ public class SmsReceiver extends BroadcastReceiver {
         final String finalBody = body.toString();
         final long finalTimestamp = timestamp;
 
-        // Obtain repository via Hilt EntryPoint (BroadcastReceivers cannot use field injection directly)
-        final BlockerRepository repository = EntryPointAccessors
-            .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class )
-            .getBlockerRepository();
+        // Obtain repositories via Hilt EntryPoint (BroadcastReceivers cannot use field injection directly)
+        final ReceiverEntryPoint ep = EntryPointAccessors
+            .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class );
+        final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
+        final SmsRepository smsRepository = ep.getSmsRepository();
 
-
-        repository.isNumberBlocked( finalSender )
+        blacklistRepository.isNumberBlocked( finalSender )
             .map( entity -> entity.blockSms )
-            .flatMapCompletable( blocked -> repository.insertSms( new SmsEntity.Builder()
+            .flatMapCompletable( blocked -> smsRepository.insertSms( new SmsEntity.Builder()
                     .sender( finalSender )
                     .body( finalBody )
                     .timestamp( finalTimestamp )

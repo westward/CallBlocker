@@ -17,7 +17,7 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.smslist.SmsListItem;
 
@@ -32,7 +32,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     private final LiveData<List<SmsListItem>> smsLiveData;
 
     @Inject
-    public SmsDetailViewModel( @NonNull BlockerRepository repository,
+    public SmsDetailViewModel( @NonNull SmsRepository repository,
                                @NonNull SavedStateHandle savedStateHandle ) {
         final String sender = savedStateHandle.get( ARG_SENDER );
         smsLiveData = Transformations.map(

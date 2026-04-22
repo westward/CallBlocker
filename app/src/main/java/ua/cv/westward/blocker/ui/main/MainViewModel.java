@@ -9,7 +9,7 @@ import io.reactivex.Completable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.ui.UIEvent;
-import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -19,7 +19,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
     private static final String TAG = MainActivity.TAG;
 
     @Inject
-    public MainViewModel( @NonNull BlockerRepository repository ) {
+    public MainViewModel( @NonNull SmsRepository repository ) {
         addSubscription( repository.getUnreadSmsCount()
             .observeOn( AndroidSchedulers.mainThread() )
             .doOnNext( count -> setState( stateBuilder()
@@ -33,8 +33,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
             .subscribe() );
 
         addSubscription( getUIEvents()
-//            .throttleFirst( 100, TimeUnit.MILLISECONDS )
-//            .observeOn( AndroidSchedulers.mainThread() )
+            .distinctUntilChanged()
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> {
                     Utils.logError( MainActivity.TAG, "Failed to handle UIEvent", ex );

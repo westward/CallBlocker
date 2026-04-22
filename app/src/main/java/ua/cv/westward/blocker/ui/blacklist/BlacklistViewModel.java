@@ -14,7 +14,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
-import ua.cv.westward.blocker.persistence.repository.BlockerRepository;
+import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -24,11 +24,11 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
 
     private static final String TAG = BlacklistFragment.TAG;
 
-    private final BlockerRepository repository;
+    private final BlacklistRepository repository;
     private final LiveData<List<BlacklistEntity>> blacklist;
 
     @Inject
-    public BlacklistViewModel( @NonNull BlockerRepository repository ) {
+    public BlacklistViewModel( @NonNull BlacklistRepository repository ) {
         this.repository = repository;
         this.blacklist  = repository.getBlacklist();
 
