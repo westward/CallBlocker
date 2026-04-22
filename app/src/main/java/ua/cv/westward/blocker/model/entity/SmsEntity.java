@@ -33,6 +33,19 @@ public class SmsEntity {
             .isUnread( isUnread );
     }
 
+    @Override
+    public boolean equals( Object obj ) {
+        if( this == obj ) return true;
+        if( obj == null || getClass() != obj.getClass() ) return false;
+        SmsEntity other = (SmsEntity) obj;
+        return id == other.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Long.hashCode( id );
+    }
+
     @NonNull
     @Override
     public String toString() {

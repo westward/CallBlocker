@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import java.util.HashSet;
 import java.util.Set;
 
+import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
@@ -26,12 +27,12 @@ public class SmsListState extends ViewModelState {
     /* SmsListState */
 
     // The set of selected SMS message IDs. Empty when not in selection mode.
-    @NonNull public final Set<Long> selectedIds;
+    @NonNull public final Set<SmsEntity> selectedItems;
     @NonNull public final MessageTrigger messageTrigger;
     @NonNull public final NavTrigger<Navigation> navigation;
 
     private SmsListState( @NonNull Builder builder ) {
-        selectedIds = Set.copyOf( builder.selectedIds );
+        selectedItems = Set.copyOf( builder.selectedItems );
         messageTrigger = builder.messageTrigger;
         navigation = builder.navigation;
     }
@@ -40,7 +41,7 @@ public class SmsListState extends ViewModelState {
      * Returns true if any items are selected (i.e. the UI is in selection mode).
      */
     public boolean isSelectionMode() {
-        return !selectedIds.isEmpty();
+        return !selectedItems.isEmpty();
     }
 
     @Override
@@ -53,7 +54,7 @@ public class SmsListState extends ViewModelState {
     @SuppressWarnings("UnusedReturnValue")
     public static class Builder extends ViewModelState.Builder {
 
-        private Set<Long> selectedIds = new HashSet<>();
+        private Set<SmsEntity> selectedItems = new HashSet<>();
         private final MessageTrigger messageTrigger;
         private final NavTrigger<Navigation> navigation;
 
@@ -63,7 +64,7 @@ public class SmsListState extends ViewModelState {
         }
 
         private Builder( @NonNull SmsListState state ) {
-            selectedIds = new HashSet<>( state.selectedIds );
+            selectedItems = new HashSet<>( state.selectedItems );
             messageTrigger = new MessageTrigger( state.messageTrigger );
             navigation = new NavTrigger<>( state.navigation );
         }
@@ -91,8 +92,8 @@ public class SmsListState extends ViewModelState {
         }
 
         @NonNull
-        public Builder selectedIds( @NonNull Set<Long> ids ) {
-            this.selectedIds = new HashSet<>( ids );
+        public Builder selectedItems( @NonNull Set<SmsEntity> items ) {
+            this.selectedItems = new HashSet<>( items );
             return this;
         }
     }

@@ -3,10 +3,11 @@ package ua.cv.westward.blocker.model.ui;
 import static java.lang.Math.abs;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.util.Objects;
 
-import io.reactivex.Single;
+import io.reactivex.Maybe;
 
 /**
  * A View to business logic event.
@@ -55,6 +56,7 @@ public class UIEvent {
      * @return The payload object if it exists and is of the expected type, otherwise null.
      * @throws ClassCastException if the payload exists but is not of the expected type.
      */
+    @Nullable
     public <T> T getPayload( @NonNull Class<T> type ) {
         if( payload == null ) {
             return null;
@@ -67,8 +69,8 @@ public class UIEvent {
     }
 
     @NonNull
-    public <T> Single<T> getPayloadSingle( @NonNull Class<T> type ) {
-        return Single.fromCallable( () -> getPayload( type ));
+    public <T> Maybe<T> getRxPayload( @NonNull Class<T> type ) {
+        return Maybe.fromCallable( () -> getPayload( type) );
     }
 
     public <T> T getRawPayload() {

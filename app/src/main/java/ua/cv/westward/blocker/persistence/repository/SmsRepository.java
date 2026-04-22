@@ -88,8 +88,8 @@ public class SmsRepository {
     }
 
     /** Marks all messages from the given sender as read or unread. */
-    public Completable markAllBySenderAsUnread( @NonNull String sender, boolean isUnread ) {
-        return Completable.fromAction( () -> smsDao.markAllBySenderAsUnread( sender, isUnread ));
+    public Single<Integer> markAllBySenderAsUnread( @NonNull String sender, boolean isUnread ) {
+        return Single.fromCallable( () -> smsDao.markAllBySenderAsUnread( sender, isUnread ));
     }
 }
 

@@ -16,17 +16,15 @@
     <item name="action_block_phone_number" type="id"/>
     <item name="action_block_sms" type="id"/>
     <item name="action_bulk_block_sms" type="id"/>
-    <item name="action_bulk_mark_read_sms" type="id"/>
     <item name="action_bulk_delete_sms" type="id"/>
-    <item name="action_bulk_share_sms" type="id"/>
     <item name="action_delete_sms" type="id"/>
     <item name="action_delete_all_calls" type="id" />
+    <item name="action_mark_read_sms" type="id"/>
     <item name="action_open_sms_details" type="id"/>
+    <item name="action_share_sms" type="id"/>
     <item name="action_swipe_close" type="id"/>
     <item name="action_undo_block_sms" type="id"/>
     <item name="action_undo_delete_sms" type="id"/>
-    <item name="action_undo_bulk_block_sms" type="id"/>
-    <item name="action_undo_bulk_delete_sms" type="id"/>
 
     <!-- Selection -->
     <item name="action_selection_started" type="id"/>
