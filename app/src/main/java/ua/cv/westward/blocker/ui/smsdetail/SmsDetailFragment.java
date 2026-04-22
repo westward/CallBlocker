@@ -14,37 +14,42 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
+
 @AndroidEntryPoint
 public class SmsDetailFragment extends BaseFragment {
-    static final String TAG = SmsDetailViewModel.TAG;
+
+    static final String TAG = "SmsDetailScreen";
+
     private SmsDetailFragmentBinding binding;
     private SmsDetailViewModel viewModel;
     private SmsDetailAdapter adapter;
+
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        binding = SmsDetailFragmentBinding.inflate(inflater, container, false);
+    public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
+        binding = SmsDetailFragmentBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
+
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        binding.smsList.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.smsList.addItemDecoration(new SegmentedListDecoration(requireContext()));
-        adapter = new SmsDetailAdapter(requireContext());
-        binding.smsList.setAdapter(adapter);
-        viewModel = new ViewModelProvider(this).get(SmsDetailViewModel.class);
-        viewModel.getSmsLiveData().observe(getViewLifecycleOwner(), list -> {
-            adapter.submitList(list);
-            binding.emptyView.setVisibility(
-                (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE);
-        });
-        viewModel.getUIState().observe(getViewLifecycleOwner(), state ->
-            state.messageTrigger.getMessage().ifPresent(this::showSnackbar)
+    public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
+        super.onViewCreated( view, savedInstanceState );
+
+        binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
+        binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
+        adapter = new SmsDetailAdapter( requireContext() );
+        binding.smsList.setAdapter( adapter );
+
+        viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
+        viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
+            adapter.submitList( list );
+            binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
+        } );
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state ->
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar )
         );
     }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();

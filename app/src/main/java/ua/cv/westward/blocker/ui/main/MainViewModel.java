@@ -20,7 +20,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
 
     @Inject
     public MainViewModel( @NonNull SmsRepository repository ) {
-        addSubscription( repository.getUnreadSmsCount()
+        addSubscription( repository.getUnreadCount()
             .observeOn( AndroidSchedulers.mainThread() )
             .doOnNext( count -> setState( stateBuilder()
                 .unreadSmsCount( count )

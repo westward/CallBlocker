@@ -27,10 +27,30 @@ public interface SmsDao {
     void delete( SmsEntity message );
 
     @Query( "DELETE FROM sms WHERE id IN (:ids)" )
-    void deleteSelectedSms( Set<Long> ids );
+    void deleteSelected( Set<Long> ids );
+
+    /** Deletes all messages from the given sender. */
+    @Query( "DELETE FROM sms WHERE sender = :sender" )
+    void deleteAllBySender( String sender );
+
+    /** Deletes all messages from any of the given senders. */
+    @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
+    void deleteAllBySenders( Set<String> senders );
 
     @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
-    LiveData<List<SmsEntity>> getAllSms();
+    LiveData<List<SmsEntity>> getAll();
+
+    /** Returns all messages from the given sender. */
+    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
+    List<SmsEntity> getBySender( String sender );
+
+    /** Returns a live, reactive list of all messages from the given sender. */
+    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
+    LiveData<List<SmsEntity>> getBySenderLive( String sender );
+
+    /** Returns all messages from any of the given senders. */
+    @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
+    List<SmsEntity> getBySenders( Set<String> senders );
 
     /**
      * Returns one row per sender: the most-recent message fields plus aggregate counts.
@@ -46,44 +66,21 @@ public interface SmsDao {
             "GROUP BY s1.sender " +
             "ORDER BY s1.timestamp DESC"
     )
-    LiveData<List<SmsGroupSummary>> getGroupedSmsSummaries();
-
-    @Query( "SELECT * FROM sms WHERE isBlocked = 0 ORDER BY timestamp DESC" )
-    LiveData<List<SmsEntity>> getReceivedSms();
+    LiveData<List<SmsGroupSummary>> getGroupedSummaries();
 
     @Query( "SELECT * FROM sms WHERE id IN (:ids)" )
-    List<SmsEntity> getSmsByIds( Set<Long> ids );
+    List<SmsEntity> getListByIds( Set<Long> ids );
 
     @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1" )
-    Flowable<Integer> getUnreadSmsCount();
+    Flowable<Integer> getUnreadCount();
 
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
     void markAllAsBlocked( String sender, boolean isBlocked );
 
-    @Query( "UPDATE sms SET isUnread = :isUnread WHERE id IN (:ids)" )
-    void markSelectedSmsAsUnread( Set<Long> ids, boolean isUnread );
-
-    /** Returns all messages from the given sender. */
-    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
-    List<SmsEntity> getSmsBySender( String sender );
-
-    /** Returns a live, reactive list of all messages from the given sender. */
-    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
-    LiveData<List<SmsEntity>> getSmsBySenderLive( String sender );
-
-    /** Returns all messages from any of the given senders. */
-    @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
-    List<SmsEntity> getSmsBySenders( Set<String> senders );
-
-    /** Deletes all messages from the given sender. */
-    @Query( "DELETE FROM sms WHERE sender = :sender" )
-    void deleteAllBySender( String sender );
-
-    /** Deletes all messages from any of the given senders. */
-    @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
-    void deleteAllBySenders( Set<String> senders );
-
     /** Marks all messages from the given sender as read/unread. */
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )
     void markAllBySenderAsUnread( String sender, boolean isUnread );
+
+    @Query( "UPDATE sms SET isUnread = :isUnread WHERE id IN (:ids)" )
+    void markSelectedAsUnread( Set<Long> ids, boolean isUnread );
 }

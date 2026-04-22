@@ -1,6 +1,7 @@
 package ua.cv.westward.blocker.ui.smslist;
 
 import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
+import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHOW_DETAIL;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -17,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -42,8 +44,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         public void handleOnBackPressed() {
             SmsListState state = viewModel.getUIState().getValue();
             if( state != null && state.isSelectionMode() ) {
-                viewModel.post( R.id.action_selection_clear );
                 // Do not propagate back press
+                viewModel.post( R.id.action_selection_clear );
             } else {
                 // Not in selection mode, let back press propagate
                 setEnabled( false );
@@ -132,10 +134,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onItemOpen( @NonNull SmsEntity entity ) {
-        final Bundle args = new Bundle();
-        args.putString( "sender", entity.sender );
-        NavHostFragment.findNavController( this )
-            .navigate( R.id.action_smsListFragment_to_smsDetailFragment, args );
+        viewModel.post( R.id.action_open_sms_details, entity );
     }
 
     @Override
@@ -150,7 +149,15 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
 
     private void dispatchNavigation( @NonNull NavTarget<SmsListState.Navigation> target ) {
-        if( target.where() == SHARE_SMS ) {
+        if( target.where() == SHOW_DETAIL ) {
+            target.payload().ifPresent( sender -> {
+                final Bundle args = new Bundle();
+                args.putString( AppConstants.TAG_SMS_SENDER, (String) sender );
+                NavHostFragment.findNavController( this )
+                    .navigate( R.id.action_smsListFragment_to_smsDetailFragment, args );
+            });
+        }
+        else if( target.where() == SHARE_SMS ) {
             target.payload().ifPresent( text -> {
                 final Intent shareIntent = new Intent( Intent.ACTION_SEND );
                 shareIntent.setType( "text/plain" );

@@ -13,4 +13,6 @@ public class AppConstants {
 
     public static final long LOG_CLEANUP_PERIOD = 60 * 60 * 1000L;              // 1 hour
     public static final long LOG_DEFAULT_CLEANUP_HOURS = 24L;                   // 1 day
+
+    public static final String TAG_SMS_SENDER = "Sender";
 }

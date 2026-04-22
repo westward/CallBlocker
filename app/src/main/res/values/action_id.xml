@@ -21,6 +21,7 @@
     <item name="action_bulk_share_sms" type="id"/>
     <item name="action_delete_sms" type="id"/>
     <item name="action_delete_all_calls" type="id" />
+    <item name="action_open_sms_details" type="id"/>
     <item name="action_swipe_close" type="id"/>
     <item name="action_undo_block_sms" type="id"/>
     <item name="action_undo_delete_sms" type="id"/>

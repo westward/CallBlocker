@@ -7,6 +7,8 @@ import androidx.annotation.NonNull;
 import java.util.Objects;
 import java.util.Optional;
 
+import io.reactivex.Single;
+
 /**
  * A View to business logic event.
  * Provides view events like clicks, short and long taps, etc. to business logic handler.
@@ -63,6 +65,11 @@ public class UIEvent {
         } else {
             throw new ClassCastException( "Payload is not of type " + type.getName() );
         }
+    }
+
+    @NonNull
+    public <T> Single<T> getPayloadSingle( @NonNull Class<T> type ) {
+        return Single.fromCallable( () -> getPayload( type ));
     }
 
     public <T> Optional<T> getPayloadUnchecked() {

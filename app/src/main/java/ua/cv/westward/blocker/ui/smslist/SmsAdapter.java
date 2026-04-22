@@ -104,7 +104,7 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             } else {
                 binding.messageCount.setVisibility( View.GONE );
             }
-            // Avatar: show check mark if selected, otherwise initials avatar
+            // Avatar icon: show check mark if selected, otherwise initials avatar
             if( isSelected( item.entity.id )) {
                 binding.avatar.setImageResource( R.drawable.ic_check_circle );
                 binding.cardView.setChecked( true );

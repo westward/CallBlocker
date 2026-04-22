@@ -3,7 +3,7 @@ package ua.cv.westward.blocker.model.entity;
 import androidx.room.ColumnInfo;
 
 /**
- * Projection returned by {@link ua.cv.westward.blocker.persistence.dao.SmsDao#getGroupedSmsSummaries()}.
+ * Projection returned by {@link ua.cv.westward.blocker.persistence.dao.SmsDao#getGroupedSummaries()}.
  * Represents the most-recent SMS from a sender together with aggregate counts
  * for the whole conversation thread.
  */

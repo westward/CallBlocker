@@ -96,7 +96,7 @@ public class SmsReceiver extends BroadcastReceiver {
 
         blacklistRepository.isNumberBlocked( finalSender )
             .map( entity -> entity.blockSms )
-            .flatMapCompletable( blocked -> smsRepository.insertSms( new SmsEntity.Builder()
+            .flatMapCompletable( blocked -> smsRepository.insert( new SmsEntity.Builder()
                     .sender( finalSender )
                     .body( finalBody )
                     .timestamp( finalTimestamp )

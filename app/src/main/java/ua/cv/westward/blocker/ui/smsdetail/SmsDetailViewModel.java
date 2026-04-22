@@ -24,7 +24,7 @@ import ua.cv.westward.blocker.ui.smslist.SmsListItem;
 @HiltViewModel
 public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailState.Builder> {
 
-    static final String TAG = "SmsDetailScreen";
+    static final String TAG = SmsDetailFragment.TAG;
 
     /** Navigation argument key — must match the argument name in nav_graph.xml. */
     static final String ARG_SENDER = "sender";
@@ -36,7 +36,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
                                @NonNull SavedStateHandle savedStateHandle ) {
         final String sender = savedStateHandle.get( ARG_SENDER );
         smsLiveData = Transformations.map(
-            repository.getSmsBySenderLive( sender != null ? sender : "" ),
+            repository.getBySenderLive( sender != null ? sender : "" ),
             SmsDetailViewModel::transformToListItems
         );
     }

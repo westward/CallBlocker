@@ -26,73 +26,69 @@ public class SmsRepository {
         this.smsDao = smsDao;
     }
 
-    public LiveData<List<SmsEntity>> getAllSms() {
-        return smsDao.getAllSms();
-    }
-
-    public LiveData<List<SmsGroupSummary>> getGroupedSmsSummaries() {
-        return smsDao.getGroupedSmsSummaries();
-    }
-
-    public Flowable<Integer> getUnreadSmsCount() {
-        return smsDao.getUnreadSmsCount();
-    }
-
-    public Completable insertSms( @NonNull SmsEntity msg ) {
+    public Completable insert( @NonNull SmsEntity msg ) {
         return Completable.fromAction( () -> smsDao.insert( msg ));
     }
 
-    public Completable insertSms( @NonNull List<SmsEntity> messages ) {
+    public Completable insert( @NonNull List<SmsEntity> messages ) {
         return Completable.fromAction( () -> smsDao.insert( messages ));
     }
 
-    public Completable deleteSms( @NonNull SmsEntity msg ) {
+    public Completable delete( @NonNull SmsEntity msg ) {
         return Completable.fromAction( () -> smsDao.delete( msg ));
     }
 
-    public Completable deleteSelectedSms( @NonNull Set<Long> ids ) {
-        return Completable.fromAction( () -> smsDao.deleteSelectedSms( ids ));
+    public Completable deleteSelected( @NonNull Set<Long> ids ) {
+        return Completable.fromAction( () -> smsDao.deleteSelected( ids ));
     }
 
     /** Deletes every message whose sender equals {@code sender}. */
-    public Completable deleteAllSmsBySender( @NonNull String sender ) {
+    public Completable deleteAllBySender( @NonNull String sender ) {
         return Completable.fromAction( () -> smsDao.deleteAllBySender( sender ));
     }
 
     /** Deletes every message whose sender is in {@code senders}. */
-    public Completable deleteAllSmsBySenders( @NonNull Set<String> senders ) {
+    public Completable deleteAllBySenders( @NonNull Set<String> senders ) {
         return Completable.fromAction( () -> smsDao.deleteAllBySenders( senders ));
     }
 
-    public Single<List<SmsEntity>> getSmsByIds( @NonNull Set<Long> ids ) {
-        return Single.fromCallable( () -> smsDao.getSmsByIds( ids ));
+    public Single<List<SmsEntity>> getByIds( @NonNull Set<Long> ids ) {
+        return Single.fromCallable( () -> smsDao.getListByIds( ids ));
     }
 
     /** Returns all messages from the given sender. */
-    public Single<List<SmsEntity>> getSmsBySender( @NonNull String sender ) {
-        return Single.fromCallable( () -> smsDao.getSmsBySender( sender ));
+    public Single<List<SmsEntity>> getBySender( @NonNull String sender ) {
+        return Single.fromCallable( () -> smsDao.getBySender( sender ));
     }
 
     /** Returns a live, reactive list of all messages from the given sender. */
-    public LiveData<List<SmsEntity>> getSmsBySenderLive( @NonNull String sender ) {
-        return smsDao.getSmsBySenderLive( sender );
+    public LiveData<List<SmsEntity>> getBySenderLive( @NonNull String sender ) {
+        return smsDao.getBySenderLive( sender );
     }
 
     /** Returns all messages from any of the given senders. */
-    public Single<List<SmsEntity>> getSmsBySenders( @NonNull Set<String> senders ) {
-        return Single.fromCallable( () -> smsDao.getSmsBySenders( senders ));
+    public Single<List<SmsEntity>> getBySenders( @NonNull Set<String> senders ) {
+        return Single.fromCallable( () -> smsDao.getBySenders( senders ));
     }
 
-    public Completable markAllSmsAsBlocked( @NonNull String sender, boolean isBlocked ) {
+    public LiveData<List<SmsGroupSummary>> getGroupedSummaries() {
+        return smsDao.getGroupedSummaries();
+    }
+
+    public Flowable<Integer> getUnreadCount() {
+        return smsDao.getUnreadCount();
+    }
+
+    public Completable markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
         return Completable.fromAction( () -> smsDao.markAllAsBlocked( sender, isBlocked ));
     }
 
-    public Completable markSelectedSmsAsUnread( @NonNull Set<Long> ids, boolean isUnread ) {
-        return Completable.fromAction( () -> smsDao.markSelectedSmsAsUnread( ids, isUnread ));
+    public Completable markSelectedAsUnread( @NonNull Set<Long> ids, boolean isUnread ) {
+        return Completable.fromAction( () -> smsDao.markSelectedAsUnread( ids, isUnread ));
     }
 
     /** Marks all messages from the given sender as read or unread. */
-    public Completable markAllSmsBySenderAsUnread( @NonNull String sender, boolean isUnread ) {
+    public Completable markAllBySenderAsUnread( @NonNull String sender, boolean isUnread ) {
         return Completable.fromAction( () -> smsDao.markAllBySenderAsUnread( sender, isUnread ));
     }
 }

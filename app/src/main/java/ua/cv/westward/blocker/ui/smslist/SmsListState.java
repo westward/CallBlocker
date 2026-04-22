@@ -20,7 +20,7 @@ public class SmsListState extends ViewModelState {
     /**
      * Represents possible navigation actions from the log screen.
      */
-    public enum Navigation {SHARE_SMS}
+    public enum Navigation {SHOW_DETAIL, SHARE_SMS}
 
 
     /* SmsListState */
