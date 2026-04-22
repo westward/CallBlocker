@@ -7,10 +7,12 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
@@ -34,6 +36,12 @@ public class SmsDetailFragment extends BaseFragment {
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
+
+        final String sender = requireArguments().getString( AppConstants.TAG_SMS_SENDER, "" );
+        final AppCompatActivity activity = (AppCompatActivity) requireActivity();
+        if( activity.getSupportActionBar() != null ) {
+            activity.getSupportActionBar().setTitle( sender );
+        }
 
         binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));

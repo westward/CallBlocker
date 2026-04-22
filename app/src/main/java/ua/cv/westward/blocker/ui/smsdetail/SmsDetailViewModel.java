@@ -16,6 +16,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
@@ -26,15 +27,12 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     static final String TAG = SmsDetailFragment.TAG;
 
-    /** Navigation argument key — must match the argument name in nav_graph.xml. */
-    static final String ARG_SENDER = "sender";
-
     private final LiveData<List<SmsListItem>> smsLiveData;
 
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository repository,
                                @NonNull SavedStateHandle savedStateHandle ) {
-        final String sender = savedStateHandle.get( ARG_SENDER );
+        final String sender = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
         smsLiveData = Transformations.map(
             repository.getBySenderLive( sender != null ? sender : "" ),
             SmsDetailViewModel::transformToListItems

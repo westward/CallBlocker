@@ -15,12 +15,7 @@
 
     <fragment
         android:id="@+id/smsDetailFragment"
-        android:name="ua.cv.westward.blocker.ui.smsdetail.SmsDetailFragment"
-        android:label="{sender}">
-        <argument
-            android:name="sender"
-            app:argType="string" />
-    </fragment>
+        android:name="ua.cv.westward.blocker.ui.smsdetail.SmsDetailFragment" />
 
     <fragment
         android:id="@+id/nav_blacklist"
