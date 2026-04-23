@@ -16,6 +16,7 @@ import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -67,7 +68,7 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
         if( id == R.id.action_add_entity ) {
             final BlacklistEntity entity = uiEvent.getPayload( BlacklistEntity.class );
             return repository.addToBlacklist( entity.newBuilder()
-                    .phoneNumber( repository.normalizeNumber( entity.phoneNumber ))
+                    .phoneNumber( PhoneUtils.normalizeNumber( entity.phoneNumber ))
                     .build() )
                 .compose( RxUtils.applyCompletableSchedulers() );
         }

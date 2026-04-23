@@ -28,7 +28,6 @@ public class SmsEntitySelection {
     public String toString() {
         String senders = messages.stream()
             .map( sms -> sms.sender )
-            .distinct()
             .reduce( ( a, b ) -> a + "," + b )
             .orElse( "" );
         return String.format( Locale.US, "SmsEntitySelection (%d) {%s}", messages.size(), senders );

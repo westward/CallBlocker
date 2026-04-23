@@ -13,6 +13,7 @@ import io.reactivex.Completable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 
 @Singleton
 public class BlacklistRepository {
@@ -50,7 +51,7 @@ public class BlacklistRepository {
 
     public Single<BlacklistEntity> isNumberBlocked( String number ) {
         return Single.fromCallable( () -> {
-            final String normalized = normalizeNumber( number );
+            final String normalized = PhoneUtils.normalizeNumber( number );
             final BlacklistEntity entity = blacklistDao.findByNumber( normalized );
             return ObjectUtils.getIfNull( entity, new BlacklistEntity.Builder()
                 .phoneNumber( normalized )
@@ -59,11 +60,6 @@ public class BlacklistRepository {
                 .note( "Not a blacklisted number" )
                 .build() );
             });
-    }
-
-    public String normalizeNumber( String number ) {
-        if (number == null) return "";
-        return number.replaceAll( "[^+0-9]", "" );
     }
 }
 

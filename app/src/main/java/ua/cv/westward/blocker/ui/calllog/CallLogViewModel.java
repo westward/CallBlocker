@@ -21,6 +21,7 @@ import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.DateUtils;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -88,7 +89,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         else if( id == R.id.action_block_phone_number ) {
             final String payload = uiEvent.getPayload( String.class );
             return blacklistRepository.addToBlacklist( new BlacklistEntity.Builder()
-                    .phoneNumber( blacklistRepository.normalizeNumber( payload ))
+                    .phoneNumber( PhoneUtils.normalizeNumber( payload ))
                     .blockCalls( true )
                     .blockSms( true )
                     .note( "Blocked from call log" )

@@ -129,12 +129,12 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onItemOpen( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_open_sms_details, new SmsEntitySelection( entity ));
+        viewModel.post( R.id.action_open_sms_details, entity );
     }
 
     @Override
     public void onToggleSelection( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_selection_toggle, new SmsEntitySelection( entity ));
+        viewModel.post( R.id.action_selection_toggle, entity );
     }
 
     // endregion

@@ -29,6 +29,7 @@ import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.DateUtils;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -135,7 +136,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     }
 
     private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
-        Utils.logError( TAG, "Failed to handle UIEvent %s", ex, event.getId() );
+        Utils.logError( TAG, "Failed to handle %s", ex, getActionName( event.getId() ));
         setState( stateBuilder()
             .popupMessage( makePopupMessage( R.string.ui_event_failed ))
             .build() );
@@ -149,7 +150,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 
     private Completable block( @NonNull List<SmsEntity> items ) {
         return Observable.fromIterable( items )
-            .map( entity -> blacklistRepository.normalizeNumber( entity.sender ))
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             // For each sender, mark all their messages as blocked and add them to the blacklist.
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
                 .andThen( Single.fromCallable( () ->
@@ -178,7 +179,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
      */
     private Completable delete( @NonNull List<SmsEntity> items ) {
         return Observable.fromIterable( items )
-            .map( entity -> blacklistRepository.normalizeNumber( entity.sender ))
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             // Collect the unique senders from the selected group items.
             .reduce( new ArrayList<>(), SmsViewModel::accumulateSenders )
             // Fetch all messages from those senders (needed for undo), then delete them all.
@@ -203,7 +204,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
      */
     private Completable markAsRead( @NonNull List<SmsEntity> items ) {
         return Observable.fromIterable( items )
-            .map( entity -> blacklistRepository.normalizeNumber( entity.sender ))
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             .flatMapSingle( sender -> smsRepository.markAllBySenderAsUnread( sender, false ))
             // Sum up the total number of messages across all senders
             .reduce( 0, Integer::sum )
@@ -237,7 +238,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
      */
     private Completable unblock( @NonNull List<SmsEntity> items ) {
         return Observable.fromIterable( items )
-            .map( entity -> blacklistRepository.normalizeNumber( entity.sender ))
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, false )
                 .andThen( blacklistRepository.removeFromBlacklistByNumber( sender )))
             .compose( RxUtils.applyCompletableSchedulers() );

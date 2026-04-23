@@ -53,7 +53,7 @@ public class SmsListState extends ViewModelState {
     @SuppressWarnings("UnusedReturnValue")
     public static class Builder extends ViewModelState.Builder {
 
-        private Set<SmsEntity> selectedItems;
+        private final Set<SmsEntity> selectedItems;
         private final MessageTrigger messageTrigger;
         private final NavTrigger<Navigation> navigation;
 
@@ -73,11 +73,6 @@ public class SmsListState extends ViewModelState {
         @Override
         protected SmsListState build() {
             return new SmsListState( this );
-        }
-
-        Builder navigateTo( @NonNull Navigation where ) {
-            navigation.setTarget( where );
-            return this;
         }
 
         Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
@@ -104,12 +99,6 @@ public class SmsListState extends ViewModelState {
             } else {
                 selectedItems.add( item );
             }
-            return this;
-        }
-
-        @NonNull
-        public Builder selectedItems( @NonNull Set<SmsEntity> items ) {
-            this.selectedItems = items;
             return this;
         }
     }
