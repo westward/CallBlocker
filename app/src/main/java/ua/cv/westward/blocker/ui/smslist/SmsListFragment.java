@@ -42,7 +42,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
         @Override
         public void handleOnBackPressed() {
-            SmsListState state = viewModel.getUIState().getValue();
+            final SmsListState state = viewModel.getUIState().getValue();
             if( state != null && state.isSelectionMode() ) {
                 // Do not propagate back press
                 viewModel.post( R.id.action_selection_clear );
@@ -99,10 +99,10 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         });
 
         // Setup docked toolbar
-        setupButtonClickAndTooltip( binding.selectionBlockSms );
-        setupButtonClickAndTooltip( binding.selectionMarkReadSms );
-        setupButtonClickAndTooltip( binding.selectionShareSms );
-        setupButtonClickAndTooltip( binding.selectionDeleteSms );
+        setupToolbarItem( binding.selectionBlockSms );
+        setupToolbarItem( binding.selectionMarkReadSms );
+        setupToolbarItem( binding.selectionShareSms );
+        setupToolbarItem( binding.selectionDeleteSms );
     }
 
     @Override
@@ -119,27 +119,22 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     @Override
     public void onItemBlock( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_block_sms, entity );
+        viewModel.post( R.id.action_block_sms, new SmsEntitySelection( entity ));
     }
 
     @Override
     public void onItemDelete( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_delete_sms, entity );
-    }
-
-    @Override
-    public void onItemSwipe( @NonNull SmsEntity entity ) {
-        //viewModel.post( R.id.action_swipe_close, entity );    //fixme remove
+        viewModel.post( R.id.action_delete_sms, new SmsEntitySelection( entity ));
     }
 
     @Override
     public void onItemOpen( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_open_sms_details, entity );
+        viewModel.post( R.id.action_open_sms_details, new SmsEntitySelection( entity ));
     }
 
     @Override
-    public void onToggleSelection( long id ) {
-        viewModel.post( R.id.action_selection_toggle, id );
+    public void onToggleSelection( @NonNull SmsEntity entity ) {
+        viewModel.post( R.id.action_selection_toggle, new SmsEntitySelection( entity ));
     }
 
     // endregion
@@ -147,8 +142,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     // ================================================================
     // region Internal
 
-
     private void dispatchNavigation( @NonNull NavTarget<SmsListState.Navigation> target ) {
+        // Open the SMS detail fragment, passing the sender as an argument so it can load the relevant messages
         if( target.where() == SHOW_DETAIL ) {
             target.payload().ifPresent( sender -> {
                 final Bundle args = new Bundle();
@@ -157,6 +152,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
                     .navigate( R.id.action_smsListFragment_to_smsDetailFragment, args );
             });
         }
+        // Open the system share sheet with the SMS text as content
         else if( target.where() == SHARE_SMS ) {
             target.payload().ifPresent( text -> {
                 final Intent shareIntent = new Intent( Intent.ACTION_SEND );
@@ -167,10 +163,15 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         }
     }
 
-    private void setupButtonClickAndTooltip( @NonNull View view ) {
+    private void setupToolbarItem( @NonNull View view ) {
         view.setOnClickListener( v -> {
-            final int actionId = viewToActionId( v );
-            if( actionId != 0 ) viewModel.post( actionId );
+            // Only allow actions when in selection mode
+            final SmsListState state = viewModel.getUIState().getValue();
+            if( state != null && state.isSelectionMode() ) {
+                final int actionId = viewToActionId( v );
+                final SmsEntitySelection selection = new SmsEntitySelection( state.selectedItems );
+                viewModel.post( actionId, selection );
+            }
         });
         TooltipCompat.setTooltipText( view, view.getContentDescription() );
     }
@@ -196,10 +197,10 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     private static int viewToActionId( @NonNull View view ) {
         final int id = view.getId();
-        if( id == R.id.selection_block_sms )        return R.id.action_bulk_block_sms;
-        if( id == R.id.selection_mark_read_sms )    return R.id.action_bulk_mark_read_sms;
-        if( id == R.id.selection_share_sms )        return R.id.action_bulk_share_sms;
-        if( id == R.id.selection_delete_sms )       return R.id.action_bulk_delete_sms;
+        if( id == R.id.selection_block_sms )        return R.id.action_block_sms;
+        if( id == R.id.selection_mark_read_sms )    return R.id.action_mark_read_sms;
+        if( id == R.id.selection_share_sms )        return R.id.action_share_sms;
+        if( id == R.id.selection_delete_sms )       return R.id.action_delete_sms;
         return 0;                                   // Unknown or invalid ID, no action
     }
 

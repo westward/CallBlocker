@@ -2,6 +2,7 @@ package ua.cv.westward.blocker.ui.smslist;
 
 import androidx.annotation.NonNull;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 
@@ -14,13 +15,22 @@ import ua.cv.westward.blocker.model.entity.SmsEntity;
 public class SmsEntitySelection {
     public final List<SmsEntity> messages;
 
-    public SmsEntitySelection( List<SmsEntity> selectedMessages ) {
-        this.messages = selectedMessages;
+    public SmsEntitySelection( @NonNull Collection<SmsEntity> set ) {
+        this.messages = List.copyOf( set );
+    }
+
+    public SmsEntitySelection( @NonNull SmsEntity entity ) {
+        this.messages = List.of( entity );
     }
 
     @NonNull
     @Override
     public String toString() {
-        return String.format( Locale.US, "SmsEntitySelection {%d msgs}", messages.size() );
+        String senders = messages.stream()
+            .map( sms -> sms.sender )
+            .distinct()
+            .reduce( ( a, b ) -> a + "," + b )
+            .orElse( "" );
+        return String.format( Locale.US, "SmsEntitySelection (%d) {%s}", messages.size(), senders );
     }
 }

@@ -34,12 +34,10 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
     public interface OnSmsActionListener {
         void onItemBlock( @NonNull SmsEntity entity );
         void onItemDelete( @NonNull SmsEntity entity );
-        @Deprecated
-        void onItemSwipe( @NonNull SmsEntity entity );
         /** Called when the user taps a group item outside selection mode to open the detail view. */
         void onItemOpen( @NonNull SmsEntity entity );
         /** Called when the user clicks a selected item or long-presses any item. */
-        void onToggleSelection( long id );
+        void onToggleSelection( @NonNull SmsEntity entity );
     }
 
     /* ---- ViewHolder ---- */
@@ -56,14 +54,14 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             binding.cardView.setOnClickListener( v -> {
                 final SmsListItem item = getItem( getBindingAdapterPosition() );
                 if( isSelectionMode() ) {
-                    listener.onToggleSelection( item.entity.id );
+                    listener.onToggleSelection( item.entity );
                 } else {
                     listener.onItemOpen( item.entity );
                 }
             });
             binding.cardView.setOnLongClickListener( v -> {
                 final SmsListItem item = getItem( getBindingAdapterPosition() );
-                listener.onToggleSelection( item.entity.id );
+                listener.onToggleSelection( item.entity );
                 return true;
             });
             // Set up swipe callback for block/delete actions
@@ -75,10 +73,9 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
 
                 @Override
                 public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
+                    // Use newState == STATE_CLOSED if you need to listen for the end of the swipe
                     final SmsListItem item = getItem( getBindingAdapterPosition() );
-                    if( newState == STATE_CLOSED ) {
-                        listener.onItemSwipe( item.entity );
-                    } else if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
+                    if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
                         if( revealGravity == Gravity.START ) {
                             listener.onItemBlock( item.entity );
                         } else if( revealGravity == Gravity.END ) {
@@ -90,7 +87,7 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             });
         }
 
-        void bind( @NonNull SmsListItem item ) {
+        void bind( @NonNull SmsListItem item, boolean isSelected ) {
             // Update corners appearance
             binding.itemLayout.updateAppearance( item.position );
             // Update content
@@ -105,7 +102,7 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
                 binding.messageCount.setVisibility( View.GONE );
             }
             // Avatar icon: show check mark if selected, otherwise initials avatar
-            if( isSelected( item.entity.id )) {
+            if( isSelected ) {
                 binding.avatar.setImageResource( R.drawable.ic_check_circle );
                 binding.cardView.setChecked( true );
             } else {
@@ -124,7 +121,9 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
     private final Calendar now = Calendar.getInstance();
     private final int avatarTextColor;
     private final int avatarBgColor;
-    private Set<Long> selectedIds = Collections.emptySet();     // Current selection state, pushed from the ViewModel
+
+    // Current selection state, pushed from the ViewModel
+    private Set<SmsEntity> selection = Collections.emptySet();
 
     private static final DiffUtil.ItemCallback<SmsListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
@@ -161,22 +160,22 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
     @Override
     public void onBindViewHolder( @NonNull ViewHolder holder, int position ) {
         final SmsListItem item = getItem( position );
-        holder.bind( item );
+        holder.bind( item, isSelected( item.entity ));
     }
 
     /**
      * Pushes selection state from the ViewModel into the adapter.
      * The adapter will rebind items that changed selection status.
      */
-    public void setSelectionState( @NonNull Set<Long> newSelectedIds ) {
-        final Set<Long> old = this.selectedIds;
-        this.selectedIds = newSelectedIds;
+    public void setSelectionState( @NonNull Set<SmsEntity> selection ) {
+        final Set<SmsEntity> old = this.selection;
+        this.selection = selection;
         // Rebind only items whose selection status actually changed.
         final List<SmsListItem> list = getCurrentList();
         for( int i = 0; i < list.size(); i++ ) {
-            final long itemId = list.get(i).entity.id;
-            final boolean wasSelected = old.contains( itemId );
-            final boolean isNowSelected = this.selectedIds.contains( itemId );
+            final SmsEntity item = list.get( i ).entity;
+            final boolean wasSelected = old.contains( item );
+            final boolean isNowSelected = this.selection.contains( item );
             if( wasSelected != isNowSelected ) {
                 notifyItemChanged( i );
             }
@@ -184,12 +183,12 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
     }
 
     public boolean isSelectionMode() {
-        return !selectedIds.isEmpty();
+        return !selection.isEmpty();
     }
 
     /* Internal */
 
-    private boolean isSelected( long id ) {
-        return selectedIds.contains( id );
+    private boolean isSelected( @NonNull SmsEntity item ) {
+        return selection.contains( item );
     }
 }
