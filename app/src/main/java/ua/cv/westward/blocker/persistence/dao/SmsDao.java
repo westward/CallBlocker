@@ -8,7 +8,6 @@ import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
 import java.util.List;
-import java.util.Set;
 
 import io.reactivex.Flowable;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -26,23 +25,12 @@ public interface SmsDao {
     @Delete
     void delete( SmsEntity message );
 
-    @Query( "DELETE FROM sms WHERE id IN (:ids)" )
-    void deleteSelected( Set<Long> ids );
-
-    /** Deletes all messages from the given sender. */
-    @Query( "DELETE FROM sms WHERE sender = :sender" )
-    int deleteAllBySender( String sender );
-
     /** Deletes all messages from any of the given senders. */
     @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
     void deleteAllBySenders( List<String> senders );
 
     @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAll();
-
-    /** Returns all messages from the given sender. */
-    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
-    List<SmsEntity> getBySender( String sender );
 
     /** Returns a live, reactive list of all messages from the given sender. */
     @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
@@ -68,9 +56,6 @@ public interface SmsDao {
     )
     LiveData<List<SmsGroupSummary>> getGroupedSummaries();
 
-    @Query( "SELECT * FROM sms WHERE id IN (:ids)" )
-    List<SmsEntity> getListByIds( Set<Long> ids );
-
     @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1" )
     Flowable<Integer> getUnreadCount();
 
@@ -80,7 +65,4 @@ public interface SmsDao {
     /** Marks all messages from the given sender as read/unread. */
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )
     int markAllBySenderAsUnread( String sender, boolean isUnread );
-
-    @Query( "UPDATE sms SET isUnread = :isUnread WHERE id IN (:ids)" )
-    void markSelectedAsUnread( Set<Long> ids, boolean isUnread );
 }

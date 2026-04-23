@@ -16,17 +16,16 @@ import ua.cv.westward.blocker.ui.base.ViewModelState;
  */
 public class SmsListState extends ViewModelState {
 
-    /* Navigation */
-
     /**
+     * Navigation
      * Represents possible navigation actions from the log screen.
      */
     public enum Navigation {SHOW_DETAIL, SHARE_SMS}
 
-
     /* SmsListState */
 
     // The set of selected SMS message IDs. Empty when not in selection mode.
+    // Used in UI to determine which items are selected, so usage of Set vs. List is preferable.
     @NonNull public final Set<SmsEntity> selectedItems;
     @NonNull public final MessageTrigger messageTrigger;
     @NonNull public final NavTrigger<Navigation> navigation;
@@ -54,11 +53,12 @@ public class SmsListState extends ViewModelState {
     @SuppressWarnings("UnusedReturnValue")
     public static class Builder extends ViewModelState.Builder {
 
-        private Set<SmsEntity> selectedItems = new HashSet<>();
+        private Set<SmsEntity> selectedItems;
         private final MessageTrigger messageTrigger;
         private final NavTrigger<Navigation> navigation;
 
         public Builder() {
+            selectedItems = new HashSet<>();
             messageTrigger = new MessageTrigger();
             navigation = new NavTrigger<>();
         }
@@ -92,8 +92,24 @@ public class SmsListState extends ViewModelState {
         }
 
         @NonNull
+        public Builder selectionClear() {
+            selectedItems.clear();
+            return this;
+        }
+
+        @NonNull
+        public Builder selectionToggle( @NonNull SmsEntity item ) {
+            if( selectedItems.contains( item ) ) {
+                selectedItems.remove( item );
+            } else {
+                selectedItems.add( item );
+            }
+            return this;
+        }
+
+        @NonNull
         public Builder selectedItems( @NonNull Set<SmsEntity> items ) {
-            this.selectedItems = new HashSet<>( items );
+            this.selectedItems = items;
             return this;
         }
     }

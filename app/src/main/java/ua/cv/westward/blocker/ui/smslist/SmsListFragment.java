@@ -92,7 +92,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
-            adapter.setSelectionState( state.selectedIds );
+            adapter.setSelectionState( state.selectedItems );
             updateSelectionToolbar( state.isSelectionMode() );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
             state.navigation.getTarget().ifPresent( this::dispatchNavigation );

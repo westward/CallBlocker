@@ -12,9 +12,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -106,14 +104,17 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         }
         // Clear selection — posted by the fragment after share/copy-text actions
         else if( id == R.id.action_selection_clear ) {
-            return Completable.fromAction( this::clearSelection );
+            return Completable.fromAction( () -> setState( stateBuilder()
+                .selectionClear()
+                .build() ));
         }
         // Toggle items selection
         else if( id == R.id.action_selection_toggle ) {
-            return Completable.fromAction( () -> {
-                final long itemId = uiEvent.getPayload( Long.class );
-                toggleSelection( itemId );
-            });
+            return uiEvent.getRxPayload( SmsEntity.class )
+                .doOnSuccess( entity -> setState( stateBuilder()
+                    .selectionToggle( entity )
+                    .build() ))
+                .ignoreElement();
         }
         // Share the most-recent (displayed) message from each selected sender
         else if( id == R.id.action_share_sms ) {
@@ -144,40 +145,6 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     // endregion
 
     // ================================================================
-    // region Selection
-
-    /**
-     * Clears all selected items, exiting selection mode. Must be called on the main thread.
-     */
-    private void clearSelection() {
-        setState( stateBuilder()
-            .selectedItems( Collections.emptySet() )
-            .build() );
-    }
-
-    /**
-     * Toggles selection for the given SMS message ID.
-     * If not currently selected, it is added to the selection set.
-     * If already selected, it is removed. Must be called on the main thread.
-     */
-    private void toggleSelection( @NonNull SmsEntity item ) {
-        final SmsListState state = getUIState().getValue();
-        final Set<SmsEntity> items = state != null ? state.selectedItems : Collections.emptySet();
-
-        if( items.contains( item )) {
-            items.remove( item );
-        } else {
-            items.add( item );
-        }
-
-        setState( stateBuilder()
-            .selectedItems( items )
-            .build() );
-    }
-
-    // endregion
-
-    // ================================================================
     // region Business logic
 
     private Completable block( @NonNull List<SmsEntity> items ) {
@@ -197,7 +164,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             // After all senders are blocked, show a single popup message with the
             // total count of blocked senders and an undo option.
             .doOnComplete( () -> setState( stateBuilder()
-                .selectedItems( Collections.emptySet() )
+                .selectionClear()
                 .popupMessage( makePopupMessage( R.string.sms_senders_blocked, items.size() )
                     .setActionText( getString( R.string.undo ) )
                     .setActionCallback( () -> post( R.id.action_undo_block_sms, new SmsEntitySelection( items ))))
@@ -221,7 +188,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .compose( RxUtils.applySingleSchedulers() )
             // Show a single popup message with the total count of deleted messages and an undo option.
             .doOnSuccess( messages -> setState( stateBuilder()
-                .selectedItems( Collections.emptySet() )
+                .selectionClear()
                 .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() )
                     .setActionText( getString( R.string.undo ))
                     .setActionCallback( () -> post( R.id.action_undo_delete_sms, new SmsEntitySelection( messages ))))
@@ -242,7 +209,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .reduce( 0, Integer::sum )
             .compose( RxUtils.applySingleSchedulers() )
             .doOnSuccess( count -> setState( stateBuilder()
-                .selectedItems( Collections.emptySet() )
+                .selectionClear()
                 .popupMessage( makePopupMessage( R.string.sms_marked_read, count ))
                 .build() ))
             .ignoreElement();
@@ -253,7 +220,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .compose( RxUtils.applySingleSchedulers() )
             // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
             .doOnSuccess( shareText -> setState( stateBuilder()
-                .selectedItems( Collections.emptySet() )
+                .selectionClear()
                 .navigateTo( SHARE_SMS, shareText )
                 .build() ))
            .ignoreElement();
