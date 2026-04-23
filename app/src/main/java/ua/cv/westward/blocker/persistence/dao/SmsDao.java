@@ -35,7 +35,7 @@ public interface SmsDao {
 
     /** Deletes all messages from any of the given senders. */
     @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
-    int deleteAllBySenders( Set<String> senders );
+    void deleteAllBySenders( List<String> senders );
 
     @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAll();
@@ -50,7 +50,7 @@ public interface SmsDao {
 
     /** Returns all messages from any of the given senders. */
     @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
-    List<SmsEntity> getBySenders( Set<String> senders );
+    List<SmsEntity> getBySenders( List<String> senders );
 
     /**
      * Returns one row per sender: the most-recent message fields plus aggregate counts.
@@ -75,7 +75,7 @@ public interface SmsDao {
     Flowable<Integer> getUnreadCount();
 
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
-    int markAllBySenderAsBlocked( String sender, boolean isBlocked );
+    void markAllBySenderAsBlocked( String sender, boolean isBlocked );
 
     /** Marks all messages from the given sender as read/unread. */
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )

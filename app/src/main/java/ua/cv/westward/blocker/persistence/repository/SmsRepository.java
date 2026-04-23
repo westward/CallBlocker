@@ -48,7 +48,7 @@ public class SmsRepository {
     }
 
     /** Deletes every message whose sender is in {@code senders}. */
-    public Completable deleteAllBySenders( @NonNull Set<String> senders ) {
+    public Completable deleteAllBySenders( @NonNull List<String> senders ) {
         return Completable.fromAction( () -> smsDao.deleteAllBySenders( senders ));
     }
 
@@ -67,7 +67,7 @@ public class SmsRepository {
     }
 
     /** Returns all messages from any of the given senders. */
-    public Single<List<SmsEntity>> getBySenders( @NonNull Set<String> senders ) {
+    public Single<List<SmsEntity>> getBySenders( @NonNull List<String> senders ) {
         return Single.fromCallable( () -> smsDao.getBySenders( senders ));
     }
 
@@ -79,8 +79,8 @@ public class SmsRepository {
         return smsDao.getUnreadCount();
     }
 
-    public Single<Integer> markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
-        return Single.fromCallable( () -> smsDao.markAllBySenderAsBlocked( sender, isBlocked ));
+    public Completable markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
+        return Completable.fromAction( () -> smsDao.markAllBySenderAsBlocked( sender, isBlocked ));
     }
 
     public Completable markSelectedAsUnread( @NonNull Set<Long> ids, boolean isUnread ) {
