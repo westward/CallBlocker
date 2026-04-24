@@ -20,84 +20,108 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <FrameLayout
-                android:id="@+id/avatar_container"
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.8" />
+
+            <!-- Avatar circle -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/avatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginRight="2dp"
+                android:layout_marginBottom="2dp"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:background="?attr/colorPrimaryContainer"
+                tools:src="@drawable/ic_person"
+                tools:ignore="RtlHardcoded" />
 
-                <!-- Avatar circle -->
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/avatar"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginRight="2dp"
-                    android:layout_marginBottom="2dp"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
-                    tools:background="?attr/colorPrimaryContainer"
-                    tools:src="@drawable/ic_person"
-                    tools:ignore="RtlHardcoded" />
-
-                <!-- Message count badge (shown when sender has more than 1 message) -->
-                <TextView
-                    android:id="@+id/message_count"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="18dp"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp"
-                    android:gravity="center"
-                    android:layout_gravity="right|bottom"
-                    android:textAppearance="?attr/textAppearanceLabelSmall"
-                    android:textColor="?attr/colorOnPrimary"
-                    android:background="@drawable/sms_badge_background"
-                    android:visibility="gone"
-                    tools:text="33"
-                    tools:visibility="visible"
-                    tools:ignore="RtlHardcoded" />
-            </FrameLayout>
+            <!-- Message count badge (shown when sender has more than 1 message) -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/message_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="18dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:gravity="center"
+                android:layout_gravity="right|bottom"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnPrimary"
+                android:background="@drawable/sms_badge_background"
+                app:layout_constraintEnd_toEndOf="@+id/avatar"
+                app:layout_constraintBottom_toBottomOf="@+id/avatar"
+                android:visibility="gone"
+                tools:text="33"
+                tools:visibility="visible"
+                tools:ignore="RtlHardcoded" />
 
             <!-- Sender -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/sender"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:textAppearance="?attr/textAppearanceTitleMediumEmphasized"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toEndOf="@id/avatar_container"
-                app:layout_constraintEnd_toStartOf="@id/sms_date_time"
+                app:layout_constraintStart_toEndOf="@id/avatar"
+                app:layout_constraintEnd_toStartOf="@id/guideline"
                 tools:text="John Doe" />
 
             <!-- Date/Time -->
-            <TextView
-                android:id="@+id/sms_date_time"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/date_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/sender"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/sender"
                 tools:text="2:45 PM" />
 
+            <!-- Blocked / etc status -->
+            <com.google.android.material.chip.Chip
+                android:id="@+id/status"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                app:chipBackgroundColor="?attr/colorErrorContainer"
+                app:chipStrokeWidth="@null"
+                app:chipMinTouchTargetSize="0dp"
+                app:ensureMinTouchTargetSize="false"
+                app:chipMinHeight="20dp"
+                app:chipStartPadding="0dp"
+                app:chipEndPadding="0dp"
+                android:checkable="false"
+                android:text="@string/sms_blocked"
+                app:layout_constraintTop_toTopOf="@+id/sms_body"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
             <!-- Body -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/sms_body"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_marginTop="4dp"
                 android:ellipsize="end"
-                android:maxLines="3"
+                android:maxLines="2"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
-                app:layout_constraintStart_toEndOf="@id/avatar_container"
+                app:layout_constraintStart_toEndOf="@id/avatar"
+                app:layout_constraintEnd_toStartOf="@+id/guideline"
                 app:layout_constraintTop_toBottomOf="@id/sender"
                 tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." />
 

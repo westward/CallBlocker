@@ -88,6 +88,7 @@
     <!-- Content descriptions -->
     <string name="block_sender">Block sender</string>
     <string name="block_number">Block number</string>
+    <string name="sms_blocked">Blocked</string>
 
     <!-- Call log -->
     <string name="call_log_delete_all">Delete all</string>

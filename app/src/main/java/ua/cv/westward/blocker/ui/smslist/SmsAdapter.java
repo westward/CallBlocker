@@ -4,6 +4,7 @@ import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSE
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -92,8 +93,10 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
             binding.itemLayout.updateAppearance( item.position );
             // Update content
             binding.sender.setText( item.entity.sender );
-            binding.smsDateTime.setText( DateUtils.formatSmartTimestamp( now, item.entity.timestamp ));
+            binding.sender.setTypeface( null, item.entity.isUnread ? Typeface.BOLD : Typeface.NORMAL );
+            binding.dateTime.setText( DateUtils.formatSmartTimestamp( now, item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
+            binding.status.setVisibility( item.entity.isBlocked ? View.VISIBLE : View.GONE );
             // Message count badge: show when there are multiple messages from this sender
             if( item.totalCount > 1 ) {
                 binding.messageCount.setVisibility( View.VISIBLE );
