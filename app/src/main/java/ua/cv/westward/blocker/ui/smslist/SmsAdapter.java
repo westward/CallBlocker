@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
@@ -26,11 +27,14 @@ import java.util.Set;
 
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsItemBinding;
+import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
+import ua.cv.westward.blocker.ui.smslist.DisplayItem.Header;
+import ua.cv.westward.blocker.ui.smslist.DisplayItem.Sms;
 import ua.cv.westward.blocker.utils.DateUtils;
 
-public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> {
+public class SmsAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder> {
 
     public interface OnSmsActionListener {
         void onItemBlock( @NonNull SmsEntity entity );
@@ -41,54 +45,45 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
         void onToggleSelection( @NonNull SmsEntity entity );
     }
 
-    /* ---- ViewHolder ---- */
+    /* ---- HeaderViewHolder ---- */
 
-    public class ViewHolder extends ListItemViewHolder {
+    static class HeaderViewHolder extends RecyclerView.ViewHolder {
+        private final SmsSectionHeaderBinding binding;
 
+        HeaderViewHolder( @NonNull SmsSectionHeaderBinding binding ) {
+            super( binding.getRoot() );
+            this.binding = binding;
+        }
+
+        void bind( @NonNull Header header ) {
+            binding.headerTitleText.setText( header.title );
+        }
+    }
+
+    /* ---- SmsViewHolder ---- */
+
+    public class SmsViewHolder extends ListItemViewHolder {
         private final SmsItemBinding binding;
 
-        ViewHolder( @NonNull SmsItemBinding binding ) {
+        SmsViewHolder( @NonNull SmsItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
 
-            // Set up click/long-click for selection
-            binding.cardView.setOnClickListener( v -> {
-                final SmsListItem item = getItem( getBindingAdapterPosition() );
-                if( isSelectionMode() ) {
-                    listener.onToggleSelection( item.entity );
-                } else {
-                    listener.onItemOpen( item.entity );
-                }
-            });
-            binding.cardView.setOnLongClickListener( v -> {
-                final SmsListItem item = getItem( getBindingAdapterPosition() );
-                listener.onToggleSelection( item.entity );
-                return true;
-            });
-            // Set up swipe callback for block/delete actions
-            this.binding.cardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
+            binding.cardView.setOnClickListener( v -> shortClickListener() );
+            binding.cardView.setOnLongClickListener( v -> longClickListener() );
+            binding.cardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
                 @Override
                 public void onSwipe( int swipeOffset ) {
                     // no-op
                 }
-
                 @Override
                 public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
-                    // Use newState == STATE_CLOSED if you need to listen for the end of the swipe
-                    final SmsListItem item = getItem( getBindingAdapterPosition() );
-                    if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
-                        if( revealGravity == Gravity.START ) {
-                            listener.onItemBlock( item.entity );
-                        } else if( revealGravity == Gravity.END ) {
-                            listener.onItemDelete( item.entity );
-                        }
-                        itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
-                    }
+                    swipeStateListener( newState, revealGravity );
                 }
             });
         }
 
-        void bind( @NonNull SmsListItem item, boolean isSelected ) {
+        void bind( @NonNull Sms item, boolean isSelected ) {
             // Update corners appearance
             binding.itemLayout.updateAppearance( item.position );
             // Update content
@@ -110,11 +105,48 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
                 binding.cardView.setChecked( true );
             } else {
                 final String initials = ContactInitialsDrawable.extractInitials( item.entity.sender );
-                final ContactInitialsDrawable initialsDrawable = new ContactInitialsDrawable( avatarTextColor, avatarBgColor, initials );
-                binding.avatar.setImageDrawable( initialsDrawable );
+                final ContactInitialsDrawable drawable = new ContactInitialsDrawable( avatarTextColor, avatarBgColor, initials );
+                binding.avatar.setImageDrawable( drawable );
                 binding.cardView.setChecked( false );
             }
         }
+
+        private void shortClickListener() {
+            final DisplayItem displayItem = getItem( getBindingAdapterPosition() );
+            if( !(displayItem instanceof Sms) ) return;
+
+            final Sms item = (Sms) displayItem;
+            if( isSelectionMode() ) {
+                listener.onToggleSelection( item.entity );
+            } else {
+                listener.onItemOpen( item.entity );
+            }
+        }
+
+        private boolean longClickListener() {
+            final DisplayItem displayItem = getItem( getBindingAdapterPosition() );
+            if( !(displayItem instanceof Sms) ) return false;
+
+            final Sms item = (Sms) displayItem;
+            listener.onToggleSelection( item.entity );
+            return true;
+        }
+
+        private void swipeStateListener( int newState, int revealGravity ) {
+            final DisplayItem displayItem = getItem( getBindingAdapterPosition() );
+            if( !(displayItem instanceof Sms) ) return;
+
+            final Sms item = (Sms) displayItem;
+            if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
+                if( revealGravity == Gravity.START ) {
+                    listener.onItemBlock( item.entity );
+                } else if( revealGravity == Gravity.END ) {
+                    listener.onItemDelete( item.entity );
+                }
+                itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
+            }
+        }
+
     }
 
     /* ---- Adapter ---- */
@@ -128,21 +160,31 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
     // Current selection state, pushed from the ViewModel
     private Set<SmsEntity> selection = Collections.emptySet();
 
-    private static final DiffUtil.ItemCallback<SmsListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+    private static final DiffUtil.ItemCallback<DisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
-        public boolean areItemsTheSame( @NonNull SmsListItem a, @NonNull SmsListItem b ) {
-            return a.entity.id == b.entity.id;
+        public boolean areItemsTheSame( @NonNull DisplayItem a, @NonNull DisplayItem b ) {
+            if( a.getItemType() != b.getItemType() ) return false;
+            if( a instanceof Header ) {
+                return a.getLabel().equals( b.getLabel() );
+            } else {
+                return ((Sms) a).entity.id == ((Sms) b).entity.id;
+            }
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull SmsListItem a, @NonNull SmsListItem b ) {
-            return a.entity.sender.equals( b.entity.sender )
-                && a.entity.body.equals( b.entity.body )
-                && a.entity.timestamp == b.entity.timestamp
-                && a.entity.isBlocked == b.entity.isBlocked
-                && a.position == b.position
-                && a.totalCount == b.totalCount
-                && a.unreadCount == b.unreadCount;
+        public boolean areContentsTheSame( @NonNull DisplayItem a, @NonNull DisplayItem b ) {
+            if( a instanceof Header ) {
+                return a.getLabel().equals( b.getLabel() );
+            }
+            final Sms ia = (Sms) a;
+            final Sms ib = (Sms) b;
+            return ia.entity.sender.equals( ib.entity.sender )
+                && ia.entity.body.equals( ib.entity.body )
+                && ia.entity.timestamp == ib.entity.timestamp
+                && ia.entity.isBlocked == ib.entity.isBlocked
+                && ia.position == ib.position
+                && ia.totalCount == ib.totalCount
+                && ia.unreadCount == ib.unreadCount;
         }
     };
 
@@ -154,16 +196,28 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
         this.avatarBgColor = ContextCompat.getColor( context, R.color.contact_background );
     }
 
+    @Override
+    public int getItemViewType( int position ) {
+        return getItem( position ).getItemType();
+    }
+
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        return new ViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
+    public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
+        return viewType == DisplayItem.TYPE_HEADER
+            ? new HeaderViewHolder( SmsSectionHeaderBinding.inflate( layoutInflater, parent, false ))
+            : new SmsViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
-    public void onBindViewHolder( @NonNull ViewHolder holder, int position ) {
-        final SmsListItem item = getItem( position );
-        holder.bind( item, isSelected( item.entity ));
+    public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
+        final DisplayItem displayItem = getItem( position );
+        if( holder instanceof HeaderViewHolder ) {
+            ((HeaderViewHolder) holder).bind( (Header) displayItem );
+        } else {
+            final Sms item = (Sms) displayItem;
+            ((SmsViewHolder) holder).bind( item, isSelected( item.entity ));
+        }
     }
 
     /**
@@ -174,11 +228,14 @@ public class SmsAdapter extends ListAdapter<SmsListItem, SmsAdapter.ViewHolder> 
         final Set<SmsEntity> old = this.selection;
         this.selection = selection;
         // Rebind only items whose selection status actually changed.
-        final List<SmsListItem> list = getCurrentList();
+        final List<DisplayItem> list = getCurrentList();
         for( int i = 0; i < list.size(); i++ ) {
-            final SmsEntity item = list.get( i ).entity;
-            final boolean wasSelected = old.contains( item );
-            final boolean isNowSelected = this.selection.contains( item );
+            final DisplayItem displayItem = list.get( i );
+            if( !(displayItem instanceof Sms) ) continue;
+
+            final SmsEntity entity = ((Sms) displayItem).entity;
+            final boolean wasSelected = old.contains( entity );
+            final boolean isNowSelected = this.selection.contains( entity );
             if( wasSelected != isNowSelected ) {
                 notifyItemChanged( i );
             }

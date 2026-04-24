@@ -20,14 +20,14 @@ import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
-import ua.cv.westward.blocker.ui.smslist.SmsListItem;
+import ua.cv.westward.blocker.ui.smslist.DisplayItem;
 
 @HiltViewModel
 public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailState.Builder> {
 
     static final String TAG = SmsDetailFragment.TAG;
 
-    private final LiveData<List<SmsListItem>> smsLiveData;
+    private final LiveData<List<DisplayItem.Sms>> smsLiveData;
 
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository repository,
@@ -52,7 +52,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     }
 
     @NonNull
-    public LiveData<List<SmsListItem>> getSmsLiveData() {
+    public LiveData<List<DisplayItem.Sms>> getSmsLiveData() {
         return smsLiveData;
     }
 
@@ -60,16 +60,16 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     // region Mapper
 
     @NonNull
-    private static List<SmsListItem> transformToListItems( @NonNull List<SmsEntity> messages ) {
+    private static List<DisplayItem.Sms> transformToListItems( @NonNull List<SmsEntity> messages ) {
         final int size = messages.size();
-        final List<SmsListItem> result = new ArrayList<>( size );
+        final List<DisplayItem.Sms> result = new ArrayList<>( size );
         for( int i = 0; i < size; i++ ) {
             final int position;
             if( size == 1 )          position = POSITION_SINGLE;
             else if( i == 0 )        position = POSITION_FIRST;
             else if( i == size - 1 ) position = POSITION_LAST;
             else                     position = POSITION_MIDDLE;
-            result.add( new SmsListItem( messages.get( i ), position ));
+            result.add( new DisplayItem.Sms( messages.get( i ), position ));
         }
         return result;
     }

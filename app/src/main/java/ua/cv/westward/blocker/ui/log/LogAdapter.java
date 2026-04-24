@@ -20,7 +20,7 @@ import ua.cv.westward.blocker.utils.DateUtils;
 public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder> {
 
     // ================================================================
-    // region ViewHolder
+    // region SmsViewHolder
 
     public static class LogViewHolder extends RecyclerView.ViewHolder {
         final LogItemBinding binding;

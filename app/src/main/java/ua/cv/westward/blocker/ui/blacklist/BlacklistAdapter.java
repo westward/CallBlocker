@@ -22,7 +22,7 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdap
         void onRemove( BlacklistEntity entry );
     }
 
-    /* ViewHolder */
+    /* SmsViewHolder */
 
     public class ViewHolder extends ListItemViewHolder {
         private final BlacklistItemBinding binding;

@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.model.entity;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 
 /**
@@ -42,6 +43,12 @@ public class SmsGroupSummary {
      */
     public SmsEntity toSmsEntity() {
         return new SmsEntity( id, sender, body, timestamp, isBlocked, isUnread );
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return String.format( "SmsGroupSummary {%s}", sender );
     }
 }
 

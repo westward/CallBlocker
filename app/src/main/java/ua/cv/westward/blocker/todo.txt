@@ -1,8 +1,6 @@
     ToDo list
   -------------------
 - Swipe to block / swipe to delete -> remove entity id from selection = check and close the issue
-- Sectioned SMS list: Today / Yesterday / Date
-- Blocked / Ignored / Passed badge for SMS
 - Sms viewer screen
 
 
