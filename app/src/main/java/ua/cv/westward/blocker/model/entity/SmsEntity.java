@@ -49,7 +49,7 @@ public class SmsEntity {
     @NonNull
     @Override
     public String toString() {
-        return String.format( "SmsEntity {sender=%s}", sender );
+        return String.format( "SmsEntity {%s}", sender );
     }
 
     /* Builder */

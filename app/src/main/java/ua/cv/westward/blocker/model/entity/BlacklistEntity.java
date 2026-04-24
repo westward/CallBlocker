@@ -37,7 +37,7 @@ public class BlacklistEntity {
     @NonNull
     @Override
     public String toString() {
-        return String.format( "BlacklistEntity {phone=%s}", phoneNumber );
+        return String.format( "BlacklistEntity {%s}", phoneNumber );
     }
 
     /* Builder */

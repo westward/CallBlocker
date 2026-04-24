@@ -89,21 +89,15 @@
                 tools:text="2:45 PM" />
 
             <!-- Blocked / etc status -->
-            <com.google.android.material.chip.Chip
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/status"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="60dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                app:chipBackgroundColor="?attr/colorErrorContainer"
-                app:chipStrokeWidth="@null"
-                app:chipMinTouchTargetSize="0dp"
-                app:ensureMinTouchTargetSize="false"
-                app:chipMinHeight="20dp"
-                app:chipStartPadding="0dp"
-                app:chipEndPadding="0dp"
-                android:checkable="false"
                 android:text="@string/sms_blocked"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:background="@drawable/sms_status_background"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
                 app:layout_constraintTop_toTopOf="@+id/sms_body"
                 app:layout_constraintEnd_toEndOf="parent"
                 android:visibility="gone"
