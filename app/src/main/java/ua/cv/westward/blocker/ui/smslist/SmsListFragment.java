@@ -13,6 +13,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.TooltipCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -65,6 +67,11 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
     private SmsViewModel viewModel;
     private SmsAdapter adapter;
 
+    /** Bottom inset of the navigation bar (gesture area / nav buttons), in pixels. */
+    private int navBarInsetBottom = 0;
+    /** Base list padding (8 dp), captured once from XML after inflation. */
+    private int listBasePadPx = 0;
+
     @Nullable
     @Override
     public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
@@ -78,11 +85,34 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         // Add back press to dismiss selection mode
         requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
 
+        // Capture the base padding set in XML (8 dp) before we start changing it in code.
+        listBasePadPx = binding.smsList.getPaddingBottom();
+
         // Setup RecyclerView with spacing between items
         binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         adapter = new SmsAdapter( requireContext(), this );
         binding.smsList.setAdapter( adapter );
+
+        // Track the navigation-bar inset from the root view so we can always keep
+        // the last list item above the gesture area / nav buttons, even when the
+        // BottomNavigationView has slid off-screen. Using the root view ensures we
+        // receive the insets before any sibling (e.g. BottomNavigationView) consumes them.
+        ViewCompat.setOnApplyWindowInsetsListener( binding.getRoot(), (v, windowInsets) -> {
+            int bottom = windowInsets.getInsets( WindowInsetsCompat.Type.navigationBars() ).bottom;
+            if( bottom == 0 ) {
+                // Fallback: read directly from the window root in case a sibling already
+                // consumed the bottom inset before it reached this view.
+                WindowInsetsCompat root = ViewCompat.getRootWindowInsets( v );
+                if( root != null ) {
+                    bottom = root.getInsets( WindowInsetsCompat.Type.navigationBars() ).bottom;
+                }
+            }
+            navBarInsetBottom = bottom;
+            updateListBottomPadding();
+            // Return unchanged so children (DockedToolbarLayout) can also consume their insets.
+            return windowInsets;
+        });
 
         // Connect to ViewModels, observe SMS list and screen state
         mainViewModel = new ViewModelProvider( requireActivity() ).get( MainViewModel.class );
@@ -176,6 +206,29 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         TooltipCompat.setTooltipText( view, view.getContentDescription() );
     }
 
+    /**
+     * Keeps the RecyclerView's bottom padding consistent with whatever occupies the bottom
+     * of the screen at any given moment:
+     * <ul>
+     *   <li>Selection toolbar VISIBLE → pad by the toolbar's full height (which already
+     *       includes the navigation-bar inset via {@code paddingBottomSystemWindowInsets}).</li>
+     *   <li>Selection toolbar GONE → pad by the raw navigation-bar inset so the last item
+     *       is never clipped by the gesture area / nav buttons.</li>
+     * </ul>
+     * {@code android:clipToPadding="false"} on the RecyclerView allows content to scroll
+     * into the padded area, so nothing is ever permanently hidden.
+     */
+    private void updateListBottomPadding() {
+        if( binding == null ) return;
+        final boolean toolbarVisible = binding.selectionToolbar.getVisibility() == View.VISIBLE;
+        final int toolbarHeight     = toolbarVisible ? binding.selectionToolbar.getHeight() : 0;
+        // When the toolbar is visible its height already embeds the nav-bar inset (via
+        // paddingBottomSystemWindowInsets), so we use it directly.  When it is gone we
+        // fall back to the raw nav-bar inset so the gesture area is always respected.
+        final int extraBottom = toolbarVisible && toolbarHeight > 0 ? toolbarHeight : navBarInsetBottom;
+        binding.smsList.setPaddingRelative( listBasePadPx, listBasePadPx, listBasePadPx, listBasePadPx + extraBottom );
+    }
+
     private void updateSelectionToolbar( boolean isSelectionMode ) {
         if( isSelectionMode ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
@@ -185,9 +238,12 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
                 binding.selectionToolbar.setAlpha( 1f );
                 binding.selectionToolbar.setVisibility( View.VISIBLE );
             }
+            // Post so the toolbar is fully measured before we read its height.
+            binding.selectionToolbar.post( this::updateListBottomPadding );
         } else {
             binding.selectionToolbar.setVisibility( View.GONE );
             mainViewModel.post( R.id.action_selection_done );
+            updateListBottomPadding();
         }
     }
 
