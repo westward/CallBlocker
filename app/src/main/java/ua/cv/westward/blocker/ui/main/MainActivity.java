@@ -1,6 +1,8 @@
 package ua.cv.westward.blocker.ui.main;
 
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_SELECTED_SCREEN;
 
 import android.app.role.RoleManager;
@@ -8,7 +10,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -22,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
 import com.google.android.material.badge.BadgeDrawable;
@@ -31,7 +33,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -44,46 +45,7 @@ import ua.cv.westward.blocker.utils.PermissionUtils;
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity {
 
-    // ================================================================
-    // region Constants
-
     static final String TAG = "MainActivity";
-
-    /**
-     *  Mapping between unique string keys and menu item IDs for main screens.
-     */
-    public static final String SCREEN_SMS_LIST  = "sms_list";
-    public static final String SCREEN_BLACKLIST = "blacklist";
-    public static final String SCREEN_CALL_LOG  = "call_log";
-
-    private static final Map<String, Integer> SCREEN_KEY_TO_ID = Map.of(
-        SCREEN_SMS_LIST,  R.id.nav_sms_list,
-        SCREEN_BLACKLIST, R.id.nav_blacklist,
-        SCREEN_CALL_LOG,  R.id.nav_call_log
-    );
-    private static final Map<Integer, String> SCREEN_ID_TO_KEY = Map.of(
-        R.id.nav_sms_list,   SCREEN_SMS_LIST,
-        R.id.nav_blacklist, SCREEN_BLACKLIST,
-        R.id.nav_call_log,   SCREEN_CALL_LOG
-    );
-
-    /**
-     * IDs of main fragments (top-level destinations)
-     */
-    private static final int[] MAIN_FRAGMENT_DESTINATIONS = {
-        R.id.nav_sms_list,
-        R.id.nav_blacklist,
-        R.id.nav_call_log
-    };
-
-    /**
-     * List of fragment IDs that should be considered full screen.
-     */
-    private static final int[] FULL_SCREEN_DESTINATIONS = {
-        R.id.settingsFragment,
-        R.id.logFragment,
-        R.id.smsDetailFragment
-    };
 
     // endregion
 
@@ -106,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
                 final int destId = navController.getCurrentDestination() != null
                     ? navController.getCurrentDestination().getId()
                     : -1;
-                if( isMainFragmentDestination( destId )) {
+                if( AppScreen.isTopLevelId( destId )) {
                     finish();
                     return;
                 }
@@ -148,6 +110,7 @@ public class MainActivity extends AppCompatActivity {
     @Inject Settings settings;
     private ActivityMainBinding binding;
     private NavHostFragment navHostFragment;            // Cached reference to NavHostFragment for reuse.
+    private AppBarConfiguration appBarConfiguration;   // Top-level destinations (no back arrow).
 
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
@@ -170,6 +133,11 @@ public class MainActivity extends AppCompatActivity {
             final NavController navController = navHostFragment.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
+            // Configure top-level destinations (ActionBar shows no back arrow on these)
+            appBarConfiguration = new AppBarConfiguration.Builder( AppScreen.getTopLevelIds() ).build();
+            // Single toolbar: the activity ActionBar handles title and back arrow for all fragments.
+            NavigationUI.setupActionBarWithNavController( this, navController, appBarConfiguration );
+
             // Restore last selected screen
             if( savedInstanceState == null ) {
                 restoreLastSelectedScreen( navController );
@@ -186,6 +154,15 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new BackPressedCallback() );
     }
 
+    @Override
+    public boolean onSupportNavigateUp() {
+        if( navHostFragment != null ) {
+            return NavigationUI.navigateUp( navHostFragment.getNavController(), appBarConfiguration )
+                || super.onSupportNavigateUp();
+        }
+        return super.onSupportNavigateUp();
+    }
+
     // endregion
 
     // region Options menu
@@ -198,8 +175,9 @@ public class MainActivity extends AppCompatActivity {
             final int destId = navController.getCurrentDestination() != null
                 ? navController.getCurrentDestination().getId()
                 : -1;
-            if( isFullScreenDestination( destId )) {
-                return false; // Don't show activity menu for full-screen fragments
+            // Don't show activity menu for non-top level fragments
+            if( !AppScreen.isTopLevelId( destId )) {
+                return false;
             }
         }
         getMenuInflater().inflate( R.menu.main_menu, menu );
@@ -211,14 +189,14 @@ public class MainActivity extends AppCompatActivity {
         if( item.getItemId() == R.id.action_settings ) {
             if( navHostFragment != null ) {
                 final NavController navController = navHostFragment.getNavController();
-                navController.navigate( R.id.settingsFragment );
+                navController.navigate( R.id.nav_settings );
             }
             return true;
         }
         if( item.getItemId() == R.id.action_view_log ) {
             if( navHostFragment != null ) {
                 final NavController navController = navHostFragment.getNavController();
-                navController.navigate( R.id.logFragment );
+                navController.navigate( R.id.nav_log );
             }
             return true;
         }
@@ -292,53 +270,14 @@ public class MainActivity extends AppCompatActivity {
     // ================================================================
     // region UI business logic
 
-    /**
-     * Returns true if the given destination id is a full screen destination.
-     */
-    private boolean isFullScreenDestination( int id ) {
-        for( int dest : FULL_SCREEN_DESTINATIONS ) {
-            if( dest == id ) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isMainFragmentDestination( int id ) {
-        for( int dest : MAIN_FRAGMENT_DESTINATIONS ) {
-            if( dest == id ) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void manageScreenAppearance( @NonNull NavDestination destination ) {
-        final boolean isFullScreen = isFullScreenDestination( destination.getId() );
-        // AppBar should not be hidden, only customized
-        // Set title to destination label if full screen, else default
-        if( isFullScreen ) {
-            binding.toolbar.setTitle( destination.getLabel() );
-            binding.toolbar.setNavigationIcon( R.drawable.ic_close_24 );
-            binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed() );
-        } else {
-            Objects.requireNonNull( getSupportActionBar() ).setDisplayHomeAsUpEnabled( false );
-            binding.toolbar.setTitle( R.string.app_name );
-            binding.toolbar.setNavigationIcon( null );
-            binding.toolbar.setNavigationOnClickListener( null );
-        }
-        // Hide bottom nav for full screen
-        setBottomNavVisibility( !isFullScreen );
-        // Invalidate options menu to allow fragment to provide its own
+        setBottomNavVisibility( AppScreen.isTopLevelId( destination.getId() ));
         invalidateOptionsMenu();
     }
 
     private void restoreLastSelectedScreen( @NonNull NavController navController ) {
         final String key = settings.getString( COMMON_SELECTED_SCREEN );
-        if( key == null ) return;
-
-        final Integer screenId = SCREEN_KEY_TO_ID.get( key );
-        if( screenId == null ) return;
+        final int screenId = AppScreen.getIdByKey( key );
 
         if( binding.bottomNav.getSelectedItemId() != screenId ) {
             binding.bottomNav.setSelectedItemId( screenId );
@@ -351,11 +290,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
-        // Save string key to settings
-        final String key = SCREEN_ID_TO_KEY.get( item.getItemId() );
-        if( key != null ) {
-            settings.setString( COMMON_SELECTED_SCREEN, key );
-        }
+        // Save top selected screen ID to settings
+        final String key = AppScreen.getKeyById( item.getItemId() );
+        settings.setString( COMMON_SELECTED_SCREEN, key );
         // Let NavigationUI handle navigation
         return NavigationUI.onNavDestinationSelected( item, navController );
     }
@@ -364,7 +301,7 @@ public class MainActivity extends AppCompatActivity {
         // FragmentContainerView and BottomNavigationView are stacked vertically inside a
         // LinearLayout, so toggling GONE/VISIBLE on the bottom nav automatically resizes the
         // fragment view — no bottom-margin manipulation needed.
-        binding.bottomNav.setVisibility( visible ? View.VISIBLE : View.GONE );
+        binding.bottomNav.setVisibility( visible ? VISIBLE : GONE );
     }
 
     private void updateSelectionMode( boolean active ) {

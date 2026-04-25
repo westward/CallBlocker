@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme.Custom">
+        <item name="colorStatusBarProtection">?attr/colorPrimary</item>
+
         <item name="preferenceTheme">@style/App.PreferenceThemeOverlay</item>
         <item name="alertDialogTheme">@style/App.AlertDialog</item>
     </style>

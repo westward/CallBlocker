@@ -1,11 +1,10 @@
 package ua.cv.westward.blocker.persistence.settings;
 
-import static ua.cv.westward.blocker.ui.main.MainActivity.SCREEN_SMS_LIST;
-
 import androidx.annotation.NonNull;
 
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.LogLevel;
+import ua.cv.westward.blocker.ui.main.AppScreen;
 
 /**************************************************************************
  * Settings metadata
@@ -19,9 +18,9 @@ import ua.cv.westward.blocker.model.entity.LogLevel;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     SCREEN_SMS_LIST ),          // SMS screen is the default
+    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     AppScreen.CALL_LOG.screenKey ),             // SMS screen is the default
 
-    LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),     // INFO is the default log level
+    LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),                     // INFO is the default log level
     LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),
     LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",   AppConstants.LOG_DEFAULT_CLEANUP_HOURS );
 

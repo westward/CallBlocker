@@ -10,11 +10,11 @@
         android:label="@string/nav_sms">
         <action
             android:id="@+id/action_smsListFragment_to_smsDetailFragment"
-            app:destination="@id/smsDetailFragment" />
+            app:destination="@id/nav_sms_detail" />
     </fragment>
 
     <fragment
-        android:id="@+id/smsDetailFragment"
+        android:id="@+id/nav_sms_detail"
         android:name="ua.cv.westward.blocker.ui.smsdetail.SmsDetailFragment" />
 
     <fragment
@@ -28,12 +28,12 @@
         android:label="@string/nav_call_log" />
 
     <fragment
-        android:id="@+id/settingsFragment"
+        android:id="@+id/nav_settings"
         android:name="ua.cv.westward.blocker.ui.settings.SettingsFragment"
         android:label="@string/toolbar_menu_settings_title" />
 
     <fragment
-        android:id="@+id/logFragment"
+        android:id="@+id/nav_log"
         android:name="ua.cv.westward.blocker.ui.log.LogFragment"
         android:label="@string/log_screen_title" />
 

@@ -18,7 +18,7 @@
             android:id="@+id/toolbar"
             style="@style/Widget.App.Toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="wrap_content"
             app:title="@string/app_name" />
     </com.google.android.material.appbar.AppBarLayout>
 

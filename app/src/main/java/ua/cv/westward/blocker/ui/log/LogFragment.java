@@ -63,24 +63,29 @@ public class LogFragment extends BaseFragment {
             // Save log to file
             if( actionId == R.id.action_log_save ) {
                 showSaveLogFileChooser();
+                return true;
             }
             // Toggle autoscroll log list when new entries are added
             else if( actionId == R.id.action_log_autoscroll ) {
                 viewModel.post( R.id.action_log_autoscroll, !item.isChecked() );
+                return true;
             }
             // Set log auto cleanup time
             else if( actionId == R.id.action_log_cleanup_time ) {
                 showCleanupDialog();
+                return true;
             }
             // Set log level filter
             else if( actionId == R.id.action_set_log_level ) {
                 showLogLevelDialog();
+                return true;
             }
-            // action_log_share, action_log_clear, etc. – just forward to ViewModel.
-            else {
+            // action_log_share, action_log_clear
+            else if( actionId == R.id.action_log_share || actionId == R.id.action_log_clear ) {
                 viewModel.post( actionId );
+                return true;
             }
-            return true;
+            return false;
         }
     }
 
