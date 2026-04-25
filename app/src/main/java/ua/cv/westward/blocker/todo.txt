@@ -5,8 +5,6 @@
 
     Wish list
   -------------------
-- Group messages from same sender
-- Show number of messages in the group
 - Filter All - Blocked - Allowed
 - Formatted sender number (with country code, etc.)
 

@@ -30,8 +30,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     private final LiveData<List<DisplayItem.Sms>> smsLiveData;
 
     @Inject
-    public SmsDetailViewModel( @NonNull SmsRepository repository,
-                               @NonNull SavedStateHandle savedStateHandle ) {
+    public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull SavedStateHandle savedStateHandle ) {
         final String sender = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
         smsLiveData = Transformations.map(
             repository.getBySenderLive( sender != null ? sender : "" ),

@@ -1,124 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.8" />
+
+    <View
+        android:id="@+id/top_panel_back"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="64dp"
+        android:background="?attr/colorSecondaryContainer"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/guideline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.8" />
+    <!-- Avatar circle -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/avatar"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginHorizontal="24dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/top_panel_back"
+        app:layout_constraintBottom_toBottomOf="@id/top_panel_back"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+        tools:background="?attr/colorPrimaryContainer"
+        tools:ignore="RtlHardcoded"
+        tools:src="@drawable/ic_person" />
 
-        <!-- Avatar circle -->
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/avatar"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginRight="2dp"
-            android:layout_marginBottom="2dp"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            tools:background="?attr/colorPrimaryContainer"
-            tools:src="@drawable/ic_person"
-            tools:ignore="RtlHardcoded" />
+    <!-- Message count badge (shown when sender has more than 1 message) -->
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/message_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right|bottom"
+        android:background="@drawable/sms_badge_background"
+        android:gravity="center"
+        android:minWidth="18dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        android:textColor="?attr/colorOnPrimary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/avatar"
+        app:layout_constraintEnd_toEndOf="@+id/avatar"
+        tools:ignore="RtlHardcoded"
+        tools:text="33"
+        tools:visibility="visible" />
 
-        <!-- Message count badge (shown when sender has more than 1 message) -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/message_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="18dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:gravity="center"
-            android:layout_gravity="right|bottom"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="?attr/colorOnPrimary"
-            android:background="@drawable/sms_badge_background"
-            app:layout_constraintEnd_toEndOf="@+id/avatar"
-            app:layout_constraintBottom_toBottomOf="@+id/avatar"
-            android:visibility="gone"
-            tools:text="33"
-            tools:visibility="visible"
-            tools:ignore="RtlHardcoded" />
+    <!-- Sender -->
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/sender"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/guideline"
+        app:layout_constraintStart_toEndOf="@id/avatar"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="John Doe" />
 
-        <!-- Sender -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/sender"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toEndOf="@id/avatar"
-            app:layout_constraintEnd_toStartOf="@id/guideline"
-            tools:text="John Doe" />
-
-        <!-- Date/Time -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/date_time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            app:layout_constraintTop_toTopOf="@+id/sender"
-            app:layout_constraintEnd_toEndOf="parent"
-            tools:text="2:45 PM" />
-
-        <!-- Blocked / etc status -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/sms_blocked"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:background="@drawable/sms_status_background"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
-            app:layout_constraintTop_toTopOf="@+id/sms_body"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
-        <!-- Body -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/sms_body"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurface"
-            app:layout_constraintStart_toEndOf="@id/avatar"
-            app:layout_constraintEnd_toStartOf="@+id/guideline"
-            app:layout_constraintTop_toBottomOf="@id/sender"
-            tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
+    <!-- Blocked / etc status -->
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/sms_status_background"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="2dp"
+        android:text="@string/sms_blocked"
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/top_panel_back"
+        app:layout_constraintBottom_toBottomOf="@id/top_panel_back"
+        tools:visibility="visible" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/sms_list"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:background="?attr/colorSurfaceContainerHigh"
-        android:clipToPadding="false"
         android:padding="8dp"
+        app:layout_constraintTop_toBottomOf="@+id/top_panel_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         tools:listitem="@layout/sms_detail_item" />
 
     <TextView
@@ -132,8 +110,12 @@
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="?attr/colorOnSurfaceVariant"
         app:drawableTopCompat="@drawable/ic_sms_empty"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         android:visibility="gone"
         tools:visibility="visible" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
 

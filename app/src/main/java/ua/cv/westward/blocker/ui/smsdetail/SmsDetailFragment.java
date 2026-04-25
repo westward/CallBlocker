@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.smsdetail;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,10 +12,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.color.MaterialColors;
+
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
+import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 
 @AndroidEntryPoint
@@ -43,9 +47,18 @@ public class SmsDetailFragment extends BaseFragment {
             activity.getSupportActionBar().setTitle( sender );
         }
 
-        binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
-        binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
-        adapter = new SmsDetailAdapter( requireContext() );
+        // Setup avatar
+        final Context context = requireContext();
+        final ContactInitialsDrawable drawable = new ContactInitialsDrawable(
+            MaterialColors.getColor( binding.avatar, androidx.appcompat.R.attr.colorPrimary ),
+            MaterialColors.getColor( binding.avatar, com.google.android.material.R.attr.colorOnPrimary ),
+            ContactInitialsDrawable.extractInitials( sender )
+        );
+        binding.avatar.setImageDrawable( drawable );
+
+        binding.smsList.setLayoutManager( new LinearLayoutManager( context ));
+        binding.smsList.addItemDecoration( new SegmentedListDecoration( context ));
+        adapter = new SmsDetailAdapter( context );
         binding.smsList.setAdapter( adapter );
 
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );

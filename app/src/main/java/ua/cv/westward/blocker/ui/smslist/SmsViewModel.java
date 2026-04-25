@@ -104,7 +104,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         // Show SMS details: navigates to a detail screen
         else if( id == R.id.action_open_sms_details ) {
             return uiEvent.getRxPayload( SmsEntity.class )
-                .flatMapCompletable( this::showDetails );
+                .flatMapCompletable( this::showDetail );
         }
         // Clear selection — posted by the fragment after share/copy-text actions
         else if( id == R.id.action_selection_clear ) {
@@ -230,7 +230,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
            .ignoreElement();
     }
 
-    private Completable showDetails( @NonNull SmsEntity entity ) {
+    private Completable showDetail( @NonNull SmsEntity entity ) {
         return Completable.fromAction( () -> setState( stateBuilder()
             .navigateTo( SHOW_DETAIL, entity.sender )
             .build() ));
