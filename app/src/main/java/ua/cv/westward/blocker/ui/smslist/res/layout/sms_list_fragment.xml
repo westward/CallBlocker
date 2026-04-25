@@ -12,7 +12,6 @@
         android:layout_height="match_parent"
         android:background="?attr/colorSurfaceContainerHigh"
         android:clipToPadding="false"
-        android:paddingBottom="80dp"
         android:padding="8dp" />
 
     <TextView
