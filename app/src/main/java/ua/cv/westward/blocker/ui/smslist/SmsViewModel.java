@@ -50,8 +50,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     private final LiveData<List<DisplayItem>> smsLiveData;
 
     @Inject
-    public SmsViewModel( @NonNull SmsRepository smsRepository,
-                         @NonNull BlacklistRepository blacklistRepository ) {
+    public SmsViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
         this.smsRepository       = smsRepository;
         this.blacklistRepository = blacklistRepository;
         this.smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), this::transformToListItems );
@@ -169,7 +168,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             // After all senders are blocked, show a single popup message with the
             // total count of blocked senders and an undo option.
             .doOnComplete( () -> setState( stateBuilder()
-                .selectionClear()
+                .selectionRemove( items )
                 .popupMessage( makePopupMessage( R.string.sms_senders_blocked, items.size() )
                     .setActionText( getString( R.string.undo ) )
                     .setActionCallback( () -> post( R.id.action_undo_block_sms, new SmsEntitySelection( items ))))
@@ -193,7 +192,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
             .compose( RxUtils.applySingleSchedulers() )
             // Show a single popup message with the total count of deleted messages and an undo option.
             .doOnSuccess( messages -> setState( stateBuilder()
-                .selectionClear()
+                .selectionRemove( items )
                 .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() )
                     .setActionText( getString( R.string.undo ))
                     .setActionCallback( () -> post( R.id.action_undo_delete_sms, new SmsEntitySelection( messages ))))

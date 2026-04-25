@@ -133,20 +133,22 @@ public class SmsAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder
         }
 
         private void swipeStateListener( int newState, int revealGravity ) {
-            final DisplayItem displayItem = getItem( getBindingAdapterPosition() );
-            if( !(displayItem instanceof Sms) ) return;
-
-            final Sms item = (Sms) displayItem;
             if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
-                if( revealGravity == Gravity.START ) {
-                    listener.onItemBlock( item.entity );
-                } else if( revealGravity == Gravity.END ) {
-                    listener.onItemDelete( item.entity );
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final DisplayItem displayItem = getItem( position );
+                    if( displayItem instanceof Sms ) {
+                        final Sms item = (Sms) displayItem;
+                        if( revealGravity == Gravity.START ) {
+                            listener.onItemBlock( item.entity );
+                        } else if( revealGravity == Gravity.END ) {
+                            listener.onItemDelete( item.entity );
+                        }
+                    }
                 }
                 itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
             }
         }
-
     }
 
     /* ---- Adapter ---- */

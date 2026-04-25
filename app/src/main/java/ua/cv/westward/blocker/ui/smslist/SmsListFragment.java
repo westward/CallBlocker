@@ -89,11 +89,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
-            // The list only contains DisplayItem.Sms entries when there is actual data;
-            // headers are only added alongside SMS items, so isEmpty() correctly signals "no SMS".
-            final boolean hasSmsItems = list != null
-                && list.stream().anyMatch( item -> item instanceof DisplayItem.Sms );        //fixme??
-            binding.emptyView.setVisibility( hasSmsItems ? View.GONE : View.VISIBLE );
+            binding.emptyView.setVisibility( list.isEmpty() ? View.VISIBLE : View.GONE );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             adapter.setSelectionState( state.selectedItems );

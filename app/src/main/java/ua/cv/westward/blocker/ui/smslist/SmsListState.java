@@ -3,6 +3,7 @@ package ua.cv.westward.blocker.ui.smslist;
 import androidx.annotation.NonNull;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -89,6 +90,12 @@ public class SmsListState extends ViewModelState {
         @NonNull
         public Builder selectionClear() {
             selectedItems.clear();
+            return this;
+        }
+
+        @NonNull
+        public Builder selectionRemove( @NonNull List<SmsEntity> items ) {
+            items.forEach( selectedItems::remove );
             return this;
         }
 

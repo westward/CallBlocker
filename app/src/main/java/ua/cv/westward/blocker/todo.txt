@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- Swipe to block / swipe to delete -> remove entity id from selection = check and close the issue
 - Sms viewer screen
 
 
