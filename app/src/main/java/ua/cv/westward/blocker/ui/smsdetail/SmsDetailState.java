@@ -2,6 +2,8 @@ package ua.cv.westward.blocker.ui.smsdetail;
 
 import androidx.annotation.NonNull;
 
+import org.apache.commons.lang3.StringUtils;
+
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
@@ -12,9 +14,11 @@ import ua.cv.westward.blocker.ui.base.ViewModelState;
 public class SmsDetailState extends ViewModelState {
 
     @NonNull public final MessageTrigger messageTrigger;
+    @NonNull public final String rawNumber;
 
     private SmsDetailState( @NonNull Builder builder ) {
         messageTrigger = builder.messageTrigger;
+        rawNumber = builder.rawNumber;
     }
 
     @Override
@@ -28,13 +32,16 @@ public class SmsDetailState extends ViewModelState {
     public static class Builder extends ViewModelState.Builder {
 
         private final MessageTrigger messageTrigger;
+        private String rawNumber;
 
         public Builder() {
             messageTrigger = new MessageTrigger();
+            rawNumber = StringUtils.EMPTY;
         }
 
         private Builder( @NonNull SmsDetailState state ) {
             messageTrigger = new MessageTrigger( state.messageTrigger );
+            rawNumber = state.rawNumber;
         }
 
         @NonNull
@@ -46,6 +53,12 @@ public class SmsDetailState extends ViewModelState {
         @NonNull
         public Builder popupMessage( @NonNull PopupMessage message ) {
             messageTrigger.setMessage( message );
+            return this;
+        }
+
+        @NonNull
+        public Builder rawNumber( @NonNull String rawNumber ) {
+            this.rawNumber = rawNumber;
             return this;
         }
     }

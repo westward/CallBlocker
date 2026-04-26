@@ -81,4 +81,9 @@ dependencies {
 
     // Apache Commons
     implementation libs.commons.lang3
+
+    // Phone number parsing
+    implementation libs.libphonenumber
+    implementation libs.libphonenumber.carrier
+    implementation libs.libphonenumber.geocoder
 }

@@ -10,17 +10,22 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.Transformations;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import timber.log.Timber;
 import ua.cv.westward.blocker.AppConstants;
+import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.smslist.DisplayItem;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 
 @HiltViewModel
 public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailState.Builder> {
@@ -28,20 +33,25 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     static final String TAG = SmsDetailFragment.TAG;
 
     private final LiveData<List<DisplayItem.Sms>> smsLiveData;
+    private final String sender;
 
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull SavedStateHandle savedStateHandle ) {
-        final String sender = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
+        sender = StringUtils.defaultString( savedStateHandle.get( AppConstants.TAG_SMS_SENDER ));
         smsLiveData = Transformations.map(
-            repository.getBySenderLive( sender != null ? sender : "" ),
+            repository.getBySenderLive( sender ),
             SmsDetailViewModel::transformToListItems
         );
+
+        final PhoneNumberInfo info = PhoneUtils.lookupPhoneNumberInfo( sender, "UA" );
+        Timber.tag( TAG ).v( "Initialized with sender: %s, info: %s", sender, info );
     }
 
     @NonNull
     @Override
     protected SmsDetailState.Builder buildInitialState() {
-        return new SmsDetailState.Builder();
+        return new SmsDetailState.Builder()
+            .rawNumber( sender );
     }
 
     @NonNull

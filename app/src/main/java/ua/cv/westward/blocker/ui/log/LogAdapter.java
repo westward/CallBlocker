@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -12,10 +13,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.apache.commons.lang3.StringUtils;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.LogItemBinding;
-import ua.cv.westward.blocker.model.entity.LogEntity;
-import ua.cv.westward.blocker.utils.DateUtils;
+import ua.cv.westward.blocker.model.data.LogEntity;
 
 public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder> {
 
@@ -30,9 +34,9 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
             this.binding = binding;
         }
 
-        void bind( @NonNull LogEntity entry, int color ) {
+        void bind( @NonNull LogEntity entry, int color, String formattedDate ) {
             binding.logLevelIndicator.setBackgroundColor( color );
-            binding.logTimestamp.setText( DateUtils.formatDateTime( entry.timestamp ) );
+            binding.logTimestamp.setText( formattedDate );
             binding.logTag.setText( StringUtils.defaultString( entry.tag ));
             binding.logMessage.setText( StringUtils.defaultString( entry.message ));
         }
@@ -62,6 +66,8 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
     // region Adapter
 
     private final LayoutInflater inflater;
+    private final SimpleDateFormat dateFormatter;
+    private final Date date = new Date();
     private final int colorDebug;
     private final int colorInfo;
     private final int colorWarn;
@@ -71,6 +77,7 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
     public LogAdapter( @NonNull Context context ) {
         super( DIFF_CALLBACK );
         inflater = LayoutInflater.from( context );
+        dateFormatter = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss.SSS", Locale.US );
         colorDebug = ContextCompat.getColor( context, R.color.log_level_debug );
         colorInfo  = ContextCompat.getColor( context, R.color.log_level_info );
         colorWarn  = ContextCompat.getColor( context, R.color.log_level_warn );
@@ -87,7 +94,17 @@ public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder>
     @Override
     public void onBindViewHolder( @NonNull LogViewHolder holder, int position ) {
         final LogEntity entry = getItem( position );
-        holder.bind( entry, resolveColor( entry.priority ));
+        holder.bind( entry, resolveColor( entry.priority ), formatDate( entry.timestamp ));
+    }
+
+    @Nullable
+    private String formatDate( long timestamp ) {
+        if( timestamp > 0 ) {
+            date.setTime( timestamp );
+            return dateFormatter.format( date );
+        } else {
+            return null;
+        }
     }
 
     private int resolveColor( int priority ) {

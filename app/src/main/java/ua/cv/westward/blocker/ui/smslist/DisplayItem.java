@@ -6,8 +6,8 @@ import com.google.android.material.listitem.ListItemLayout;
 
 import org.apache.commons.lang3.StringUtils;
 
+import ua.cv.westward.blocker.model.data.SmsGroupSummary;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 
 /**
  * Sealed-like base class for items displayed in the sectioned SMS list.

@@ -58,14 +58,13 @@
 
     <!-- Sender -->
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/sender"
+        android:id="@+id/sender_info"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:ellipsize="end"
-        android:maxLines="1"
+        android:maxLines="4"
         android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@id/guideline"
         app:layout_constraintStart_toEndOf="@id/avatar"
         app:layout_constraintTop_toTopOf="parent"

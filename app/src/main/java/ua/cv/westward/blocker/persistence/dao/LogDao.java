@@ -8,7 +8,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
-import ua.cv.westward.blocker.model.entity.LogEntity;
+import ua.cv.westward.blocker.model.data.LogEntity;
 
 @Dao
 public interface LogDao {

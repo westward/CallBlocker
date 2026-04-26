@@ -10,8 +10,8 @@ import androidx.room.Query;
 import java.util.List;
 
 import io.reactivex.Flowable;
+import ua.cv.westward.blocker.model.data.SmsGroupSummary;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 
 @Dao
 public interface SmsDao {
