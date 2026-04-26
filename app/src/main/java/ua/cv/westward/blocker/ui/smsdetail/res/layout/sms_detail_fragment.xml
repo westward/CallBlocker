@@ -22,19 +22,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Avatar circle -->
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/avatar"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginHorizontal="24dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/top_panel_back"
-        app:layout_constraintBottom_toBottomOf="@id/top_panel_back"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
-        tools:background="?attr/colorPrimaryContainer"
-        tools:ignore="RtlHardcoded"
-        tools:src="@drawable/ic_person" />
+    <!-- Avatar moved to MainActivity toolbar -->
 
     <!-- Message count badge (shown when sender has more than 1 message) -->
     <com.google.android.material.textview.MaterialTextView

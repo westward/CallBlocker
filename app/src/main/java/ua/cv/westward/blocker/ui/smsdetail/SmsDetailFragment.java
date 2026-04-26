@@ -20,6 +20,7 @@ import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
+import ua.cv.westward.blocker.ui.main.MainActivity;
 
 @AndroidEntryPoint
 public class SmsDetailFragment extends BaseFragment {
@@ -40,22 +41,19 @@ public class SmsDetailFragment extends BaseFragment {
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
-
         final String sender = requireArguments().getString( AppConstants.TAG_SMS_SENDER, "" );
         final AppCompatActivity activity = (AppCompatActivity) requireActivity();
-        if( activity.getSupportActionBar() != null ) {
-            activity.getSupportActionBar().setTitle( sender );
+        if (activity.getSupportActionBar() != null) {
+            activity.getSupportActionBar().setTitle(sender);
         }
+        // Set avatar in toolbar
+        int bgColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorPrimaryContainer);
+        int textColor = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary);
+        ContactInitialsDrawable drawable = new ContactInitialsDrawable(textColor, bgColor, ContactInitialsDrawable.extractInitials(sender));
+        ((MainActivity) activity).setToolbarAvatarDrawable(drawable);
+        ((MainActivity) activity).setToolbarAvatarVisibility(View.VISIBLE);
 
-        // Setup avatar
         final Context context = requireContext();
-        final ContactInitialsDrawable drawable = new ContactInitialsDrawable(
-            MaterialColors.getColor( binding.avatar, androidx.appcompat.R.attr.colorPrimary ),
-            MaterialColors.getColor( binding.avatar, com.google.android.material.R.attr.colorOnPrimary ),
-            ContactInitialsDrawable.extractInitials( sender )
-        );
-        binding.avatar.setImageDrawable( drawable );
-
         binding.smsList.setLayoutManager( new LinearLayoutManager( context ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( context ));
         adapter = new SmsDetailAdapter( context );

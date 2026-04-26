@@ -7,9 +7,11 @@ import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_SELECT
 
 import android.app.role.RoleManager;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -29,6 +31,7 @@ import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,7 +149,13 @@ public class MainActivity extends AppCompatActivity {
             binding.bottomNav.setOnItemSelectedListener(item -> selectScreen( navController, item ));
 
             navController.addOnDestinationChangedListener(
-                (controller, destination, arguments) -> manageScreenAppearance( destination ));
+                (controller, destination, arguments) -> {
+                    // Hide avatar unless we're on SmsDetailFragment
+                    if (destination.getId() != R.id.nav_sms_detail) {
+                        setToolbarAvatarVisibility( View.GONE );
+                    }
+                    manageScreenAppearance( destination );
+                });
         }
 
         checkAndRequestPermissions();
@@ -319,6 +328,27 @@ public class MainActivity extends AppCompatActivity {
         } else {
             badge.clearNumber();
             badge.setVisible( false );
+        }
+    }
+
+        /**
+     * Sets the drawable for the toolbar avatar.
+     */
+    public void setToolbarAvatarDrawable(Drawable drawable) {
+        ShapeableImageView avatar = findViewById(R.id.toolbar_avatar);
+        if (avatar != null) {
+            avatar.setImageDrawable(drawable);
+        }
+    }
+
+    /**
+     * Sets the visibility for the toolbar avatar.
+     * @param visibility View.VISIBLE, View.INVISIBLE, or View.GONE
+     */
+    public void setToolbarAvatarVisibility(int visibility) {
+        ShapeableImageView avatar = findViewById(R.id.toolbar_avatar);
+        if (avatar != null) {
+            avatar.setVisibility(visibility);
         }
     }
 
