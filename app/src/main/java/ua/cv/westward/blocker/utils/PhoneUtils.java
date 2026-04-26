@@ -1,9 +1,14 @@
 package ua.cv.westward.blocker.utils;
 
+import static android.telephony.TelephonyManager.SIM_STATE_READY;
+
+import android.content.Context;
 import android.telephony.PhoneNumberUtils;
+import android.telephony.TelephonyManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberToCarrierMapper;
@@ -21,21 +26,33 @@ public class PhoneUtils {
 
     private static final String TAG = "PhoneUtils";
 
-    @NonNull
-    public static String normalizeNumber( @Nullable String rawNumber ) {
-        if( rawNumber == null ) {
-            return "";
-        } else if( PhoneNumberUtils.isGlobalPhoneNumber( rawNumber )) {
-            // Removes all characters from the string except digits and plus signs.
-            return rawNumber.replaceAll( "[^+0-9]", "" );
-        } else {
-            // If the sender is not a global phone number, return it as-is.
-            return rawNumber.trim();
+    private static String getCountryName( String regionCode ) {
+        try {
+            return new Locale.Builder()
+                .setLanguage( "" )
+                .setRegion( regionCode )
+                .build()
+                .getDisplayCountry( Locale.ENGLISH );
+        } catch( Exception e ) {
+            Utils.logError( TAG, "Failed to get country name for region code: " + regionCode, e );
+            return StringUtils.EMPTY;
         }
     }
 
     @NonNull
-    public static PhoneNumberInfo lookupPhoneNumberInfo( @Nullable String rawNumber, @NonNull String defaultRegion ) {
+    public static String getSimCountryCode( @NonNull Context context ) {
+        TelephonyManager manager = ContextCompat.getSystemService( context, TelephonyManager.class );
+        if( manager != null && manager.getSimState() == SIM_STATE_READY ) {
+            String simCountryCode = manager.getSimCountryIso();
+            if( StringUtils.isNotBlank( simCountryCode )) {
+                return simCountryCode.toUpperCase( Locale.ROOT );
+            }
+        }
+        return "US"; // Default fallback
+    }
+
+    @NonNull
+    public static PhoneNumberInfo lookupNumberInfo( @Nullable String rawNumber, @NonNull String defaultRegion ) {
         final PhoneNumberUtil phoneUtil = PhoneNumberUtil.getInstance();
         final PhoneNumberToCarrierMapper carrierMapper = PhoneNumberToCarrierMapper.getInstance();
         final PhoneNumberOfflineGeocoder geocoder = PhoneNumberOfflineGeocoder.getInstance();
@@ -65,16 +82,16 @@ public class PhoneUtils {
         }
     }
 
-    private static String getCountryName( String regionCode ) {
-        try {
-            return new Locale.Builder()
-                .setLanguage( "" )
-                .setRegion( regionCode )
-                .build()
-                .getDisplayCountry( Locale.ENGLISH );
-        } catch( Exception e ) {
-            Utils.logError( TAG, "Failed to get country name for region code: " + regionCode, e );
-            return StringUtils.EMPTY;
+    @NonNull
+    public static String normalizeNumber( @Nullable String rawNumber ) {
+        if( rawNumber == null ) {
+            return "";
+        } else if( PhoneNumberUtils.isGlobalPhoneNumber( rawNumber )) {
+            // Removes all characters from the string except digits and plus signs.
+            return rawNumber.replaceAll( "[^+0-9]", "" );
+        } else {
+            // If the sender is not a global phone number, return it as-is.
+            return rawNumber.trim();
         }
     }
 }

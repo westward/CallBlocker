@@ -3,16 +3,14 @@ package ua.cv.westward.blocker.ui.base;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
-import android.net.Uri;
-import android.os.ParcelFileDescriptor;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
-import java.io.FileNotFoundException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Function;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -60,19 +58,8 @@ public class ContextHelper {
     }
 
     @NonNull
-    public String makeEnabledDisabledMsg( @StringRes int resId, boolean enabled ) {
-        String formatArg = context.getString( enabled ? R.string.common_enabled : R.string.common_disabled );
-        return context.getString( resId, formatArg );
-    }
-
-    @NonNull
-    public ParcelFileDescriptor openFileDescriptor( @NonNull Uri uri ) throws FileNotFoundException {
-        final ParcelFileDescriptor pfd = context.getContentResolver().openFileDescriptor( uri, "w" );
-        if( pfd != null ) {
-            return pfd;
-        } else {
-            throw new FileNotFoundException( "Unable to open file descriptor for URI: " + uri );
-        }
+    public <T> T getWithContext( @NonNull Function<Context, T> provider ) {
+        return provider.apply( context );
     }
 
     /* Internal */

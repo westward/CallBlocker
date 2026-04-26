@@ -2,7 +2,10 @@ package ua.cv.westward.blocker.di;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.room.Room;
+import androidx.room.RoomDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import javax.inject.Singleton;
 
@@ -16,6 +19,9 @@ import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 import ua.cv.westward.blocker.persistence.dao.LogDao;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
+import ua.cv.westward.blocker.persistence.settings.Metadata;
+import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 
 /**
  * Hilt module installed in SingletonComponent.
@@ -25,28 +31,48 @@ import ua.cv.westward.blocker.persistence.dao.SmsDao;
 @InstallIn(SingletonComponent.class)
 public final class DatabaseModule {
 
+/*
+Migration MIGRATION_1_2 = new Migration(1, 2) {
+    @Override
+    public void migrate(@NonNull SupportSQLiteDatabase database) {
+        // Example: Add a new column
+        database.execSQL("ALTER TABLE users ADD COLUMN last_update INTEGER");
+    }
+};
+*/
+
     @Provides
     @Singleton
-    public static AppDatabase provideDatabase(@ApplicationContext Context context) {
+    public static AppDatabase provideDatabase( @ApplicationContext Context context, Settings settings ) {
         return Room.databaseBuilder(context, AppDatabase.class, "blocker_db")
-                   .build();
+//            .addMigrations(MIGRATION_1_2 /*, MIGRATION_2_3, ...*/)
+            .addCallback( new RoomDatabase.Callback() {
+                @Override
+                public void onCreate( @NonNull SupportSQLiteDatabase db ) {
+                    super.onCreate( db );
+                    // Set default country code in settings on app first launch
+                    final String countryCode = PhoneUtils.getSimCountryCode( context );
+                    settings.setString( Metadata.COMMON_COUNTRY_CODE, countryCode );
+                }
+            })
+            .build();
     }
 
     @Provides
     @Singleton
-    public static SmsDao provideSmsMessageDao( AppDatabase db) {
+    public static SmsDao provideSmsMessageDao( AppDatabase db ) {
         return db.smsMessageDao();
     }
 
     @Provides
     @Singleton
-    public static CallLogDao provideCallLogDao(AppDatabase db) {
+    public static CallLogDao provideCallLogDao( AppDatabase db ) {
         return db.callLogDao();
     }
 
     @Provides
     @Singleton
-    public static BlacklistDao provideBlacklistDao(AppDatabase db) {
+    public static BlacklistDao provideBlacklistDao( AppDatabase db ) {
         return db.blacklistDao();
     }
 

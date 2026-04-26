@@ -11,7 +11,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -31,7 +30,6 @@ import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
                 final int destId = navController.getCurrentDestination() != null
                     ? navController.getCurrentDestination().getId()
                     : -1;
-                if( AppScreen.isTopLevelId( destId )) {
+                if( AppScreenInfo.isTopLevelId( destId )) {
                     finish();
                     return;
                 }
@@ -137,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
             // Configure top-level destinations (ActionBar shows no back arrow on these)
-            appBarConfiguration = new AppBarConfiguration.Builder( AppScreen.getTopLevelIds() ).build();
+            appBarConfiguration = new AppBarConfiguration.Builder( AppScreenInfo.getTopLevelIds() ).build();
             // Single toolbar: the activity ActionBar handles title and back arrow for all fragments.
             NavigationUI.setupActionBarWithNavController( this, navController, appBarConfiguration );
 
@@ -149,13 +147,7 @@ public class MainActivity extends AppCompatActivity {
             binding.bottomNav.setOnItemSelectedListener(item -> selectScreen( navController, item ));
 
             navController.addOnDestinationChangedListener(
-                (controller, destination, arguments) -> {
-                    // Hide avatar unless we're on SmsDetailFragment
-                    if (destination.getId() != R.id.nav_sms_detail) {
-                        setToolbarAvatarVisibility( View.GONE );
-                    }
-                    manageScreenAppearance( destination );
-                });
+                (controller, dest, args) -> manageScreenAppearance( dest ));
         }
 
         checkAndRequestPermissions();
@@ -174,6 +166,25 @@ public class MainActivity extends AppCompatActivity {
 
     // endregion
 
+    // region Toolbar management
+
+    /**
+     * Sets the drawable for the trailing image.
+     */
+    public void setTrailingImageDrawable( Drawable drawable ) {
+        binding.toolbarTrailingImage.setImageDrawable( drawable );
+    }
+
+    /**
+     * Sets the visibility for the trailing image.
+     * @param visibility View.VISIBLE, View.INVISIBLE, or View.GONE
+     */
+    public void setTrailingImageVisibility( int visibility ) {
+        binding.toolbarTrailingImage.setVisibility( visibility );
+    }
+
+    // endregion
+
     // region Options menu
 
     @Override
@@ -185,7 +196,7 @@ public class MainActivity extends AppCompatActivity {
                 ? navController.getCurrentDestination().getId()
                 : -1;
             // Don't show activity menu for non-top level fragments
-            if( !AppScreen.isTopLevelId( destId )) {
+            if( !AppScreenInfo.isTopLevelId( destId )) {
                 return false;
             }
         }
@@ -280,13 +291,15 @@ public class MainActivity extends AppCompatActivity {
     // region UI business logic
 
     private void manageScreenAppearance( @NonNull NavDestination destination ) {
-        setBottomNavVisibility( AppScreen.isTopLevelId( destination.getId() ));
+        final AppScreenInfo info = AppScreenInfo.getById( destination.getId() );
+        setTrailingImageVisibility( info.showTrailingIcon ? VISIBLE : GONE );
+        setBottomNavVisibility( info.topLevel );
         invalidateOptionsMenu();
     }
 
     private void restoreLastSelectedScreen( @NonNull NavController navController ) {
         final String key = settings.getString( COMMON_SELECTED_SCREEN );
-        final int screenId = AppScreen.getIdByKey( key );
+        final int screenId = AppScreenInfo.getIdByKey( key );
 
         if( binding.bottomNav.getSelectedItemId() != screenId ) {
             binding.bottomNav.setSelectedItemId( screenId );
@@ -300,7 +313,7 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
         // Save top selected screen ID to settings
-        final String key = AppScreen.getKeyById( item.getItemId() );
+        final String key = AppScreenInfo.getKeyById( item.getItemId() );
         settings.setString( COMMON_SELECTED_SCREEN, key );
         // Let NavigationUI handle navigation
         return NavigationUI.onNavDestinationSelected( item, navController );
@@ -328,27 +341,6 @@ public class MainActivity extends AppCompatActivity {
         } else {
             badge.clearNumber();
             badge.setVisible( false );
-        }
-    }
-
-        /**
-     * Sets the drawable for the toolbar avatar.
-     */
-    public void setToolbarAvatarDrawable(Drawable drawable) {
-        ShapeableImageView avatar = findViewById(R.id.toolbar_avatar);
-        if (avatar != null) {
-            avatar.setImageDrawable(drawable);
-        }
-    }
-
-    /**
-     * Sets the visibility for the toolbar avatar.
-     * @param visibility View.VISIBLE, View.INVISIBLE, or View.GONE
-     */
-    public void setToolbarAvatarVisibility(int visibility) {
-        ShapeableImageView avatar = findViewById(R.id.toolbar_avatar);
-        if (avatar != null) {
-            avatar.setVisibility(visibility);
         }
     }
 

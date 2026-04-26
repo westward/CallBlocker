@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.log;
 
+import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
@@ -10,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import java.io.BufferedWriter;
+import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -259,8 +261,8 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
         return logBuilder.toString();
     }
 
-    private void writeLogToFile( @NonNull Uri uri ) throws IOException {
-        try( ParcelFileDescriptor pfd = openFileDescriptor( uri )) {
+    private void writeLogToFile( @NonNull Uri uri ) throws Exception {
+        try( ParcelFileDescriptor pfd = getWithContext( context -> openFileDescriptor( context, uri ))) {
             try( BufferedWriter writer = new BufferedWriter( new FileWriter( pfd.getFileDescriptor() ))) {
                 final StringBuilder lineBuilder = new StringBuilder( 512 );
                 final char[] chunk = new char[CHUNK_SIZE];
@@ -294,6 +296,18 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
             LogLevel.toString( e.priority ),
             e.tag    != null ? e.tag           : "",
             e.message != null ? e.message      : "" ));
+    }
+
+    @NonNull
+    private static ParcelFileDescriptor openFileDescriptor( @NonNull Context context, @NonNull Uri uri ) {
+        try {
+            final ParcelFileDescriptor fd = context.getContentResolver().openFileDescriptor( uri, "w" );
+            if( fd == null ) throw new FileNotFoundException( "Failed to open file descriptor for URI: " + uri );
+            return fd;
+        } catch( FileNotFoundException e ) {
+            // This method is called from a non-throwing lambda, so the checked exception is wrapped in an unchecked one.
+            throw new RuntimeException( e );
+        }
     }
 
     private static void writeLogChunk( @NonNull StringBuilder sb, char[] chunk, BufferedWriter writer ) throws IOException {

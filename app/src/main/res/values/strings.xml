@@ -26,6 +26,8 @@
     <string name="pref_category_incoming_calls">Incoming calls</string>
     <string name="pref_category_sms">SMS</string>
     <string name="pref_category_notifications">Notifications</string>
+    <string name="pref_category_mics">Miscellaneous</string>
+
     <string name="pref_enable_blacklist_calls">Enable blacklist for calls</string>
     <string name="pref_block_hidden_number_calls">Block hidden numbers</string>
     <string name="pref_block_calls_except_contacts">Block all except device contacts</string>
@@ -35,6 +37,7 @@
     <string name="pref_block_sms_alphanumeric">Block from alphanumeric numbers</string>
     <string name="pref_enable_sms_notification">New SMS</string>
     <string name="pref_enable_call_block_notification">Blocked incoming call</string>
+    <string name="pref_country_code">Country code</string>
 
     <!-- Call Screening -->
     <string name="call_screening_title">Enable Call Screening</string>

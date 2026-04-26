@@ -1,5 +1,8 @@
 package ua.cv.westward.blocker.ui.smsdetail;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,12 +18,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.color.MaterialColors;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import timber.log.Timber;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
+import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 
 @AndroidEntryPoint
 public class SmsDetailFragment extends BaseFragment {
@@ -46,14 +52,20 @@ public class SmsDetailFragment extends BaseFragment {
         if (activity.getSupportActionBar() != null) {
             activity.getSupportActionBar().setTitle(sender);
         }
-        // Set avatar in toolbar
-        int bgColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorPrimaryContainer);
-        int textColor = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary);
-        ContactInitialsDrawable drawable = new ContactInitialsDrawable(textColor, bgColor, ContactInitialsDrawable.extractInitials(sender));
-        ((MainActivity) activity).setToolbarAvatarDrawable(drawable);
-        ((MainActivity) activity).setToolbarAvatarVisibility(View.VISIBLE);
+        // Set Contact image or Sender initials in toolbar
+        int bgColor = MaterialColors.getColor( view, com.google.android.material.R.attr.colorPrimaryContainer );
+        int textColor = MaterialColors.getColor( view, androidx.appcompat.R.attr.colorPrimary );
+        ContactInitialsDrawable drawable = new ContactInitialsDrawable( textColor, bgColor, ContactInitialsDrawable.extractInitials(sender));
+        ((MainActivity) activity).setTrailingImageDrawable( drawable );
+        ((MainActivity) activity).setTrailingImageVisibility( VISIBLE );
 
         final Context context = requireContext();
+
+        final PhoneNumberInfo info = PhoneUtils.lookupNumberInfo( context, sender );
+        binding.senderInfo.setText( info.toString() );
+        Timber.tag( TAG ).v( "Initialized with sender: %s, info: %s", sender, info );
+
+
         binding.smsList.setLayoutManager( new LinearLayoutManager( context ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( context ));
         adapter = new SmsDetailAdapter( context );
@@ -62,7 +74,7 @@ public class SmsDetailFragment extends BaseFragment {
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
-            binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
+            binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? VISIBLE : GONE );
         } );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state ->
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar )

@@ -22,26 +22,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Avatar moved to MainActivity toolbar -->
-
-    <!-- Message count badge (shown when sender has more than 1 message) -->
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/message_count"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="right|bottom"
-        android:background="@drawable/sms_badge_background"
-        android:gravity="center"
-        android:minWidth="18dp"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:textAppearance="?attr/textAppearanceLabelSmall"
-        android:textColor="?attr/colorOnPrimary"
-        android:visibility="gone"
-        tools:ignore="RtlHardcoded"
-        tools:text="33"
-        tools:visibility="visible" />
-
     <!-- Sender -->
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/sender_info"
@@ -50,10 +30,20 @@
         android:layout_marginStart="10dp"
         android:ellipsize="end"
         android:maxLines="4"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        app:layout_constraintEnd_toStartOf="@id/guideline"
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/guideline"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="John Doe" />
+
+<!--
+    android:textAppearance="?attr/textAppearanceTitleMedium"
+
+    Country name: United States / Ukraine / ""
+    Carrier: Vodafone / ""
+    Type: MOBILE / UNKNOWN / FIXED_LINE_OR_MOBILE
+    Description: California / ""
+-->
 
     <!-- Blocked / etc status -->
     <com.google.android.material.textview.MaterialTextView

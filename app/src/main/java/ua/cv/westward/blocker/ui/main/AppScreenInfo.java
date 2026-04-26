@@ -12,19 +12,25 @@ import ua.cv.westward.blocker.R;
  * <p>
  * Created by Vladimir Kuts on 25.04.2026.
  */
-public enum AppScreen {
-    SMS_LIST  ( R.id.nav_sms_list,  "sms_list",  true ),
-    BLACKLIST ( R.id.nav_blacklist, "blacklist", true ),
-    CALL_LOG  ( R.id.nav_call_log,  "call_log",  true );
+public enum AppScreenInfo {
+    SMS_LIST   ( R.id.nav_sms_list,  "sms_list",  true, false ),
+    BLACKLIST  ( R.id.nav_blacklist, "blacklist", true, false ),
+    CALL_LOG   ( R.id.nav_call_log,  "call_log",  true, false ),
+    SMS_DETAIL ( R.id.nav_sms_detail,"sms_detail",false,true  ),
+    SETTINGS   ( R.id.nav_settings,  "settings",  false,false ),
+    LOG        ( R.id.nav_log,       "log",       false,false ),
+    DUMMY      ( -1,          "dummy",     false,false );
 
     public final int screenId;
     public final String screenKey;
-    public final boolean isTopLevel;
+    public final boolean topLevel;
+    public final boolean showTrailingIcon;
 
-    AppScreen( int screenId, String screenKey, boolean isTopLevel ) {
+    AppScreenInfo( int screenId, String screenKey, boolean topLevel, boolean showTrailingIcon ) {
         this.screenId = screenId;
         this.screenKey = screenKey;
-        this.isTopLevel = isTopLevel;
+        this.topLevel = topLevel;
+        this.showTrailingIcon = showTrailingIcon;
     }
 
     /**
@@ -33,7 +39,7 @@ public enum AppScreen {
      * @return Screen ID corresponding to the given key.
      */
     public static int getIdByKey( @NonNull String key ) {
-        final AppScreen item = EnumUtils.getEnum( AppScreen.class, key, SMS_LIST );
+        final AppScreenInfo item = EnumUtils.getEnum( AppScreenInfo.class, key, SMS_LIST );
         return item.screenId;
     }
 
@@ -44,7 +50,7 @@ public enum AppScreen {
      */
     @NonNull
     public static String getKeyById( int id ) {
-        for( AppScreen item : values() ) {
+        for( AppScreenInfo item : values() ) {
             if( item.screenId == id ) {
                 return item.screenKey;
             }
@@ -58,8 +64,8 @@ public enum AppScreen {
      */
     @NonNull
     public static int[] getTopLevelIds() {
-        return EnumUtils.getEnumList( AppScreen.class ).stream()
-           .filter( screen -> screen.isTopLevel )
+        return EnumUtils.getEnumList( AppScreenInfo.class ).stream()
+           .filter( screen -> screen.topLevel )
            .mapToInt( screen -> screen.screenId )
            .toArray();
     }
@@ -70,8 +76,18 @@ public enum AppScreen {
      * @return True if the ID corresponds to a top-level screen, false otherwise.
      */
     public static boolean isTopLevelId( int id ) {
-        return EnumUtils.getEnumList( AppScreen.class ).stream()
-           .filter( screen -> screen.isTopLevel )
+        return EnumUtils.getEnumList( AppScreenInfo.class ).stream()
+           .filter( screen -> screen.topLevel )
            .anyMatch( screen -> screen.screenId == id );
+    }
+
+    @NonNull
+    public static AppScreenInfo getById( int id ) {
+        for( AppScreenInfo item : values() ) {
+            if( item.screenId == id ) {
+                return item;
+            }
+        }
+        return DUMMY;
     }
 }

@@ -23,7 +23,7 @@
             app:title="@string/app_name">
 
             <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/toolbar_avatar"
+                android:id="@+id/toolbar_trailing_image"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_gravity="end|center_vertical"

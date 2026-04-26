@@ -11,6 +11,9 @@
 - When sms sender is from our contacts, show the contact's avatar.
 - Add Crashlytics (if it's free)
 
+- Divider lines for log
+- Validation for the country code in the settings. Use PhoneNumberUtils getCountryCodeForRegion()
+  to check if the country code is valid.
 
     Maybe list
   -------------------

@@ -4,6 +4,7 @@ import static com.google.android.material.listitem.ListItemLayout.POSITION_FIRST
 import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDLE;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_COUNTRY_CODE;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
@@ -18,11 +19,10 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
-import timber.log.Timber;
 import ua.cv.westward.blocker.AppConstants;
-import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
+import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.smslist.DisplayItem;
 import ua.cv.westward.blocker.utils.PhoneUtils;
@@ -32,26 +32,27 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     static final String TAG = SmsDetailFragment.TAG;
 
+    private final Settings settings;
     private final LiveData<List<DisplayItem.Sms>> smsLiveData;
     private final String sender;
 
     @Inject
-    public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull SavedStateHandle savedStateHandle ) {
+    public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull SavedStateHandle savedStateHandle, @NonNull Settings settings ) {
+        this.settings = settings;
         sender = StringUtils.defaultString( savedStateHandle.get( AppConstants.TAG_SMS_SENDER ));
         smsLiveData = Transformations.map(
             repository.getBySenderLive( sender ),
             SmsDetailViewModel::transformToListItems
         );
-
-        final PhoneNumberInfo info = PhoneUtils.lookupPhoneNumberInfo( sender, "UA" );
-        Timber.tag( TAG ).v( "Initialized with sender: %s, info: %s", sender, info );
     }
 
     @NonNull
     @Override
     protected SmsDetailState.Builder buildInitialState() {
+        final String defaultRegion = settings.getString( COMMON_COUNTRY_CODE );
         return new SmsDetailState.Builder()
-            .rawNumber( sender );
+            .rawNumber( sender )
+            .numberInfo( PhoneUtils.lookupNumberInfo( sender, defaultRegion ));
     }
 
     @NonNull

@@ -1,7 +1,6 @@
 package ua.cv.westward.blocker.ui.base;
 
-import android.net.Uri;
-import android.os.ParcelFileDescriptor;
+import android.content.Context;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -11,8 +10,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.jakewharton.rxrelay2.PublishRelay;
 
-import java.io.FileNotFoundException;
 import java.util.Set;
+import java.util.function.Function;
 
 import dagger.hilt.android.EntryPointAccessors;
 import io.reactivex.Observable;
@@ -132,14 +131,9 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
         return uiState;
     }
 
-    /**
-     * Opens a file descriptor for the given URI using the ContextHelper.
-     * @param uri The URI of the file to open.
-     * @return The ParcelFileDescriptor for the opened file.
-     */
     @NonNull
-    protected ParcelFileDescriptor openFileDescriptor( @NonNull Uri uri ) throws FileNotFoundException {
-        return contextHelper.openFileDescriptor( uri );
+    protected <T> T getWithContext( @NonNull Function<Context, T> provider ) {
+        return contextHelper.getWithContext( provider );
     }
 
     /**
