@@ -38,8 +38,6 @@
         android:textAppearance="?attr/textAppearanceLabelSmall"
         android:textColor="?attr/colorOnPrimary"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/avatar"
-        app:layout_constraintEnd_toEndOf="@+id/avatar"
         tools:ignore="RtlHardcoded"
         tools:text="33"
         tools:visibility="visible" />
@@ -54,7 +52,6 @@
         android:maxLines="4"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         app:layout_constraintEnd_toStartOf="@id/guideline"
-        app:layout_constraintStart_toEndOf="@id/avatar"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="John Doe" />
 
@@ -64,6 +61,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/sms_status_background"
+        android:layout_marginEnd="8dp"
         android:paddingHorizontal="8dp"
         android:paddingVertical="2dp"
         android:text="@string/sms_blocked"
