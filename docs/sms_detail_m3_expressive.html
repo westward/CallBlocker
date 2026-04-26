@@ -1,0 +1,606 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#1565C0;--primary-container:#D6E4FF;--on-primary:#fff;--on-primary-container:#001945;
+  --secondary:#8591A9;--secondary-container:#DCE3F9;--on-secondary-container:#131C2C;
+  --tertiary:#00695C;--tertiary-container:#B2DFDB;--on-tertiary-container:#00211C;
+  --error:#FF5449;--error-container:#FFDAD6;--on-error-container:#410002;
+  --surface:#F8F9FF;
+  --surface-container-low:#F2F3FA;
+  --surface-container:#ECEEF5;
+  --surface-container-high:#E3E5EC;
+  --surface-container-highest:#DDE0E8;
+  --on-surface:#1A1C22;--on-surface-variant:#44474F;
+  --outline:#74777F;--outline-variant:#C4C6CF;
+  --inverse-surface:#2F3036;--inverse-on-surface:#F0F0F7;
+  --font:'Roboto',sans-serif;--mono:'Roboto Mono',monospace;
+}
+body{font-family:var(--font);background:#CDD3E0;display:flex;justify-content:center;
+  align-items:flex-start;padding:24px 16px 40px;min-height:100vh;gap:24px;flex-wrap:wrap;}
+
+/* ── Phone shell ── */
+.phone{width:360px;background:var(--surface-container-high);border-radius:40px;overflow:hidden;
+  box-shadow:0 12px 40px rgba(21,101,192,0.15),0 2px 8px rgba(0,0,0,0.08);
+  display:flex;flex-direction:column;height:780px;position:relative;user-select:none;}
+
+/* ── Status bar ── */
+.statusbar{height:28px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 24px;font-size:12px;font-weight:500;flex-shrink:0;}
+.statusbar.on-primary{background:var(--primary);color:#fff;}
+.sb-right{display:flex;gap:5px;align-items:center;}
+.signal{display:flex;gap:1.5px;align-items:flex-end;}
+.signal span{width:3px;border-radius:1px;}
+.on-primary .signal span{background:rgba(255,255,255,0.9);}
+
+/* ── Top App Bar ── */
+.top-bar{display:flex;align-items:center;padding:4px 4px 8px;gap:0;flex-shrink:0;}
+.top-bar.primary-bar{background:var(--primary);}
+.tb-icon-btn{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  transition:background 0.15s;}
+.tb-icon-btn:hover{background:rgba(255,255,255,0.12);}
+.tb-icon-btn svg{color:#fff;}
+.tb-content{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0 4px;}
+.tb-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:500;flex-shrink:0;}
+.tb-text{flex:1;min-width:0;}
+.tb-title{font-size:16px;font-weight:500;color:#fff;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
+.tb-subtitle{font-size:11px;color:rgba(255,255,255,0.72);font-weight:400;margin-top:1px;}
+.tb-actions{display:flex;flex-shrink:0;}
+
+/* Block status chip in top bar */
+.status-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;
+  border-radius:6px;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;
+  border:none;font-family:var(--font);transition:opacity 0.15s;}
+.status-chip:hover{opacity:0.85;}
+.chip-blocked{background:var(--error-container);color:var(--on-error-container);}
+.chip-allowed{background:var(--tertiary-container);color:var(--on-tertiary-container);}
+.chip-unknown{background:rgba(255,255,255,0.18);color:#fff;}
+
+/* ── Sender info strip ── */
+.info-strip{background:var(--primary-container);padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+  border-bottom:1px solid rgba(21,101,192,0.12);}
+.info-left{display:flex;gap:16px;}
+.info-stat{display:flex;flex-direction:column;gap:1px;}
+.info-stat-val{font-size:13px;font-weight:500;color:var(--on-primary-container);}
+.info-stat-lbl{font-size:11px;color:var(--primary);font-weight:400;}
+.info-right{display:flex;align-items:center;}
+.info-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;
+  padding:4px 10px;border-radius:20px;}
+
+/* ── Message list ── */
+.msg-list{flex:1;overflow-y:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:0;}
+.msg-list::-webkit-scrollbar{width:3px;}
+.msg-list::-webkit-scrollbar-track{background:transparent;}
+.msg-list::-webkit-scrollbar-thumb{background:var(--outline-variant);border-radius:2px;}
+
+/* Sticky date header */
+.date-header{display:flex;align-items:center;gap:10px;padding:12px 4px 8px;position:sticky;top:0;
+  background:var(--surface-container-high);z-index:2;}
+.date-header:first-child{padding-top:4px;}
+.date-line{flex:1;height:1px;background:var(--outline-variant);}
+.date-label{font-size:11px;font-weight:500;color:var(--on-surface-variant);
+  letter-spacing:0.04em;white-space:nowrap;}
+
+/* Message card — M3 Card style */
+.msg-card{background:var(--surface-container-low);border-radius:12px;
+  padding:10px 14px 10px;margin-bottom:6px;position:relative;overflow:hidden;
+  cursor:pointer;transition:background 0.12s;border:1px solid var(--outline-variant);}
+.msg-card:hover{background:var(--surface-container);}
+.msg-card:active{background:var(--surface-container-high);}
+.msg-card.unread{background:var(--surface);border-left:3px solid var(--primary);}
+.msg-card.unread:hover{background:var(--surface-container-low);}
+.msg-card.selected-card{background:var(--secondary-container);border-color:var(--secondary);}
+
+/* Unread dot */
+.msg-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px;}
+.msg-time{font-size:11px;color:var(--on-surface-variant);white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);
+  flex-shrink:0;margin-top:4px;}
+.read-dot{width:8px;height:8px;flex-shrink:0;}
+
+.msg-text{font-size:14px;color:var(--on-surface);line-height:1.5;font-weight:400;}
+.msg-card.unread .msg-text{font-weight:500;color:var(--on-surface);}
+
+.msg-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+.msg-type-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;
+  color:var(--on-surface-variant);font-weight:400;}
+
+/* Selection check overlay */
+.msg-check{position:absolute;top:10px;left:10px;width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--outline);background:transparent;display:none;
+  align-items:center;justify-content:center;font-size:13px;color:#fff;transition:all 0.15s;}
+.multiselect-mode .msg-check{display:flex;}
+.msg-card.selected-card .msg-check{background:var(--primary);border-color:var(--primary);}
+.multiselect-mode .msg-card{padding-left:40px;}
+
+/* Long-press menu */
+.ctx-menu{position:absolute;background:var(--surface-container-low);border-radius:10px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.14);z-index:50;min-width:160px;overflow:hidden;
+  border:1px solid var(--outline-variant);}
+.ctx-menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  font-size:14px;color:var(--on-surface);cursor:pointer;transition:background 0.12s;}
+.ctx-menu-item:hover{background:var(--surface-container);}
+.ctx-menu-item svg{color:var(--on-surface-variant);flex-shrink:0;}
+.ctx-menu-item.danger{color:var(--error);}
+.ctx-menu-item.danger svg{color:var(--error);}
+.ctx-menu-sep{height:1px;background:var(--outline-variant);}
+
+/* ── Docked bottom action bar ── */
+.docked-bar{background:var(--surface-container);border-top:1px solid var(--outline-variant);
+  padding:8px 16px 20px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;}
+
+/* Primary action row */
+.action-primary-row{display:flex;gap:8px;}
+.btn-primary-action{flex:1;height:48px;border-radius:12px;border:none;
+  font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;}
+.btn-block-sender{background:var(--error-container);color:var(--on-error-container);}
+.btn-block-sender:hover{background:#ffb4ac;}
+.btn-unblock-sender{background:var(--tertiary-container);color:var(--on-tertiary-container);}
+.btn-unblock-sender:hover{background:#a0ccc8;}
+
+/* Secondary icon row */
+.action-secondary-row{display:flex;justify-content:space-around;}
+.sec-btn{display:flex;flex-direction:column;align-items:center;gap:3px;
+  border:none;background:transparent;cursor:pointer;font-family:var(--font);
+  padding:4px 8px;border-radius:8px;transition:background 0.12s;min-width:56px;}
+.sec-btn:hover{background:var(--surface-container-high);}
+.sec-btn-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:18px;}
+.sec-btn-lbl{font-size:11px;font-weight:500;color:var(--on-surface-variant);}
+
+/* ── Docked selection bar (replaces normal bar on multiselect) ── */
+.docked-sel-bar{background:var(--surface-container);border-top:1px solid var(--outline-variant);
+  padding:8px 8px 20px;flex-shrink:0;display:none;}
+.docked-sel-bar.visible{display:flex;justify-content:space-around;}
+.sel-btn{display:flex;flex-direction:column;align-items:center;gap:3px;
+  border:none;background:transparent;cursor:pointer;font-family:var(--font);
+  padding:4px 12px;border-radius:8px;transition:background 0.12s;}
+.sel-btn:hover{background:var(--surface-container-high);}
+.sel-btn-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;}
+.sel-btn-lbl{font-size:11px;font-weight:500;}
+.sel-btn.s-block .sel-btn-icon{background:var(--error-container);}
+.sel-btn.s-block .sel-btn-lbl{color:var(--error);}
+.sel-btn.s-block svg{color:var(--on-error-container);}
+.sel-btn.s-copy .sel-btn-icon{background:var(--surface-container-highest);}
+.sel-btn.s-copy .sel-btn-lbl,.sel-btn.s-share .sel-btn-lbl,.sel-btn.s-delete .sel-btn-lbl{color:var(--on-surface-variant);}
+.sel-btn.s-share .sel-btn-icon,.sel-btn.s-delete .sel-btn-icon{background:var(--surface-container-highest);}
+.sel-btn.s-delete svg{color:var(--error);}
+.sel-btn.s-delete .sel-btn-lbl{color:var(--error);}
+
+/* Selection count bar */
+.sel-count-strip{background:var(--secondary-container);padding:0 16px;
+  height:0;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+  transition:height 0.22s cubic-bezier(.4,0,.2,1);flex-shrink:0;}
+.sel-count-strip.visible{height:36px;}
+.sel-count-txt{font-size:13px;font-weight:500;color:var(--on-secondary-container);}
+.sel-cancel{background:transparent;border:none;font-family:var(--font);font-size:13px;
+  font-weight:500;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:20px;}
+
+/* Long-press ripple */
+@keyframes lp-ring{0%{transform:scale(.5);opacity:.7}100%{transform:scale(3);opacity:0}}
+.lp-ring{position:absolute;width:36px;height:36px;border-radius:50%;
+  border:2px solid var(--primary);pointer-events:none;animation:lp-ring .5s ease-out forwards;}
+
+/* Toast */
+@keyframes t-in{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);
+  background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:12px;
+  padding:8px 18px;border-radius:28px;white-space:nowrap;pointer-events:none;
+  z-index:30;animation:t-in .2s ease-out;transition:opacity .3s;}
+.toast.fade{opacity:0;}
+</style>
+
+<div style="display:flex;justify-content:center;padding:24px 16px 32px;background:transparent;flex-wrap:wrap;gap:24px;">
+
+<!-- ═══ NORMAL STATE PHONE ═══ -->
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+<div style="font-size:11px;font-weight:500;color:#555;letter-spacing:0.06em;text-transform:uppercase;">Normal view</div>
+<div class="phone" id="phone-normal">
+
+  <div class="statusbar on-primary">
+    <span>1:34</span>
+    <div class="sb-right">
+      <div class="signal"><span style="height:5px"></span><span style="height:8px"></span><span style="height:11px"></span><span style="height:14px"></span></div>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="rgba(255,255,255,0.9)"><path d="M8 2.4C5.6 2.4 3.5 3.4 2 5L0 3C2.1 1.1 4.9 0 8 0s5.9 1.1 8 3l-2 2C12.5 3.4 10.4 2.4 8 2.4z"/><path d="M8 6.8c-1.4 0-2.7.6-3.6 1.5L2.4 6.3C3.8 4.9 5.8 4 8 4s4.2.9 5.6 2.3l-2 2C10.7 7.4 9.4 6.8 8 6.8z"/><circle cx="8" cy="11" r="2"/></svg>
+      <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x=".5" y=".5" width="16" height="10" rx="2" stroke="rgba(255,255,255,0.5)"/><rect x="2" y="2" width="11" height="7" rx="1" fill="rgba(255,255,255,0.9)"/><path d="M17.5 3.5v4a2 2 0 000-4z" fill="rgba(255,255,255,0.5)"/></svg>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <div class="top-bar primary-bar">
+    <button class="tb-icon-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="tb-content">
+      <div class="tb-avatar">65</div>
+      <div class="tb-text">
+        <div class="tb-title">+16505556789</div>
+        <div class="tb-subtitle">Unknown sender</div>
+      </div>
+      <button class="status-chip chip-unknown" onclick="toggleBlock(this)">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        Not blocked
+      </button>
+    </div>
+    <div class="tb-actions">
+      <button class="tb-icon-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sender info strip -->
+  <div class="info-strip">
+    <div class="info-left">
+      <div class="info-stat">
+        <span class="info-stat-val">3</span>
+        <span class="info-stat-lbl">Messages</span>
+      </div>
+      <div class="info-stat">
+        <span class="info-stat-val">Apr 25</span>
+        <span class="info-stat-lbl">First seen</span>
+      </div>
+      <div class="info-stat">
+        <span class="info-stat-val">2:33 PM</span>
+        <span class="info-stat-lbl">Last received</span>
+      </div>
+    </div>
+    <div class="info-right">
+      <span class="info-tag" style="background:var(--surface-container-high);color:var(--on-surface-variant);">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+        No history
+      </span>
+    </div>
+  </div>
+
+  <!-- Selection count strip -->
+  <div class="sel-count-strip" id="n-sel-strip">
+    <span class="sel-count-txt" id="n-sel-txt">0 selected</span>
+    <button class="sel-cancel" onclick="exitNormalSel()">Cancel</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="msg-list" id="n-msg-list"></div>
+
+  <!-- Normal docked bar -->
+  <div class="docked-bar" id="n-docked-normal">
+    <div class="action-primary-row">
+      <button class="btn-primary-action btn-block-sender" id="n-block-btn" onclick="toggleBlockMain()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        Block this sender
+      </button>
+    </div>
+    <div class="action-secondary-row">
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--primary-container);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.2 1.16 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Call back</span>
+      </button>
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--secondary-container);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Add contact</span>
+      </button>
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--error-container);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Report spam</span>
+      </button>
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--surface-container-highest);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Copy number</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Selection docked bar -->
+  <div class="docked-sel-bar" id="n-docked-sel">
+    <button class="sel-btn s-block" onclick="selAction('block')">
+      <div class="sel-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg></div>
+      <span class="sel-btn-lbl">Block</span>
+    </button>
+    <button class="sel-btn s-copy">
+      <div class="sel-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></div>
+      <span class="sel-btn-lbl">Copy</span>
+    </button>
+    <button class="sel-btn s-share">
+      <div class="sel-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div>
+      <span class="sel-btn-lbl">Share</span>
+    </button>
+    <button class="sel-btn s-delete" onclick="selAction('delete')">
+      <div class="sel-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg></div>
+      <span class="sel-btn-lbl">Delete</span>
+    </button>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══ BLOCKED STATE PHONE ═══ -->
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+<div style="font-size:11px;font-weight:500;color:#555;letter-spacing:0.06em;text-transform:uppercase;">Blocked sender</div>
+<div class="phone" id="phone-blocked">
+
+  <div class="statusbar on-primary">
+    <span>1:34</span>
+    <div class="sb-right">
+      <div class="signal"><span style="height:5px"></span><span style="height:8px"></span><span style="height:11px"></span><span style="height:14px"></span></div>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="rgba(255,255,255,0.9)"><path d="M8 2.4C5.6 2.4 3.5 3.4 2 5L0 3C2.1 1.1 4.9 0 8 0s5.9 1.1 8 3l-2 2C12.5 3.4 10.4 2.4 8 2.4z"/><path d="M8 6.8c-1.4 0-2.7.6-3.6 1.5L2.4 6.3C3.8 4.9 5.8 4 8 4s4.2.9 5.6 2.3l-2 2C10.7 7.4 9.4 6.8 8 6.8z"/><circle cx="8" cy="11" r="2"/></svg>
+      <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x=".5" y=".5" width="16" height="10" rx="2" stroke="rgba(255,255,255,0.5)"/><rect x="2" y="2" width="11" height="7" rx="1" fill="rgba(255,255,255,0.9)"/><path d="M17.5 3.5v4a2 2 0 000-4z" fill="rgba(255,255,255,0.5)"/></svg>
+    </div>
+  </div>
+
+  <div class="top-bar primary-bar">
+    <button class="tb-icon-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="tb-content">
+      <div class="tb-avatar" style="background:rgba(255,84,73,0.25);">PB</div>
+      <div class="tb-text">
+        <div class="tb-title">Privat Baks</div>
+        <div class="tb-subtitle">+16505551212</div>
+      </div>
+      <button class="status-chip chip-blocked">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        Blocked
+      </button>
+    </div>
+    <div class="tb-actions">
+      <button class="tb-icon-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <div class="info-left">
+      <div class="info-stat"><span class="info-stat-val">7</span><span class="info-stat-lbl">Messages</span></div>
+      <div class="info-stat"><span class="info-stat-val">Mar 12</span><span class="info-stat-lbl">First seen</span></div>
+      <div class="info-stat"><span class="info-stat-val">11:54 AM</span><span class="info-stat-lbl">Last received</span></div>
+    </div>
+    <div class="info-right">
+      <span class="info-tag" style="background:var(--error-container);color:var(--on-error-container);">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        Blocked sender
+      </span>
+    </div>
+  </div>
+
+  <!-- Messages for blocked phone -->
+  <div class="msg-list">
+    <div class="date-header">
+      <div class="date-line"></div>
+      <span class="date-label">Today</span>
+      <div class="date-line"></div>
+    </div>
+    <div class="msg-card unread">
+      <div class="msg-card-header">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="unread-dot"></div>
+          <span style="font-size:10px;font-weight:500;color:var(--primary);text-transform:uppercase;letter-spacing:0.04em;">Unread</span>
+        </div>
+        <span class="msg-time">11:54 AM</span>
+      </div>
+      <div class="msg-text">Buckses to hell</div>
+      <div class="msg-card-footer">
+        <span class="msg-type-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> SMS</span>
+      </div>
+    </div>
+    <div class="msg-card">
+      <div class="msg-card-header">
+        <div class="read-dot"></div>
+        <span class="msg-time">11:32 AM</span>
+      </div>
+      <div class="msg-text">Click here to claim your prize now!!!</div>
+      <div class="msg-card-footer">
+        <span class="msg-type-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> SMS</span>
+      </div>
+    </div>
+    <div class="date-header">
+      <div class="date-line"></div>
+      <span class="date-label">Apr 23</span>
+      <div class="date-line"></div>
+    </div>
+    <div class="msg-card">
+      <div class="msg-card-header">
+        <div class="read-dot"></div>
+        <span class="msg-time">3:10 PM</span>
+      </div>
+      <div class="msg-text">You have been selected for a special reward. Reply YES to confirm.</div>
+      <div class="msg-card-footer">
+        <span class="msg-type-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> SMS</span>
+      </div>
+    </div>
+    <div class="date-header">
+      <div class="date-line"></div>
+      <span class="date-label">Mar 12</span>
+      <div class="date-line"></div>
+    </div>
+    <div class="msg-card">
+      <div class="msg-card-header">
+        <div class="read-dot"></div>
+        <span class="msg-time">9:05 AM</span>
+      </div>
+      <div class="msg-text">Bask messages are garbage. Don't trust this sender.</div>
+      <div class="msg-card-footer">
+        <span class="msg-type-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> SMS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blocked state docked bar -->
+  <div class="docked-bar">
+    <div class="action-primary-row">
+      <button class="btn-primary-action btn-unblock-sender">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Unblock this sender
+      </button>
+    </div>
+    <div class="action-secondary-row">
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--surface-container-highest);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Delete all</span>
+      </button>
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--surface-container-highest);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Copy number</span>
+      </button>
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--error-container);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Report</span>
+      </button>
+      <button class="sec-btn">
+        <div class="sec-btn-icon" style="background:var(--surface-container-highest);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        </div>
+        <span class="sec-btn-lbl">Share</span>
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ── Normal phone state ──
+const MSGS = [
+  {id:1, text:'Hello Android', time:'2:33 PM', date:'Today', unread:true},
+  {id:2, text:'Buckses to hell', time:'2:33 PM', date:'Today', unread:true},
+  {id:3, text:'Android is always a sweet treat!', time:'11:52 AM', date:'Today', unread:false},
+];
+
+let nMultisel = false, nSelected = new Set(), nBlocked = false, nLpTimer = null;
+
+function renderNormal() {
+  const list = document.getElementById('n-msg-list');
+  list.innerHTML = '';
+  let lastDate = null;
+  MSGS.forEach(msg => {
+    if (msg.date !== lastDate) {
+      lastDate = msg.date;
+      const dh = document.createElement('div');
+      dh.className = 'date-header';
+      dh.innerHTML = `<div class="date-line"></div><span class="date-label">${msg.date}</span><div class="date-line"></div>`;
+      list.appendChild(dh);
+    }
+    const isSelected = nSelected.has(msg.id);
+    const card = document.createElement('div');
+    card.className = 'msg-card' + (msg.unread && !nMultisel ? ' unread' : '') + (isSelected ? ' selected-card' : '');
+    card.dataset.id = msg.id;
+    card.innerHTML = `
+      <div class="msg-check">${isSelected ? '✓' : ''}</div>
+      <div class="msg-card-header">
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${msg.unread && !nMultisel ? `<div class="unread-dot"></div><span style="font-size:10px;font-weight:500;color:var(--primary);text-transform:uppercase;letter-spacing:0.04em;">Unread</span>` : '<div class="read-dot"></div>'}
+        </div>
+        <span class="msg-time">${msg.time}</span>
+      </div>
+      <div class="msg-text">${msg.text}</div>
+      <div class="msg-card-footer">
+        <span class="msg-type-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> SMS
+        </span>
+      </div>`;
+    attachNPress(card, msg.id);
+    list.appendChild(card);
+  });
+  document.getElementById('phone-normal').classList.toggle('multiselect-mode', nMultisel);
+  document.getElementById('n-docked-normal').style.display = nMultisel ? 'none' : '';
+  document.getElementById('n-docked-sel').style.display = nMultisel ? 'flex' : 'none';
+  const strip = document.getElementById('n-sel-strip');
+  nMultisel ? strip.classList.add('visible') : strip.classList.remove('visible');
+  document.getElementById('n-sel-txt').textContent = nSelected.size + ' selected';
+}
+
+function attachNPress(el, id) {
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    if (nMultisel) { toggleNSel(id); return; }
+    nLpTimer = setTimeout(() => { nLpTimer = null; enterNMultisel(id, el, e); }, 480);
+  });
+  el.addEventListener('pointerup', () => { if (nLpTimer) { clearTimeout(nLpTimer); nLpTimer = null; } });
+  el.addEventListener('pointercancel', () => { clearTimeout(nLpTimer); nLpTimer = null; });
+  el.addEventListener('pointermove', () => { clearTimeout(nLpTimer); nLpTimer = null; });
+  el.addEventListener('selectstart', e => e.preventDefault());
+}
+
+function enterNMultisel(id, el, e) {
+  nMultisel = true; nSelected.add(id);
+  const pr = document.getElementById('phone-normal').getBoundingClientRect();
+  const ring = document.createElement('div');
+  ring.className = 'lp-ring';
+  ring.style.left = (e.clientX - pr.left - 18) + 'px';
+  ring.style.top = (e.clientY - pr.top - 18) + 'px';
+  document.getElementById('phone-normal').appendChild(ring);
+  setTimeout(() => ring.remove(), 600);
+  renderNormal();
+}
+
+function toggleNSel(id) {
+  nSelected.has(id) ? nSelected.delete(id) : nSelected.add(id);
+  if (!nSelected.size) exitNormalSel(); else renderNormal();
+}
+
+function exitNormalSel() {
+  nMultisel = false; nSelected.clear(); renderNormal();
+}
+
+function selAction(type) {
+  if (type === 'delete') {
+    nSelected.forEach(id => { const i = MSGS.findIndex(m => m.id === id); if (i > -1) MSGS.splice(i, 1); });
+    showNToast('Deleted ' + nSelected.size + ' message' + (nSelected.size > 1 ? 's' : ''));
+  } else if (type === 'block') {
+    showNToast('Sender blocked');
+  }
+  exitNormalSel();
+}
+
+function toggleBlock(chip) {
+  nBlocked = !nBlocked;
+  if (nBlocked) {
+    chip.className = 'status-chip chip-blocked';
+    chip.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg> Blocked';
+    document.getElementById('n-block-btn').className = 'btn-primary-action btn-unblock-sender';
+    document.getElementById('n-block-btn').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Unblock this sender';
+  } else {
+    chip.className = 'status-chip chip-unknown';
+    chip.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg> Not blocked';
+    document.getElementById('n-block-btn').className = 'btn-primary-action btn-block-sender';
+    document.getElementById('n-block-btn').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg> Block this sender';
+  }
+  showNToast(nBlocked ? 'Sender blocked' : 'Sender unblocked');
+}
+
+function toggleBlockMain() { toggleBlock(document.querySelector('.status-chip')); }
+
+function showNToast(msg) {
+  document.querySelectorAll('#phone-normal .toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.getElementById('phone-normal').appendChild(t);
+  setTimeout(() => { t.classList.add('fade'); setTimeout(() => t.remove(), 400); }, 2000);
+}
+
+renderNormal();
+setTimeout(() => showNToast('💡 Hold a message to multi-select'), 800);
+</script>
