@@ -10,7 +10,7 @@ import javax.inject.Singleton;
 
 import io.reactivex.Completable;
 import ua.cv.westward.blocker.AppConstants;
-import ua.cv.westward.blocker.model.data.LogEntity;
+import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.persistence.dao.LogDao;
 import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;

@@ -26,7 +26,6 @@ import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
-import ua.cv.westward.blocker.utils.PhoneUtils;
 
 @AndroidEntryPoint
 public class SmsDetailFragment extends BaseFragment {
@@ -47,11 +46,13 @@ public class SmsDetailFragment extends BaseFragment {
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
+
         final String sender = requireArguments().getString( AppConstants.TAG_SMS_SENDER, "" );
         final AppCompatActivity activity = (AppCompatActivity) requireActivity();
         if (activity.getSupportActionBar() != null) {
             activity.getSupportActionBar().setTitle(sender);
         }
+
         // Set Contact image or Sender initials in toolbar
         int bgColor = MaterialColors.getColor( view, com.google.android.material.R.attr.colorPrimaryContainer );
         int textColor = MaterialColors.getColor( view, androidx.appcompat.R.attr.colorPrimary );
@@ -60,12 +61,6 @@ public class SmsDetailFragment extends BaseFragment {
         ((MainActivity) activity).setTrailingImageVisibility( VISIBLE );
 
         final Context context = requireContext();
-
-        final PhoneNumberInfo info = PhoneUtils.lookupNumberInfo( context, sender );
-        binding.senderInfo.setText( info.toString() );
-        Timber.tag( TAG ).v( "Initialized with sender: %s, info: %s", sender, info );
-
-
         binding.smsList.setLayoutManager( new LinearLayoutManager( context ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( context ));
         adapter = new SmsDetailAdapter( context );
@@ -76,14 +71,22 @@ public class SmsDetailFragment extends BaseFragment {
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? VISIBLE : GONE );
         } );
-        viewModel.getUIState().observe( getViewLifecycleOwner(), state ->
-            state.messageTrigger.getMessage().ifPresent( this::showSnackbar )
-        );
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            updatePhoneNumberInfo( state.rawNumber, state.numberInfo );
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+        });
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    /* Internal */
+
+    private void updatePhoneNumberInfo( @NonNull String sender, @NonNull PhoneNumberInfo info ) {
+        binding.senderInfo.setText( info.toString() );
+        Timber.tag( TAG ).v( "Initialized with sender: %s, info: %s", sender, info );
     }
 }

@@ -19,7 +19,7 @@ import java.util.Locale;
 
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.LogItemBinding;
-import ua.cv.westward.blocker.model.data.LogEntity;
+import ua.cv.westward.blocker.model.entity.LogEntity;
 
 public class LogAdapter extends ListAdapter<LogEntity, LogAdapter.LogViewHolder> {
 

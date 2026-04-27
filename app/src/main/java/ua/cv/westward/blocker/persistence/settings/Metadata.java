@@ -3,7 +3,7 @@ package ua.cv.westward.blocker.persistence.settings;
 import androidx.annotation.NonNull;
 
 import ua.cv.westward.blocker.AppConstants;
-import ua.cv.westward.blocker.model.entity.LogLevel;
+import ua.cv.westward.blocker.model.data.LogLevel;
 import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 
 /**************************************************************************
@@ -19,7 +19,7 @@ import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 public enum Metadata {
 
     COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     AppScreenInfo.CALL_LOG.screenKey ),         // SMS screen is the default
-    COMMON_COUNTRY_CODE    ( "MISC_COUNTRY_CODE",   AppConstants.DEFAULT_COUNTRY_CODE ),
+    COMMON_COUNTRY_CODE    ( "COUNTRY_CODE",        AppConstants.DEFAULT_COUNTRY_CODE ),
 
     LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),                     // INFO is the default log level
     LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),

@@ -3,7 +3,7 @@ package ua.cv.westward.blocker.ui.log;
 import androidx.annotation.NonNull;
 
 import ua.cv.westward.blocker.AppConstants;
-import ua.cv.westward.blocker.model.entity.LogLevel;
+import ua.cv.westward.blocker.model.data.LogLevel;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.NavTrigger;

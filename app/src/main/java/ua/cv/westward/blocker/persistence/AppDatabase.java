@@ -3,9 +3,9 @@ package ua.cv.westward.blocker.persistence;
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
 
-import ua.cv.westward.blocker.model.data.LogEntity;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;

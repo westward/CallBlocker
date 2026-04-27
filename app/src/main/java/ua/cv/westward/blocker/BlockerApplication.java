@@ -14,7 +14,7 @@ import dagger.hilt.android.HiltAndroidApp;
 import io.reactivex.exceptions.UndeliverableException;
 import io.reactivex.plugins.RxJavaPlugins;
 import timber.log.Timber;
-import ua.cv.westward.blocker.model.entity.LogLevel;
+import ua.cv.westward.blocker.model.data.LogLevel;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 
 /**

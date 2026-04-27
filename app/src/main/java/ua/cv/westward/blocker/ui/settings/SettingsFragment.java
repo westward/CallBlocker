@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -18,11 +19,37 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences( @Nullable Bundle savedInstanceState, String rootKey ) {
         getPreferenceManager().setSharedPreferencesName( AppConstants.SHARED_PREFS_NAME );
         setPreferencesFromResource( R.xml.preferences, rootKey );
+
         // Update all ListPreference summaries
-        updateAllListPreferenceSummaries( getPreferenceScreen() );
+        setListSummaries( getPreferenceScreen() );
+        setEditTextSummaries( getPreferenceScreen() );
+        setCountryCodeDialogHint();
     }
 
-    private void updateAllListPreferenceSummaries( Preference preference ) {
+    private void setCountryCodeDialogHint() {
+        EditTextPreference preference = findPreference("COUNTRY_CODE");
+        if( preference != null ) {
+            preference.setDialogLayoutResource( R.layout.dalog_country_code  );
+        }
+    }
+
+    private void setEditTextSummaries( Preference preference ) {
+        if( preference instanceof EditTextPreference ) {
+            EditTextPreference editTextPref = (EditTextPreference) preference;
+            editTextPref.setSummary( editTextPref.getText() );
+            editTextPref.setOnPreferenceChangeListener( ( pref, newValue ) -> {
+                editTextPref.setSummary( (String) newValue );
+                return true;
+            });
+        } else if( preference instanceof PreferenceGroup ) {
+            PreferenceGroup group = (PreferenceGroup) preference;
+            for( int i = 0; i < group.getPreferenceCount(); i++ ) {
+                setEditTextSummaries( group.getPreference( i ) );
+            }
+        }
+    }
+
+    private void setListSummaries( Preference preference ) {
         if( preference instanceof ListPreference ) {
             final ListPreference listPref = (ListPreference) preference;
             updateListPrefSummary( listPref );
@@ -36,7 +63,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         } else if( preference instanceof PreferenceGroup ) {
             final PreferenceGroup group = (PreferenceGroup) preference;
             for( int i = 0; i < group.getPreferenceCount(); i++ ) {
-                updateAllListPreferenceSummaries( group.getPreference( i ) );
+                setListSummaries( group.getPreference( i ) );
             }
         }
     }

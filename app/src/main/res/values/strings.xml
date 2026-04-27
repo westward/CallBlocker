@@ -38,6 +38,8 @@
     <string name="pref_enable_sms_notification">New SMS</string>
     <string name="pref_enable_call_block_notification">Blocked incoming call</string>
     <string name="pref_country_code">Country code</string>
+    <string name="pref_country_code_summary">Override country code for normalizing non-international phone numbers</string>
+    <string name="pref_country_code_hint">Enter country code</string>
 
     <!-- Call Screening -->
     <string name="call_screening_title">Enable Call Screening</string>

@@ -27,8 +27,8 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.LogFragmentBinding;
-import ua.cv.westward.blocker.model.data.LogEntity;
-import ua.cv.westward.blocker.model.entity.LogLevel;
+import ua.cv.westward.blocker.model.data.LogLevel;
+import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
 

@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.model.entity;
+package ua.cv.westward.blocker.model.data;
 
 import android.util.Log;
 
