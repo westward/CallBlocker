@@ -17,9 +17,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.color.MaterialColors;
 
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
+
+import java.util.Objects;
+
 import dagger.hilt.android.AndroidEntryPoint;
-import timber.log.Timber;
 import ua.cv.westward.blocker.AppConstants;
+import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
@@ -72,7 +77,7 @@ public class SmsDetailFragment extends BaseFragment {
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? VISIBLE : GONE );
         } );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
-            updatePhoneNumberInfo( state.rawNumber, state.numberInfo );
+            updatePhoneNumberInfo( state.numberInfo );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
         });
     }
@@ -85,8 +90,24 @@ public class SmsDetailFragment extends BaseFragment {
 
     /* Internal */
 
-    private void updatePhoneNumberInfo( @NonNull String sender, @NonNull PhoneNumberInfo info ) {
-        binding.senderInfo.setText( info.toString() );
-        Timber.tag( TAG ).v( "Initialized with sender: %s, info: %s", sender, info );
+    @NonNull
+    private String formatCarrier( @NonNull String carrier, @NonNull String defValue ) {
+        return getString( R.string.carrier_name, Objects.toString( carrier, defValue ));
+    }
+
+    @NonNull
+    private String formatPhoneType( @NonNull String numberType, @NonNull String defValue ) {
+        return getString( R.string.number_type, Objects.toString( numberType, defValue ));
+    }
+
+    private void updatePhoneNumberInfo( @NonNull PhoneNumberInfo info ) {
+        final String unknownType = getString( R.string.unknown_type );
+        if( StringUtils.isNotEmpty( info.description ) && !Strings.CS.equals( info.countryName, info.description )) {
+            binding.countryName.setText( getString( R.string.country_name_region, info.countryName, info.description ));
+        } else {
+            binding.countryName.setText( getString( R.string.country_name, info.countryName ));
+        }
+        binding.carrierName.setText( formatCarrier( info.carrier, unknownType ));
+        binding.phoneType.setText( formatPhoneType( info.numberType, unknownType ));
     }
 }

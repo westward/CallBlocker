@@ -146,4 +146,11 @@
     <string name="sms_section_this_year">This Year</string>
     <string name="sms_section_older">Older</string>
 
+    <!-- Phone info -->
+    <string name="country_name">Country: %s</string>
+    <string name="country_name_region">Country: %s, %s</string>
+    <string name="carrier_name">Carrier: %s</string>
+    <string name="number_type">Number type: %s</string>
+    <string name="unknown_type">Unknown</string>
+
 </resources>

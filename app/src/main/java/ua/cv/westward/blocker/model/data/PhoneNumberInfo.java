@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
  * Created by Vladimir Kuts on 26.04.2026.
  */
 public class PhoneNumberInfo {
+
     public final String countryCode;         // "US"
     public final String countryName;         // "United States"
     public final String carrier;             // "Verizon" (original assignment)
@@ -17,10 +18,10 @@ public class PhoneNumberInfo {
                             String numberType, String description, boolean isValid ) {
         this.countryCode = countryCode;
         this.countryName = countryName;
-        this.carrier = carrier;
-        this.numberType = numberType;
+        this.carrier     = carrier;
+        this.numberType  = numberType;
         this.description = description;
-        this.isValid = isValid;
+        this.isValid     = isValid;
     }
 
     @NonNull
