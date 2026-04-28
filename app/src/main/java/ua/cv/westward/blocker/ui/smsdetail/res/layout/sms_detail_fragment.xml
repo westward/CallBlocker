@@ -7,11 +7,19 @@
     android:layout_height="match_parent">
 
     <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline"
+        android:id="@+id/guideline2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.75" />
+
+    <!-- New guideline for value alignment -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.3" />
 
     <View
         android:id="@+id/top_panel_back"
@@ -23,50 +31,81 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Country name -->
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/country_name"
-        android:layout_width="0dp"
+    <!-- Country name row -->
+    <TextView
+        android:id="@+id/country_label"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:paddingTop="8dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSecondaryContainer"
+        android:text="Country: "
+        android:textColor="?attr/colorTertiary"
+        android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/guideline"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="Country: United States, California" />
+        app:layout_constraintBaseline_toBaselineOf="@+id/country_name"/>
 
-    <com.google.android.material.textview.MaterialTextView
+    <TextView
+        android:id="@+id/country_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:text="United States, California"
+        android:textColor="?attr/colorOnSecondaryContainer"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:layout_constraintStart_toStartOf="@+id/guideline1"
+        app:layout_constraintEnd_toEndOf="@+id/guideline2"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <!-- Carrier name row -->
+    <TextView
+        android:id="@+id/carrier_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="Carrier: "
+        android:textColor="?attr/colorTertiary"
+        android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/country_label"
+        app:layout_constraintBaseline_toBaselineOf="@+id/carrier_name"/>
+
+    <TextView
         android:id="@+id/carrier_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:text="Vodafone"
         android:textColor="?attr/colorOnSecondaryContainer"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/guideline"
-        app:layout_constraintTop_toBottomOf="@+id/country_name"
-        tools:text="Carrier: Vodafone" />
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:layout_constraintStart_toStartOf="@+id/guideline1"
+        app:layout_constraintEnd_toEndOf="@+id/guideline2"
+        app:layout_constraintTop_toBottomOf="@+id/country_name"/>
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/phone_type"
-        android:layout_width="0dp"
+    <!-- Phone type row -->
+    <TextView
+        android:id="@+id/phone_type_label"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:paddingBottom="8dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSecondaryContainer"
+        android:text="Phone type: "
+        android:textColor="?attr/colorTertiary"
+        android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/guideline"
-        app:layout_constraintTop_toBottomOf="@+id/carrier_name"
-        tools:text="Phone type: MOBILE" />
+        app:layout_constraintTop_toBottomOf="@+id/carrier_label"
+        app:layout_constraintBaseline_toBaselineOf="@+id/phone_type"/>
+
+    <TextView
+        android:id="@+id/phone_type"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingBottom="8dp"
+        android:text="MOBILE"
+        android:textColor="?attr/colorOnSecondaryContainer"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:layout_constraintStart_toStartOf="@+id/guideline1"
+        app:layout_constraintEnd_toEndOf="@+id/guideline2"
+        app:layout_constraintTop_toBottomOf="@+id/carrier_name"/>
 
     <!-- Blocked / etc status -->
     <com.google.android.material.textview.MaterialTextView
