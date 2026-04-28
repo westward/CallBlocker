@@ -26,6 +26,27 @@ public class PhoneUtils {
 
     private static final String TAG = "PhoneUtils";
 
+    /* NumberInfo */
+
+    private static class NumberInfo {
+        Phonenumber.PhoneNumber number;
+        String regionCode;
+        boolean isValid;
+
+        public NumberInfo( @Nullable String rawNumber, @NonNull String defaultRegion ) {
+            final PhoneNumberUtil phoneUtil = PhoneNumberUtil.getInstance();
+            try {
+                number = phoneUtil.parse( rawNumber, defaultRegion );
+                regionCode = phoneUtil.getRegionCodeForNumber( number );
+                isValid = phoneUtil.isValidNumber( number );
+            } catch( NumberParseException e ) {
+                // no-op
+            }
+        }
+    }
+
+    /* PhoneUtils */
+
     private static String getCountryName( String regionCode ) {
         try {
             return new Locale.Builder()
@@ -57,54 +78,32 @@ public class PhoneUtils {
         final PhoneNumberToCarrierMapper carrierMapper = PhoneNumberToCarrierMapper.getInstance();
         final PhoneNumberOfflineGeocoder geocoder = PhoneNumberOfflineGeocoder.getInstance();
 
-        if (StringUtils.isBlank(rawNumber) || !PhoneNumberUtils.isGlobalPhoneNumber(rawNumber)) {
+        if( StringUtils.isBlank( rawNumber ) || !PhoneNumberUtils.isGlobalPhoneNumber( rawNumber )) {
             return PhoneNumberInfo.unknown();
         }
 
-        Phonenumber.PhoneNumber number = null;
-        String regionCode = null;
-        boolean isValid = false;
-
         // First, try parsing with the default region
-        try {
-            number = phoneUtil.parse(rawNumber, defaultRegion);
-            isValid = phoneUtil.isValidNumber(number);
-            regionCode = phoneUtil.getRegionCodeForNumber(number);
-        } catch (NumberParseException e) {
-            // Parsing failed, will try other regions
-        }
-
+        NumberInfo info = new NumberInfo( rawNumber, defaultRegion );
         // If not valid, try all supported regions
-        if (!isValid) {
-            for (String region : phoneUtil.getSupportedRegions()) {
-                try {
-                    Phonenumber.PhoneNumber candidate = phoneUtil.parse(rawNumber, region);
-                    if (phoneUtil.isValidNumber(candidate)) {
-                        number = candidate;
-                        isValid = true;
-                        regionCode = phoneUtil.getRegionCodeForNumber(candidate);
-                        break;
-                    }
-                } catch (NumberParseException ignored) {
+        if( !info.isValid ) {
+            for( String region : phoneUtil.getSupportedRegions() ) {
+                info = new NumberInfo( rawNumber, region );
+                if( info.isValid ) {
+                    break;
                 }
             }
         }
-
-        if (number == null || !isValid) {
+        if( info.number == null || !info.isValid ) {
             return PhoneNumberInfo.unknown();
         }
 
-        final String carrier = carrierMapper.getNameForNumber(number, Locale.ENGLISH);
-        final String type = phoneUtil.getNumberType(number).name();
-        final String description = geocoder.getDescriptionForNumber(number, Locale.ENGLISH);
-
         return new PhoneNumberInfo(
-                StringUtils.defaultString(regionCode),
-                getCountryName(regionCode),
-                carrier,
-                type,
-                description,
-                isValid
+            StringUtils.defaultString( info.regionCode ),
+            getCountryName( info.regionCode ),
+            carrierMapper.getNameForNumber( info.number, Locale.ENGLISH ),
+            phoneUtil.getNumberType( info.number ).name(),
+            geocoder.getDescriptionForNumber( info.number, Locale.ENGLISH ),
+            true
         );
     }
 

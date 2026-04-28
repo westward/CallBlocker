@@ -1,11 +1,14 @@
 package ua.cv.westward.blocker.model.entity;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "sms")
-public class SmsEntity {
+public class SmsEntity implements Parcelable {
 
     @PrimaryKey(autoGenerate = true)
     public final long id;
@@ -33,6 +36,8 @@ public class SmsEntity {
             .isUnread( isUnread );
     }
 
+    /* Equals, hashCode, toString */
+
     @Override
     public boolean equals( Object obj ) {
         if( this == obj ) return true;
@@ -51,6 +56,46 @@ public class SmsEntity {
     public String toString() {
         return String.format( "SmsEntity {%s}", sender );
     }
+
+    /* Parcelable implementation */
+
+    protected SmsEntity( @NonNull Parcel in ) {
+        id = in.readLong();
+        sender = in.readString();
+        body = in.readString();
+        timestamp = in.readLong();
+        isBlocked = in.readByte() != 0;
+        isUnread = in.readByte() != 0;
+    }
+
+    @Override
+    public void writeToParcel( @NonNull Parcel dest, int flags ) {
+        dest.writeLong( id );
+        dest.writeString( sender );
+        dest.writeString( body );
+        dest.writeLong( timestamp );
+        dest.writeByte( (byte) (isBlocked ? 1 : 0) );
+        dest.writeByte( (byte) (isUnread ? 1 : 0) );
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    public static final Creator<SmsEntity> CREATOR = new Creator<>() {
+        @NonNull
+        @Override
+        public SmsEntity createFromParcel( Parcel in ) {
+            return new SmsEntity( in );
+        }
+
+        @NonNull
+        @Override
+        public SmsEntity[] newArray( int size ) {
+            return new SmsEntity[size];
+        }
+    };
 
     /* Builder */
 

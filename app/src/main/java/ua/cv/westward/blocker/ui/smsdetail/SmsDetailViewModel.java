@@ -11,8 +11,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.Transformations;
 
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,14 +32,17 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private final Settings settings;
     private final LiveData<List<DisplayItem.Sms>> smsLiveData;
-    private final String sender;
+    private final SmsEntity entity;
 
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull SavedStateHandle savedStateHandle, @NonNull Settings settings ) {
         this.settings = settings;
-        sender = StringUtils.defaultString( savedStateHandle.get( AppConstants.TAG_SMS_SENDER ));
-        smsLiveData = Transformations.map(
-            repository.getBySenderLive( sender ),
+        this.entity = savedStateHandle.get(AppConstants.TAG_SMS_SENDER);
+        if( this.entity == null ) {
+            throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_SENDER );
+        }
+        this.smsLiveData = Transformations.map(
+            repository.getBySenderLive(entity.sender),
             SmsDetailViewModel::transformToListItems
         );
     }
@@ -51,8 +52,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     protected SmsDetailState.Builder buildInitialState() {
         final String defaultRegion = settings.getString( COMMON_COUNTRY_CODE );
         return new SmsDetailState.Builder()
-            .rawNumber( sender )
-            .numberInfo( PhoneUtils.lookupNumberInfo( sender, defaultRegion ));
+            .entity( entity )
+            .numberInfo( PhoneUtils.lookupNumberInfo( entity.sender, defaultRegion ));
     }
 
     @NonNull

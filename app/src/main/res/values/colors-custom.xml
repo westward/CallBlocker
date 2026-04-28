@@ -27,7 +27,7 @@
 
     <!-- Log level indicator colors (light theme) -->
     <color name="log_level_debug">#388E3C</color>
-    <color name="log_level_info">#212121</color>
+    <color name="log_level_info">@color/md_theme_primary</color>
     <color name="log_level_warn">#F9A825</color>
     <color name="log_level_error">#C62828</color>
     <color name="log_level_panic">#AD1457</color>

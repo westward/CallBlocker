@@ -232,7 +232,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
 
     private Completable showDetail( @NonNull SmsEntity entity ) {
         return Completable.fromAction( () -> setState( stateBuilder()
-            .navigateTo( SHOW_DETAIL, entity.sender )
+            .navigateTo( SHOW_DETAIL, entity )
             .build() ));
     }
 

@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -122,8 +123,11 @@ public class LogFragment extends BaseFragment {
         requireActivity().addMenuProvider( new LogMenuProvider(), getViewLifecycleOwner() );
 
         // Setup RecyclerView
-        binding.logRecycler.setLayoutManager( new LinearLayoutManager( requireContext() ));
-        adapter = new LogAdapter( requireContext() );
+        final LinearLayoutManager layoutManager = new LinearLayoutManager( view.getContext() );
+        final DividerItemDecoration itemDecoration = new DividerItemDecoration( view.getContext(), layoutManager.getOrientation() );
+        binding.logRecycler.setLayoutManager( layoutManager );
+        binding.logRecycler.addItemDecoration(itemDecoration);
+        adapter = new LogAdapter( view.getContext() );
         binding.logRecycler.setAdapter( adapter );
 
         // Connect ViewModel

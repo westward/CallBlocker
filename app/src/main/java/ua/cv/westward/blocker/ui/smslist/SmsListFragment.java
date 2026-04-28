@@ -5,6 +5,7 @@ import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHOW_DET
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -177,7 +178,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         if( target.where() == SHOW_DETAIL ) {
             target.payload().ifPresent( sender -> {
                 final Bundle args = new Bundle();
-                args.putString( AppConstants.TAG_SMS_SENDER, (String) sender );
+                args.putParcelable( AppConstants.TAG_SMS_SENDER, (Parcelable) sender );
                 NavHostFragment.findNavController( this )
                     .navigate( R.id.action_smsListFragment_to_smsDetailFragment, args );
             });
