@@ -42,7 +42,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_SENDER );
         }
         this.smsLiveData = Transformations.map(
-            repository.getBySenderLive(entity.sender),
+            repository.getBySenderLive( entity.sender ),
             SmsDetailViewModel::transformToListItems
         );
     }

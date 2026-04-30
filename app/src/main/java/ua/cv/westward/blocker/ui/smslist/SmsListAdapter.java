@@ -34,7 +34,7 @@ import ua.cv.westward.blocker.ui.smslist.DisplayItem.Header;
 import ua.cv.westward.blocker.ui.smslist.DisplayItem.Sms;
 import ua.cv.westward.blocker.utils.DateUtils;
 
-public class SmsAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder> {
+public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder> {
 
     public interface OnSmsActionListener {
         void onItemBlock( @NonNull SmsEntity entity );
@@ -154,7 +154,7 @@ public class SmsAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder
     /* ---- Adapter ---- */
 
     private final LayoutInflater layoutInflater;
-    private final SmsAdapter.OnSmsActionListener listener;
+    private final SmsListAdapter.OnSmsActionListener listener;
     private final Calendar now = Calendar.getInstance();
     private final int avatarTextColor;
     private final int avatarBgColor;
@@ -190,7 +190,7 @@ public class SmsAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder
         }
     };
 
-    public SmsAdapter( @NonNull Context context, SmsAdapter.OnSmsActionListener listener ) {
+    public SmsListAdapter( @NonNull Context context, SmsListAdapter.OnSmsActionListener listener ) {
         super( DIFF_CALLBACK );
         this.layoutInflater = LayoutInflater.from( context );
         this.listener = listener;

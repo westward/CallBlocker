@@ -31,7 +31,7 @@ import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainViewModel;
 
 @AndroidEntryPoint
-public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsActionListener {
+public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSmsActionListener {
 
     static final String TAG = "SmsListScreen";
 
@@ -65,8 +65,8 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
     private SmsListFragmentBinding binding;
     private MainViewModel mainViewModel;
-    private SmsViewModel viewModel;
-    private SmsAdapter adapter;
+    private SmsListViewModel viewModel;
+    private SmsListAdapter adapter;
 
     /** Bottom inset of the navigation bar (gesture area / nav buttons), in pixels. */
     private int navBarInsetBottom = 0;
@@ -92,7 +92,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
         // Setup RecyclerView with spacing between items
         binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( requireContext() ));
-        adapter = new SmsAdapter( requireContext(), this );
+        adapter = new SmsListAdapter( requireContext(), this );
         binding.smsList.setAdapter( adapter );
 
         // Track the navigation-bar inset from the root view so we can always keep
@@ -117,7 +117,7 @@ public class SmsListFragment extends BaseFragment implements SmsAdapter.OnSmsAct
 
         // Connect to ViewModels, observe SMS list and screen state
         mainViewModel = new ViewModelProvider( requireActivity() ).get( MainViewModel.class );
-        viewModel = new ViewModelProvider( this ).get( SmsViewModel.class );
+        viewModel = new ViewModelProvider( this ).get( SmsListViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
             binding.emptyView.setVisibility( list.isEmpty() ? View.VISIBLE : View.GONE );

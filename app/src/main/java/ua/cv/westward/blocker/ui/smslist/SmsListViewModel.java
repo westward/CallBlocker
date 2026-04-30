@@ -38,7 +38,7 @@ import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
-public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
+public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
 
     private static final String TAG = SmsListFragment.TAG;
 
@@ -50,7 +50,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
     private final LiveData<List<DisplayItem>> smsLiveData;
 
     @Inject
-    public SmsViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
+    public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
         this.smsRepository       = smsRepository;
         this.blacklistRepository = blacklistRepository;
         this.smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), this::transformToListItems );
@@ -184,7 +184,7 @@ public class SmsViewModel extends BaseViewModel<SmsListState, SmsListState.Build
         return Observable.fromIterable( items )
             .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             // Collect the unique senders from the selected group items.
-            .reduce( new ArrayList<>(), SmsViewModel::accumulateSenders )
+            .reduce( new ArrayList<>(), SmsListViewModel::accumulateSenders )
             // Fetch all messages from those senders (needed for undo), then delete them all.
             .flatMap( senders -> smsRepository.getBySenders( senders )
                 .flatMap( messages -> smsRepository.deleteAllBySenders( senders )

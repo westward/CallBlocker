@@ -27,7 +27,7 @@
         android:layout_height="0dp"
         android:background="?attr/colorSecondaryContainer"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="@+id/phone_type"
+        app:layout_constraintBottom_toBottomOf="@+id/phone_type_label"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:paddingTop="8dp"
-        android:text="Country: "
+        android:text="@string/sms_info_country"
         android:textColor="?attr/colorTertiary"
         android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
         app:layout_constraintStart_toStartOf="parent"
@@ -50,12 +50,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingTop="8dp"
-        android:text="United States, California"
         android:textColor="?attr/colorOnSecondaryContainer"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         app:layout_constraintStart_toStartOf="@+id/guideline1"
         app:layout_constraintEnd_toEndOf="@+id/guideline2"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="United States, California" />
 
     <!-- Carrier name row -->
     <TextView
@@ -63,7 +63,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:text="Carrier: "
+        android:text="@string/sms_info_carrier"
         android:textColor="?attr/colorTertiary"
         android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
         app:layout_constraintStart_toStartOf="parent"
@@ -74,12 +74,12 @@
         android:id="@+id/carrier_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Vodafone"
         android:textColor="?attr/colorOnSecondaryContainer"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         app:layout_constraintStart_toStartOf="@+id/guideline1"
         app:layout_constraintEnd_toEndOf="@+id/guideline2"
-        app:layout_constraintTop_toBottomOf="@+id/country_name"/>
+        app:layout_constraintTop_toBottomOf="@+id/country_name"
+        tools:text="Vodafone"/>
 
     <!-- Phone type row -->
     <TextView
@@ -88,7 +88,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:paddingBottom="8dp"
-        android:text="Phone type: "
+        android:text="@string/sms_info_type"
         android:textColor="?attr/colorTertiary"
         android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
         app:layout_constraintStart_toStartOf="parent"
@@ -99,13 +99,12 @@
         android:id="@+id/phone_type"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:paddingBottom="8dp"
-        android:text="MOBILE"
         android:textColor="?attr/colorOnSecondaryContainer"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         app:layout_constraintStart_toStartOf="@+id/guideline1"
         app:layout_constraintEnd_toEndOf="@+id/guideline2"
-        app:layout_constraintTop_toBottomOf="@+id/carrier_name"/>
+        app:layout_constraintTop_toBottomOf="@+id/carrier_name"
+        tools:text="MOBILE"/>
 
     <!-- Blocked / etc status -->
     <com.google.android.material.textview.MaterialTextView

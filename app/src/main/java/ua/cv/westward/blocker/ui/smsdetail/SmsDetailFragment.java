@@ -77,16 +77,6 @@ public class SmsDetailFragment extends BaseFragment {
 
     /* Internal */
 
-    @NonNull
-    private String formatCarrier( @NonNull String carrier, @NonNull String defValue ) {
-        return getString( R.string.carrier_name, Objects.toString( carrier, defValue ));
-    }
-
-    @NonNull
-    private String formatPhoneType( @NonNull String numberType, @NonNull String defValue ) {
-        return getString( R.string.number_type, Objects.toString( numberType, defValue ));
-    }
-
     private void updateTopAppBar( String sender ) {
         final AppCompatActivity activity = (AppCompatActivity) requireActivity();
         if( activity.getSupportActionBar() != null ) {
@@ -106,12 +96,12 @@ public class SmsDetailFragment extends BaseFragment {
         // Phone number info (country, carrier, type)
         final String unknownType = getString( R.string.unknown_type );
         if( StringUtils.isNotEmpty( info.description ) && !Strings.CS.equals( info.countryName, info.description )) {
-            binding.countryName.setText( getString( R.string.country_name_region, info.countryName, info.description ));
+            binding.countryName.setText( getString( R.string.sms_info_region, info.countryName, info.description ));
         } else {
-            binding.countryName.setText( getString( R.string.country_name, info.countryName ));
+            binding.countryName.setText( info.countryName );
         }
-        binding.carrierName.setText( formatCarrier( info.carrier, unknownType ));
-        binding.phoneType.setText( formatPhoneType( info.numberType, unknownType ));
+        binding.carrierName.setText( Objects.toString( info.carrier, unknownType ));
+        binding.phoneType.setText( Objects.toString( info.numberType, unknownType ));
 
         // Sender status (blocked/unblocked)
         binding.status.setVisibility( entity.isBlocked ? VISIBLE : GONE );
