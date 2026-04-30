@@ -1,11 +1,11 @@
-package ua.cv.westward.blocker.ui.smslist;
+package ua.cv.westward.blocker.ui.sms.list;
 
 import static com.google.android.material.listitem.ListItemLayout.POSITION_FIRST;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDLE;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
-import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
-import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHOW_DETAIL;
+import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHARE_SMS;
+import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DETAIL;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
@@ -30,8 +30,9 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
-import ua.cv.westward.blocker.ui.smslist.DisplayItem.Header;
-import ua.cv.westward.blocker.ui.smslist.DisplayItem.Sms;
+import ua.cv.westward.blocker.ui.sms.DisplayItem;
+import ua.cv.westward.blocker.ui.sms.DisplayItem.Header;
+import ua.cv.westward.blocker.ui.sms.DisplayItem.Sms;
 import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;

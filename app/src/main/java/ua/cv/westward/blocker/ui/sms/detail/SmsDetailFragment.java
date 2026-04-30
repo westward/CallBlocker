@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.ui.smsdetail;
+package ua.cv.westward.blocker.ui.sms.detail;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;

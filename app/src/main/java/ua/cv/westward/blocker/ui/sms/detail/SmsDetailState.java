@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.ui.smsdetail;
+package ua.cv.westward.blocker.ui.sms.detail;
 
 import androidx.annotation.NonNull;
 

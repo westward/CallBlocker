@@ -1,7 +1,7 @@
-package ua.cv.westward.blocker.ui.smslist;
+package ua.cv.westward.blocker.ui.sms.list;
 
-import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHARE_SMS;
-import static ua.cv.westward.blocker.ui.smslist.SmsListState.Navigation.SHOW_DETAIL;
+import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHARE_SMS;
+import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DETAIL;
 
 import android.content.Intent;
 import android.os.Bundle;

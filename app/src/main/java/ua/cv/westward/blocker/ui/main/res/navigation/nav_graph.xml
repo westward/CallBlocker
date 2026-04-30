@@ -6,7 +6,7 @@
 
     <fragment
         android:id="@+id/nav_sms_list"
-        android:name="ua.cv.westward.blocker.ui.smslist.SmsListFragment"
+        android:name="ua.cv.westward.blocker.ui.sms.list.SmsListFragment"
         android:label="@string/nav_sms">
         <action
             android:id="@+id/action_smsListFragment_to_smsDetailFragment"
@@ -15,7 +15,7 @@
 
     <fragment
         android:id="@+id/nav_sms_detail"
-        android:name="ua.cv.westward.blocker.ui.smsdetail.SmsDetailFragment" />
+        android:name="ua.cv.westward.blocker.ui.sms.detail.SmsDetailFragment" />
 
     <fragment
         android:id="@+id/nav_blacklist"

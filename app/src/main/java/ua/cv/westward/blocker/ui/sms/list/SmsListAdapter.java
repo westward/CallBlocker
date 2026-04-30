@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.ui.smslist;
+package ua.cv.westward.blocker.ui.sms.list;
 
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
@@ -30,8 +30,9 @@ import ua.cv.westward.blocker.databinding.SmsItemBinding;
 import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
-import ua.cv.westward.blocker.ui.smslist.DisplayItem.Header;
-import ua.cv.westward.blocker.ui.smslist.DisplayItem.Sms;
+import ua.cv.westward.blocker.ui.sms.DisplayItem;
+import ua.cv.westward.blocker.ui.sms.DisplayItem.Header;
+import ua.cv.westward.blocker.ui.sms.DisplayItem.Sms;
 import ua.cv.westward.blocker.utils.DateUtils;
 
 public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder> {
