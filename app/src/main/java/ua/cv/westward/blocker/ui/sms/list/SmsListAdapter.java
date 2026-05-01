@@ -30,12 +30,12 @@ import ua.cv.westward.blocker.databinding.SmsItemBinding;
 import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
-import ua.cv.westward.blocker.ui.sms.DisplayItem;
-import ua.cv.westward.blocker.ui.sms.DisplayItem.Header;
-import ua.cv.westward.blocker.ui.sms.DisplayItem.Sms;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Header;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Sms;
 import ua.cv.westward.blocker.utils.DateUtils;
 
-public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder> {
+public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.ViewHolder> {
 
     public interface OnSmsActionListener {
         void onItemBlock( @NonNull SmsEntity entity );
@@ -113,7 +113,7 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
         }
 
         private void shortClickListener() {
-            final DisplayItem displayItem = getItem( getBindingAdapterPosition() );
+            final SmsDisplayItem displayItem = getItem( getBindingAdapterPosition() );
             if( !(displayItem instanceof Sms) ) return;
 
             final Sms item = (Sms) displayItem;
@@ -125,7 +125,7 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
         }
 
         private boolean longClickListener() {
-            final DisplayItem displayItem = getItem( getBindingAdapterPosition() );
+            final SmsDisplayItem displayItem = getItem( getBindingAdapterPosition() );
             if( !(displayItem instanceof Sms) ) return false;
 
             final Sms item = (Sms) displayItem;
@@ -137,7 +137,7 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
             if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
                 final int position = getBindingAdapterPosition();
                 if( position != RecyclerView.NO_POSITION ) {
-                    final DisplayItem displayItem = getItem( position );
+                    final SmsDisplayItem displayItem = getItem( position );
                     if( displayItem instanceof Sms ) {
                         final Sms item = (Sms) displayItem;
                         if( revealGravity == Gravity.START ) {
@@ -163,9 +163,9 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
     // Current selection state, pushed from the ViewModel
     private Set<SmsEntity> selection = Collections.emptySet();
 
-    private static final DiffUtil.ItemCallback<DisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+    private static final DiffUtil.ItemCallback<SmsDisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
-        public boolean areItemsTheSame( @NonNull DisplayItem a, @NonNull DisplayItem b ) {
+        public boolean areItemsTheSame( @NonNull SmsDisplayItem a, @NonNull SmsDisplayItem b ) {
             if( a.getItemType() != b.getItemType() ) return false;
             if( a instanceof Header ) {
                 return a.getLabel().equals( b.getLabel() );
@@ -175,7 +175,7 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull DisplayItem a, @NonNull DisplayItem b ) {
+        public boolean areContentsTheSame( @NonNull SmsDisplayItem a, @NonNull SmsDisplayItem b ) {
             if( a instanceof Header ) {
                 return a.getLabel().equals( b.getLabel() );
             }
@@ -207,14 +207,14 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        return viewType == DisplayItem.TYPE_HEADER
+        return viewType == SmsDisplayItem.TYPE_HEADER
             ? new HeaderViewHolder( SmsSectionHeaderBinding.inflate( layoutInflater, parent, false ))
             : new SmsViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
     public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
-        final DisplayItem displayItem = getItem( position );
+        final SmsDisplayItem displayItem = getItem( position );
         if( holder instanceof HeaderViewHolder ) {
             ((HeaderViewHolder) holder).bind( (Header) displayItem );
         } else {
@@ -231,9 +231,9 @@ public class SmsListAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHo
         final Set<SmsEntity> old = this.selection;
         this.selection = selection;
         // Rebind only items whose selection status actually changed.
-        final List<DisplayItem> list = getCurrentList();
+        final List<SmsDisplayItem> list = getCurrentList();
         for( int i = 0; i < list.size(); i++ ) {
-            final DisplayItem displayItem = list.get( i );
+            final SmsDisplayItem displayItem = list.get( i );
             if( !(displayItem instanceof Sms) ) continue;
 
             final SmsEntity entity = ((Sms) displayItem).entity;

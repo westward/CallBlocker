@@ -143,6 +143,7 @@
     <string name="sms_section_today">Today</string>
     <string name="sms_section_yesterday">Yesterday</string>
     <string name="sms_section_this_month">This Month</string>
+    <string name="sms_section_last_month">Last Month</string>
     <string name="sms_section_this_year">This Year</string>
     <string name="sms_section_older">Older</string>
 

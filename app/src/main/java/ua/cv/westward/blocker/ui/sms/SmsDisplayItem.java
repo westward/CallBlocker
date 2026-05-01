@@ -13,7 +13,7 @@ import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
  * Sealed-like base class for items displayed in the sectioned SMS list.
  * Two concrete subtypes: {@link Header} and {@link Sms}.
  */
-public abstract class DisplayItem {
+public abstract class SmsDisplayItem {
 
     public static final int TYPE_HEADER = 0;
     public static final int TYPE_SMS    = 1;
@@ -27,7 +27,7 @@ public abstract class DisplayItem {
 
     /* ---- Section header ------------------------------------------- */
 
-    public static final class Header extends DisplayItem {
+    public static final class Header extends SmsDisplayItem {
         public final String title;
 
         public Header( @NonNull String title ) {
@@ -50,7 +50,7 @@ public abstract class DisplayItem {
 
     /* ---- Single SMS row ------------------------------------------- */
 
-    public static final class Sms extends DisplayItem {
+    public static final class Sms extends SmsDisplayItem {
 
         @NonNull
         public final SmsEntity entity;

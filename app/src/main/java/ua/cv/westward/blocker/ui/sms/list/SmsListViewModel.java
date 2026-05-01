@@ -23,8 +23,9 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
-import ua.cv.westward.blocker.ui.sms.DisplayItem;
-import ua.cv.westward.blocker.ui.sms.DisplayItemsBuilder;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
+import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
+import ua.cv.westward.blocker.ui.sms.SmsItemsTransformer;
 import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
@@ -40,15 +41,15 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
 
     private final SmsRepository smsRepository;
     private final BlacklistRepository blacklistRepository;
-    private final LiveData<List<DisplayItem>> smsLiveData;
+    private final LiveData<List<SmsDisplayItem>> smsLiveData;
 
     @Inject
     public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
         this.smsRepository       = smsRepository;
         this.blacklistRepository = blacklistRepository;
 
-        final DisplayItemsBuilder itemsBuilder = getWithContext( DisplayItemsBuilder::new );
-        smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), itemsBuilder::build );
+        final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
+        smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), transformer::make );
 
         addSubscription( getUIEvents()
             .distinctUntilChanged()
@@ -70,7 +71,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     }
 
     @NonNull
-    public LiveData<List<DisplayItem>> getSmsLiveData() {
+    public LiveData<List<SmsDisplayItem>> getSmsLiveData() {
         return smsLiveData;
     }
 

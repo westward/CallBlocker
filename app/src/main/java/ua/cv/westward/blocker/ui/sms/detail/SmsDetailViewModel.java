@@ -23,7 +23,7 @@ import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
-import ua.cv.westward.blocker.ui.sms.DisplayItem;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 
 @HiltViewModel
@@ -32,7 +32,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     static final String TAG = SmsDetailFragment.TAG;
 
     private final Settings settings;
-    private final LiveData<List<DisplayItem>> smsLiveData;
+    private final LiveData<List<SmsDisplayItem>> smsLiveData;
     private final SmsEntity entity;
 
     @Inject
@@ -64,7 +64,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     }
 
     @NonNull
-    public LiveData<List<DisplayItem>> getSmsLiveData() {
+    public LiveData<List<SmsDisplayItem>> getSmsLiveData() {
         return smsLiveData;
     }
 
@@ -88,10 +88,10 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     };
 
     @NonNull
-    private List<DisplayItem> transformToSectionedListItems(@NonNull List<SmsEntity> messages) {
+    private List<SmsDisplayItem> transformToSectionedListItems( @NonNull List<SmsEntity> messages) {
         if (messages.isEmpty()) return new ArrayList<>();
         // Assume messages are sorted by timestamp descending
-        List<DisplayItem> result = new ArrayList<>();
+        List<SmsDisplayItem> result = new ArrayList<>();
         List<SmsEntity> accumulator = new ArrayList<>();
         int sectionIndex = -1;
         java.util.Calendar now = java.util.Calendar.getInstance();
@@ -111,17 +111,17 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         return result;
     }
 
-    private void appendSection( int sectionIndex, @NonNull List<SmsEntity> items, List<DisplayItem> result ) {
+    private void appendSection( int sectionIndex, @NonNull List<SmsEntity> items, List<SmsDisplayItem> result ) {
         int size = items.size();
         if (size == 0) return;
-        result.add(new DisplayItem.Header(sectionTitles[sectionIndex]));
+        result.add(new SmsDisplayItem.Header(sectionTitles[sectionIndex]));
         for (int i = 0; i < size; i++) {
             int position;
             if (size == 1) position = POSITION_SINGLE;
             else if (i == 0) position = POSITION_FIRST;
             else if (i == size - 1) position = POSITION_LAST;
             else position = POSITION_MIDDLE;
-            result.add(new DisplayItem.Sms(items.get(i), position));
+            result.add(new SmsDisplayItem.Sms(items.get(i), position));
         }
     }
 

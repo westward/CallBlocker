@@ -29,6 +29,7 @@ import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainViewModel;
+import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 
 @AndroidEntryPoint
 public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSmsActionListener {

@@ -11,10 +11,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import ua.cv.westward.blocker.databinding.SmsDetailItemBinding;
 import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
-import ua.cv.westward.blocker.ui.sms.DisplayItem;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.utils.DateUtils;
 
-public class SmsDetailAdapter extends ListAdapter<DisplayItem, RecyclerView.ViewHolder> {
+public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.ViewHolder> {
 
     /* ---- HeaderViewHolder ---- */
 
@@ -26,7 +26,7 @@ public class SmsDetailAdapter extends ListAdapter<DisplayItem, RecyclerView.View
             this.binding = binding;
         }
 
-        void bind( @NonNull DisplayItem.Header header ) {
+        void bind( @NonNull SmsDisplayItem.Header header ) {
             binding.headerTitleText.setText( header.title );
         }
     }
@@ -40,7 +40,7 @@ public class SmsDetailAdapter extends ListAdapter<DisplayItem, RecyclerView.View
             this.binding = binding;
         }
 
-        void bind( @NonNull DisplayItem.Sms item ) {
+        void bind( @NonNull SmsDisplayItem.Sms item ) {
             binding.itemLayout.updateAppearance( item.position );
             binding.smsDateTime.setText( DateUtils.formatDateTime( item.entity.timestamp ) );
             binding.smsBody.setText( item.entity.body );
@@ -50,24 +50,24 @@ public class SmsDetailAdapter extends ListAdapter<DisplayItem, RecyclerView.View
 
     /* ---- Adapter ---- */
 
-    private static final DiffUtil.ItemCallback<DisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+    private static final DiffUtil.ItemCallback<SmsDisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
-        public boolean areItemsTheSame( @NonNull DisplayItem a, @NonNull DisplayItem b ) {
+        public boolean areItemsTheSame( @NonNull SmsDisplayItem a, @NonNull SmsDisplayItem b ) {
             if( a.getItemType() != b.getItemType() ) return false;
-            if( a instanceof DisplayItem.Header ) {
+            if( a instanceof SmsDisplayItem.Header ) {
                 return a.getLabel().equals( b.getLabel() );
             } else {
-                return ((DisplayItem.Sms) a).entity.id == ((DisplayItem.Sms) b).entity.id;
+                return ((SmsDisplayItem.Sms) a).entity.id == ((SmsDisplayItem.Sms) b).entity.id;
             }
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull DisplayItem a, @NonNull DisplayItem b ) {
-            if( a instanceof DisplayItem.Header ) {
+        public boolean areContentsTheSame( @NonNull SmsDisplayItem a, @NonNull SmsDisplayItem b ) {
+            if( a instanceof SmsDisplayItem.Header ) {
                 return a.getLabel().equals( b.getLabel() );
             }
-            DisplayItem.Sms ia = (DisplayItem.Sms) a;
-            DisplayItem.Sms ib = (DisplayItem.Sms) b;
+            SmsDisplayItem.Sms ia = (SmsDisplayItem.Sms) a;
+            SmsDisplayItem.Sms ib = (SmsDisplayItem.Sms) b;
             return ia.entity.body.equals( ib.entity.body )
                 && ia.entity.timestamp == ib.entity.timestamp
                 && ia.entity.isUnread == ib.entity.isUnread
@@ -90,7 +90,7 @@ public class SmsDetailAdapter extends ListAdapter<DisplayItem, RecyclerView.View
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        if( viewType == DisplayItem.TYPE_HEADER ) {
+        if( viewType == SmsDisplayItem.TYPE_HEADER ) {
             return new HeaderViewHolder( SmsSectionHeaderBinding.inflate( layoutInflater, parent, false ) );
         } else {
             return new SmsViewHolder( SmsDetailItemBinding.inflate( layoutInflater, parent, false ) );
@@ -99,11 +99,11 @@ public class SmsDetailAdapter extends ListAdapter<DisplayItem, RecyclerView.View
 
     @Override
     public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
-        DisplayItem item = getItem( position );
+        SmsDisplayItem item = getItem( position );
         if( holder instanceof HeaderViewHolder ) {
-            ((HeaderViewHolder) holder).bind( (DisplayItem.Header) item );
+            ((HeaderViewHolder) holder).bind( (SmsDisplayItem.Header) item );
         } else if( holder instanceof SmsViewHolder ) {
-            ((SmsViewHolder) holder).bind( (DisplayItem.Sms) item );
+            ((SmsViewHolder) holder).bind( (SmsDisplayItem.Sms) item );
         }
     }
 }
