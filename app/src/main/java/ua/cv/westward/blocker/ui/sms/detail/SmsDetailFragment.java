@@ -24,12 +24,12 @@ import java.util.Objects;
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
-import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
+import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
 @AndroidEntryPoint
 public class SmsDetailFragment extends BaseFragment {

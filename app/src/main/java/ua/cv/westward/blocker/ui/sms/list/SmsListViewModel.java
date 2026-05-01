@@ -1,9 +1,5 @@
 package ua.cv.westward.blocker.ui.sms.list;
 
-import static com.google.android.material.listitem.ListItemLayout.POSITION_FIRST;
-import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
-import static com.google.android.material.listitem.ListItemLayout.POSITION_MIDDLE;
-import static com.google.android.material.listitem.ListItemLayout.POSITION_SINGLE;
 import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHARE_SMS;
 import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DETAIL;
 
@@ -12,8 +8,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -23,7 +17,6 @@ import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.model.data.SmsGroupSummary;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
@@ -31,8 +24,7 @@ import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.DisplayItem;
-import ua.cv.westward.blocker.ui.sms.DisplayItem.Header;
-import ua.cv.westward.blocker.ui.sms.DisplayItem.Sms;
+import ua.cv.westward.blocker.ui.sms.DisplayItemsBuilder;
 import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
@@ -54,7 +46,9 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
         this.smsRepository       = smsRepository;
         this.blacklistRepository = blacklistRepository;
-        this.smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), this::transformToListItems );
+
+        final DisplayItemsBuilder itemsBuilder = getWithContext( DisplayItemsBuilder::new );
+        smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), itemsBuilder::build );
 
         addSubscription( getUIEvents()
             .distinctUntilChanged()
@@ -279,127 +273,6 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
         return "From: "    + sms.sender + "\n"
             +  "Date: "    + DateUtils.formatDateTime( sms.timestamp ) + "\n"
             +  "Message: " + sms.body;
-    }
-
-    // ----------------------------------------------------------------
-    //  Section indices — must match sectionTitles order below
-    private static final int SECTION_TODAY      = 0;
-    private static final int SECTION_YESTERDAY  = 1;
-    private static final int SECTION_THIS_MONTH = 2;
-    private static final int SECTION_THIS_YEAR  = 3;
-    private static final int SECTION_OLDER      = 4;
-
-    // Section header titles, in the same index order
-    private final String[] sectionTitles = {
-        getString( R.string.sms_section_today ),
-        getString( R.string.sms_section_yesterday ),
-        getString( R.string.sms_section_this_month ),
-        getString( R.string.sms_section_this_year ),
-        getString( R.string.sms_section_older ),
-    };
-
-    @NonNull
-    private List<DisplayItem> transformToListItems( @NonNull List<SmsGroupSummary> messages ) {
-        return new DisplayItemsBuilder( messages.size() ).build( messages );
-    }
-
-    /**
-     * Helper class to transform a flat list of SmsGroupSummary items into a list of DisplayItem with section headers.
-     */
-    private class DisplayItemsBuilder {
-
-        private final List<DisplayItem> result;
-        final Calendar now;
-        final Calendar yesterday;
-
-        public DisplayItemsBuilder( int capacity ) {
-            result = new ArrayList<>( capacity );
-            // Snapshot of "now" used consistently across the whole transformation
-            now = Calendar.getInstance();
-            yesterday = (Calendar) now.clone();
-            yesterday.add( Calendar.DAY_OF_YEAR, -1 );
-        }
-
-        /**
-         * Transforms a flat list of SmsGroupSummary items into a list of DisplayItem with section headers.
-         * The input list is expected to be sorted by timestamp descending (most recent first).
-         */
-        @NonNull
-        public List<DisplayItem> build( @NonNull List<SmsGroupSummary> messages ) {
-            if( messages.isEmpty() ) return Collections.emptyList();
-
-            List<SmsGroupSummary> accumulator = new ArrayList<>();
-            int sectionIndex = -1;
-
-            for( SmsGroupSummary item : messages ) {
-                final int section = getSectionIndex( item.timestamp );
-                if( sectionIndex == -1 ) sectionIndex = section;    // First item, just start accumulating
-                if( section != sectionIndex ) {                     // New section
-                    appendSection( sectionIndex, accumulator );
-                    accumulator.clear();
-                    sectionIndex = section;
-                }
-                accumulator.add( item );
-            }
-            appendSection( sectionIndex, accumulator );             // Append the last accumulated section
-            return result;
-
-        }
-
-        /**
-         * Appends a section header and its items to the result list.
-         * The items are annotated with their segmented position (first/middle/last/single) for proper Material 3 styling.
-         */
-        private void appendSection( int sectionIndex, @NonNull List<SmsGroupSummary> items ) {
-            final int size = items.size();
-            result.add( new Header( sectionTitles[ sectionIndex ] ));
-            for( int i = 0; i < size; i++ ) {
-                result.add( new Sms( items.get( i ), getSegmentedPosition( i, size )));
-            }
-        }
-
-        /**
-         * Returns the Material 3 segmented position (first/middle/last/single)
-         * for an item at the given index within a section of the given total count.
-         */
-        private int getSegmentedPosition( int itemIndex, int totalCount ) {
-            if( totalCount == 1 ) {
-                return POSITION_SINGLE;
-            } else if( itemIndex == 0 ) {
-                return POSITION_FIRST;
-            } else if( itemIndex == totalCount - 1 ) {
-                return POSITION_LAST;
-            } else {
-                return POSITION_MIDDLE;
-            }
-        }
-
-        /**
-         * Returns the section index for the given timestamp relative to 'now' and 'yesterday'.
-         */
-        private int getSectionIndex( long timestamp ) {
-            final Calendar ts = Calendar.getInstance();
-            ts.setTimeInMillis( timestamp );
-
-            final int tsYear  = ts.get( Calendar.YEAR );
-            final int nowYear = now.get( Calendar.YEAR );
-
-            if( tsYear == nowYear
-                && ts.get( Calendar.DAY_OF_YEAR ) == now.get( Calendar.DAY_OF_YEAR ) ) {
-                return SECTION_TODAY;
-            }
-            if( tsYear == yesterday.get( Calendar.YEAR )
-                && ts.get( Calendar.DAY_OF_YEAR ) == yesterday.get( Calendar.DAY_OF_YEAR ) ) {
-                return SECTION_YESTERDAY;
-            }
-            if( tsYear == nowYear && ts.get( Calendar.MONTH ) == now.get( Calendar.MONTH ) ) {
-                return SECTION_THIS_MONTH;
-            }
-            if( tsYear == nowYear ) {
-                return SECTION_THIS_YEAR;
-            }
-            return SECTION_OLDER;
-        }
     }
 
     // endregion

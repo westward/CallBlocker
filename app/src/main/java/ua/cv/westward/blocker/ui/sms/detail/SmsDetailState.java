@@ -2,11 +2,11 @@ package ua.cv.westward.blocker.ui.sms.detail;
 
 import androidx.annotation.NonNull;
 
-import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
+import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
 /**
  * UI state for the SMS detail screen (flat list of messages from a single sender).

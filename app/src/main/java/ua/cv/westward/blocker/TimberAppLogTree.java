@@ -12,8 +12,8 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import timber.log.Timber;
-import ua.cv.westward.blocker.model.data.LogLevel;
 import ua.cv.westward.blocker.model.entity.LogEntity;
+import ua.cv.westward.blocker.model.entity.LogLevel;
 import ua.cv.westward.blocker.persistence.repository.LogRepository;
 import ua.cv.westward.blocker.utils.RxUtils;
 

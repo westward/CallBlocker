@@ -11,8 +11,8 @@ import javax.inject.Singleton;
 import io.reactivex.Completable;
 import io.reactivex.Flowable;
 import io.reactivex.Single;
-import ua.cv.westward.blocker.model.data.SmsGroupSummary;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
 
 @Singleton

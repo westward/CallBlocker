@@ -71,7 +71,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     /** Bottom inset of the navigation bar (gesture area / nav buttons), in pixels. */
     private int navBarInsetBottom = 0;
     /** Base list padding (8 dp), captured once from XML after inflation. */
-    private int listBasePadPx = 0;
+    private int listBasePadding = 0;
 
     @Nullable
     @Override
@@ -87,7 +87,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
 
         // Capture the base padding set in XML (8 dp) before we start changing it in code.
-        listBasePadPx = binding.smsList.getPaddingBottom();
+        listBasePadding = binding.smsList.getPaddingBottom();
 
         // Setup RecyclerView with spacing between items
         binding.smsList.setLayoutManager( new LinearLayoutManager( requireContext() ));
@@ -227,7 +227,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         // paddingBottomSystemWindowInsets), so we use it directly.  When it is gone we
         // fall back to the raw nav-bar inset so the gesture area is always respected.
         final int extraBottom = toolbarVisible && toolbarHeight > 0 ? toolbarHeight : navBarInsetBottom;
-        binding.smsList.setPaddingRelative( listBasePadPx, listBasePadPx, listBasePadPx, listBasePadPx + extraBottom );
+        binding.smsList.setPaddingRelative( listBasePadding, listBasePadding, listBasePadding, listBasePadding + extraBottom );
     }
 
     private void updateSelectionToolbar( boolean isSelectionMode ) {

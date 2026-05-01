@@ -20,8 +20,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Locale;
 
-import ua.cv.westward.blocker.model.data.PhoneNumberInfo;
-
 public class PhoneUtils {
 
     private static final String TAG = "PhoneUtils";

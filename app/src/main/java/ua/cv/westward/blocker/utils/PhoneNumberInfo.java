@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.model.data;
+package ua.cv.westward.blocker.utils;
 
 import androidx.annotation.NonNull;
 

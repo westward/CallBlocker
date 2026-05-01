@@ -1,9 +1,7 @@
-package ua.cv.westward.blocker.model.data;
+package ua.cv.westward.blocker.model.entity;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
-
-import ua.cv.westward.blocker.model.entity.SmsEntity;
 
 /**
  * Projection returned by {@link ua.cv.westward.blocker.persistence.dao.SmsDao#getGroupedSummaries()}.
