@@ -76,13 +76,29 @@ public class PhoneUtils {
         final PhoneNumberToCarrierMapper carrierMapper = PhoneNumberToCarrierMapper.getInstance();
         final PhoneNumberOfflineGeocoder geocoder = PhoneNumberOfflineGeocoder.getInstance();
 
-        if( StringUtils.isBlank( rawNumber ) || !PhoneNumberUtils.isGlobalPhoneNumber( rawNumber )) {
-            return PhoneNumberInfo.unknown();
+        // Filter out blank numbers and non-global phone numbers early
+        if( StringUtils.isBlank( rawNumber )) {
+            return PhoneNumberInfo.UNKNOWN();
+        } else if( !PhoneNumberUtils.isGlobalPhoneNumber( rawNumber )) {
+            // Check if rawNumber contains any letter (alpha tag sender)
+            if( rawNumber.chars().anyMatch( Character::isLetter )) {
+                // It's an alpha tag sender, return unknown info
+                return PhoneNumberInfo.of( "ALPHA_TAG", "Alpha tag sender" );
+            } else {
+                return PhoneNumberInfo.UNKNOWN();
+            }
         }
 
-        // First, try parsing with the default region
-        NumberInfo info = new NumberInfo( rawNumber, defaultRegion );
+        // Filter out short codes (e.g., "911") which are not valid phone numbers
+        if( rawNumber.length() < 5 ) {
+            return PhoneNumberInfo.of( "SHORT_CODE", "Short code sender" );
+        } else if ( rawNumber.length() < 8 ) {
+            return PhoneNumberInfo.of( "LOCAL", "Local phone number" );
+        }
+
+        // Long enough phone number, try parsing with the default region
         // If not valid, try all supported regions
+        NumberInfo info = new NumberInfo( rawNumber, defaultRegion );
         if( !info.isValid ) {
             for( String region : phoneUtil.getSupportedRegions() ) {
                 info = new NumberInfo( rawNumber, region );
@@ -92,9 +108,8 @@ public class PhoneUtils {
             }
         }
         if( info.number == null || !info.isValid ) {
-            return PhoneNumberInfo.unknown();
+            return PhoneNumberInfo.UNKNOWN();
         }
-
         return new PhoneNumberInfo(
             StringUtils.defaultString( info.regionCode ),
             getCountryName( info.regionCode ),

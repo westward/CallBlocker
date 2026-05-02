@@ -17,12 +17,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.color.MaterialColors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Strings;
 
-import java.util.Objects;
+import java.util.stream.Stream;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
@@ -93,17 +91,19 @@ public class SmsDetailFragment extends BaseFragment {
     }
 
     private void updateNumberInfo( @NonNull SmsEntity entity, @NonNull PhoneNumberInfo info ) {
-        // Phone number info (country, carrier, type)
-        final String unknownType = getString( R.string.unknown_type );
-        if( StringUtils.isNotEmpty( info.description ) && !Strings.CS.equals( info.countryName, info.description )) {
-            binding.countryName.setText( getString( R.string.sms_info_region, info.countryName, info.description ));
+        // Country, carrier and description (if available)
+        final String countryInfo = String.join(", ",
+            Stream.of( info.countryName, info.description, info.carrier )
+                .filter( StringUtils::isNotEmpty )
+                .toArray( String[]::new )
+        );
+        if( countryInfo.isEmpty() ) {
+            binding.countryChip.setVisibility( GONE );
         } else {
-            binding.countryName.setText( info.countryName );
+            binding.countryChip.setText( countryInfo );
+            binding.countryChip.setVisibility( VISIBLE );
         }
-        binding.carrierName.setText( Objects.toString( info.carrier, unknownType ));
-        binding.phoneType.setText( Objects.toString( info.numberType, unknownType ));
-
         // Sender status (blocked/unblocked)
-        binding.status.setVisibility( entity.isBlocked ? VISIBLE : GONE );
+        binding.statusChip.setVisibility( entity.isBlocked ? VISIBLE : GONE );
     }
 }

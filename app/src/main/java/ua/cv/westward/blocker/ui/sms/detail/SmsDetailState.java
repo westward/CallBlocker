@@ -39,7 +39,7 @@ public class SmsDetailState extends ViewModelState {
 
         public Builder() {
             messageTrigger = new MessageTrigger();
-            numberInfo = PhoneNumberInfo.unknown();
+            numberInfo = PhoneNumberInfo.UNKNOWN();
             entity = null;
         }
 

@@ -2,10 +2,24 @@ package ua.cv.westward.blocker.utils;
 
 import androidx.annotation.NonNull;
 
+import org.apache.commons.lang3.Strings;
+
 /**
  * Created by Vladimir Kuts on 26.04.2026.
  */
 public class PhoneNumberInfo {
+
+    @NonNull
+    public static PhoneNumberInfo of( @NonNull String type, @NonNull String desc ) {
+        return new PhoneNumberInfo( "", "", "", type, desc, true );
+    }
+
+    @NonNull
+    public static PhoneNumberInfo UNKNOWN() {
+        return new PhoneNumberInfo( "", "", "", "UNKNOWN", "", false );
+    }
+
+    /* PhoneNumberInfo */
 
     public final String countryCode;         // "US"
     public final String countryName;         // "United States"
@@ -20,13 +34,9 @@ public class PhoneNumberInfo {
         this.countryName = countryName;
         this.carrier     = carrier;
         this.numberType  = numberType;
-        this.description = description;
+        // Avoid duplicating country name in description if they are the same (e.g., "United States" for both)
+        this.description = Strings.CS.equals( countryName, description ) ? "" : description;
         this.isValid     = isValid;
-    }
-
-    @NonNull
-    public static PhoneNumberInfo unknown() {
-        return new PhoneNumberInfo( "", "", "", "UNKNOWN", "", false );
     }
 
     @NonNull
