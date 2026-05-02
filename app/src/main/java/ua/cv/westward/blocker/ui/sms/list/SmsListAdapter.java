@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.databinding.SmsItemBinding;
+import ua.cv.westward.blocker.databinding.SmsListItemBinding;
 import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
@@ -64,9 +64,9 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
     /* ---- SmsViewHolder ---- */
 
     public class SmsViewHolder extends ListItemViewHolder {
-        private final SmsItemBinding binding;
+        private final SmsListItemBinding binding;
 
-        SmsViewHolder( @NonNull SmsItemBinding binding ) {
+        SmsViewHolder( @NonNull SmsListItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
 
@@ -209,7 +209,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
         return viewType == SmsDisplayItem.TYPE_HEADER
             ? new HeaderViewHolder( SmsSectionHeaderBinding.inflate( layoutInflater, parent, false ))
-            : new SmsViewHolder( SmsItemBinding.inflate( layoutInflater, parent, false ));
+            : new SmsViewHolder( SmsListItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override

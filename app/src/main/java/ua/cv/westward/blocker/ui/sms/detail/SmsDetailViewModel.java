@@ -25,6 +25,7 @@ import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsItemsTransformer;
 import ua.cv.westward.blocker.utils.PhoneUtils;
+import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
@@ -35,6 +36,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     // ================================================================
     // region ViewModel
 
+    private final SmsRepository smsRepository;
     private final Settings settings;
     private final SmsEntity entity;
     private final LiveData<List<SmsDisplayItem>> smsLiveData;
@@ -42,6 +44,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull Settings settings,
                                @NonNull SavedStateHandle savedStateHandle ) {
+        this.smsRepository = repository;
         this.settings = settings;
         this.entity = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
         if( this.entity == null ) {
@@ -56,6 +59,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
             .subscribe() );
+
+        doStartupActions();
     }
 
     @NonNull
@@ -94,6 +99,10 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
                     .build() );
             });
         }
+        // Mark all messages from this sender as read
+        else if( id == R.id.action_mark_read_sms ) {
+            return markAsRead();
+        }
         return Completable.complete();
     }
 
@@ -107,5 +116,26 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     // endregion
 
+    // ================================================================
+    // region Business logic
+
+    /**
+     * Performs necessary actions when the screen is opened,
+     * such as marking messages as read if they were unread.
+     */
+    private void doStartupActions() {
+        if( entity.isUnread ) post( R.id.action_mark_read_sms );
+    }
+
+    /**
+     * Marks all messages from this sender as read.
+     */
+    private Completable markAsRead() {
+        return smsRepository.markAllBySenderAsUnread( entity.sender, false )
+            .compose( RxUtils.applySingleSchedulers() )
+            .ignoreElement();
+    }
+
+    // endregion
 }
 
