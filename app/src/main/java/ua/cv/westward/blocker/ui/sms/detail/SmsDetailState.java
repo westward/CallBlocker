@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.ui.base.MessageTrigger;
+import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
@@ -13,12 +14,22 @@ import ua.cv.westward.blocker.utils.PhoneNumberInfo;
  */
 public class SmsDetailState extends ViewModelState {
 
+    /**
+     * Navigation
+     * Represents possible navigation actions from the SMS list screen.
+     */
+    public enum Navigation {FIND_WITH_BROWSER}
+
+    /* SmsDetailState */
+
     @NonNull public final MessageTrigger messageTrigger;
+    @NonNull public final NavTrigger<Navigation> navigation;
     @NonNull public final PhoneNumberInfo numberInfo;
     @NonNull public final SmsEntity entity;
 
     private SmsDetailState( @NonNull Builder builder ) {
         messageTrigger = builder.messageTrigger;
+        navigation = builder.navigation;
         numberInfo = builder.numberInfo;
         entity = builder.entity;
     }
@@ -34,17 +45,20 @@ public class SmsDetailState extends ViewModelState {
     public static class Builder extends ViewModelState.Builder {
 
         private final MessageTrigger messageTrigger;
+        private final NavTrigger<Navigation> navigation;
         private PhoneNumberInfo numberInfo;
         private SmsEntity entity;
 
         public Builder() {
             messageTrigger = new MessageTrigger();
+            navigation = new NavTrigger<>();
             numberInfo = PhoneNumberInfo.UNKNOWN();
             entity = null;
         }
 
         private Builder( @NonNull SmsDetailState state ) {
             messageTrigger = new MessageTrigger( state.messageTrigger );
+            navigation = new NavTrigger<>( state.navigation );
             numberInfo = state.numberInfo;
             entity = state.entity;
         }
@@ -58,6 +72,12 @@ public class SmsDetailState extends ViewModelState {
         @NonNull
         public Builder entity( @NonNull SmsEntity entity ) {
             this.entity = entity;
+            return this;
+        }
+
+        @NonNull
+        Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
+            navigation.setTarget( where, payload );
             return this;
         }
 

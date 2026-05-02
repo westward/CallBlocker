@@ -25,6 +25,7 @@
     <item name="action_share_sms" type="id"/>
     <item name="action_undo_block_sms" type="id"/>
     <item name="action_undo_delete_sms" type="id"/>
+    <item name="action_find_with_browser" type="id"/>
 
     <!-- Selection -->
     <item name="action_selection_started" type="id"/>

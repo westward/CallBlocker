@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.view.View;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
@@ -11,9 +12,9 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import timber.log.Timber;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
+import ua.cv.westward.blocker.utils.Utils;
 
 /**
  * Created by Vladimir Kuts on 29.03.2026.
@@ -30,7 +31,9 @@ public class BaseFragment extends Fragment {
         try {
             startActivity( intent );
         } catch( ActivityNotFoundException e ) {
-            Timber.tag( TAG ).w("No activity found for intent %s (%s)", intent.getAction(), intent.getData() );
+            final String msg = String.format( "No activity found for intent %s (%s)", intent.getAction(), intent.getData() );
+            Utils.logError( TAG, msg, e );
+            showSnackbar( msg, R.color.snackbar_error );
         }
     }
 
@@ -61,6 +64,15 @@ public class BaseFragment extends Fragment {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ).show();
+        }
+    }
+
+    private void showSnackbar( String msg, @ColorRes int color ) {
+        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
+        if( rootView != null ) {
+            Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT )
+                .setBackgroundTint( ContextCompat.getColor( requireActivity(), color ))
+                .show();
         }
     }
 }

@@ -2,6 +2,8 @@ package ua.cv.westward.blocker.ui.sms.detail;
 
 import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_COUNTRY_CODE;
 
+import android.net.Uri;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.SavedStateHandle;
@@ -12,19 +14,26 @@ import java.util.List;
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
+import io.reactivex.Completable;
 import ua.cv.westward.blocker.AppConstants;
+import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsItemsTransformer;
 import ua.cv.westward.blocker.utils.PhoneUtils;
+import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailState.Builder> {
 
     static final String TAG = SmsDetailFragment.TAG;
+
+    // ================================================================
+    // region ViewModel
 
     private final Settings settings;
     private final SmsEntity entity;
@@ -41,6 +50,12 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
         final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
         smsLiveData = Transformations.map( repository.getBySender( entity.sender ), transformer::fromSmsList );
+
+        addSubscription( getUIEvents()
+            .distinctUntilChanged()
+            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
+                .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
+            .subscribe() );
     }
 
     @NonNull
@@ -62,5 +77,35 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     public LiveData<List<SmsDisplayItem>> getSmsLiveData() {
         return smsLiveData;
     }
+
+    // endregion
+
+    // ================================================================
+    // region UI Events
+
+    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+        final int id = uiEvent.getId();
+        // Find phone number with browser
+        if( id == R.id.action_find_with_browser ) {
+            return Completable.fromAction( () -> {
+                final Uri uri = Uri.parse("https://www.google.com/search?q=" + Uri.encode( entity.sender ));
+                setState( stateBuilder()
+                    .navigateTo( SmsDetailState.Navigation.FIND_WITH_BROWSER, uri )
+                    .build() );
+            });
+        }
+        return Completable.complete();
+    }
+
+    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
+        Utils.logError( TAG, "Failed to handle %s", ex, getActionName( event.getId() ));
+        setState( stateBuilder()
+            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
+            .build() );
+        return true;
+    }
+
+    // endregion
+
 }
 

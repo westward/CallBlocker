@@ -2,7 +2,10 @@ package ua.cv.westward.blocker.ui.sms.detail;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.FIND_WITH_BROWSER;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,9 +24,11 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.stream.Stream;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
+import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
@@ -54,6 +59,8 @@ public class SmsDetailFragment extends BaseFragment {
         adapter = new SmsDetailAdapter( view.getContext() );
         binding.smsList.setAdapter( adapter );
 
+        binding.fabButton.setOnClickListener( v -> viewModel.post( R.id.action_find_with_browser ));
+
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
@@ -64,6 +71,7 @@ public class SmsDetailFragment extends BaseFragment {
             updateTopAppBar( state.entity.sender );
             updateNumberInfo( state.entity, state.numberInfo );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+            state.navigation.getTarget().ifPresent( this::dispatchNavigation );
         });
     }
 
@@ -74,6 +82,16 @@ public class SmsDetailFragment extends BaseFragment {
     }
 
     /* Internal */
+
+    private void dispatchNavigation( @NonNull NavTarget<SmsDetailState.Navigation> target ) {
+        if( target.where() == FIND_WITH_BROWSER ) {
+            target.payload().ifPresent( payload -> {
+                final Intent intent = new Intent( Intent.ACTION_VIEW, (Uri) payload );
+                intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
+                safeStartActivity( Intent.createChooser( intent, getString( R.string.sms_detail_find_number )));
+            });
+        }
+    }
 
     private void updateTopAppBar( String sender ) {
         final AppCompatActivity activity = (AppCompatActivity) requireActivity();

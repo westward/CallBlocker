@@ -147,4 +147,10 @@
     <string name="sms_section_this_year">This Year</string>
     <string name="sms_section_older">Older</string>
 
+    <!-- SMS detail screen -->
+    <string name="sms_detail_phone_info">Phone number info</string>
+    <string name="sms_detail_blocked_number">Blocked number</string>
+    <string name="sms_detail_find_number">Find phone number</string>
+    <string name="sms_detail_find_with_browser">Find phone number with browser</string>
+
 </resources>

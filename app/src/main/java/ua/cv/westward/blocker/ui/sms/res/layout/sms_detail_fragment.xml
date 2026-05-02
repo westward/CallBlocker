@@ -21,6 +21,7 @@
             android:id="@+id/country_chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/sms_detail_phone_info"
             tools:text="Saint Maarten"
             android:checkable="false" />
 
@@ -29,6 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/sms_blocked"
+            android:contentDescription="@string/sms_detail_blocked_number"
             app:chipBackgroundColor="?attr/colorErrorContainer"
             android:checkable="false"
             android:layout_marginStart="8dp" />
@@ -64,5 +66,17 @@
         app:layout_constraintBottom_toBottomOf="parent"
         android:visibility="gone"
         tools:visibility="visible" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_button"
+        style="?attr/floatingActionButtonStyle"
+        app:materialThemeOverlay="@style/ThemeOverlay.Material3Expressive.FloatingActionButton.Primary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:srcCompat="@drawable/outline_person_search_24"
+        android:contentDescription="@string/sms_detail_find_with_browser"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

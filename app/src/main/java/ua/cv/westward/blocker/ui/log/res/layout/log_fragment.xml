@@ -25,7 +25,7 @@
         android:text="@string/log_no_entries"
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="?attr/colorOnSurfaceVariant"
-        app:drawableTopCompat="@drawable/ic_outline_log_list_24"
+        app:drawableTopCompat="@drawable/outline_log_list_24"
         android:visibility="gone"
         tools:visibility="visible" />
 
