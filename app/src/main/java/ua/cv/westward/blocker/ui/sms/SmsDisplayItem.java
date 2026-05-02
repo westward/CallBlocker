@@ -7,7 +7,6 @@ import com.google.android.material.listitem.ListItemLayout;
 import org.apache.commons.lang3.StringUtils;
 
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 
 /**
  * Sealed-like base class for items displayed in the sectioned SMS list.
@@ -54,26 +53,13 @@ public abstract class SmsDisplayItem {
 
         @NonNull
         public final SmsEntity entity;
-
+        // Segmented list position of this item (FIRST, MIDDLE, LAST, or NONE).
         @ListItemLayout.Position
-        public final int position;          // Segmented list position of this item (FIRST, MIDDLE, LAST, or NONE).
-
-        public final int totalCount;        // Total number of SMS messages from this sender.
-        public final int unreadCount;       // Number of unread SMS messages from this sender.
+        public final int position;
 
         public Sms( @NonNull SmsEntity entity, @ListItemLayout.Position int position ) {
-            this( entity, position, 1, 0 );
-        }
-
-        public Sms( @NonNull SmsGroupSummary summary, @ListItemLayout.Position int position ) {
-            this( summary.toSmsEntity(), position, summary.totalCount, summary.unreadCount );
-        }
-
-        private Sms( @NonNull SmsEntity entity, @ListItemLayout.Position int position, int totalCount, int unreadCount ) {
             this.entity      = entity;
             this.position    = position;
-            this.totalCount  = totalCount;
-            this.unreadCount = unreadCount;
         }
 
         @Override
@@ -86,4 +72,3 @@ public abstract class SmsDisplayItem {
         }
     }
 }
-

@@ -15,11 +15,11 @@ import java.util.Collections;
 import java.util.List;
 
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
+import ua.cv.westward.blocker.model.entity.SmsEntity;
 
 /**
- * Helper class to transform a flat list of SmsGroupSummary items
- * into a list of SmsDisplayItem with section headers.
+ * Helper class to transform a flat list of Sms items into a list
+ * of SmsDisplayItem with section headers.
  */
 public class SmsItemsTransformer {
 
@@ -34,7 +34,7 @@ public class SmsItemsTransformer {
          * Appends a section header and its items to the result list.
          * The items are annotated with their segmented position (first/middle/last/single) for proper Material 3 styling.
          */
-        public void appendSection( int index, @NonNull List<SmsGroupSummary> items ) {
+        public void appendGroupSection( int index, @NonNull List<SmsEntity> items ) {
             final int size = items.size();
             list.add( new SmsDisplayItem.Header( sectionTitles[index] ) );
             for( int i = 0; i < size; i++ ) {
@@ -88,11 +88,11 @@ public class SmsItemsTransformer {
     }
 
     /**
-     * Transforms a flat list of SmsGroupSummary items into a list of SmsDisplayItem with section headers.
+     * Transforms a flat list of SmsEntity items into a list of SmsDisplayItem with section headers.
      * The input list is expected to be sorted by timestamp descending (most recent first).
      */
     @NonNull
-    public List<SmsDisplayItem> make( @NonNull List<SmsGroupSummary> messages ) {
+    public List<SmsDisplayItem> fromSmsList( @NonNull List<SmsEntity> messages ) {
         if( messages.isEmpty() ) return Collections.emptyList();
 
         // Snapshot of "now" used consistently across the whole transformation
@@ -101,21 +101,21 @@ public class SmsItemsTransformer {
         yesterday.add( Calendar.DAY_OF_YEAR, -1 );
 
         final ResultList result = new ResultList( messages.size() );
-        final List<SmsGroupSummary> accumulator = new ArrayList<>();
+        final List<SmsEntity> accumulator = new ArrayList<>();
         int sectionIndex = -1;
 
-        for( SmsGroupSummary item : messages ) {
+        for( SmsEntity item : messages ) {
             final int section = getSectionIndex( now, yesterday, item.timestamp );
             if( sectionIndex == -1 )
                 sectionIndex = section;                             // First item, just start accumulating
             if( section != sectionIndex ) {                         // New section
-                result.appendSection( sectionIndex, accumulator );  // Append the previous section to the result
+                result.appendGroupSection( sectionIndex, accumulator );  // Append the previous section to the result
                 accumulator.clear();
                 sectionIndex = section;
             }
             accumulator.add( item );
         }
-        result.appendSection( sectionIndex, accumulator );          // Append the last accumulated section
+        result.appendGroupSection( sectionIndex, accumulator );          // Append the last accumulated section
         return result.getList();
     }
 

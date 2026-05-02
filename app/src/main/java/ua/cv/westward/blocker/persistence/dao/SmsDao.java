@@ -11,7 +11,6 @@ import java.util.List;
 
 import io.reactivex.Flowable;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 
 @Dao
 public interface SmsDao {
@@ -32,20 +31,13 @@ public interface SmsDao {
     @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAll();
 
-    /** Returns a live, reactive list of all messages from the given sender. */
-    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
-    LiveData<List<SmsEntity>> getBySenderLive( String sender );
-
-    /** Returns all messages from any of the given senders. */
-    @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
-    List<SmsEntity> getBySenders( List<String> senders );
-
     /**
      * Returns one row per sender: the most-recent message fields plus aggregate counts.
      * Results are ordered by the most-recent message timestamp descending.
      */
     @Query(
-        "SELECT s1.id, s1.sender, s1.body, s1.timestamp, s1.isBlocked, s1.isUnread, " +
+        "SELECT s1.id AS id, s1.sender AS sender, s1.body AS body, s1.timestamp AS timestamp, " +
+            "s1.isBlocked AS isBlocked, s1.isUnread AS isUnread, " +
             "COUNT(*) AS totalCount, " +
             "SUM(CASE WHEN s2.isUnread = 1 THEN 1 ELSE 0 END) AS unreadCount " +
             "FROM sms s1 " +
@@ -54,7 +46,15 @@ public interface SmsDao {
             "GROUP BY s1.sender " +
             "ORDER BY s1.timestamp DESC"
     )
-    LiveData<List<SmsGroupSummary>> getGroupedSummaries();
+    LiveData<List<SmsEntity>> getAllAggregated();
+
+    /** Returns a live, reactive list of all messages from the given sender. */
+    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
+    LiveData<List<SmsEntity>> getBySender( String sender );
+
+    /** Returns all messages from any of the given senders. */
+    @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
+    List<SmsEntity> getBySenders( List<String> senders );
 
     @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1" )
     Flowable<Integer> getUnreadCount();

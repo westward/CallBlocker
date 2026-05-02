@@ -49,7 +49,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
         this.blacklistRepository = blacklistRepository;
 
         final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
-        smsLiveData = Transformations.map( smsRepository.getGroupedSummaries(), transformer::make );
+        smsLiveData = Transformations.map( smsRepository.getAllAggregated(), transformer::fromSmsList );
 
         addSubscription( getUIEvents()
             .distinctUntilChanged()

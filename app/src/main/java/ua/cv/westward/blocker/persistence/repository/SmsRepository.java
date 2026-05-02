@@ -12,7 +12,6 @@ import io.reactivex.Completable;
 import io.reactivex.Flowable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.entity.SmsGroupSummary;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
 
 @Singleton
@@ -42,18 +41,18 @@ public class SmsRepository {
         return Completable.fromAction( () -> smsDao.deleteAllBySenders( senders ));
     }
 
+    public LiveData<List<SmsEntity>> getAllAggregated() {
+        return smsDao.getAllAggregated();
+    }
+
     /** Returns a live, reactive list of all messages from the given sender. */
-    public LiveData<List<SmsEntity>> getBySenderLive( @NonNull String sender ) {
-        return smsDao.getBySenderLive( sender );
+    public LiveData<List<SmsEntity>> getBySender( @NonNull String sender ) {
+        return smsDao.getBySender( sender );
     }
 
     /** Returns all messages from any of the given senders. */
     public Single<List<SmsEntity>> getBySenders( @NonNull List<String> senders ) {
         return Single.fromCallable( () -> smsDao.getBySenders( senders ));
-    }
-
-    public LiveData<List<SmsGroupSummary>> getGroupedSummaries() {
-        return smsDao.getGroupedSummaries();
     }
 
     public Flowable<Integer> getUnreadCount() {
@@ -69,4 +68,3 @@ public class SmsRepository {
         return Single.fromCallable( () -> smsDao.markAllBySenderAsUnread( sender, isUnread ));
     }
 }
-

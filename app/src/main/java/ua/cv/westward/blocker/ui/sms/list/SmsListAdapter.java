@@ -94,9 +94,9 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             binding.smsBody.setText( item.entity.body );
             binding.status.setVisibility( item.entity.isBlocked ? View.VISIBLE : View.GONE );
             // Message count badge: show when there are multiple messages from this sender
-            if( item.totalCount > 1 ) {
+            if( item.entity.totalCount > 1 ) {
                 binding.messageCount.setVisibility( View.VISIBLE );
-                binding.messageCount.setText( String.valueOf( item.totalCount ));
+                binding.messageCount.setText( String.valueOf( item.entity.totalCount ));
             } else {
                 binding.messageCount.setVisibility( View.GONE );
             }
@@ -186,8 +186,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 && ia.entity.timestamp == ib.entity.timestamp
                 && ia.entity.isBlocked == ib.entity.isBlocked
                 && ia.position == ib.position
-                && ia.totalCount == ib.totalCount
-                && ia.unreadCount == ib.unreadCount;
+                && ia.entity.totalCount == ib.entity.totalCount
+                && ia.entity.unreadCount == ib.entity.unreadCount;
         }
     };
 
