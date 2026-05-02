@@ -1,51 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.listitem.ListItemLayout
+<com.google.android.material.listitem.ListItemCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/item_layout"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:id="@+id/card_view"
+    style="?attr/listItemCardViewSegmentedStyle"
+    app:shapeAppearance="?attr/shapeAppearanceCornerExtraLarge"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="64dp"
+    android:clickable="false"
+    android:focusable="false">
 
-    <com.google.android.material.listitem.ListItemCardView
-        android:id="@+id/card_view"
-        style="?attr/listItemCardViewSegmentedStyle"
+    <TextView
+        android:id="@+id/sms_body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clickable="false"
-        android:focusable="false">
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam." />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+</com.google.android.material.listitem.ListItemCardView>
 
-            <!-- Date / Time -->
-            <TextView
-                android:id="@+id/sms_date_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                tools:text="22 Apr 2026, 14:05" />
-
-            <!-- Message body — full text, wrapping -->
-            <TextView
-                android:id="@+id/sms_body"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurface"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/sms_date_time"
-                tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam." />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </com.google.android.material.listitem.ListItemCardView>
-
-</com.google.android.material.listitem.ListItemLayout>
 

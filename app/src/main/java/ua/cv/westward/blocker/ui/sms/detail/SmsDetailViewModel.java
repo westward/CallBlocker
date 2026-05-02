@@ -23,7 +23,7 @@ import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
-import ua.cv.westward.blocker.ui.sms.SmsItemsTransformer;
+import ua.cv.westward.blocker.ui.sms.SmsMinuteGroupTransformer;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -51,7 +51,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_SENDER );
         }
 
-        final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
+        //final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
+        final SmsMinuteGroupTransformer transformer = getWithContext( SmsMinuteGroupTransformer::new );
         smsLiveData = Transformations.map( repository.getBySender( entity.sender ), transformer::fromSmsList );
 
         addSubscription( getUIEvents()

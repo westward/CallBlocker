@@ -55,7 +55,7 @@ public class SmsDetailFragment extends BaseFragment {
         super.onViewCreated( view, savedInstanceState );
 
         binding.smsList.setLayoutManager( new LinearLayoutManager( view.getContext() ));
-        binding.smsList.addItemDecoration( new SegmentedListDecoration( view.getContext() ));
+        binding.smsList.addItemDecoration( new SegmentedListDecoration( view.getContext(), 4 ));
         adapter = new SmsDetailAdapter( view.getContext() );
         binding.smsList.setAdapter( adapter );
 
