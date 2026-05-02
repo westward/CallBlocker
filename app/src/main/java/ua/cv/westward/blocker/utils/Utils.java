@@ -1,7 +1,9 @@
+
 package ua.cv.westward.blocker.utils;
 
 import static org.apache.commons.lang3.StringUtils.capitalize;
 
+import android.content.Context;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -10,6 +12,13 @@ import io.reactivex.exceptions.CompositeException;
 import timber.log.Timber;
 
 public class Utils {
+
+    /**
+     * Converts dp (density-independent pixels) to pixels.
+     */
+    public static int dpToPx( @NonNull Context context, int dp ) {
+        return Math.round( dp * context.getResources().getDisplayMetrics().density );
+    }
 
     public static String getDeviceName() {
         String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER : "Unknown manufacturer";
