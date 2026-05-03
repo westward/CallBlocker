@@ -23,7 +23,6 @@ import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
-import ua.cv.westward.blocker.ui.sms.SmsMinuteGroupTransformer;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -52,7 +51,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         }
 
         //final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
-        final SmsMinuteGroupTransformer transformer = getWithContext( SmsMinuteGroupTransformer::new );
+        final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
         smsLiveData = Transformations.map( repository.getBySender( entity.sender ), transformer::fromSmsList );
 
         addSubscription( getUIEvents()

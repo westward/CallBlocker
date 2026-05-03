@@ -17,22 +17,35 @@ public final class DateUtils {
 
     private DateUtils() {}
 
+    /**
+     * Returns a human-readable, localized time string, e.g. "14:35".
+     */
     @NonNull
-    public static String formatTime(long ts) {
-        ZonedDateTime zdt = Instant.ofEpochMilli(ts).atZone(ZONE_ID);
-        DateTimeFormatter fmt = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault());
-        return fmt.format(zdt);
+    public static String formatTime( long ts ) {
+        ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
+        DateTimeFormatter fmt = DateTimeFormatter
+            .ofLocalizedTime( FormatStyle.SHORT )
+            .withLocale( Locale.getDefault() );
+        return fmt.format( zdt );
     }
 
+    /**
+     * Returns a human-readable, localized date and time string, e.g. "22 марта 2026 14:35".
+     */
     @NonNull
-    public static String formatDateTime(long ts) {
-        ZonedDateTime zdt = Instant.ofEpochMilli(ts).atZone(ZONE_ID);
-        DateTimeFormatter fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault());
-        return fmt.format(zdt);
+    public static String formatDateTime( long ts ) {
+        ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
+        DateTimeFormatter fmt = DateTimeFormatter
+            .ofLocalizedDateTime( FormatStyle.MEDIUM, FormatStyle.SHORT )
+            .withLocale( Locale.getDefault() );
+        return fmt.format( zdt );
     }
 
+    /**
+     * Returns a human-readable duration string, e.g. "1h 25m", "45m 30s" or "30s".
+     */
     @NonNull
-    public static String formatDuration( int seconds) {
+    public static String formatDuration( int seconds ) {
         Duration duration = Duration.ofSeconds(seconds);
         long h = duration.toHours();
         long m = duration.toMinutes() % 60;
@@ -49,7 +62,7 @@ public final class DateUtils {
 
     /**
      * Returns a human-readable day label used as a section header,
-     * e.g. "22 березня 2026".
+     * e.g. "22 марта 2026".
      */
     @NonNull
     public static String formatSectionDate(long ts) {

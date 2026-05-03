@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.ui.sms;
+package ua.cv.westward.blocker.ui.sms.list;
 
 import static com.google.android.material.listitem.ListItemLayout.POSITION_FIRST;
 import static com.google.android.material.listitem.ListItemLayout.POSITION_LAST;
@@ -16,6 +16,7 @@ import java.util.List;
 
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 
 /**
  * Helper class to transform a flat list of Sms items into a list
@@ -95,7 +96,6 @@ public class SmsItemsTransformer {
     public List<SmsDisplayItem> fromSmsList( @NonNull List<SmsEntity> messages ) {
         if( messages.isEmpty() ) return Collections.emptyList();
 
-        // Snapshot of "now" used consistently across the whole transformation
         final Calendar now = Calendar.getInstance();
         final Calendar yesterday = (Calendar) now.clone();
         yesterday.add( Calendar.DAY_OF_YEAR, -1 );

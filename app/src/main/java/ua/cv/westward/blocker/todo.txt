@@ -2,7 +2,6 @@
   -------------------
 - Sms viewer screen
 
-
     Wish list
   -------------------
 - Filter All - Blocked - Allowed
@@ -10,7 +9,6 @@
 
 - Sms detail: block / unblock, add to contacts, copy number, share, delete msgs
 - Sms detail: bigger font for msg text
-- Sms detail: bold / expressive for unread msgs
 - contextual menu for Copy, Share, Delete that single message
 - call back the number
 

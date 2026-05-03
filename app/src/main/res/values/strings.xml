@@ -152,5 +152,6 @@
     <string name="sms_detail_blocked_number">Blocked number</string>
     <string name="sms_detail_find_number">Find phone number</string>
     <string name="sms_detail_find_with_browser">Find phone number with browser</string>
+    <string name="sms_detail_header_today">Today %s %s</string>
 
 </resources>
