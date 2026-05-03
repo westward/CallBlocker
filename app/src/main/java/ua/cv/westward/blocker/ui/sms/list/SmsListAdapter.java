@@ -20,7 +20,6 @@ import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
 
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -33,7 +32,6 @@ import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Header;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Sms;
-import ua.cv.westward.blocker.utils.DateUtils;
 
 public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.ViewHolder> {
 
@@ -63,7 +61,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
 
     /* ---- SmsViewHolder ---- */
 
-    public class SmsViewHolder extends ListItemViewHolder {
+    class SmsViewHolder extends ListItemViewHolder {
         private final SmsListItemBinding binding;
 
         SmsViewHolder( @NonNull SmsListItemBinding binding ) {
@@ -87,12 +85,14 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
         void bind( @NonNull Sms item, boolean isSelected ) {
             // Update corners appearance
             binding.itemLayout.updateAppearance( item.position );
+
             // Update content
             binding.sender.setText( item.entity.sender );
             binding.sender.setTypeface( null, item.entity.isUnread ? Typeface.BOLD : Typeface.NORMAL );
-            binding.dateTime.setText( DateUtils.formatSmartTimestamp( now, item.entity.timestamp ));
+            binding.dateTime.setText( timeFormatter.formatTimestamp( item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
             binding.status.setVisibility( item.entity.isBlocked ? View.VISIBLE : View.GONE );
+
             // Message count badge: show when there are multiple messages from this sender
             if( item.entity.totalCount > 1 ) {
                 binding.messageCount.setVisibility( View.VISIBLE );
@@ -100,6 +100,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             } else {
                 binding.messageCount.setVisibility( View.GONE );
             }
+
             // Avatar icon: show check mark if selected, otherwise initials avatar
             if( isSelected ) {
                 binding.avatar.setImageResource( R.drawable.ic_check_circle );
@@ -152,16 +153,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
         }
     }
 
-    /* ---- Adapter ---- */
-
-    private final LayoutInflater layoutInflater;
-    private final SmsListAdapter.OnSmsActionListener listener;
-    private final Calendar now = Calendar.getInstance();
-    private final int avatarTextColor;
-    private final int avatarBgColor;
-
-    // Current selection state, pushed from the ViewModel
-    private Set<SmsEntity> selection = Collections.emptySet();
+    /* ---- DiffUtil ---- */
 
     private static final DiffUtil.ItemCallback<SmsDisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
@@ -190,6 +182,17 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 && ia.entity.unreadCount == ib.entity.unreadCount;
         }
     };
+
+    /* ---- Adapter ---- */
+
+    private final LayoutInflater layoutInflater;
+    private final TimeFormatter timeFormatter = new TimeFormatter();
+    private final SmsListAdapter.OnSmsActionListener listener;
+    private final int avatarTextColor;
+    private final int avatarBgColor;
+
+    // Current selection state, pushed from the ViewModel
+    private Set<SmsEntity> selection = Collections.emptySet();
 
     public SmsListAdapter( @NonNull Context context, SmsListAdapter.OnSmsActionListener listener ) {
         super( DIFF_CALLBACK );

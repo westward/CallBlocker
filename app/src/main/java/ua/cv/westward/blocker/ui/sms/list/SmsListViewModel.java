@@ -26,7 +26,6 @@ import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 import ua.cv.westward.blocker.ui.sms.SmsItemsTransformer;
-import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -216,14 +215,18 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     }
 
     private Completable share( @NonNull List<SmsEntity> items ) {
-        return Single.fromCallable( () -> formatSmsListAsText( items ))
+        return Observable.fromIterable( items )
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
+            .reduce( new ArrayList<>(), SmsListViewModel::accumulateSenders )
+            .flatMap( smsRepository::getBySenders )
+            .map( messages -> new SmsFormatter().asText( messages ))
             .compose( RxUtils.applySingleSchedulers() )
             // Ask UI to share the selected messages as plain text (could be shared via SMS, email, etc.)
             .doOnSuccess( shareText -> setState( stateBuilder()
                 .selectionClear()
                 .navigateTo( SHARE_SMS, shareText )
                 .build() ))
-           .ignoreElement();
+            .ignoreElement();
     }
 
     private Completable showDetail( @NonNull SmsEntity entity ) {
@@ -257,23 +260,6 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     private static ArrayList<String> accumulateSenders( @NonNull ArrayList<String> list, @NonNull String sender ) {
         list.add( sender );
         return list;
-    }
-
-    @NonNull
-    private static String formatSmsListAsText( @NonNull List<SmsEntity> list ) {
-        final StringBuilder sb = new StringBuilder();
-        for( int i = 0; i < list.size(); i++ ) {
-            if (i > 0) sb.append( "\n\n---\n\n" );      // clear separator between messages
-            sb.append( formatSmsAsText( list.get( i )));
-        }
-        return sb.toString();
-    }
-
-    @NonNull
-    private static String formatSmsAsText( @NonNull SmsEntity sms ) {
-        return "From: "    + sms.sender + "\n"
-            +  "Date: "    + DateUtils.formatDateTime( sms.timestamp ) + "\n"
-            +  "Message: " + sms.body;
     }
 
     // endregion
