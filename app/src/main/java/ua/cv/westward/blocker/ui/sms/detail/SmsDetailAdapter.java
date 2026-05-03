@@ -2,18 +2,30 @@ package ua.cv.westward.blocker.ui.sms.detail;
 
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailItemBinding;
 import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
+import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 
 public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.ViewHolder> {
+
+    public interface OnSmsActionListener {
+        void onCopyText( @NonNull SmsEntity entity );
+
+        void onShare( @NonNull SmsEntity entity );
+
+        void onDelete( @NonNull SmsEntity entity );
+    }
 
     /* ---- HeaderViewHolder ---- */
 
@@ -31,16 +43,37 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
     }
 
     /* ---- SmsViewHolder ---- */
-    public static class SmsViewHolder extends RecyclerView.ViewHolder {
+
+    public class SmsViewHolder extends RecyclerView.ViewHolder {
         private final SmsDetailItemBinding binding;
 
-        SmsViewHolder( @NonNull SmsDetailItemBinding binding ) {
+        public SmsViewHolder( @NonNull SmsDetailItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
+
+            binding.getRoot().setOnClickListener( this::showPopupMenu );
         }
 
         void bind( @NonNull SmsDisplayItem.Sms item ) {
             binding.smsBody.setText( item.entity.body );
+        }
+
+        private void showPopupMenu( View v ) {
+            final int position = getBindingAdapterPosition();
+            if( position == RecyclerView.NO_POSITION ) return;
+            if( position >= SmsDetailAdapter.this.getItemCount() ) return;
+
+            final SmsDisplayItem item = SmsDetailAdapter.this.getCurrentList().get( position );
+            if( !(item instanceof SmsDisplayItem.Sms) ) return;
+            final SmsDisplayItem.Sms smsItem = (SmsDisplayItem.Sms) item;
+
+            final PopupMenu popup = new PopupMenu( v.getContext(), v );
+            popup.getMenuInflater().inflate( R.menu.menu_sms_context, popup.getMenu() );
+            popup.setOnMenuItemClickListener(menuItem -> {
+                handlePopupAction( menuItem.getItemId(), smsItem );
+                return true;
+            });
+            popup.show();
         }
     }
 
@@ -72,10 +105,12 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
     };
 
     private final LayoutInflater layoutInflater;
+    private final OnSmsActionListener actionListener;
 
-    public SmsDetailAdapter( @NonNull Context context ) {
+    public SmsDetailAdapter( @NonNull Context context, OnSmsActionListener actionListener ) {
         super( DIFF_CALLBACK );
         this.layoutInflater = LayoutInflater.from( context );
+        this.actionListener = actionListener;
     }
 
     @Override
@@ -89,7 +124,7 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
         if( viewType == SmsDisplayItem.TYPE_HEADER ) {
             return new HeaderViewHolder( SmsSectionHeaderBinding.inflate( layoutInflater, parent, false ) );
         } else {
-            return new SmsViewHolder( SmsDetailItemBinding.inflate( layoutInflater, parent, false ) );
+            return new SmsViewHolder( SmsDetailItemBinding.inflate( layoutInflater, parent, false ));
         }
     }
 
@@ -100,6 +135,20 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
             ((HeaderViewHolder) holder).bind( (SmsDisplayItem.Header) item );
         } else if( holder instanceof SmsViewHolder ) {
             ((SmsViewHolder) holder).bind( (SmsDisplayItem.Sms) item );
+        }
+    }
+
+    private void handlePopupAction( int actionId, @NonNull SmsDisplayItem.Sms item ) {
+        if( actionListener == null ) return;
+
+        if( actionId == R.id.menu_copy ) {
+            actionListener.onCopyText( item.entity );
+        }
+        else if( actionId == R.id.menu_share ) {
+            actionListener.onShare( item.entity );
+        }
+        else if( actionId == R.id.menu_delete ) {
+            actionListener.onDelete( item.entity );
         }
     }
 }

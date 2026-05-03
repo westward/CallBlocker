@@ -153,5 +153,8 @@
     <string name="sms_detail_find_number">Find phone number</string>
     <string name="sms_detail_find_with_browser">Find phone number with browser</string>
     <string name="sms_detail_header_today">Today %s %s</string>
+    <string name="sms_detail_popup_copy">Copy text</string>
+    <string name="sms_detail_popup_share">Share</string>
+    <string name="sms_detail_popup_delete">Delete</string>
 
 </resources>

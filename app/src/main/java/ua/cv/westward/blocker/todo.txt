@@ -1,28 +1,28 @@
     ToDo list
   -------------------
 - Sms viewer screen
+- FAB menu with: Open with browser, Block, Unblock
+- context menu for Copy, Share, Delete single message
+- SMS detail date * time instead of comma
 
     Wish list
   -------------------
-- Filter All - Blocked - Allowed
+- Add Crashlytics (if it's free)
+- Sms list: Filter All - Blocked - Allowed
 - Formatted sender number (with country code, etc.)
 
-- Sms detail: block / unblock, add to contacts, copy number, share, delete msgs
-- Sms detail: bigger font for msg text
-- contextual menu for Copy, Share, Delete that single message
 - call back the number
-
 - When sms sender is from our contacts, show the contact's avatar.
-- Add Crashlytics (if it's free)
 
-- Validation for the country code in the settings. Use PhoneNumberUtils getCountryCodeForRegion()
-  to check if the country code is valid.
 
     Maybe list
   -------------------
+- Sms detail: add to contacts
 - Auto delete old entries in the call log
 - Red back for blocked sender avatar
 - Message 'First seen xx days ago' in sms detail
+- Validation for the country code in the settings.
+  Use PhoneNumberUtils getCountryCodeForRegion() to check if the country code is valid.
 
 
 

@@ -35,9 +35,12 @@ import ua.cv.westward.blocker.ui.main.MainActivity;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
 @AndroidEntryPoint
-public class SmsDetailFragment extends BaseFragment {
+public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.OnSmsActionListener {
 
     static final String TAG = "SmsDetailScreen";
+
+    // ================================================================
+    // region Fragment
 
     private SmsDetailFragmentBinding binding;
     private SmsDetailViewModel viewModel;
@@ -56,7 +59,7 @@ public class SmsDetailFragment extends BaseFragment {
 
         binding.smsList.setLayoutManager( new LinearLayoutManager( view.getContext() ));
         binding.smsList.addItemDecoration( new SegmentedListDecoration( view.getContext(), 4 ));
-        adapter = new SmsDetailAdapter( view.getContext() );
+        adapter = new SmsDetailAdapter( view.getContext(), this );
         binding.smsList.setAdapter( adapter );
 
         binding.fabButton.setOnClickListener( v -> viewModel.post( R.id.action_find_with_browser ));
@@ -81,7 +84,32 @@ public class SmsDetailFragment extends BaseFragment {
         binding = null;
     }
 
-    /* Internal */
+    // endregion
+
+
+    // ================================================================
+    // region Adapter callbacks
+
+
+    @Override
+    public void onCopyText( @NonNull SmsEntity entity ) {
+        viewModel.post( R.id.action_copy_sms, entity );
+    }
+
+    @Override
+    public void onShare( @NonNull SmsEntity entity ) {
+        viewModel.post( R.id.action_share_sms, entity );
+    }
+
+    @Override
+    public void onDelete( @NonNull SmsEntity entity ) {
+        viewModel.post( R.id.action_delete_sms, entity );
+    }
+
+    // endregion
+
+    // ================================================================
+    // region Business logic
 
     private void dispatchNavigation( @NonNull NavTarget<SmsDetailState.Navigation> target ) {
         if( target.where() == FIND_WITH_BROWSER ) {
@@ -124,4 +152,6 @@ public class SmsDetailFragment extends BaseFragment {
         // Sender status (blocked/unblocked)
         binding.statusChip.setVisibility( entity.isBlocked ? VISIBLE : GONE );
     }
+
+    // endregion
 }

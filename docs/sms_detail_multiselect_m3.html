@@ -1,0 +1,645 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#1565C0;--primary-container:#D6E4FF;--on-primary:#fff;--on-primary-container:#001945;
+  --secondary-container:#DCE3F9;--on-secondary-container:#131C2C;
+  --tertiary:#00695C;--tertiary-container:#B2DFDB;--on-tertiary-container:#00211C;
+  --error:#FF5449;--error-container:#FFDAD6;--on-error-container:#410002;
+  --surface:#FFFFFF;--surface-container:#ECEEF5;--surface-container-high:#E3E5EC;
+  --on-surface:#1A1C22;--on-surface-variant:#44474F;
+  --outline:#74777F;--outline-variant:#C4C6CF;
+  --inverse-surface:#2F3036;--inverse-on-surface:#F0F0F7;
+  --font:'Roboto',sans-serif;
+}
+body{font-family:var(--font);background:#B8C4D8;display:flex;
+  justify-content:center;padding:24px 12px 40px;min-height:100vh;gap:20px;flex-wrap:wrap;}
+
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.col-lbl{font-size:10px;font-weight:500;color:#3D4A5C;letter-spacing:0.08em;
+  text-transform:uppercase;text-align:center;max-width:340px;}
+
+/* Phone shell */
+.phone{width:340px;background:var(--surface-container);border-radius:36px;overflow:hidden;
+  box-shadow:0 8px 28px rgba(21,101,192,0.18),0 2px 6px rgba(0,0,0,0.1);
+  display:flex;flex-direction:column;height:740px;position:relative;user-select:none;}
+
+/* Status bar */
+.sb{height:26px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:11px;font-weight:500;flex-shrink:0;
+  transition:background 0.3s,color 0.3s;}
+.sb.on-primary{background:var(--primary);color:#fff;}
+.sb.on-sec{background:var(--secondary-container);color:var(--on-secondary-container);}
+.sb-r{display:flex;gap:4px;align-items:center;}
+.sig{display:flex;gap:1.5px;align-items:flex-end;}
+.sig s{width:3px;border-radius:1px;}
+.on-primary .sig s{background:rgba(255,255,255,0.9);}
+.on-sec .sig s{background:var(--on-secondary-container);}
+
+/* ── Top App Bar ── */
+.tbar-wrap{position:relative;height:64px;flex-shrink:0;overflow:hidden;}
+
+/* Normal bar */
+.tbar-normal{position:absolute;inset:0;background:var(--primary);
+  display:flex;align-items:center;padding:0 4px;
+  transition:opacity 0.25s,transform 0.25s;}
+.tbar-normal.hidden{opacity:0;transform:translateY(-8px);pointer-events:none;}
+.tbar-sel{position:absolute;inset:0;background:var(--secondary-container);
+  display:flex;align-items:center;padding:0 4px;
+  opacity:0;transform:translateY(8px);
+  transition:opacity 0.25s,transform 0.25s;pointer-events:none;}
+.tbar-sel.visible{opacity:1;transform:translateY(0);pointer-events:all;}
+
+.tb-icon{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  transition:background 0.15s;}
+.tbar-normal .tb-icon{color:#fff;}
+.tbar-normal .tb-icon:hover{background:rgba(255,255,255,0.12);}
+.tbar-sel .tb-icon{color:var(--on-secondary-container);}
+.tbar-sel .tb-icon:hover{background:rgba(0,0,0,0.06);}
+.tb-title-area{flex:1;min-width:0;padding:0 4px;}
+.tb-headline{font-size:22px;font-weight:400;color:#fff;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.tb-sub{font-size:12px;color:rgba(255,255,255,0.75);margin-top:1px;}
+.tb-count-badge{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);
+  color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-right:4px;}
+/* Selection bar title */
+.sel-title{font-size:20px;font-weight:400;color:var(--on-secondary-container);
+  flex:1;padding:0 8px;}
+.sel-actions{display:flex;}
+.sel-act{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.12s;}
+.sel-act:hover{background:rgba(0,0,0,0.06);}
+
+/* ── Chip bar ── */
+.chip-bar{background:var(--primary-container);padding:8px 12px;
+  display:flex;gap:8px;flex-shrink:0;border-bottom:1px solid var(--outline-variant);}
+.m3-chip{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;
+  border-radius:8px;font-family:var(--font);font-size:13px;font-weight:500;
+  cursor:pointer;border:none;white-space:nowrap;}
+.chip-geo{background:var(--surface);color:var(--on-surface-variant);
+  border:1px solid var(--outline-variant);}
+.chip-blocked{background:var(--error-container);color:var(--on-error-container);}
+
+/* ── Scroll body ── */
+.scroll{flex:1;overflow-y:auto;background:var(--surface-container);}
+.scroll::-webkit-scrollbar{width:3px;}
+.scroll::-webkit-scrollbar-thumb{background:var(--outline-variant);border-radius:2px;}
+
+/* ── Date/time group header ── */
+.group-header{display:flex;align-items:center;padding:12px 16px 6px;
+  position:sticky;top:0;z-index:3;background:var(--surface-container);
+  transition:padding 0.2s;}
+.group-header-txt{font-size:13px;font-weight:500;color:var(--primary);flex:1;}
+/* Select-all checkbox in header (shown in multiselect) */
+.group-sel-all{width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--outline);background:transparent;
+  display:none;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;margin-right:10px;font-size:11px;
+  color:#fff;transition:all 0.15s;flex-shrink:0;}
+.multisel .group-sel-all{display:flex;}
+.group-sel-all.all-checked{background:var(--primary);border-color:var(--primary);}
+
+/* ── Message card — bubble style matching screenshot ── */
+.msg-card{background:var(--surface);border-radius:16px;
+  padding:10px 14px;margin:0 12px 6px;position:relative;overflow:hidden;
+  cursor:pointer;transition:background 0.12s,border 0.12s,box-shadow 0.12s;
+  border:1.5px solid transparent;}
+/* State layer */
+.msg-card::before{content:'';position:absolute;inset:0;border-radius:16px;
+  background:var(--on-surface);opacity:0;transition:opacity 0.1s;pointer-events:none;}
+.msg-card:hover::before{opacity:0.06;}
+.msg-card:active::before{opacity:0.10;}
+
+/* Selected state */
+.msg-card.selected{background:var(--secondary-container);
+  border-color:var(--primary);}
+.msg-card.selected::before{background:var(--on-secondary-container);}
+
+/* Card header row: checkbox + text */
+.card-inner{display:flex;align-items:flex-start;gap:10px;}
+/* Checkbox — hidden by default, shown in multiselect */
+.card-cb{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);
+  background:transparent;display:none;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;
+  transition:all 0.15s;cursor:pointer;}
+.multisel .card-cb{display:flex;}
+.msg-card.selected .card-cb{background:var(--primary);border-color:var(--primary);}
+.card-text-area{flex:1;min-width:0;}
+.card-txt{font-size:14px;font-weight:400;color:var(--on-surface);line-height:1.5;
+  word-break:break-word;}
+.msg-card.selected .card-txt{color:var(--on-secondary-container);}
+
+/* ── Dropdown menu — M3 spec ── */
+.dropdown{position:absolute;background:var(--surface);border-radius:4px;
+  box-shadow:0 2px 4px rgba(0,0,0,0.08),0 8px 20px rgba(0,0,0,0.15);
+  z-index:60;min-width:200px;overflow:hidden;transform-origin:top left;
+  animation:dd-open 0.12s cubic-bezier(.4,0,.2,1);}
+@keyframes dd-open{from{opacity:0;transform:scale(0.88)}to{opacity:1;transform:scale(1)}}
+.dd-item{display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;
+  font-size:14px;color:var(--on-surface);cursor:pointer;position:relative;overflow:hidden;}
+.dd-item::before{content:'';position:absolute;inset:0;background:var(--on-surface);
+  opacity:0;pointer-events:none;transition:opacity 0.08s;}
+.dd-item:hover::before{opacity:0.08;}
+.dd-item svg{color:var(--on-surface-variant);flex-shrink:0;}
+.dd-sep{height:1px;background:var(--outline-variant);}
+.dd-item.danger{color:var(--error);}
+.dd-item.danger svg{color:var(--error);}
+.backdrop{position:absolute;inset:0;z-index:50;background:transparent;}
+
+/* ── Docked toolbar ── */
+.docked{background:var(--surface-container);border-top:1px solid var(--outline-variant);
+  padding:4px 8px 16px;flex-shrink:0;display:flex;align-items:center;justify-content:space-around;}
+.dt-btn{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background 0.12s;color:var(--on-surface-variant);}
+.dt-btn:hover{background:rgba(0,0,0,0.08);}
+.dt-btn.dt-primary{color:var(--primary);}
+.dt-btn.dt-primary:hover{background:rgba(21,101,192,0.12);}
+.dt-btn.dt-tert{color:var(--tertiary);}
+.dt-btn.dt-tert:hover{background:rgba(0,105,92,0.1);}
+.dt-btn.dt-err{color:var(--error);}
+.dt-btn.dt-err:hover{background:rgba(255,84,73,0.1);}
+.dt-vdiv{width:1px;height:24px;background:var(--outline-variant);}
+
+/* FAB — lookup action */
+.fab{position:absolute;bottom:80px;right:16px;width:56px;height:56px;
+  border-radius:16px;background:var(--primary);color:#fff;border:none;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 8px rgba(21,101,192,0.35),0 1px 3px rgba(0,0,0,0.2);
+  transition:all 0.2s;}
+.fab:hover{box-shadow:0 6px 14px rgba(21,101,192,0.4);}
+.fab.hidden{opacity:0;transform:scale(0.8);pointer-events:none;}
+
+/* Long-press ripple */
+@keyframes lp-r{0%{transform:scale(.4);opacity:.7}100%{transform:scale(4);opacity:0}}
+.lp-ripple{position:absolute;width:28px;height:28px;border-radius:50%;
+  border:2px solid var(--primary);pointer-events:none;animation:lp-r .5s ease-out forwards;}
+
+/* Snackbar */
+@keyframes sb-in{from{opacity:0;transform:translateX(-50%) translateY(6px)}
+  to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.snackbar{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);
+  background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;
+  padding:0 16px;height:48px;border-radius:4px;display:inline-flex;align-items:center;
+  gap:8px;white-space:nowrap;pointer-events:none;z-index:80;
+  animation:sb-in .2s ease-out;transition:opacity .25s;
+  box-shadow:0 3px 5px rgba(0,0,0,0.2);}
+.snackbar.fade{opacity:0;}
+.snack-btn{color:#A8C7FA;font-size:14px;font-weight:500;pointer-events:all;
+  cursor:pointer;background:none;border:none;font-family:var(--font);}
+
+/* Hint overlay */
+.hint-box{background:rgba(21,101,192,0.08);border:1px dashed var(--primary);
+  border-radius:8px;margin:8px 12px;padding:10px 12px;font-size:12px;
+  color:var(--on-primary-container);line-height:1.6;}
+.hint-box strong{font-weight:500;}
+</style>
+
+<div style="display:flex;justify-content:center;padding:20px 12px 32px;background:transparent;gap:20px;flex-wrap:wrap;">
+
+<!-- ══ PHONE 1: Normal + dropdown ══ -->
+<div class="col">
+<div class="col-lbl">Normal state<br>Tap → dropdown menu</div>
+<div class="phone" id="ph1">
+
+  <div class="sb on-primary" id="ph1-sb">
+    <span>18:22</span>
+    <div class="sb-r">
+      <div class="sig"><s></s><s></s><s></s><s></s></div>
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="rgba(255,255,255,.9)"><path d="M7 1.7C4.9 1.7 3 2.6 1.7 3.9L0 2.2C1.8.8 4.3 0 7 0s5.2.8 7 2.2L12.3 3.9C11 2.6 9.1 1.7 7 1.7z"/><path d="M7 5.1c-1.2 0-2.3.5-3.1 1.3L2.2 4.7C3.5 3.4 5.2 2.6 7 2.6s3.5.8 4.8 2.1L10.1 6.4C9.3 5.6 8.2 5.1 7 5.1z"/><circle cx="7" cy="9" r="1.7"/></svg>
+      <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><rect x=".5" y=".5" width="14" height="9" rx="2" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="9" height="6" rx="1" fill="rgba(255,255,255,.9)"/><path d="M15.5 3v4a2 2 0 000-4z" fill="rgba(255,255,255,.4)"/></svg>
+    </div>
+  </div>
+
+  <!-- Normal top bar -->
+  <div class="tbar-wrap">
+    <div class="tbar-normal" id="ph1-tbar-normal">
+      <button class="tb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+      <div class="tb-title-area">
+        <div class="tb-headline">6505551212</div>
+        <div class="tb-sub">United States · Blocked</div>
+      </div>
+      <div class="tb-count-badge" id="ph1-badge">6</div>
+      <button class="tb-icon" onclick="ph1ShowOverflow(this)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <!-- Selection top bar -->
+    <div class="tbar-sel" id="ph1-tbar-sel">
+      <button class="tb-icon" onclick="ph1ExitSel()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="sel-title" id="ph1-sel-title">0 selected</span>
+      <div class="sel-actions">
+        <button class="sel-act" title="Copy" onclick="ph1Snack('Text copied')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+        <button class="sel-act" title="Share" onclick="ph1Snack('Sharing…')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        </button>
+        <button class="sel-act" title="Delete" onclick="ph1SelDelete()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+        </button>
+        <button class="sel-act" title="More">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chip-bar">
+    <button class="m3-chip chip-geo">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+      United States, California
+    </button>
+    <button class="m3-chip chip-blocked">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+      Blocked
+    </button>
+  </div>
+
+  <div class="scroll" id="ph1-scroll">
+    <div class="hint-box">
+      <strong>Tap</strong> any message → dropdown menu<br>
+      <strong>Hold</strong> any message → multi-select mode
+    </div>
+    <!-- Group 1 -->
+    <div class="group-header" id="ph1-gh1">
+      <div class="group-sel-all" id="ph1-gsa1" onclick="ph1SelGroup(1)"></div>
+      <span class="group-header-txt">Сегодня • 14:10</span>
+    </div>
+    <div class="msg-card" id="ph1-c1" data-gid="1">
+      <div class="card-inner">
+        <div class="card-cb">✓</div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+    <!-- Group 2 -->
+    <div class="group-header" id="ph1-gh2">
+      <div class="group-sel-all" id="ph1-gsa2" onclick="ph1SelGroup(2)"></div>
+      <span class="group-header-txt">Сегодня • 00:36</span>
+    </div>
+    <div class="msg-card" id="ph1-c2" data-gid="2">
+      <div class="card-inner">
+        <div class="card-cb">✓</div>
+        <div class="card-text-area"><div class="card-txt">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam.</div></div>
+      </div>
+    </div>
+    <!-- Group 3 -->
+    <div class="group-header" id="ph1-gh3">
+      <div class="group-sel-all" id="ph1-gsa3" onclick="ph1SelGroup(3)"></div>
+      <span class="group-header-txt">2 мая 2026 г., 23:07</span>
+    </div>
+    <div class="msg-card" id="ph1-c3" data-gid="3">
+      <div class="card-inner">
+        <div class="card-cb">✓</div>
+        <div class="card-text-area"><div class="card-txt">Cellular call</div></div>
+      </div>
+    </div>
+    <!-- Group 4: 3 messages -->
+    <div class="group-header" id="ph1-gh4">
+      <div class="group-sel-all" id="ph1-gsa4" onclick="ph1SelGroup(4)"></div>
+      <span class="group-header-txt">2 мая 2026 г., 13:34</span>
+    </div>
+    <div class="msg-card" id="ph1-c4" data-gid="4">
+      <div class="card-inner">
+        <div class="card-cb">✓</div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+    <div class="msg-card" id="ph1-c5" data-gid="4">
+      <div class="card-inner">
+        <div class="card-cb">✓</div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+    <div class="msg-card" id="ph1-c6" data-gid="4">
+      <div class="card-inner">
+        <div class="card-cb">✓</div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Docked toolbar -->
+  <div class="docked">
+    <button class="dt-btn dt-tert" title="Unblock" onclick="ph1Snack('Sender unblocked')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+    <div class="dt-vdiv"></div>
+    <button class="dt-btn" title="Mark all read" onclick="ph1Snack('All marked as read')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button class="dt-btn" title="Report spam" onclick="ph1Snack('Reported as spam')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+    </button>
+    <button class="dt-btn dt-err" title="Delete all" onclick="ph1Snack('All messages deleted', true)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+    </button>
+    <button class="dt-btn" title="More">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <!-- FAB: lookup -->
+  <button class="fab" id="ph1-fab" title="Lookup number" onclick="ph1Snack('Opening lookup…')">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/><path d="M11 8v6M8 11h6"/></svg>
+  </button>
+</div>
+</div>
+
+<!-- ══ PHONE 2: Static multiselect state ══ -->
+<div class="col">
+<div class="col-lbl">Multi-select active<br>Top bar transformed · group header checkbox</div>
+<div class="phone" id="ph2">
+  <div class="sb on-sec">
+    <span>18:22</span>
+    <div class="sb-r">
+      <div class="sig"><s style="height:4px;background:var(--on-secondary-container);"></s><s style="height:7px;background:var(--on-secondary-container);"></s><s style="height:10px;background:var(--on-secondary-container);"></s><s style="height:13px;background:var(--on-secondary-container);"></s></div>
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="var(--on-secondary-container)"><path d="M7 1.7C4.9 1.7 3 2.6 1.7 3.9L0 2.2C1.8.8 4.3 0 7 0s5.2.8 7 2.2L12.3 3.9C11 2.6 9.1 1.7 7 1.7z"/><path d="M7 5.1c-1.2 0-2.3.5-3.1 1.3L2.2 4.7C3.5 3.4 5.2 2.6 7 2.6s3.5.8 4.8 2.1L10.1 6.4C9.3 5.6 8.2 5.1 7 5.1z"/><circle cx="7" cy="9" r="1.7"/></svg>
+      <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><rect x=".5" y=".5" width="14" height="9" rx="2" stroke="var(--on-secondary-container)" stroke-opacity=".4"/><rect x="2" y="2" width="9" height="6" rx="1" fill="var(--on-secondary-container)" fill-opacity=".85"/><path d="M15.5 3v4a2 2 0 000-4z" fill="var(--on-secondary-container)" fill-opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- Top bar — selection state shown statically -->
+  <div class="tbar-wrap">
+    <div class="tbar-sel visible" style="position:relative;opacity:1;transform:none;pointer-events:all;">
+      <button class="tb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <span class="sel-title">3 selected</span>
+      <div class="sel-actions">
+        <button class="sel-act"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+        <button class="sel-act"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button>
+        <button class="sel-act"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg></button>
+        <button class="sel-act"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chip-bar">
+    <button class="m3-chip chip-geo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>United States, California</button>
+    <button class="m3-chip chip-blocked"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>Blocked</button>
+  </div>
+
+  <div class="scroll multisel">
+    <div style="background:var(--secondary-container);padding:8px 12px;font-size:12px;color:var(--on-secondary-container);border-bottom:1px solid var(--outline-variant);">
+      ✓ Checkboxes visible · group header has "select all" circle
+    </div>
+
+    <!-- Group 1: not selected -->
+    <div class="group-header">
+      <div class="group-sel-all" style="display:flex;"></div>
+      <span class="group-header-txt">Сегодня • 14:10</span>
+    </div>
+    <div class="msg-card" style="cursor:pointer;">
+      <div class="card-inner">
+        <div class="card-cb" style="display:flex;"></div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+
+    <!-- Group 2: selected -->
+    <div class="group-header">
+      <div class="group-sel-all all-checked" style="display:flex;">✓</div>
+      <span class="group-header-txt">Сегодня • 00:36</span>
+    </div>
+    <div class="msg-card selected">
+      <div class="card-inner">
+        <div class="card-cb" style="display:flex;background:var(--primary);border-color:var(--primary);">✓</div>
+        <div class="card-text-area"><div class="card-txt">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div></div>
+      </div>
+    </div>
+
+    <!-- Group 3: not selected -->
+    <div class="group-header">
+      <div class="group-sel-all" style="display:flex;"></div>
+      <span class="group-header-txt">2 мая 2026 г., 23:07</span>
+    </div>
+    <div class="msg-card" style="cursor:pointer;">
+      <div class="card-inner">
+        <div class="card-cb" style="display:flex;"></div>
+        <div class="card-text-area"><div class="card-txt">Cellular call</div></div>
+      </div>
+    </div>
+
+    <!-- Group 4: partially selected (2 of 3) -->
+    <div class="group-header">
+      <!-- Indeterminate state: half-filled -->
+      <div class="group-sel-all" style="display:flex;background:rgba(21,101,192,0.3);border-color:var(--primary);">—</div>
+      <span class="group-header-txt">2 мая 2026 г., 13:34</span>
+    </div>
+    <div class="msg-card selected">
+      <div class="card-inner">
+        <div class="card-cb" style="display:flex;background:var(--primary);border-color:var(--primary);">✓</div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+    <div class="msg-card selected">
+      <div class="card-inner">
+        <div class="card-cb" style="display:flex;background:var(--primary);border-color:var(--primary);">✓</div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+    <div class="msg-card" style="cursor:pointer;">
+      <div class="card-inner">
+        <div class="card-cb" style="display:flex;"></div>
+        <div class="card-text-area"><div class="card-txt">Android is always a sweet treat!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Docked toolbar unchanged during multiselect -->
+  <div class="docked">
+    <button class="dt-btn dt-tert"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+    <div class="dt-vdiv"></div>
+    <button class="dt-btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="dt-btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg></button>
+    <button class="dt-btn dt-err"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg></button>
+    <button class="dt-btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg></button>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ── Phone 1 state ──
+let ph1Multisel = false;
+let ph1Selected = new Set();
+let ph1LpTimer = null;
+const CARDS = ['ph1-c1','ph1-c2','ph1-c3','ph1-c4','ph1-c5','ph1-c6'];
+// Map card → group
+const CARD_GROUP = {
+  'ph1-c1':1,'ph1-c2':2,'ph1-c3':3,
+  'ph1-c4':4,'ph1-c5':4,'ph1-c6':4
+};
+const GROUP_CARDS = {
+  1:['ph1-c1'], 2:['ph1-c2'], 3:['ph1-c3'], 4:['ph1-c4','ph1-c5','ph1-c6']
+};
+
+CARDS.forEach(cid => {
+  const el = document.getElementById(cid);
+  if (!el) return;
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    if (ph1Multisel) return;
+    ph1LpTimer = setTimeout(() => {
+      ph1LpTimer = null;
+      closeDd();
+      // enter multiselect
+      ph1Multisel = true;
+      ph1Selected.add(cid);
+      // ripple
+      const pr = document.getElementById('ph1').getBoundingClientRect();
+      const rp = document.createElement('div');
+      rp.className = 'lp-ripple';
+      rp.style.left = (e.clientX - pr.left - 14) + 'px';
+      rp.style.top = (e.clientY - pr.top - 14) + 'px';
+      document.getElementById('ph1').appendChild(rp);
+      setTimeout(() => rp.remove(), 550);
+      updatePh1();
+    }, 480);
+  });
+  el.addEventListener('pointerup', () => { clearTimeout(ph1LpTimer); ph1LpTimer = null; });
+  el.addEventListener('pointermove', () => { clearTimeout(ph1LpTimer); ph1LpTimer = null; });
+  el.addEventListener('pointercancel', () => { clearTimeout(ph1LpTimer); ph1LpTimer = null; });
+  el.addEventListener('selectstart', e => e.preventDefault());
+  el.addEventListener('click', () => {
+    if (ph1Multisel) {
+      ph1Selected.has(cid) ? ph1Selected.delete(cid) : ph1Selected.add(cid);
+      if (!ph1Selected.size) ph1ExitSel(); else updatePh1();
+    } else {
+      showDd(el, cid);
+    }
+  });
+});
+
+function updatePh1() {
+  // cards
+  CARDS.forEach(cid => {
+    const el = document.getElementById(cid);
+    if (el) el.classList.toggle('selected', ph1Selected.has(cid));
+  });
+  // scroll multisel class
+  document.getElementById('ph1-scroll').classList.toggle('multisel', ph1Multisel);
+  // top bar
+  document.getElementById('ph1-tbar-normal').classList.toggle('hidden', ph1Multisel);
+  document.getElementById('ph1-tbar-sel').classList.toggle('visible', ph1Multisel);
+  // status bar
+  const sb = document.getElementById('ph1-sb');
+  sb.className = 'sb ' + (ph1Multisel ? 'on-sec' : 'on-primary');
+  // sel title
+  document.getElementById('ph1-sel-title').textContent = ph1Selected.size + ' selected';
+  // fab
+  document.getElementById('ph1-fab').classList.toggle('hidden', ph1Multisel);
+  // group headers
+  [1,2,3,4].forEach(gid => {
+    const gsa = document.getElementById('ph1-gsa' + gid);
+    if (!gsa) return;
+    const gcards = GROUP_CARDS[gid];
+    const allSel = gcards.every(c => ph1Selected.has(c));
+    gsa.classList.toggle('all-checked', allSel);
+    gsa.textContent = allSel ? '✓' : '';
+  });
+}
+
+function ph1ExitSel() {
+  ph1Multisel = false; ph1Selected.clear();
+  updatePh1();
+}
+
+function ph1SelGroup(gid) {
+  if (!ph1Multisel) return;
+  const gcards = GROUP_CARDS[gid];
+  const allSel = gcards.every(c => ph1Selected.has(c));
+  gcards.forEach(c => allSel ? ph1Selected.delete(c) : ph1Selected.add(c));
+  if (!ph1Selected.size) ph1ExitSel(); else updatePh1();
+}
+
+function ph1SelDelete() {
+  ph1Snack('Deleted ' + ph1Selected.size + ' message' + (ph1Selected.size > 1 ? 's' : ''), true);
+  ph1ExitSel();
+}
+
+// Dropdown
+function showDd(anchor, cid) {
+  closeDd();
+  const phone = document.getElementById('ph1');
+  const pr = phone.getBoundingClientRect();
+  const ar = anchor.getBoundingClientRect();
+  const dd = document.createElement('div');
+  dd.className = 'dropdown'; dd.id = 'active-dd';
+  dd.innerHTML = `
+    <div class="dd-item" onclick="ddAct('read')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Mark as read
+    </div>
+    <div class="dd-item" onclick="ddAct('copy')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy text
+    </div>
+    <div class="dd-item" onclick="ddAct('forward')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+      Forward
+    </div>
+    <div class="dd-sep"></div>
+    <div class="dd-item danger" onclick="ddAct('delete')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      Delete
+    </div>`;
+  let top = ar.bottom - pr.top + 4;
+  let left = ar.left - pr.left + 12;
+  if (top + 220 > phone.clientHeight - 80) top = ar.top - pr.top - 220;
+  if (left + 210 > phone.clientWidth - 8) left = phone.clientWidth - 218;
+  dd.style.top = Math.max(100, top) + 'px';
+  dd.style.left = Math.max(8, left) + 'px';
+  const bd = document.createElement('div');
+  bd.className = 'backdrop'; bd.id = 'dd-bd'; bd.onclick = closeDd;
+  phone.appendChild(bd); phone.appendChild(dd);
+}
+
+function closeDd() {
+  document.getElementById('active-dd')?.remove();
+  document.getElementById('dd-bd')?.remove();
+}
+
+function ddAct(act) {
+  closeDd();
+  const msgs = {read:'Marked as read',copy:'Text copied',forward:'Forwarding…',delete:'Message deleted'};
+  ph1Snack(msgs[act], act === 'delete');
+}
+
+function ph1ShowOverflow(btn) {
+  closeDd();
+  const phone = document.getElementById('ph1');
+  const pr = phone.getBoundingClientRect();
+  const br = btn.getBoundingClientRect();
+  const dd = document.createElement('div');
+  dd.className = 'dropdown'; dd.id = 'active-dd';
+  dd.innerHTML = `
+    <div class="dd-item" onclick="closeDd();ph1Snack('Search in messages')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Search</div>
+    <div class="dd-item" onclick="closeDd();ph1Snack('Number copied')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy number</div>
+    <div class="dd-item" onclick="closeDd();ph1Snack('Opening browser…')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>Search online</div>
+    <div class="dd-sep"></div>
+    <div class="dd-item danger" onclick="closeDd();ph1Snack('All messages deleted',true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Delete all messages</div>`;
+  dd.style.top = (br.bottom - pr.top + 4) + 'px';
+  dd.style.right = '8px';
+  const bd = document.createElement('div');
+  bd.className = 'backdrop'; bd.id = 'dd-bd'; bd.onclick = closeDd;
+  phone.appendChild(bd); phone.appendChild(dd);
+}
+
+function ph1Snack(msg, undo) {
+  document.querySelectorAll('#ph1 .snackbar').forEach(s => s.remove());
+  const s = document.createElement('div');
+  s.className = 'snackbar';
+  s.innerHTML = `<span>${msg}</span>` + (undo ? `<button class="snack-btn" onclick="this.closest('.snackbar').remove()">Undo</button>` : '');
+  document.getElementById('ph1').appendChild(s);
+  setTimeout(() => { s.classList.add('fade'); setTimeout(() => s.remove(), 280); }, 2800);
+}
+
+setTimeout(() => ph1Snack('Tap a message to open menu · hold to select'), 700);
+</script>

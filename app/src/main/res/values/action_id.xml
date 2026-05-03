@@ -19,6 +19,7 @@
 
     <!-- SMS -->
     <item name="action_block_sms" type="id"/>
+    <item name="action_copy_sms" type="id"/>
     <item name="action_delete_sms" type="id"/>
     <item name="action_mark_read_sms" type="id"/>
     <item name="action_open_sms_details" type="id"/>
