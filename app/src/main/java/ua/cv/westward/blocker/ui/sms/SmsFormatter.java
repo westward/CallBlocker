@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.ui.sms.list;
+package ua.cv.westward.blocker.ui.sms;
 
 import androidx.annotation.NonNull;
 
@@ -39,14 +39,14 @@ public class SmsFormatter {
         for( int i = 0; i < list.size(); i++ ) {
             // Clear separator between messages
             if( i > 0 ) sb.append( "\n\n---\n\n" );
-            final String str = formatSmsAsText( list.get( i ) );
+            final String str = asText( list.get( i ));
             sb.append( str );
         }
         return sb.toString();
     }
 
     @NonNull
-    private String formatSmsAsText( @NonNull SmsEntity sms ) {
+    public String asText( @NonNull SmsEntity sms ) {
         return "From: "    + sms.sender + "\n"
             +  "Date: "    + formatDateTime( sms.timestamp ) + "\n"
             +  "Message: " + sms.body;

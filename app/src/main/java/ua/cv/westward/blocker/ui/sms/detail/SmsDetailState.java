@@ -18,7 +18,7 @@ public class SmsDetailState extends ViewModelState {
      * Navigation
      * Represents possible navigation actions from the SMS list screen.
      */
-    public enum Navigation {FIND_WITH_BROWSER}
+    public enum Navigation {FIND_WITH_BROWSER, COPY_SMS, SHARE_SMS}
 
     /* SmsDetailState */
 

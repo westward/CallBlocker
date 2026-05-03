@@ -1,6 +1,8 @@
 package ua.cv.westward.blocker.ui.sms.detail;
 
 import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_COUNTRY_CODE;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.COPY_SMS;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.SHARE_SMS;
 
 import android.net.Uri;
 
@@ -23,6 +25,7 @@ import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
+import ua.cv.westward.blocker.ui.sms.SmsFormatter;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -103,6 +106,39 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         else if( id == R.id.action_mark_read_sms ) {
             return markAsRead();
         }
+        // Copy SMS text
+        else if( id == R.id.action_copy_sms ) {
+            return uiEvent.getRxPayload( SmsEntity.class )
+                .map( entity -> new SmsFormatter().asText( entity ))
+                .compose( RxUtils.applyMaybeSchedulers() )
+                .doOnSuccess( text -> setState( stateBuilder()
+                    .navigateTo( COPY_SMS, text )
+                    .build() ))
+                .ignoreElement();
+        }
+        // Share SMS text
+        else if( id == R.id.action_share_sms ) {
+            return uiEvent.getRxPayload( SmsEntity.class )
+                .map( entity -> new SmsFormatter().asText( entity ))
+                .compose( RxUtils.applyMaybeSchedulers() )
+                .doOnSuccess( text -> setState( stateBuilder()
+                    .navigateTo( SHARE_SMS, text )
+                    .build() ))
+                .ignoreElement();
+        }
+        // Delete SMS
+        else if( id == R.id.action_delete_sms ) {
+            return uiEvent.getRxPayload( SmsEntity.class )
+                .flatMapSingle( entity -> smsRepository.delete( entity )
+                    .toSingle( () -> entity ))
+                .compose( RxUtils.applySingleSchedulers() )
+                .doOnSuccess( entity -> setState( stateBuilder()
+                    .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
+                        .setActionText( getString( R.string.undo ))
+                        .setActionCallback( () -> post( R.id.action_undo_delete_sms, entity )))
+                    .build() ))
+                .ignoreElement();
+        }
         return Completable.complete();
     }
 
@@ -126,6 +162,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     private void doStartupActions() {
         if( entity.isUnread ) post( R.id.action_mark_read_sms );
     }
+
 
     /**
      * Marks all messages from this sender as read.
