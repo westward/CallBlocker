@@ -92,7 +92,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
             .setPositiveButton( confirmRes, ( d, w ) -> {
                 String number = etNumber.getText().toString().trim();
                 if( TextUtils.isEmpty( number )) {
-                    showSnackbar( R.string.error_number_empty );
+                    showSnackbar( R.string.error_number_empty, R.color.snackbar_error );
                     return;
                 }
                 String note = etNote.getText().toString().trim();
@@ -116,7 +116,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                         .note( note )
                         .build();
                     viewModel.post( R.id.action_update_entity, updated );
-                    showSnackbar( R.string.blacklist_updated );
+                    showSnackbar( R.string.blacklist_updated, 0 );
                 }
             } )
             .setNegativeButton( R.string.cancel, null )
@@ -136,7 +136,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
             .setMessage( getString( R.string.dialog_remove_message, entity.phoneNumber ))
             .setPositiveButton( R.string.remove, ( d, w ) -> {
                 viewModel.post( R.id.action_remove_entity, entity );
-                showSnackbar( R.string.number_removed );
+                showSnackbar( R.string.number_removed, 0 );
             })
             .setNegativeButton( R.string.cancel, null )
             .setCancelable( false )

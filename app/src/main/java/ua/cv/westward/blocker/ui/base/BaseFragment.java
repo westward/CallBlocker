@@ -51,11 +51,23 @@ public class BaseFragment extends Fragment {
         }
     }
 
-    @Deprecated
-    protected void showSnackbar( @StringRes int msgId ) {
+    protected void showSnackbar( @StringRes int msgId, @ColorRes int color ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT ).show();
+            final Snackbar snackbar = Snackbar.make( rootView, msgId, Snackbar.LENGTH_SHORT );
+            if( color != 0 ) {
+                snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), color ));
+            }
+            snackbar.show();
+        }
+    }
+
+    protected void showSnackbar( String msg, @ColorRes int color ) {
+        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
+        if( rootView != null ) {
+            Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT )
+                .setBackgroundTint( ContextCompat.getColor( requireActivity(), color ))
+                .show();
         }
     }
 
@@ -64,15 +76,6 @@ public class BaseFragment extends Fragment {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
             Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ).show();
-        }
-    }
-
-    private void showSnackbar( String msg, @ColorRes int color ) {
-        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
-        if( rootView != null ) {
-            Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT )
-                .setBackgroundTint( ContextCompat.getColor( requireActivity(), color ))
-                .show();
         }
     }
 }

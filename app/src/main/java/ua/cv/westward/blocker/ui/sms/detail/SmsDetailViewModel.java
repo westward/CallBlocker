@@ -95,12 +95,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         final int id = uiEvent.getId();
         // Find phone number with browser
         if( id == R.id.action_find_with_browser ) {
-            return Completable.fromAction( () -> {
-                final Uri uri = Uri.parse("https://www.google.com/search?q=" + Uri.encode( entity.sender ));
-                setState( stateBuilder()
-                    .navigateTo( SmsDetailState.Navigation.FIND_WITH_BROWSER, uri )
-                    .build() );
-            });
+            return findWithBrowser();
         }
         // Mark all messages from this sender as read
         else if( id == R.id.action_mark_read_sms ) {
@@ -108,36 +103,19 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         }
         // Copy SMS text
         else if( id == R.id.action_copy_sms ) {
-            return uiEvent.getRxPayload( SmsEntity.class )
-                .map( entity -> new SmsFormatter().asText( entity ))
-                .compose( RxUtils.applyMaybeSchedulers() )
-                .doOnSuccess( text -> setState( stateBuilder()
-                    .navigateTo( COPY_SMS, text )
-                    .build() ))
-                .ignoreElement();
+            return copy( uiEvent );
         }
         // Share SMS text
         else if( id == R.id.action_share_sms ) {
-            return uiEvent.getRxPayload( SmsEntity.class )
-                .map( entity -> new SmsFormatter().asText( entity ))
-                .compose( RxUtils.applyMaybeSchedulers() )
-                .doOnSuccess( text -> setState( stateBuilder()
-                    .navigateTo( SHARE_SMS, text )
-                    .build() ))
-                .ignoreElement();
+            return share( uiEvent );
         }
         // Delete SMS
         else if( id == R.id.action_delete_sms ) {
-            return uiEvent.getRxPayload( SmsEntity.class )
-                .flatMapSingle( entity -> smsRepository.delete( entity )
-                    .toSingle( () -> entity ))
-                .compose( RxUtils.applySingleSchedulers() )
-                .doOnSuccess( entity -> setState( stateBuilder()
-                    .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
-                        .setActionText( getString( R.string.undo ))
-                        .setActionCallback( () -> post( R.id.action_undo_delete_sms, entity )))
-                    .build() ))
-                .ignoreElement();
+            return delete( uiEvent );
+        }
+        // Undelete SMS (from undo snackbar action)
+        else if( id == R.id.action_undo_delete_sms ) {
+            return undelete( uiEvent );
         }
         return Completable.complete();
     }
@@ -163,6 +141,37 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         if( entity.isUnread ) post( R.id.action_mark_read_sms );
     }
 
+    private Completable copy( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( SmsEntity.class )
+            .map( entity -> new SmsFormatter().asText( entity ))
+            .compose( RxUtils.applyMaybeSchedulers() )
+            .doOnSuccess( text -> setState( stateBuilder()
+                .navigateTo( COPY_SMS, text )
+                .build() ) )
+            .ignoreElement();
+    }
+
+    private Completable delete( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( SmsEntity.class )
+            .flatMapSingle( entity -> smsRepository.delete( entity )
+                .toSingle( () -> entity ) )
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( entity -> setState( stateBuilder()
+                .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
+                    .setActionText( getString( R.string.undo ) )
+                    .setActionCallback( () -> post( R.id.action_undo_delete_sms, entity )))
+                .build() ) )
+            .ignoreElement();
+    }
+
+    private Completable findWithBrowser() {
+        return Completable.fromAction( () -> {
+            final Uri uri = Uri.parse( "https://www.google.com/search?q=" + Uri.encode( entity.sender ));
+            setState( stateBuilder()
+                .navigateTo( SmsDetailState.Navigation.FIND_WITH_BROWSER, uri )
+                .build() );
+        } );
+    }
 
     /**
      * Marks all messages from this sender as read.
@@ -171,6 +180,21 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         return smsRepository.markAllBySenderAsUnread( entity.sender, false )
             .compose( RxUtils.applySingleSchedulers() )
             .ignoreElement();
+    }
+
+    private Completable share( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( SmsEntity.class )
+            .map( entity -> new SmsFormatter().asText( entity ))
+            .compose( RxUtils.applyMaybeSchedulers() )
+            .doOnSuccess( text -> setState( stateBuilder()
+                .navigateTo( SHARE_SMS, text )
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable undelete( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( SmsEntity.class )
+            .flatMapCompletable( smsRepository::insert );
     }
 
     // endregion

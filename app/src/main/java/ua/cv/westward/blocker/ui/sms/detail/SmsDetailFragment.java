@@ -2,8 +2,12 @@ package ua.cv.westward.blocker.ui.sms.detail;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.COPY_SMS;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.FIND_WITH_BROWSER;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.SHARE_SMS;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,6 +18,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -24,6 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.stream.Stream;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import timber.log.Timber;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -112,12 +118,38 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
     // region Business logic
 
     private void dispatchNavigation( @NonNull NavTarget<SmsDetailState.Navigation> target ) {
+        // Find phone number with browser
         if( target.where() == FIND_WITH_BROWSER ) {
             target.payload().ifPresent( payload -> {
                 final Intent intent = new Intent( Intent.ACTION_VIEW, (Uri) payload );
                 intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
                 safeStartActivity( Intent.createChooser( intent, getString( R.string.sms_detail_find_number )));
             });
+        }
+        // Copy SMS content to clipboard
+        else if( target.where() == COPY_SMS ) {
+            target.payload().ifPresent( payload -> copyToClipboard( (String) payload ));
+        }
+        // Share SMS content
+        else if( target.where() == SHARE_SMS ) {
+            target.payload().ifPresent( payload -> {
+                final Intent intent = new Intent( Intent.ACTION_SEND );
+                intent.setType( "text/plain" );
+                intent.putExtra( Intent.EXTRA_TEXT, (String) payload );
+                safeStartActivity( Intent.createChooser( intent, "Share SMS via" ));
+            });
+        }
+    }
+
+    private void copyToClipboard( @NonNull String text ) {
+        final ClipboardManager clipboard = ContextCompat.getSystemService( requireContext(), ClipboardManager.class );
+        if( clipboard != null ) {
+            final ClipData clip = ClipData.newPlainText( "SMS", text );
+            clipboard.setPrimaryClip( clip );
+            showSnackbar( R.string.copied_to_clipboard, 0 );
+        } else {
+            Timber.tag( TAG ).w( "Clipboard service is not available" );
+            showSnackbar( R.string.clipboard_unavailable, R.color.snackbar_error );
         }
     }
 

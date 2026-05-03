@@ -121,7 +121,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
             .setMessage( R.string.dialog_delete_call_message )
             .setPositiveButton( R.string.delete, ( d, w ) -> {
                 viewModel.post( R.id.action_delete_entity, entry );
-                showSnackbar( R.string.call_deleted );
+                showSnackbar( R.string.call_deleted, 0 );
             })
             .setNegativeButton( R.string.cancel, null )
             .setCancelable( false )
