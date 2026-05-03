@@ -28,7 +28,6 @@ import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsFormatter;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
-import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailState.Builder> {
@@ -53,15 +52,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_SENDER );
         }
 
-        //final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
         final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
         smsLiveData = Transformations.map( repository.getBySender( entity.sender ), transformer::fromSmsList );
-
-        addSubscription( getUIEvents()
-            .distinctUntilChanged()
-            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
-                .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
-            .subscribe() );
 
         doStartupActions();
     }
@@ -91,7 +83,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     // ================================================================
     // region UI Events
 
-    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+    @Override
+    protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Find phone number with browser
         if( id == R.id.action_find_with_browser ) {
@@ -118,14 +111,6 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             return undelete( uiEvent );
         }
         return Completable.complete();
-    }
-
-    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
-        Utils.logError( TAG, "Failed to handle %s", ex, getActionName( event.getId() ));
-        setState( stateBuilder()
-            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
-            .build() );
-        return true;
     }
 
     // endregion

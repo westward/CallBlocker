@@ -64,16 +64,8 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     @Inject
     public LogViewModel( @NonNull LogRepository repository, @NonNull TimberAppLogTree logTree, @NonNull Settings settings ) {
         this.repository = repository;
-        this.logTree = logTree;
+        this.logTree    = logTree;
         this.settings   = settings;
-
-        // Subscribe to UI events
-        addSubscription( getUIEvents()
-            .distinctUntilChanged()
-            .concatMapCompletable( uiEvent ->
-                handleUIEvent( uiEvent )
-                    .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
-            .subscribe() );
 
         // Trigger initial log load with the current log level filter
         final LogLevel logLevel = LogLevel.fromString( settings.getString( Metadata.LOG_LEVEL ));
@@ -107,7 +99,8 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
     // ================================================================
     // region UI Events
 
-    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+    @Override
+    protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Toggle autoscroll and persist the preference.
         if( id == R.id.action_log_autoscroll ) {
@@ -138,14 +131,6 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
                 .flatMapCompletable( this::setLogLevelFilter );
         }
         return Completable.complete();
-    }
-
-    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
-        Utils.logError( TAG, "Failed to handle UIEvent %s", ex, event.getId() );
-        setState( stateBuilder()
-            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
-            .build() );
-        return true;
     }
 
     // endregion

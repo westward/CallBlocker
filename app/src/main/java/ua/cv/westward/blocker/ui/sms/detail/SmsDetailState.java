@@ -3,8 +3,6 @@ package ua.cv.westward.blocker.ui.sms.detail;
 import androidx.annotation.NonNull;
 
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.ui.PopupMessage;
-import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
@@ -22,13 +20,12 @@ public class SmsDetailState extends ViewModelState {
 
     /* SmsDetailState */
 
-    @NonNull public final MessageTrigger messageTrigger;
     @NonNull public final NavTrigger<Navigation> navigation;
     @NonNull public final PhoneNumberInfo numberInfo;
     @NonNull public final SmsEntity entity;
 
     private SmsDetailState( @NonNull Builder builder ) {
-        messageTrigger = builder.messageTrigger;
+        super( builder );
         navigation = builder.navigation;
         numberInfo = builder.numberInfo;
         entity = builder.entity;
@@ -42,22 +39,20 @@ public class SmsDetailState extends ViewModelState {
     /* Builder */
 
     @SuppressWarnings("UnusedReturnValue")
-    public static class Builder extends ViewModelState.Builder {
+    public static class Builder extends ViewModelState.Builder<Builder, SmsDetailState> {
 
-        private final MessageTrigger messageTrigger;
         private final NavTrigger<Navigation> navigation;
         private PhoneNumberInfo numberInfo;
         private SmsEntity entity;
 
         public Builder() {
-            messageTrigger = new MessageTrigger();
             navigation = new NavTrigger<>();
             numberInfo = PhoneNumberInfo.UNKNOWN();
             entity = null;
         }
 
-        private Builder( @NonNull SmsDetailState state ) {
-            messageTrigger = new MessageTrigger( state.messageTrigger );
+        protected Builder( @NonNull SmsDetailState state ) {
+            super( state );
             navigation = new NavTrigger<>( state.navigation );
             numberInfo = state.numberInfo;
             entity = state.entity;
@@ -65,7 +60,7 @@ public class SmsDetailState extends ViewModelState {
 
         @NonNull
         @Override
-        protected SmsDetailState build() {
+        public SmsDetailState build() {
             return new SmsDetailState( this );
         }
 
@@ -84,12 +79,6 @@ public class SmsDetailState extends ViewModelState {
         @NonNull
         public Builder numberInfo( @NonNull PhoneNumberInfo numberInfo ) {
             this.numberInfo = numberInfo;
-            return this;
-        }
-
-        @NonNull
-        public Builder popupMessage( @NonNull PopupMessage message ) {
-            messageTrigger.setMessage( message );
             return this;
         }
     }

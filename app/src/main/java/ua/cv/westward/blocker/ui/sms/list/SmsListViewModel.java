@@ -28,7 +28,6 @@ import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 import ua.cv.westward.blocker.ui.sms.SmsFormatter;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
-import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
@@ -49,12 +48,6 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
 
         final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
         smsLiveData = Transformations.map( smsRepository.getAllAggregated(), transformer::fromSmsList );
-
-        addSubscription( getUIEvents()
-            .distinctUntilChanged()
-            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
-                .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
-            .subscribe() );
     }
 
     @NonNull
@@ -79,7 +72,8 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     // ================================================================
     // region UI Events
 
-    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+    @Override
+    protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Delete all messages from each selected sender
         if( id == R.id.action_delete_sms ) {
@@ -131,14 +125,6 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
                 .flatMapCompletable( selection -> undelete( selection.messages ));
         }
         return Completable.complete();
-    }
-
-    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
-        Utils.logError( TAG, "Failed to handle %s", ex, getActionName( event.getId() ));
-        setState( stateBuilder()
-            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
-            .build() );
-        return true;
     }
 
     // endregion

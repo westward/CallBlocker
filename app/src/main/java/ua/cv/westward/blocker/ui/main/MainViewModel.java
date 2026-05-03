@@ -31,17 +31,6 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
                 return true;
             })
             .subscribe() );
-
-        addSubscription( getUIEvents()
-            .distinctUntilChanged()
-            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
-                .onErrorComplete( ex -> {
-                    Utils.logError( MainActivity.TAG, "Failed to handle UIEvent", ex );
-                    return true;
-                })
-            )
-            .subscribe() );
-
     }
 
     @NonNull
@@ -58,7 +47,8 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
 
     /* Internal */
 
-    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+    @Override
+    protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         if( id == R.id.action_selection_started ) {
             return Completable.fromAction( () -> setState( stateBuilder()

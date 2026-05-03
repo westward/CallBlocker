@@ -12,7 +12,8 @@ public class MainState extends ViewModelState {
     public final int unreadSmsCount;
     public final boolean selectionModeActive;
 
-    private MainState( @NonNull Builder builder ) {
+    protected MainState( @NonNull Builder builder ) {
+        super( builder );
         unreadSmsCount = builder.unreadSmsCount;
         selectionModeActive = builder.selectionModeActive;
     }
@@ -26,7 +27,7 @@ public class MainState extends ViewModelState {
     /* Builder */
 
     @SuppressWarnings("UnusedReturnValue")
-    public static class Builder extends ViewModelState.Builder {
+    public static class Builder extends ViewModelState.Builder<Builder, MainState> {
 
         private int unreadSmsCount;
         private boolean selectionModeActive;
@@ -35,14 +36,15 @@ public class MainState extends ViewModelState {
             unreadSmsCount = 0;
         }
 
-        private Builder( @NonNull MainState state ) {
+        protected Builder( @NonNull MainState state ) {
+            super( state );
             unreadSmsCount = state.unreadSmsCount;
             selectionModeActive = state.selectionModeActive;
         }
 
         @NonNull
         @Override
-        protected MainState build() {
+        public MainState build() {
             return new MainState( this );
         }
 

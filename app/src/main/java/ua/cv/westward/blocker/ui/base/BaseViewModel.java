@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 import dagger.hilt.android.EntryPointAccessors;
+import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
@@ -23,6 +24,7 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.di.BaseViewModelEntryPoint;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.model.ui.UIEvent;
+import ua.cv.westward.blocker.utils.Utils;
 
 /**
  * A base view model, containing a business logic that is common to all view-models.
@@ -30,7 +32,7 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
  * <p>
  * Created by Vladimir Kuts on 21.03.2026.
  */
-public abstract class BaseViewModel<S extends ViewModelState, B extends ViewModelState.Builder> extends ViewModel {
+public abstract class BaseViewModel<S extends ViewModelState, B extends ViewModelState.Builder<B, S>> extends ViewModel {
 
     private final MutableLiveData<S> uiState = new MutableLiveData<>();
     private final PublishRelay<UIEvent> uiEventsRelay = PublishRelay.create();
@@ -39,6 +41,14 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
         .fromApplication( BlockerApplication.getInstance(), BaseViewModelEntryPoint.class )
         .contextHelper();
     private final Set<Integer> suppressedUIEvents = contextHelper.getSuppressedUIEvents();
+
+    public BaseViewModel() {
+        addSubscription( getUIEvents()
+            .distinctUntilChanged()
+            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
+                .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
+            .subscribe() );
+    }
 
     @Override
     protected void onCleared() {
@@ -125,8 +135,7 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     @NonNull
     public LiveData<S> getUIState() {
         if( uiState.getValue() == null ) {
-            //noinspection unchecked
-            uiState.setValue( (S) buildInitialState().build() );
+            uiState.setValue( buildInitialState().build() );
         }
         return uiState;
     }
@@ -134,6 +143,16 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     @NonNull
     protected <T> T getWithContext( @NonNull Function<Context, T> provider ) {
         return contextHelper.getWithContext( provider );
+    }
+
+    protected abstract Completable handleUIEvent( @NonNull UIEvent uiEvent );
+
+    private boolean handleUIError( @NonNull UIEvent event, @NonNull Throwable ex ) {
+        Utils.logError( getTag(), "Failed to handle %s", ex, getActionName( event.getId() ));
+        setState( stateBuilder()
+            .popupMessage( makePopupMessage( R.string.ui_event_failed ))
+            .build() );
+        return true;
     }
 
     /**

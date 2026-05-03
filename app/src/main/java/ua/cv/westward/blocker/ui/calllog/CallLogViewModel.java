@@ -6,13 +6,11 @@ import androidx.lifecycle.Transformations;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
@@ -23,7 +21,6 @@ import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
-import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.Builder> {
@@ -40,17 +37,6 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         this.callLogRepository   = callLogRepository;
         this.blacklistRepository = blacklistRepository;
         this.sectionedCalls = Transformations.map( callLogRepository.getAllCalls(), CallLogViewModel::buildSectionedList );
-
-        addSubscription( getUIEvents()
-            .throttleFirst( 100, TimeUnit.MILLISECONDS )
-            .observeOn( AndroidSchedulers.mainThread() )
-            .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
-                .onErrorComplete( ex -> {
-                    Utils.logError( TAG, "Failed to handle UIEvent", ex );
-                    return true;
-                })
-            )
-            .subscribe() );
     }
 
     @NonNull
@@ -77,7 +63,8 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     /* Internal */
 
-    private Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
+    @Override
+    protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Delete a call log entry.
         if( id == R.id.action_delete_entity ) {

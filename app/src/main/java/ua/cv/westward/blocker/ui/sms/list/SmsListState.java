@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.model.ui.PopupMessage;
-import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
 
@@ -28,12 +26,11 @@ public class SmsListState extends ViewModelState {
     // The set of selected SMS message IDs. Empty when not in selection mode.
     // Used in UI to determine which items are selected, so usage of Set vs. List is preferable.
     @NonNull public final Set<SmsEntity> selectedItems;
-    @NonNull public final MessageTrigger messageTrigger;
     @NonNull public final NavTrigger<Navigation> navigation;
 
-    private SmsListState( @NonNull Builder builder ) {
+    protected SmsListState( @NonNull Builder builder ) {
+        super( builder );
         selectedItems = Set.copyOf( builder.selectedItems );
-        messageTrigger = builder.messageTrigger;
         navigation = builder.navigation;
     }
 
@@ -52,38 +49,30 @@ public class SmsListState extends ViewModelState {
     /* Builder */
 
     @SuppressWarnings("UnusedReturnValue")
-    public static class Builder extends ViewModelState.Builder {
+    public static class Builder extends ViewModelState.Builder<Builder, SmsListState> {
 
         private final Set<SmsEntity> selectedItems;
-        private final MessageTrigger messageTrigger;
         private final NavTrigger<Navigation> navigation;
 
         public Builder() {
             selectedItems = new HashSet<>();
-            messageTrigger = new MessageTrigger();
             navigation = new NavTrigger<>();
         }
 
-        private Builder( @NonNull SmsListState state ) {
+        protected Builder( @NonNull SmsListState state ) {
+            super( state );
             selectedItems = new HashSet<>( state.selectedItems );
-            messageTrigger = new MessageTrigger( state.messageTrigger );
             navigation = new NavTrigger<>( state.navigation );
         }
 
         @NonNull
         @Override
-        protected SmsListState build() {
+        public SmsListState build() {
             return new SmsListState( this );
         }
 
         Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
             navigation.setTarget( where, payload );
-            return this;
-        }
-
-        @NonNull
-        public Builder popupMessage( @NonNull PopupMessage message ) {
-            messageTrigger.setMessage( message );
             return this;
         }
 

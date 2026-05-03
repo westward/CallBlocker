@@ -9,6 +9,10 @@ import ua.cv.westward.blocker.ui.base.ViewModelState;
  */
 public class BlacklistState extends ViewModelState {
 
+    protected BlacklistState( @NonNull Builder builder ) {
+        super( builder );
+    }
+
     @Override
     public Builder newBuilder() {
         return new Builder();
@@ -16,12 +20,12 @@ public class BlacklistState extends ViewModelState {
 
     /* Builder */
 
-    public static class Builder extends ViewModelState.Builder {
+    public static class Builder extends ViewModelState.Builder<Builder, BlacklistState> {
 
         @NonNull
         @Override
-        protected BlacklistState build() {
-            return new BlacklistState();
+        public BlacklistState build() {
+            return new BlacklistState( this );
         }
     }
 }

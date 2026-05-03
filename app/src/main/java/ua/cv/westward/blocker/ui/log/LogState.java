@@ -4,8 +4,6 @@ import androidx.annotation.NonNull;
 
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.LogLevel;
-import ua.cv.westward.blocker.model.ui.PopupMessage;
-import ua.cv.westward.blocker.ui.base.MessageTrigger;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
 
@@ -17,14 +15,13 @@ public class LogState extends ViewModelState {
 
     /* LogState */
 
-    @NonNull public final MessageTrigger messageTrigger;
     @NonNull public final NavTrigger<Navigation> navigation;
     public final boolean  autoScroll;
     public final long     cleanupHours;
     public final LogLevel logLevel;
 
-    private LogState( @NonNull Builder b ) {
-        messageTrigger = b.messageTrigger;
+    protected LogState( @NonNull Builder b ) {
+        super( b );
         navigation = b.navigation;
         autoScroll   = b.autoScroll;
         cleanupHours = b.cleanupHours;
@@ -38,21 +35,19 @@ public class LogState extends ViewModelState {
 
     /* Builder */
 
-    public static class Builder extends ViewModelState.Builder {
+    public static class Builder extends ViewModelState.Builder<Builder, LogState> {
 
-        private final    MessageTrigger messageTrigger;
         private final    NavTrigger<Navigation> navigation;
         private boolean  autoScroll   = true;
         private long     cleanupHours = AppConstants.LOG_DEFAULT_CLEANUP_HOURS;
         private LogLevel logLevel    = LogLevel.INFO;
 
         public Builder() {
-            messageTrigger = new MessageTrigger();
             navigation = new NavTrigger<>();
         }
 
         private Builder( @NonNull LogState state ) {
-            messageTrigger = new MessageTrigger( state.messageTrigger );
+            super( state );
             navigation = new NavTrigger<>( state.navigation );
             autoScroll = state.autoScroll;
             cleanupHours = state.cleanupHours;
@@ -61,7 +56,7 @@ public class LogState extends ViewModelState {
 
         @NonNull
         @Override
-        protected LogState build() {
+        public LogState build() {
             return new LogState( this );
         }
 
@@ -86,12 +81,6 @@ public class LogState extends ViewModelState {
         @NonNull
         public Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
             navigation.setTarget( where, payload );
-            return this;
-        }
-
-        @NonNull
-        public Builder popupMessage( @NonNull PopupMessage message ) {
-            messageTrigger.setMessage( message );
             return this;
         }
     }
