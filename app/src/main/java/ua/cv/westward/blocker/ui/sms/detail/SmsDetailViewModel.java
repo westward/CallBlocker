@@ -123,7 +123,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
      * such as marking messages as read if they were unread.
      */
     private void doStartupActions() {
-        if( entity.isUnread ) post( R.id.action_mark_read_sms );
+        // Entity is passed just to have log record on it
+        if( entity.isUnread ) post( R.id.action_mark_read_sms, entity );
     }
 
     private Completable copy( @NonNull UIEvent uiEvent ) {
@@ -179,7 +180,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private Completable undelete( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( SmsEntity.class )
-            .flatMapCompletable( smsRepository::insert );
+            .flatMapCompletable( smsRepository::insert )
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     // endregion

@@ -1,8 +1,6 @@
     ToDo list
   -------------------
-- Sms viewer screen
 - FAB menu with: Open with browser, Block, Unblock
-- context menu for Copy, Share, Delete single message
 - SMS detail date * time instead of comma
 
     Wish list
