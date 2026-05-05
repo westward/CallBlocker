@@ -158,4 +158,10 @@
     <string name="sms_detail_popup_share">Share</string>
     <string name="sms_detail_popup_delete">Delete</string>
 
+    <!-- FAB menu -->
+    <string name="fab_menu_main">More actions</string>
+    <string name="fab_menu_item_3">Find with browser</string>
+    <string name="fab_menu_item_2">Block sender</string>
+    <string name="fab_menu_item_1">Edit sender</string>
+
 </resources>
