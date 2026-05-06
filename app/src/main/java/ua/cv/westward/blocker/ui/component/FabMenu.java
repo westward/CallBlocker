@@ -3,6 +3,7 @@ package ua.cv.westward.blocker.ui.component;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
@@ -10,6 +11,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.XmlRes;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -31,9 +33,13 @@ public class FabMenu extends FrameLayout {
     private static final float COLLAPSED_FAB_SIZE_DP = 64f;
     private static final float EXPANDED_FAB_SIZE_DP = 56f;
     private static final long  STAGGER_DELAY = 50;
-    private static final float MENU_BUTTON_SPACING_DP = 12f;
+    private static final float MENU_BUTTON_SPACING_DP = 0f;
     private static final float MENU_MARGIN_END_DP = 16f;
-    private static final float MENU_MARGIN_BOTTOM_DP = 72f;
+    private static final float MENU_MARGIN_BOTTOM_DP = 80f;  // Increased from 72f for more distance from main FAB
+    private static final float BUTTON_ANIMATION_OFFSET_DP = 100f;  // Initial offset for bottom-to-top animation
+    private static final float BUTTON_HEIGHT_DP = 48f;  // Material Design button height
+    private static final float BUTTON_HORIZONTAL_PADDING_DP = 16f;  // Tiny horizontal padding
+    private static final float BUTTON_VERTICAL_PADDING_DP = 4f;  // Vertical padding
 
     private FloatingActionButton mainFab;
     private LinearLayout menuContainer;
@@ -91,7 +97,7 @@ public class FabMenu extends FrameLayout {
             try {
                 loadMenuFromXml(pendingMenuResId);
             } catch (Exception e) {
-                android.util.Log.e("FabMenu", "Failed to load menu from XML attribute", e);
+                Log.e("FabMenu", "Failed to load menu from XML attribute", e);
             }
         }
     }
@@ -103,11 +109,21 @@ public class FabMenu extends FrameLayout {
             FrameLayout.LayoutParams.WRAP_CONTENT
         ));
 
+        // Disable clipping on this FrameLayout to prevent button clipping during animation
+        setClipChildren(false);
+        setClipToPadding(false);
+
+        // Add padding to allow buttons to animate upward and leftward without clipping
+        int animationSpacePx = (int) dpToPx(BUTTON_ANIMATION_OFFSET_DP + 20f);  // Extra space for animation
+        setPadding(animationSpacePx, animationSpacePx, 0, 0);
+
         // Create menu container (LinearLayout vertical)
         menuContainer = new LinearLayout(getContext());
         menuContainer.setId(View.generateViewId());
         menuContainer.setOrientation(LinearLayout.VERTICAL);
         menuContainer.setGravity(android.view.Gravity.END);
+        menuContainer.setClipChildren(false);  // Allow buttons to animate outside bounds without clipping
+        menuContainer.setClipToPadding(false);
 
         FrameLayout.LayoutParams containerParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -142,7 +158,7 @@ public class FabMenu extends FrameLayout {
         addView(mainFab);
     }
 
-    private void createMenuButton(FabMenuItem item) {
+    private void createMenuButton( @NonNull FabMenuItem item ) {
         MaterialButton button = new MaterialButton(getContext());
         button.setId(item.getId());
         button.setText(item.getTextResId());
@@ -158,16 +174,33 @@ public class FabMenu extends FrameLayout {
         }
         
         button.setContentDescription(getContext().getString(item.getTextResId()));
+
+        // Force button to wrap width and fixed height
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setMinHeight((int) dpToPx(BUTTON_HEIGHT_DP));
+        button.setMinimumHeight((int) dpToPx(BUTTON_HEIGHT_DP));
+
+        // Set explicit padding
+        int horizontalPadding = (int) dpToPx(BUTTON_HORIZONTAL_PADDING_DP);
+        int verticalPadding = (int) dpToPx(BUTTON_VERTICAL_PADDING_DP);
+        button.setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
+
+        // Initial state for animation: below final position, scaled from left
         button.setAlpha(0f);
+        button.setTranslationY(dpToPx(BUTTON_ANIMATION_OFFSET_DP));
+        button.setScaleX(0f);
         button.setClickable(false);
 
+        // Create layout params with wrap width and fixed height
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
+            (int) dpToPx(BUTTON_HEIGHT_DP)
         );
         params.bottomMargin = (int) dpToPx(MENU_BUTTON_SPACING_DP);
 
-        menuContainer.addView(button);
+        // Add to container and set params
+        menuContainer.addView(button, params);
         menuButtonsMap.put(item.getId(), button);
     }
 
@@ -198,7 +231,7 @@ public class FabMenu extends FrameLayout {
         if (open) {
             applyExpandedFabStyle();
 
-            // Animate menu buttons in
+            // Animate menu buttons in (bottom to top, appearing from left)
             List<MaterialButton> buttons = new ArrayList<>(menuButtonsMap.values());
             for (int i = 0; i < buttons.size(); i++) {
                 MaterialButton button = buttons.get(i);
@@ -206,9 +239,9 @@ public class FabMenu extends FrameLayout {
                 button.animate()
                     .setStartDelay(STAGGER_DELAY * i)
                     .setDuration(animationDuration)
-                    .translationY(0)
+                    .translationY(0)  // Animate from offset to 0 (bottom to top)
                     .alpha(1f)
-                    .scaleX(1f)
+                    .scaleX(1f)  // Animate from 0 (left to right appearance)
                     .scaleY(1f)
                     .setInterpolator(new OvershootInterpolator())
                     .withEndAction(i == buttons.size() - 1 ? () -> isAnimating = false : null)
@@ -218,12 +251,12 @@ public class FabMenu extends FrameLayout {
         } else {
             applyCollapsedFabStyle();
 
-            // Instantly hide menu buttons
+            // Instantly hide menu buttons and reset animation state
             for (MaterialButton button : menuButtonsMap.values()) {
                 button.setVisibility(View.INVISIBLE);
-                button.setTranslationY(0);
+                button.setTranslationY(dpToPx(BUTTON_ANIMATION_OFFSET_DP));
                 button.setAlpha(0f);
-                button.setScaleX(1f);
+                button.setScaleX(0f);
                 button.setScaleY(1f);
                 button.setClickable(false);
             }
@@ -241,7 +274,7 @@ public class FabMenu extends FrameLayout {
     /**
      * Add multiple menu items at once
      */
-    public void addMenuItems(List<FabMenuItem> items) {
+    public void addMenuItems( @NonNull List<FabMenuItem> items ) {
         for (FabMenuItem item : items) {
             addMenuItem(item);
         }
@@ -273,7 +306,7 @@ public class FabMenu extends FrameLayout {
                     post(onSuccess);
                 }
             } catch (Exception e) {
-                android.util.Log.e("FabMenu", "Failed to load menu from XML", e);
+                Log.e("FabMenu", "Failed to load menu from XML", e);
                 if (onError != null) {
                     post(() -> {
                         // Error can be handled here
