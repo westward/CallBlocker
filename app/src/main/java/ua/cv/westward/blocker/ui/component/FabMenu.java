@@ -357,33 +357,9 @@ public class FabMenu extends FrameLayout {
      */
     public void loadMenuFromXml( @XmlRes int xmlResId ) throws Exception {
         clearMenuItems();
-        List<FabMenuItem> items = FabMenuXmlParser.parseMenuItems( getContext(), xmlResId );
+        FabMenuXmlParser parser = new FabMenuXmlParser( getContext() );
+        List<FabMenuItem> items = parser.parseMenuItems( xmlResId );
         addMenuItems( items );
-    }
-
-    /**
-     * Load menu items from an XML resource file asynchronously
-     *
-     * @param xmlResId Resource ID of the XML menu file
-     * @param onSuccess Callback when menu loads successfully
-     * @param onError Callback for parsing errors
-     */
-    public void loadMenuFromXmlAsync( @XmlRes int xmlResId, Runnable onSuccess, @Nullable Throwable onError ) {
-        new Thread( () -> {
-            try {
-                loadMenuFromXml( xmlResId );
-                if( onSuccess != null ) {
-                    post( onSuccess );
-                }
-            } catch( Exception e ) {
-                Log.e( "FabMenu", "Failed to load menu from XML", e );
-                if( onError != null ) {
-                    post( () -> {
-                        // Error can be handled here
-                    } );
-                }
-            }
-        } ).start();
     }
 
     /**

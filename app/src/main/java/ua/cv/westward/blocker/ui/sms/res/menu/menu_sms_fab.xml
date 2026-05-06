@@ -16,7 +16,7 @@
         android:title="@string/sms_detail_fab_find_number"
         android:icon="@drawable/outline_person_search_24"
         app:textColor="@color/md_theme_onPrimary"
-        app:backgroundColor="?attr/colorPrimaryContainer" />
+        app:backgroundColor="?attr/colorPrimary" />
 
     <item
         android:id="@+id/menu_delete"

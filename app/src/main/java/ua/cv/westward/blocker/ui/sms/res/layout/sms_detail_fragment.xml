@@ -73,12 +73,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:menu="@menu/menu_sms_fab"
-        app:expandedIcon="@drawable/ic_close_24"
         app:collapsedIcon="@drawable/outline_bolt_24"
-        app:fabColorExpanded="?attr/colorOnPrimaryContainer"
-        app:fabIconTintExpanded="?attr/colorPrimaryContainer"
         app:fabColorCollapsed="?attr/colorPrimaryContainer"
         app:fabIconTintCollapsed="?attr/colorOnPrimaryContainer"
+        app:expandedIcon="@drawable/ic_close_24"
+        app:fabColorExpanded="?attr/colorOnPrimaryContainer"
+        app:fabIconTintExpanded="?attr/colorPrimaryContainer"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
