@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.shape.ShapeAppearanceModel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -211,11 +212,22 @@ public class FabMenu extends FrameLayout {
     private void applyCollapsedFabStyle() {
         mainFab.setCustomSize((int) dpToPx(COLLAPSED_FAB_SIZE_DP));
         mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), collapsedIconResId));
+        // Set rounded corners (16dp corner radius for a slightly square appearance with rounded edges)
+        ShapeAppearanceModel roundedShape = new ShapeAppearanceModel.Builder()
+            .setAllCornerSizes(dpToPx(16f))
+            .build();
+        mainFab.setShapeAppearanceModel(roundedShape);
     }
 
     private void applyExpandedFabStyle() {
         mainFab.setCustomSize((int) dpToPx(EXPANDED_FAB_SIZE_DP));
         mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), expandedIconResId));
+        // Set circular shape (half of the size)
+        float radius = dpToPx(EXPANDED_FAB_SIZE_DP) / 2f;
+        ShapeAppearanceModel circularShape = new ShapeAppearanceModel.Builder()
+            .setAllCornerSizes(radius)
+            .build();
+        mainFab.setShapeAppearanceModel(circularShape);
     }
 
     private void toggleMenu() {
