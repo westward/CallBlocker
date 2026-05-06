@@ -25,7 +25,7 @@
                 android:padding="8dp"
                 android:background="@color/color_blocked_bg"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
-                android:src="@drawable/ic_block"
+                android:src="@drawable/outline_block_24"
                 app:tint="@color/color_blocked"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />

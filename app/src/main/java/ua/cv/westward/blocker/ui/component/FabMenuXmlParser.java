@@ -2,6 +2,7 @@ package ua.cv.westward.blocker.ui.component;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.content.res.XmlResourceParser;
 import android.graphics.Color;
 import android.util.Log;
@@ -126,28 +127,133 @@ public class FabMenuXmlParser {
      * Supports both resource references (@color/name, ?attr/colorPrimary) and inline hex colors (#RRGGBB).
      */
     private static int resolveColorAttribute(Context context, @NonNull XmlResourceParser parser, String attrName, int defaultColorResId) {
-        // First, try to get as a resource reference (handles both @ and ? prefixes)
-        try {
-            int resId = parser.getAttributeResourceValue(NAMESPACE_APP, attrName, -1);
-            if (resId != -1) {
-                return ContextCompat.getColor(context, resId);
-            }
-        } catch (Exception e) {
-            Log.w(TAG, "Failed to resolve resource reference for attribute: " + attrName);
+        String attrValue = parser.getAttributeValue(NAMESPACE_APP, attrName);
+        Log.d(TAG, "Resolving color attribute: " + attrName + " = " + attrValue);
+
+        if (attrValue == null || attrValue.isEmpty()) {
+            Log.d(TAG, "Attribute value is null/empty, using default");
+            return ContextCompat.getColor(context, defaultColorResId);
         }
 
-        // If not a resource reference, try to parse as inline hex color
-        String colorStr = parser.getAttributeValue(NAMESPACE_APP, attrName);
-        if (colorStr != null && !colorStr.isEmpty()) {
+        // Handle theme attributes like ?attr/colorPrimary
+        if (attrValue.startsWith("?")) {
+            Log.d(TAG, "Detected theme attribute: " + attrValue);
+            return resolveThemeAttribute(context, attrValue, ContextCompat.getColor(context, defaultColorResId));
+        }
+
+        // Handle resource references like @color/colorName
+        if (attrValue.startsWith("@")) {
             try {
-                return Color.parseColor(colorStr);
+                int resId = parser.getAttributeResourceValue(NAMESPACE_APP, attrName, -1);
+                if (resId != -1) {
+                    Log.d(TAG, "Resolved resource reference to ID: " + resId);
+                    return ContextCompat.getColor(context, resId);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to resolve resource reference for attribute: " + attrName, e);
+            }
+        }
+
+        // Try to parse as inline hex color
+        if (attrValue.startsWith("#")) {
+            try {
+                return Color.parseColor(attrValue);
             } catch (IllegalArgumentException e) {
-                Log.w(TAG, "Invalid color value: " + colorStr);
+                Log.w(TAG, "Invalid color value: " + attrValue);
             }
         }
 
         // Fall back to default
+        Log.d(TAG, "Using default color for attribute: " + attrName);
         return ContextCompat.getColor(context, defaultColorResId);
+    }
+
+    /**
+     * Resolve a theme attribute (e.g., ?attr/colorPrimary) to an actual color value.
+     * Uses dynamic resolution like Material Components
+     */
+    private static int resolveThemeAttribute(Context context, String attrValue, int defaultColor) {
+        // Extract the attribute name from ?attr/attributeName
+        String attrName = attrValue.replace("?attr/", "").replace("?", "");
+        Log.d(TAG, "Resolving theme attribute: " + attrName);
+
+        // First, try to find the attribute in the app's theme (Material 3, custom themes, etc.)
+        int customAttrColor = resolveCustomThemeAttribute(context, attrName, -1);
+        if (customAttrColor != -1) {
+            Log.d(TAG, "Found custom theme attribute: " + attrName + " = " + customAttrColor);
+            return customAttrColor;
+        }
+
+        // Then, try to find it in android.R.attr using dynamic resolution
+        int androidAttrColor = resolveAndroidThemeAttribute(context, attrName, -1);
+        if (androidAttrColor != -1) {
+            Log.d(TAG, "Found android theme attribute: " + attrName + " = " + androidAttrColor);
+            return androidAttrColor;
+        }
+
+        Log.w(TAG, "Could not resolve theme attribute: " + attrName);
+        return defaultColor;
+    }
+
+    /**
+     * Helper to get a theme attribute color using TypedArray (Material Components approach)
+     */
+    @SuppressLint({"all"})
+    private static int getThemeAttrColor(Context context, int attrId, int defaultColor) {
+        TypedArray ta = context.getTheme().obtainStyledAttributes(new int[]{attrId});
+        try {
+            return ta.getColor(0, defaultColor);
+        } finally {
+            ta.recycle();
+        }
+    }
+
+    /**
+     * Try to resolve custom theme attributes that aren't in android.R.attr
+     * Returns -1 if not found
+     */
+    @SuppressLint({"DiscouragedApi", "SameParameterValue"})
+    private static int resolveCustomThemeAttribute(Context context, String attrName, int notFoundValue) {
+        try {
+            // Try from the app's R.attr using getIdentifier
+            int attrId = context.getResources().getIdentifier(attrName, "attr", context.getPackageName());
+            Log.d(TAG, "Custom attribute '" + attrName + "' resolved to ID: " + attrId);
+
+            if (attrId != 0) {
+                return getThemeAttrColor(context, attrId, notFoundValue);
+            }
+
+            Log.d(TAG, "Could not find custom attribute: " + attrName);
+            return notFoundValue;
+
+        } catch (Exception e) {
+            Log.d(TAG, "Failed to resolve custom theme attribute: " + attrName, e);
+            return notFoundValue;
+        }
+    }
+
+    /**
+     * Try to resolve android framework theme attributes dynamically
+     * Returns -1 if not found
+     */
+    @SuppressLint({"DiscouragedApi", "SameParameterValue"})
+    private static int resolveAndroidThemeAttribute(Context context, String attrName, int notFoundValue) {
+        try {
+            // Use getIdentifier to dynamically resolve from android.R.attr
+            int attrId = context.getResources().getIdentifier(attrName, "attr", "android");
+            Log.d(TAG, "Android attribute '" + attrName + "' resolved to ID: " + attrId);
+
+            if (attrId != 0) {
+                return getThemeAttrColor(context, attrId, notFoundValue);
+            }
+
+            Log.d(TAG, "Could not find android attribute: " + attrName);
+            return notFoundValue;
+
+        } catch (Exception e) {
+            Log.d(TAG, "Failed to resolve android theme attribute: " + attrName, e);
+            return notFoundValue;
+        }
     }
 }
 

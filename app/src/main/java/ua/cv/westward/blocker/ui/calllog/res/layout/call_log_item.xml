@@ -111,7 +111,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/call_block_btn"
             style="?attr/materialIconButtonFilledTonalStyle"
-            app:icon="@drawable/ic_block"
+            app:icon="@drawable/outline_block_24"
             app:iconTint="@color/color_blocked"
             android:layout_width="64dp"
             android:layout_height="64dp"

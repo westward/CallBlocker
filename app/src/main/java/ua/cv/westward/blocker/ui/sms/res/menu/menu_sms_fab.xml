@@ -13,24 +13,17 @@
 
     <item
         android:id="@+id/menu_share"
-        android:title="@string/fab_menu_item_1"
-        android:icon="@drawable/ic_share"
+        android:title="@string/sms_detail_fab_find_number"
+        android:icon="@drawable/outline_person_search_24"
         app:textColor="@color/md_theme_onPrimary"
-        app:backgroundColor="@color/md_theme_primary" />
+        app:backgroundColor="?attr/colorPrimaryContainer" />
 
     <item
         android:id="@+id/menu_delete"
-        android:title="@string/fab_menu_item_2"
-        android:icon="@drawable/ic_delete"
+        android:title="@string/sms_detail_fab_block_number"
+        android:icon="@drawable/outline_block_24"
         app:textColor="@color/md_theme_onError"
-        app:backgroundColor="@color/md_theme_error" />
-
-    <item
-        android:id="@+id/menu_edit"
-        android:title="@string/fab_menu_item_3"
-        android:icon="@drawable/ic_edit"
-        app:textColor="@color/md_theme_onTertiary"
-        app:backgroundColor="@color/md_theme_tertiary" />
+        app:backgroundColor="?attr/colorError" />
 
 </menu>
 

@@ -88,7 +88,7 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
                     break;
                 case CallLogEntity.TYPE_BLOCKED:
                     binding.callTypeText.setText( R.string.call_type_blocked );
-                    binding.callTypeIcon.setImageResource( R.drawable.ic_block );
+                    binding.callTypeIcon.setImageResource( R.drawable.outline_block_24 );
                     binding.callTypeIcon.setColorFilter( colorBlocked );
                     binding.callTypeText.setTextColor( colorBlocked );
                     break;

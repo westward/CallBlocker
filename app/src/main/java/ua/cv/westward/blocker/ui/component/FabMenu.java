@@ -1,6 +1,8 @@
 package ua.cv.westward.blocker.ui.component;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -28,6 +30,7 @@ import java.util.Map;
 
 import ua.cv.westward.blocker.R;
 
+@SuppressLint("LogNotTimber")
 public class FabMenu extends FrameLayout {
 
     // Constants
@@ -45,105 +48,125 @@ public class FabMenu extends FrameLayout {
     private FloatingActionButton mainFab;
     private LinearLayout menuContainer;
     private final Map<Integer, MaterialButton> menuButtonsMap = new HashMap<>();
-    private final Map<Integer, OnMenuItemClickListener> menuListeners = new HashMap<>();
 
     private boolean isOpen = false;
     private boolean isAnimating = false;
     private long animationDuration;
     private float density;
     private int pendingMenuResId = -1;  // Menu resource ID from XML attribute
+    private OnMenuItemClickListener menuItemClickListener;
 
     @ColorInt
-    private int fabColor = -1;  // -1 means use default
+    private int fabColorExpanded = -1;  // -1 means use default
+    @ColorInt
+    private int fabColorCollapsed = -1;  // -1 means use default
+    @ColorInt
+    private int fabIconTintExpanded = -1;  // -1 means use default
+    @ColorInt
+    private int fabIconTintCollapsed = -1;  // -1 means use default
+    private boolean hasFabIconTintExpanded = false;  // Track if tint was explicitly set
+    private boolean hasFabIconTintCollapsed = false;  // Track if tint was explicitly set
     @DrawableRes
     private int collapsedIconResId = R.drawable.ic_add;
     @DrawableRes
     private int expandedIconResId = R.drawable.ic_add;
 
-    public FabMenu(Context context) {
-        super(context);
-        init(context, null);
+    public FabMenu( Context context ) {
+        super( context );
+        init( context, null );
     }
 
-    public FabMenu(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
-        init(context, attrs);
+    public FabMenu( Context context, @Nullable AttributeSet attrs ) {
+        super( context, attrs );
+        init( context, attrs );
     }
 
-    public FabMenu(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        init(context, attrs);
+    public FabMenu( Context context, @Nullable AttributeSet attrs, int defStyleAttr ) {
+        super( context, attrs, defStyleAttr );
+        init( context, attrs );
     }
 
-    private void init(Context context, @Nullable AttributeSet attrs) {
+    private void init( Context context, @Nullable AttributeSet attrs ) {
         // Read custom attributes
-        if (attrs != null) {
-            try (TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.FabMenu)) {
-                fabColor = ta.getColor(R.styleable.FabMenu_fabColor, -1);
-                collapsedIconResId = ta.getResourceId(R.styleable.FabMenu_collapsedIcon, R.drawable.ic_add);
-                expandedIconResId = ta.getResourceId(R.styleable.FabMenu_expandedIcon, R.drawable.ic_add);
-                pendingMenuResId = ta.getResourceId(R.styleable.FabMenu_menu, -1);
+        if( attrs != null ) {
+            try( TypedArray ta = context.obtainStyledAttributes( attrs, R.styleable.FabMenu ) ) {
+                fabColorExpanded = ta.getColor( R.styleable.FabMenu_fabColorExpanded, -1 );
+                fabColorCollapsed = ta.getColor( R.styleable.FabMenu_fabColorCollapsed, -1 );
+                fabIconTintExpanded = ta.getColor( R.styleable.FabMenu_fabIconTintExpanded, -1 );
+                fabIconTintCollapsed = ta.getColor( R.styleable.FabMenu_fabIconTintCollapsed, -1 );
+                if( ta.hasValue( R.styleable.FabMenu_fabIconTintExpanded ) ) {
+                    hasFabIconTintExpanded = true;
+                }
+                if( ta.hasValue( R.styleable.FabMenu_fabIconTintCollapsed ) ) {
+                    hasFabIconTintCollapsed = true;
+                }
+                collapsedIconResId = ta.getResourceId( R.styleable.FabMenu_collapsedIcon, R.drawable.ic_add );
+                expandedIconResId = ta.getResourceId( R.styleable.FabMenu_expandedIcon, R.drawable.ic_add );
+                pendingMenuResId = ta.getResourceId( R.styleable.FabMenu_menu, -1 );
             }
         }
 
         // Cache density and animation duration
         density = getResources().getDisplayMetrics().density;
-        animationDuration = getResources().getInteger(android.R.integer.config_mediumAnimTime);
+        animationDuration = getResources().getInteger( android.R.integer.config_shortAnimTime );
 
         // Build layout programmatically
         buildLayout();
-        
+
         // Load menu if specified in XML attributes
-        if (pendingMenuResId != -1) {
+        if( pendingMenuResId != -1 ) {
             try {
-                loadMenuFromXml(pendingMenuResId);
-            } catch (Exception e) {
-                Log.e("FabMenu", "Failed to load menu from XML attribute", e);
+                loadMenuFromXml( pendingMenuResId );
+            } catch( Exception e ) {
+                Log.e( "FabMenu", "Failed to load menu from XML attribute", e );
             }
         }
     }
 
     private void buildLayout() {
         // Create FrameLayout as root
-        setLayoutParams(new FrameLayout.LayoutParams(
+        setLayoutParams( new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
-        ));
+        ) );
 
         // Disable clipping on this FrameLayout to prevent button clipping during animation
-        setClipChildren(false);
-        setClipToPadding(false);
+        setClipChildren( false );
+        setClipToPadding( false );
 
         // Add padding to allow buttons to animate upward and leftward without clipping
-        int animationSpacePx = (int) dpToPx(BUTTON_ANIMATION_OFFSET_DP + 20f);  // Extra space for animation
-        setPadding(animationSpacePx, animationSpacePx, 0, 0);
+        int animationSpacePx = (int) dpToPx( BUTTON_ANIMATION_OFFSET_DP + 20f );  // Extra space for animation
+        setPadding( animationSpacePx, animationSpacePx, 0, 0 );
 
         // Create menu container (LinearLayout vertical)
-        menuContainer = new LinearLayout(getContext());
-        menuContainer.setId(View.generateViewId());
-        menuContainer.setOrientation(LinearLayout.VERTICAL);
-        menuContainer.setGravity(android.view.Gravity.END);
-        menuContainer.setClipChildren(false);  // Allow buttons to animate outside bounds without clipping
-        menuContainer.setClipToPadding(false);
+        menuContainer = new LinearLayout( getContext() );
+        menuContainer.setId( View.generateViewId() );
+        menuContainer.setOrientation( LinearLayout.VERTICAL );
+        menuContainer.setGravity( android.view.Gravity.END );
+        menuContainer.setClipChildren( false );  // Allow buttons to animate outside bounds without clipping
+        menuContainer.setClipToPadding( false );
 
         FrameLayout.LayoutParams containerParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
         );
         containerParams.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
-        containerParams.setMargins(0, 0, (int) dpToPx(MENU_MARGIN_END_DP), (int) dpToPx(MENU_MARGIN_BOTTOM_DP));
-        menuContainer.setLayoutParams(containerParams);
+        containerParams.setMargins( 0, 0, (int) dpToPx( MENU_MARGIN_END_DP ), (int) dpToPx( MENU_MARGIN_BOTTOM_DP ) );
+        menuContainer.setLayoutParams( containerParams );
 
-        addView(menuContainer);
+        addView( menuContainer );
 
         // Create main FAB
-        mainFab = new FloatingActionButton(getContext());
-//        mainFab.setId(R.id.fab_main);
-        mainFab.setContentDescription(getContext().getString(R.string.fab_menu_main));
-        mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), collapsedIconResId));
+        mainFab = new FloatingActionButton( getContext() );
+        mainFab.setImageDrawable( AppCompatResources.getDrawable( getContext(), collapsedIconResId ) );
 
-        if (fabColor != -1) {
-            mainFab.setBackgroundTintList(android.content.res.ColorStateList.valueOf(fabColor));
+        if( fabColorCollapsed != -1 ) {
+            mainFab.setBackgroundTintList( ColorStateList.valueOf( fabColorCollapsed ) );
+        }
+
+        // Apply icon tint after setting the drawable
+        if( hasFabIconTintCollapsed ) {
+            mainFab.setImageTintList( ColorStateList.valueOf( fabIconTintCollapsed ) );
         }
 
         FrameLayout.LayoutParams fabParams = new FrameLayout.LayoutParams(
@@ -151,126 +174,148 @@ public class FabMenu extends FrameLayout {
             FrameLayout.LayoutParams.WRAP_CONTENT
         );
         fabParams.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
-        fabParams.setMargins((int) dpToPx(16f), (int) dpToPx(16f), (int) dpToPx(16f), (int) dpToPx(16f));
-        mainFab.setLayoutParams(fabParams);
-        mainFab.setOnClickListener(v -> toggleMenu());
+        final int dp16 = (int) dpToPx( 16f );
+        fabParams.setMargins( dp16, dp16, dp16, dp16 );
+        mainFab.setLayoutParams( fabParams );
+        mainFab.setOnClickListener( v -> toggleMenu() );
 
         applyCollapsedFabStyle();
-        addView(mainFab);
+        addView( mainFab );
     }
 
     private void createMenuButton( @NonNull FabMenuItem item ) {
-        MaterialButton button = new MaterialButton(getContext());
-        button.setId(item.getId());
-        button.setText(item.getTextResId());
-        button.setIcon(AppCompatResources.getDrawable(getContext(), item.getIconResId()));
-        
+        MaterialButton button = new MaterialButton( getContext() );
+        button.setId( item.getId() );
+        button.setText( item.getTextResId() );
+        button.setIcon( AppCompatResources.getDrawable( getContext(), item.getIconResId() ));
+
         // Set text color (use resolved value if available, otherwise resolve from resource ID)
-        if (item.hasResolvedColors()) {
-            button.setTextColor(item.getResolvedTextColor());
-            button.setBackgroundColor(item.getResolvedBackgroundColor());
+        if( item.hasResolvedColors() ) {
+            button.setTextColor( item.getResolvedTextColor() );
+            button.setBackgroundColor( item.getResolvedBackgroundColor() );
         } else {
-            button.setTextColor(ContextCompat.getColor(getContext(), item.getTextColorResId()));
-            button.setBackgroundColor(ContextCompat.getColor(getContext(), item.getBackgroundColorResId()));
+            button.setTextColor( ContextCompat.getColor( getContext(), item.getTextColorResId() ));
+            button.setBackgroundColor( ContextCompat.getColor( getContext(), item.getBackgroundColorResId() ));
         }
-        
-        button.setContentDescription(getContext().getString(item.getTextResId()));
+
+        button.setContentDescription( getContext().getString( item.getTextResId() ));
 
         // Force button to wrap width and fixed height
-        button.setMinWidth(0);
-        button.setMinimumWidth(0);
-        button.setMinHeight((int) dpToPx(BUTTON_HEIGHT_DP));
-        button.setMinimumHeight((int) dpToPx(BUTTON_HEIGHT_DP));
+        final int height = (int) dpToPx( BUTTON_HEIGHT_DP );
+        button.setMinWidth( 0 );
+        button.setMinimumWidth( 0 );
+        button.setMinHeight( height );
+        button.setMinimumHeight( height );
 
         // Set explicit padding
-        int horizontalPadding = (int) dpToPx(BUTTON_HORIZONTAL_PADDING_DP);
-        int verticalPadding = (int) dpToPx(BUTTON_VERTICAL_PADDING_DP);
-        button.setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
+        int horizontalPadding = (int) dpToPx( BUTTON_HORIZONTAL_PADDING_DP );
+        int verticalPadding = (int) dpToPx( BUTTON_VERTICAL_PADDING_DP );
+        button.setPadding( horizontalPadding, verticalPadding, horizontalPadding, verticalPadding );
 
         // Initial state for animation: below final position, scaled from left
-        button.setAlpha(0f);
-        button.setTranslationY(dpToPx(BUTTON_ANIMATION_OFFSET_DP));
-        button.setScaleX(0f);
-        button.setClickable(false);
+        button.setAlpha( 0f );
+        button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ));
+        button.setScaleX( 0f );
+        button.setClickable( false );
 
         // Create layout params with wrap width and fixed height
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
-            (int) dpToPx(BUTTON_HEIGHT_DP)
+            height
         );
-        params.bottomMargin = (int) dpToPx(MENU_BUTTON_SPACING_DP);
+        params.bottomMargin = (int) dpToPx( MENU_BUTTON_SPACING_DP );
+
+        button.setOnClickListener(v -> {
+            if( menuItemClickListener != null ) {
+                menuItemClickListener.onMenuItemClick( v.getId() );
+            }
+        });
 
         // Add to container and set params
-        menuContainer.addView(button, params);
-        menuButtonsMap.put(item.getId(), button);
+        menuContainer.addView( button, params );
+        menuButtonsMap.put( item.getId(), button );
     }
 
-    private float dpToPx(float dp) {
+    private float dpToPx( float dp ) {
         return dp * density;
     }
 
     private void applyCollapsedFabStyle() {
-        mainFab.setCustomSize((int) dpToPx(COLLAPSED_FAB_SIZE_DP));
-        mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), collapsedIconResId));
+        mainFab.setCustomSize( (int) dpToPx( COLLAPSED_FAB_SIZE_DP ));
+        mainFab.setImageDrawable( AppCompatResources.getDrawable( getContext(), collapsedIconResId ));
+        // Reapply icon tint after changing drawable
+        if( hasFabIconTintCollapsed ) {
+            mainFab.setImageTintList( ColorStateList.valueOf( fabIconTintCollapsed ));
+        }
+        // Apply collapsed color
+        if( fabColorCollapsed != -1 ) {
+            mainFab.setBackgroundTintList( ColorStateList.valueOf( fabColorCollapsed ));
+        }
         // Set rounded corners (16dp corner radius for a slightly square appearance with rounded edges)
         ShapeAppearanceModel roundedShape = new ShapeAppearanceModel.Builder()
-            .setAllCornerSizes(dpToPx(16f))
+            .setAllCornerSizes( dpToPx( 16f ))
             .build();
-        mainFab.setShapeAppearanceModel(roundedShape);
+        mainFab.setShapeAppearanceModel( roundedShape );
     }
 
     private void applyExpandedFabStyle() {
-        mainFab.setCustomSize((int) dpToPx(EXPANDED_FAB_SIZE_DP));
-        mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), expandedIconResId));
+        final float size = dpToPx( EXPANDED_FAB_SIZE_DP );
+        mainFab.setCustomSize( (int) size );
+        mainFab.setImageDrawable( AppCompatResources.getDrawable( getContext(), expandedIconResId ));
+        // Reapply icon tint after changing drawable
+        if( hasFabIconTintExpanded ) {
+            mainFab.setImageTintList( ColorStateList.valueOf( fabIconTintExpanded ));
+        }
+        // Apply expanded color
+        if( fabColorExpanded != -1 ) {
+            mainFab.setBackgroundTintList( ColorStateList.valueOf( fabColorExpanded ));
+        }
         // Set circular shape (half of the size)
-        float radius = dpToPx(EXPANDED_FAB_SIZE_DP) / 2f;
+        float radius = size / 2f;
         ShapeAppearanceModel circularShape = new ShapeAppearanceModel.Builder()
-            .setAllCornerSizes(radius)
+            .setAllCornerSizes( radius )
             .build();
-        mainFab.setShapeAppearanceModel(circularShape);
+        mainFab.setShapeAppearanceModel( circularShape );
     }
 
     private void toggleMenu() {
-        if (!isAnimating) {
-            setMenu(!isOpen);
+        if( !isAnimating ) {
+            setMenu( !isOpen );
         }
     }
 
-    private void setMenu(boolean open) {
+    private void setMenu( boolean open ) {
         isOpen = open;
         isAnimating = true;
-
-        if (open) {
+        if( open ) {
             applyExpandedFabStyle();
-
             // Animate menu buttons in (bottom to top, appearing from left)
-            List<MaterialButton> buttons = new ArrayList<>(menuButtonsMap.values());
-            for (int i = 0; i < buttons.size(); i++) {
-                MaterialButton button = buttons.get(i);
-                button.setVisibility(View.VISIBLE);
+            List<MaterialButton> buttons = new ArrayList<>( menuButtonsMap.values() );
+            for( int i = 0; i < buttons.size(); i++ ) {
+                MaterialButton button = buttons.get( i );
+                button.setVisibility( VISIBLE );
                 button.animate()
-                    .setStartDelay(STAGGER_DELAY * i)
-                    .setDuration(animationDuration)
-                    .translationY(0)  // Animate from offset to 0 (bottom to top)
-                    .alpha(1f)
-                    .scaleX(1f)  // Animate from 0 (left to right appearance)
-                    .scaleY(1f)
-                    .setInterpolator(new OvershootInterpolator())
-                    .withEndAction(i == buttons.size() - 1 ? () -> isAnimating = false : null)
+                    .setStartDelay( STAGGER_DELAY * i )
+                    .setDuration( animationDuration )
+                    .translationY( 0 )  // Animate from offset to 0 (bottom to top)
+                    .alpha( 1f )
+                    .scaleX( 1f )  // Animate from 0 (left to right appearance)
+                    .scaleY( 1f )
+                    .setInterpolator( new OvershootInterpolator() )
+                    .withEndAction( i == buttons.size() - 1 ? () -> isAnimating = false : null )
                     .start();
-                button.setClickable(true);
+                button.setClickable( true );
             }
         } else {
             applyCollapsedFabStyle();
-
             // Instantly hide menu buttons and reset animation state
-            for (MaterialButton button : menuButtonsMap.values()) {
-                button.setVisibility(View.INVISIBLE);
-                button.setTranslationY(dpToPx(BUTTON_ANIMATION_OFFSET_DP));
-                button.setAlpha(0f);
-                button.setScaleX(0f);
-                button.setScaleY(1f);
-                button.setClickable(false);
+            for( MaterialButton button : menuButtonsMap.values() ) {
+                button.setVisibility( View.INVISIBLE );
+                button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ) );
+                button.setAlpha( 0f );
+                button.setScaleX( 0f );
+                button.setScaleY( 1f );
+                button.setClickable( false );
             }
             isAnimating = false;
         }
@@ -279,16 +324,28 @@ public class FabMenu extends FrameLayout {
     /**
      * Add a menu item to the FAB menu
      */
-    public void addMenuItem(FabMenuItem item) {
-        createMenuButton(item);
+    public void addMenuItem( FabMenuItem item ) {
+        createMenuButton( item );
     }
 
     /**
      * Add multiple menu items at once
      */
     public void addMenuItems( @NonNull List<FabMenuItem> items ) {
-        for (FabMenuItem item : items) {
-            addMenuItem(item);
+        for( FabMenuItem item : items ) {
+            addMenuItem( item );
+        }
+    }
+
+    /**
+     * Clear all menu items
+     */
+    public void clearMenuItems() {
+        menuContainer.removeAllViews();
+        menuButtonsMap.clear();
+        // If menu is open, close it
+        if( isOpen ) {
+            setMenu( false );
         }
     }
 
@@ -298,9 +355,10 @@ public class FabMenu extends FrameLayout {
      * @param xmlResId Resource ID of the XML menu file
      * @throws Exception if parsing fails
      */
-    public void loadMenuFromXml(@XmlRes int xmlResId) throws Exception {
-        List<FabMenuItem> items = FabMenuXmlParser.parseMenuItems(getContext(), xmlResId);
-        addMenuItems(items);
+    public void loadMenuFromXml( @XmlRes int xmlResId ) throws Exception {
+        clearMenuItems();
+        List<FabMenuItem> items = FabMenuXmlParser.parseMenuItems( getContext(), xmlResId );
+        addMenuItems( items );
     }
 
     /**
@@ -310,59 +368,49 @@ public class FabMenu extends FrameLayout {
      * @param onSuccess Callback when menu loads successfully
      * @param onError Callback for parsing errors
      */
-    public void loadMenuFromXmlAsync(@XmlRes int xmlResId, Runnable onSuccess, @Nullable Throwable onError) {
-        new Thread(() -> {
+    public void loadMenuFromXmlAsync( @XmlRes int xmlResId, Runnable onSuccess, @Nullable Throwable onError ) {
+        new Thread( () -> {
             try {
-                loadMenuFromXml(xmlResId);
-                if (onSuccess != null) {
-                    post(onSuccess);
+                loadMenuFromXml( xmlResId );
+                if( onSuccess != null ) {
+                    post( onSuccess );
                 }
-            } catch (Exception e) {
-                Log.e("FabMenu", "Failed to load menu from XML", e);
-                if (onError != null) {
-                    post(() -> {
+            } catch( Exception e ) {
+                Log.e( "FabMenu", "Failed to load menu from XML", e );
+                if( onError != null ) {
+                    post( () -> {
                         // Error can be handled here
-                    });
+                    } );
                 }
             }
-        }).start();
+        } ).start();
     }
 
     /**
      * Set click listener for a menu item by its ID
      */
-    public void setMenuItemClickListener(int menuItemId, OnMenuItemClickListener listener) {
-        menuListeners.put(menuItemId, listener);
-        
-        MaterialButton button = menuButtonsMap.get(menuItemId);
-        if (button != null) {
-            button.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onMenuItemClick(menuItemId);
-                }
-                setMenu(false);
-            });
-        }
+    public void setMenuItemClickListener( OnMenuItemClickListener listener ) {
+        menuItemClickListener = listener;
     }
 
     /**
      * Enable or disable a menu item
      */
-    public void setMenuItemEnabled(int menuItemId, boolean enabled) {
-        MaterialButton button = menuButtonsMap.get(menuItemId);
-        if (button != null) {
-            button.setEnabled(enabled);
-            button.setAlpha(enabled ? 1f : 0.5f);
+    public void setMenuItemEnabled( int menuItemId, boolean enabled ) {
+        MaterialButton button = menuButtonsMap.get( menuItemId );
+        if( button != null ) {
+            button.setEnabled( enabled );
+            button.setAlpha( enabled ? 1f : 0.5f );
         }
     }
 
     /**
      * Show or hide a menu item
      */
-    public void setMenuItemVisible(int menuItemId, boolean visible) {
-        MaterialButton button = menuButtonsMap.get(menuItemId);
-        if (button != null) {
-            button.setVisibility(visible ? View.VISIBLE : View.GONE);
+    public void setMenuItemVisible( int menuItemId, boolean visible ) {
+        MaterialButton button = menuButtonsMap.get( menuItemId );
+        if( button != null ) {
+            button.setVisibility( visible ? VISIBLE : GONE );
         }
     }
 
@@ -374,32 +422,62 @@ public class FabMenu extends FrameLayout {
     }
 
     /**
-     * Set main FAB color
+     * Set main FAB color for expanded state
      */
-    public void setFabColor(@ColorInt int color) {
-        this.fabColor = color;
-        if (mainFab != null) {
-            mainFab.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color));
+    public void setFabColorExpanded( @ColorInt int color ) {
+        this.fabColorExpanded = color;
+        if( mainFab != null && isOpen ) {
+            mainFab.setBackgroundTintList( ColorStateList.valueOf( color ));
+        }
+    }
+
+    /**
+     * Set main FAB color for collapsed state
+     */
+    public void setFabColorCollapsed( @ColorInt int color ) {
+        this.fabColorCollapsed = color;
+        if( mainFab != null && !isOpen ) {
+            mainFab.setBackgroundTintList( ColorStateList.valueOf( color ));
+        }
+    }
+
+    /**
+     * Set main FAB icon tint for expanded state
+     */
+    public void setFabIconTintExpanded( @ColorInt int color ) {
+        this.fabIconTintExpanded = color;
+        if( mainFab != null && isOpen ) {
+            mainFab.setImageTintList( ColorStateList.valueOf( color ));
+        }
+    }
+
+    /**
+     * Set main FAB icon tint for collapsed state
+     */
+    public void setFabIconTintCollapsed( @ColorInt int color ) {
+        this.fabIconTintCollapsed = color;
+        if( mainFab != null && !isOpen ) {
+            mainFab.setImageTintList( ColorStateList.valueOf( color ));
         }
     }
 
     /**
      * Set collapsed state icon
      */
-    public void setCollapsedIcon(@DrawableRes int iconResId) {
+    public void setCollapsedIcon( @DrawableRes int iconResId ) {
         this.collapsedIconResId = iconResId;
-        if (!isOpen && mainFab != null) {
-            mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), iconResId));
+        if( !isOpen && mainFab != null ) {
+            mainFab.setImageDrawable( AppCompatResources.getDrawable( getContext(), iconResId ));
         }
     }
 
     /**
      * Set expanded state icon
      */
-    public void setExpandedIcon(@DrawableRes int iconResId) {
+    public void setExpandedIcon( @DrawableRes int iconResId ) {
         this.expandedIconResId = iconResId;
-        if (isOpen && mainFab != null) {
-            mainFab.setImageDrawable(AppCompatResources.getDrawable(getContext(), iconResId));
+        if( isOpen && mainFab != null ) {
+            mainFab.setImageDrawable( AppCompatResources.getDrawable( getContext(), iconResId ));
         }
     }
 }

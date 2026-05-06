@@ -52,7 +52,7 @@
                 android:layout_weight="1"
                 android:minWidth="48dp"
                 app:layout_overflowText="@string/block"
-                app:layout_overflowIcon="@drawable/ic_block">
+                app:layout_overflowIcon="@drawable/outline_block_24">
                 <Button
                     android:id="@+id/selection_block_sms"
                     style="?attr/materialIconButtonStyle"
@@ -60,7 +60,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:contentDescription="@string/block"
-                    app:icon="@drawable/ic_block" />
+                    app:icon="@drawable/outline_block_24" />
             </FrameLayout>
 
             <FrameLayout

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="FabMenu">
-        <attr name="fabColor" format="color"/>
+        <attr name="fabColorExpanded" format="color|reference"/>
+        <attr name="fabColorCollapsed" format="color|reference"/>
+        <attr name="fabIconTintExpanded" format="color|reference"/>
+        <attr name="fabIconTintCollapsed" format="color|reference"/>
         <attr name="collapsedIcon" format="reference"/>
         <attr name="expandedIcon" format="reference"/>
         <attr name="menu" format="reference"/>
