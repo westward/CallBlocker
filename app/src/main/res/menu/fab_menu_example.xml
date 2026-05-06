@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Example FAB Menu definition in XML
+
+    Place this file in: res/menu/fab_menu_example.xml
+
+    Then load it in your Activity/Fragment:
+    FabMenu fabMenu = findViewById(R.id.fab_menu);
+    fabMenu.loadMenuFromXml(R.menu.fab_menu_example);
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/menu_share"
+        android:title="@string/fab_menu_item_1"
+        android:icon="@drawable/ic_share"
+        app:textColor="@color/md_theme_onPrimary"
+        app:backgroundColor="@color/md_theme_primary" />
+
+    <item
+        android:id="@+id/menu_delete"
+        android:title="@string/fab_menu_item_2"
+        android:icon="@drawable/ic_delete"
+        app:textColor="@color/md_theme_onError"
+        app:backgroundColor="@color/md_theme_error" />
+
+    <item
+        android:id="@+id/menu_edit"
+        android:title="@string/fab_menu_item_3"
+        android:icon="@drawable/ic_edit"
+        app:textColor="@color/md_theme_onTertiary"
+        app:backgroundColor="@color/md_theme_tertiary" />
+
+</menu>
+
+
+
+

@@ -4,6 +4,18 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
+// Resource directories configuration for co-located /res folders
+def MAIN_RES_DIRS = [
+        'blacklist',
+        'calllog',
+        'component',
+        'log',
+        'loneworker',
+        'main',
+        'settings',
+        'sms',
+]
+
 android {
     namespace = 'ua.cv.westward.blocker'
     defaultConfig {
@@ -30,14 +42,11 @@ android {
     }
     sourceSets {
         main {
-            // Use fileTree so the configuration cache is properly invalidated
-            // when new res/ directories are added inside src/main/java.
-            def resDirs = fileTree(dir: "${projectDir}/src/main/java", include: '**/res/**/*.xml')
-                .files
-                .collect { it.parentFile.parentFile }   // xml -> layout -> res
-                .findAll { it.name == 'res' && it.isDirectory() }
-                .unique()
-            res.srcDirs += resDirs
+            def dirs = ['src/main/res']
+            MAIN_RES_DIRS.forEach {
+                dirs += 'src/main/java/ua/cv/westward/blocker/ui/' + it + '/res'
+            }
+            res.srcDirs = dirs
         }
     }
 }

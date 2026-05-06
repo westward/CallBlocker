@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="segmented_item_padding">2dp</dimen>
-    <dimen name="fab_menu_spacing">48dp</dimen>
 </resources>

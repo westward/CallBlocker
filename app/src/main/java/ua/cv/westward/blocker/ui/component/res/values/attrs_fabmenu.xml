@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FabMenu">
+        <attr name="fabColor" format="color"/>
+        <attr name="collapsedIcon" format="reference"/>
+        <attr name="expandedIcon" format="reference"/>
+        <attr name="menu" format="reference"/>
+    </declare-styleable>
+
+    <!-- Menu item custom attributes - scoped inside styleable to avoid conflicts -->
+    <declare-styleable name="FabMenuItemAttributes">
+        <attr name="textColor" format="color|reference"/>
+        <attr name="backgroundColor" format="color|reference"/>
+    </declare-styleable>
+</resources>
