@@ -56,24 +56,21 @@ public class FabMenuXmlParser {
     @NonNull
     public List<FabMenuItem> parseMenuItems(@XmlRes int xmlResId) throws Exception {
         List<FabMenuItem> items = new ArrayList<>();
-        XmlResourceParser parser = context.getResources().getXml(xmlResId);
 
-        try {
+        try( XmlResourceParser parser = context.getResources().getXml( xmlResId ) ) {
             int eventType = parser.getEventType();
 
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG && TAG_ITEM.equals(parser.getName())) {
-                    FabMenuItem item = parseMenuItem(parser);
-                    if (item != null) {
-                        items.add(item);
+            while( eventType != XmlPullParser.END_DOCUMENT ) {
+                if( eventType == XmlPullParser.START_TAG && TAG_ITEM.equals( parser.getName() ) ) {
+                    FabMenuItem item = parseMenuItem( parser );
+                    if( item != null ) {
+                        items.add( item );
                     }
                 }
                 eventType = parser.next();
             }
-        } catch (XmlPullParserException | IOException e) {
-            throw new Exception("Failed to parse FAB menu XML", e);
-        } finally {
-            parser.close();
+        } catch( XmlPullParserException | IOException e ) {
+            throw new Exception( "Failed to parse FAB menu XML", e );
         }
 
         return items;
@@ -126,7 +123,7 @@ public class FabMenuXmlParser {
     /**
      * Resolve a color value from XML attribute.
      * Handles both @color/... resource references and ?attr/... theme attributes.
-     *
+     * <p>
      * At compile time aapt encodes:
      *   @color/foo    →  plain integer string  e.g. "2131034112"
      *   ?attr/colorX  →  "?" + integer string  e.g. "?2130903065"
