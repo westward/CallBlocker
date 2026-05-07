@@ -17,10 +17,13 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
+import io.reactivex.Single;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
+import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
+import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
@@ -38,14 +41,18 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     // region ViewModel
 
     private final SmsRepository smsRepository;
+    private final BlacklistRepository blacklistRepository;
     private final Settings settings;
     private final SmsEntity entity;
     private final LiveData<List<SmsDisplayItem>> smsLiveData;
 
     @Inject
-    public SmsDetailViewModel( @NonNull SmsRepository repository, @NonNull Settings settings,
+    public SmsDetailViewModel( @NonNull SmsRepository repository,
+                               @NonNull BlacklistRepository blacklistRepository,
+                               @NonNull Settings settings,
                                @NonNull SavedStateHandle savedStateHandle ) {
         this.smsRepository = repository;
+        this.blacklistRepository = blacklistRepository;
         this.settings = settings;
         this.entity = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
         if( this.entity == null ) {
@@ -86,12 +93,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     @Override
     protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
-        // Find phone number with browser
-        if( id == R.id.action_find_with_browser ) {
-            return findWithBrowser();
-        }
         // Mark all messages from this sender as read
-        else if( id == R.id.action_mark_read_sms ) {
+        if( id == R.id.action_mark_read_sms ) {
             return markAsRead();
         }
         // Copy SMS text
@@ -110,6 +113,18 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         else if( id == R.id.action_undo_delete_sms ) {
             return undelete( uiEvent );
         }
+        // Block sender/number
+        else if( id == R.id.action_block_number ) {
+            return block( uiEvent );
+        }
+        // Find phone number with browser
+        else if( id == R.id.action_find_number ) {
+            return findWithBrowser();
+        }
+        // Unblock sender/number
+        else if( id == R.id.action_unblock_number ) {
+            return unblock( uiEvent );
+        }
         return Completable.complete();
     }
 
@@ -127,6 +142,21 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         if( entity.isUnread ) post( R.id.action_mark_read_sms, entity );
     }
 
+    private Completable block( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( SmsEntity.class )
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
+            .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
+                .andThen( Single.fromCallable( () ->
+                    new BlacklistEntity.Builder()
+                        .phoneNumber( sender )
+                        .blockSms( true )
+                        .blockCalls( true )
+                        .note( "Blocked from SMS list" )
+                        .build() )
+                .flatMapCompletable( blacklistRepository::addToBlacklist )))
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
     private Completable copy( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( SmsEntity.class )
             .map( entity -> new SmsFormatter().asText( entity ))
@@ -140,7 +170,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     private Completable delete( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( SmsEntity.class )
             .flatMapSingle( entity -> smsRepository.delete( entity )
-                .toSingle( () -> entity ) )
+                .toSingle( () -> entity ))
             .compose( RxUtils.applySingleSchedulers() )
             .doOnSuccess( entity -> setState( stateBuilder()
                 .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
@@ -152,7 +182,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private Completable findWithBrowser() {
         return Completable.fromAction( () -> {
-            final Uri uri = Uri.parse( "https://www.google.com/search?q=" + Uri.encode( entity.sender ));
+            final String number = PhoneUtils.normalizeNumber( entity.sender );
+            final Uri uri = Uri.parse( "https://www.google.com/search?q=" + Uri.encode( number ));
             setState( stateBuilder()
                 .navigateTo( SmsDetailState.Navigation.FIND_WITH_BROWSER, uri )
                 .build() );
@@ -163,7 +194,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
      * Marks all messages from this sender as read.
      */
     private Completable markAsRead() {
-        return smsRepository.markAllBySenderAsUnread( entity.sender, false )
+        final String number = PhoneUtils.normalizeNumber( entity.sender );
+        return smsRepository.markAllBySenderAsUnread( number, false )
             .compose( RxUtils.applySingleSchedulers() )
             .ignoreElement();
     }
@@ -176,6 +208,14 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
                 .navigateTo( SHARE_SMS, text )
                 .build() ))
             .ignoreElement();
+    }
+
+    private Completable unblock( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( SmsEntity.class )
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
+            .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, false )
+                .andThen( blacklistRepository.removeFromBlacklistByNumber( sender )))
+            .compose( RxUtils.applyCompletableSchedulers() );
     }
 
     private Completable undelete( @NonNull UIEvent uiEvent ) {

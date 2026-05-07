@@ -68,7 +68,7 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         adapter = new SmsDetailAdapter( view.getContext(), this );
         binding.smsList.setAdapter( adapter );
 
-//        binding.fabButton.setOnClickListener( v -> viewModel.post( R.id.action_find_with_browser ));
+        binding.fabMenu.setOnClickListener( v -> viewModel.post( v.getId() ));
 
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
@@ -78,6 +78,7 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
 
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             updateTopAppBar( state.entity.sender );
+            updateFabMenu( state.entity );
             updateNumberInfo( state.entity, state.numberInfo );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
             state.navigation.getTarget().ifPresent( this::dispatchNavigation );
@@ -166,6 +167,11 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         final ContactInitialsDrawable drawable = new ContactInitialsDrawable( textColor, bgColor, initials );
         ((MainActivity) activity).setTrailingImageDrawable( drawable );
         ((MainActivity) activity).setTrailingImageVisibility( VISIBLE );
+    }
+
+    private void updateFabMenu( @NonNull SmsEntity entity ) {
+        binding.fabMenu.setMenuItemVisible( R.id.action_block_number, !entity.isBlocked );
+        binding.fabMenu.setMenuItemVisible( R.id.action_unblock_number, entity.isBlocked );
     }
 
     private void updateNumberInfo( @NonNull SmsEntity entity, @NonNull PhoneNumberInfo info ) {

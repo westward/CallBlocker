@@ -158,5 +158,6 @@
     <string name="sms_detail_popup_delete">Delete</string>
     <string name="sms_detail_fab_find_number">Find number</string>
     <string name="sms_detail_fab_block_number">Block sender</string>
+    <string name="sms_detail_fab_unblock_number">Unblock sender</string>
 
 </resources>

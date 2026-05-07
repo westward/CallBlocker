@@ -12,18 +12,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/menu_share"
+        android:id="@+id/action_find_number"
         android:title="@string/sms_detail_fab_find_number"
         android:icon="@drawable/outline_person_search_24"
-        app:textColor="@color/md_theme_onPrimary"
+        app:textColor="?attr/colorOnPrimary"
         app:backgroundColor="?attr/colorPrimary" />
 
     <item
-        android:id="@+id/menu_delete"
+        android:id="@+id/action_block_number"
         android:title="@string/sms_detail_fab_block_number"
         android:icon="@drawable/outline_block_24"
-        app:textColor="@color/md_theme_onError"
+        app:textColor="?attr/colorOnPrimary"
         app:backgroundColor="?attr/colorError" />
+
+    <item
+        android:id="@+id/action_unblock_number"
+        android:title="@string/sms_detail_fab_unblock_number"
+        android:icon="@drawable/outline_undo_24"
+        app:textColor="?attr/colorOnPrimary"
+        app:backgroundColor="?attr/colorTertiary" />
 
 </menu>
 

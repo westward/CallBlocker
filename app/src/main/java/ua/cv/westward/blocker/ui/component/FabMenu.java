@@ -310,7 +310,7 @@ public class FabMenu extends FrameLayout {
             applyCollapsedFabStyle();
             // Instantly hide menu buttons and reset animation state
             for( MaterialButton button : menuButtonsMap.values() ) {
-                button.setVisibility( View.INVISIBLE );
+                button.setVisibility( GONE );
                 button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ) );
                 button.setAlpha( 0f );
                 button.setScaleX( 0f );
