@@ -68,7 +68,7 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         adapter = new SmsDetailAdapter( view.getContext(), this );
         binding.smsList.setAdapter( adapter );
 
-        binding.fabMenu.setOnClickListener( v -> viewModel.post( v.getId() ));
+        binding.fabMenu.setMenuItemClickListener( menuItemId -> viewModel.post( menuItemId ));
 
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {

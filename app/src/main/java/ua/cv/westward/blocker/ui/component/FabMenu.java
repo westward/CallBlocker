@@ -67,7 +67,6 @@ public class FabMenu extends FrameLayout {
     private long animationDuration;
     private float density;
     private int pendingMenuResId = -1;  // Menu resource ID from XML attribute
-    private OnMenuItemClickListener menuItemClickListener;
 
     @ColorInt private int fabColorExpanded = -1;  // -1 means use default
     @ColorInt private int fabColorCollapsed = -1;  // -1 means use default
@@ -78,6 +77,16 @@ public class FabMenu extends FrameLayout {
 
     @DrawableRes private int collapsedIconResId = R.drawable.ic_add;
     @DrawableRes private int expandedIconResId = R.drawable.ic_add;
+
+    private OnMenuItemClickListener menuItemClickListener;
+    private final View.OnClickListener menuButtonClickListener = v -> {
+        if( menuItemClickListener != null ) {
+            menuItemClickListener.onMenuItemClick( v.getId() );
+        }
+        if( !isAnimating ) {
+            setMenu( false );
+        }
+    };
 
     public FabMenu( Context context ) {
         super( context );
@@ -225,6 +234,7 @@ public class FabMenu extends FrameLayout {
         button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ));
         button.setScaleX( 0f );
         button.setClickable( false );
+        button.setVisibility( GONE );  // Initially hidden since menu is closed
 
         // Create layout params with wrap width and fixed height
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -233,11 +243,7 @@ public class FabMenu extends FrameLayout {
         );
         params.bottomMargin = (int) dpToPx( MENU_BUTTON_SPACING_DP );
 
-        button.setOnClickListener(v -> {
-            if( menuItemClickListener != null ) {
-                menuItemClickListener.onMenuItemClick( v.getId() );
-            }
-        });
+        button.setOnClickListener( menuButtonClickListener );
 
         // Add to container and set params
         menuContainer.addView( button, params );
@@ -299,6 +305,13 @@ public class FabMenu extends FrameLayout {
             applyExpandedFabStyle();
             // Animate menu buttons in (bottom to top, appearing from left)
             List<MenuButtonState> buttons = new ArrayList<>( menuItemsState.values() );
+            // First, set all buttons that should not be visible to GONE so they don't affect layout
+            for( MenuButtonState state : buttons ) {
+                if( !state.isVisible ) {
+                    state.button.setVisibility( GONE );
+                }
+            }
+            // Then animate visible buttons
             int visibleButtonIndex = 0;
             for( MenuButtonState state : buttons ) {
                 if( state.isVisible ) {
@@ -324,7 +337,7 @@ public class FabMenu extends FrameLayout {
             }
         } else {
             applyCollapsedFabStyle();
-            // Hide menu buttons and reset animation state
+            // Hide all menu buttons and reset animation state
             for( MenuButtonState state : menuItemsState.values() ) {
                 state.button.setVisibility( GONE );
                 state.button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ) );

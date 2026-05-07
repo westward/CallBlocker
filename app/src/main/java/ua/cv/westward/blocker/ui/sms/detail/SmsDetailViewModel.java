@@ -115,7 +115,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         }
         // Block sender/number
         else if( id == R.id.action_block_number ) {
-            return block( uiEvent );
+            return block();
         }
         // Find phone number with browser
         else if( id == R.id.action_find_number ) {
@@ -123,7 +123,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         }
         // Unblock sender/number
         else if( id == R.id.action_unblock_number ) {
-            return unblock( uiEvent );
+            return unblock();
         }
         return Completable.complete();
     }
@@ -142,9 +142,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         if( entity.isUnread ) post( R.id.action_mark_read_sms, entity );
     }
 
-    private Completable block( @NonNull UIEvent uiEvent ) {
-        return uiEvent.getRxPayload( SmsEntity.class )
-            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
+    private Completable block() {
+        return Single.fromCallable( () -> PhoneUtils.normalizeNumber( entity.sender ))
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
                 .andThen( Single.fromCallable( () ->
                     new BlacklistEntity.Builder()
@@ -210,9 +209,8 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             .ignoreElement();
     }
 
-    private Completable unblock( @NonNull UIEvent uiEvent ) {
-        return uiEvent.getRxPayload( SmsEntity.class )
-            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
+    private Completable unblock() {
+        return Single.fromCallable( () -> PhoneUtils.normalizeNumber( entity.sender ))
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, false )
                 .andThen( blacklistRepository.removeFromBlacklistByNumber( sender )))
             .compose( RxUtils.applyCompletableSchedulers() );
