@@ -33,21 +33,34 @@ import ua.cv.westward.blocker.R;
 @SuppressLint("LogNotTimber")
 public class FabMenu extends FrameLayout {
 
+    /**
+     * Data class to hold menu button state: the button view and its visibility state
+     */
+    private static class MenuButtonState {
+        final MaterialButton button;
+        boolean isVisible;
+
+        MenuButtonState( MaterialButton button, boolean isVisible ) {
+            this.button = button;
+            this.isVisible = isVisible;
+        }
+    }
+
     // Constants
     private static final float COLLAPSED_FAB_SIZE_DP = 64f;
     private static final float EXPANDED_FAB_SIZE_DP = 56f;
     private static final long  STAGGER_DELAY = 50;
     private static final float MENU_BUTTON_SPACING_DP = 0f;
     private static final float MENU_MARGIN_END_DP = 16f;
-    private static final float MENU_MARGIN_BOTTOM_DP = 80f;  // Increased from 72f for more distance from main FAB
+    private static final float MENU_MARGIN_BOTTOM_DP = 80f;
     private static final float BUTTON_ANIMATION_OFFSET_DP = 100f;  // Initial offset for bottom-to-top animation
-    private static final float BUTTON_HEIGHT_DP = 48f;  // Material Design button height
-    private static final float BUTTON_HORIZONTAL_PADDING_DP = 16f;  // Tiny horizontal padding
-    private static final float BUTTON_VERTICAL_PADDING_DP = 4f;  // Vertical padding
+    private static final float BUTTON_HEIGHT_DP = 48f;             // Material Design button height
+    private static final float BUTTON_HORIZONTAL_PADDING_DP = 16f; // Tiny horizontal padding
+    private static final float BUTTON_VERTICAL_PADDING_DP = 4f;    // Vertical padding
 
     private FloatingActionButton mainFab;
     private LinearLayout menuContainer;
-    private final Map<Integer, MaterialButton> menuButtonsMap = new HashMap<>();
+    private final Map<Integer, MenuButtonState> menuItemsState = new HashMap<>();
 
     private boolean isOpen = false;
     private boolean isAnimating = false;
@@ -56,20 +69,15 @@ public class FabMenu extends FrameLayout {
     private int pendingMenuResId = -1;  // Menu resource ID from XML attribute
     private OnMenuItemClickListener menuItemClickListener;
 
-    @ColorInt
-    private int fabColorExpanded = -1;  // -1 means use default
-    @ColorInt
-    private int fabColorCollapsed = -1;  // -1 means use default
-    @ColorInt
-    private int fabIconTintExpanded = -1;  // -1 means use default
-    @ColorInt
-    private int fabIconTintCollapsed = -1;  // -1 means use default
+    @ColorInt private int fabColorExpanded = -1;  // -1 means use default
+    @ColorInt private int fabColorCollapsed = -1;  // -1 means use default
+    @ColorInt private int fabIconTintExpanded = -1;  // -1 means use default
+    @ColorInt private int fabIconTintCollapsed = -1;  // -1 means use default
     private boolean hasFabIconTintExpanded = false;  // Track if tint was explicitly set
     private boolean hasFabIconTintCollapsed = false;  // Track if tint was explicitly set
-    @DrawableRes
-    private int collapsedIconResId = R.drawable.ic_add;
-    @DrawableRes
-    private int expandedIconResId = R.drawable.ic_add;
+
+    @DrawableRes private int collapsedIconResId = R.drawable.ic_add;
+    @DrawableRes private int expandedIconResId = R.drawable.ic_add;
 
     public FabMenu( Context context ) {
         super( context );
@@ -233,7 +241,7 @@ public class FabMenu extends FrameLayout {
 
         // Add to container and set params
         menuContainer.addView( button, params );
-        menuButtonsMap.put( item.getId(), button );
+        menuItemsState.put( item.getId(), new MenuButtonState( button, true ));  // Track button and visibility state
     }
 
     private float dpToPx( float dp ) {
@@ -290,32 +298,40 @@ public class FabMenu extends FrameLayout {
         if( open ) {
             applyExpandedFabStyle();
             // Animate menu buttons in (bottom to top, appearing from left)
-            List<MaterialButton> buttons = new ArrayList<>( menuButtonsMap.values() );
-            for( int i = 0; i < buttons.size(); i++ ) {
-                MaterialButton button = buttons.get( i );
-                button.setVisibility( VISIBLE );
-                button.animate()
-                    .setStartDelay( STAGGER_DELAY * i )
-                    .setDuration( animationDuration )
-                    .translationY( 0 )  // Animate from offset to 0 (bottom to top)
-                    .alpha( 1f )
-                    .scaleX( 1f )  // Animate from 0 (left to right appearance)
-                    .scaleY( 1f )
-                    .setInterpolator( new OvershootInterpolator() )
-                    .withEndAction( i == buttons.size() - 1 ? () -> isAnimating = false : null )
-                    .start();
-                button.setClickable( true );
+            List<MenuButtonState> buttons = new ArrayList<>( menuItemsState.values() );
+            int visibleButtonIndex = 0;
+            for( MenuButtonState state : buttons ) {
+                if( state.isVisible ) {
+                    state.button.setVisibility( VISIBLE );
+                    state.button.animate()
+                        .setStartDelay( STAGGER_DELAY * visibleButtonIndex )
+                        .setDuration( animationDuration )
+                        .translationY( 0 )  // Animate from offset to 0 (bottom to top)
+                        .alpha( 1f )
+                        .scaleX( 1f )  // Animate from 0 (left to right appearance)
+                        .scaleY( 1f )
+                        .setInterpolator( new OvershootInterpolator() )
+                        .withEndAction( visibleButtonIndex == (int) buttons.stream().filter( b -> b.isVisible ).count() - 1 ? () -> isAnimating = false : null )
+                        .start();
+                    state.button.setClickable( true );
+                    visibleButtonIndex++;
+                }
+            }
+            // Set isAnimating to false if no visible buttons
+            boolean hasVisibleButtons = menuItemsState.values().stream().anyMatch( state -> state.isVisible );
+            if( !hasVisibleButtons ) {
+                isAnimating = false;
             }
         } else {
             applyCollapsedFabStyle();
-            // Instantly hide menu buttons and reset animation state
-            for( MaterialButton button : menuButtonsMap.values() ) {
-                button.setVisibility( GONE );
-                button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ) );
-                button.setAlpha( 0f );
-                button.setScaleX( 0f );
-                button.setScaleY( 1f );
-                button.setClickable( false );
+            // Hide menu buttons and reset animation state
+            for( MenuButtonState state : menuItemsState.values() ) {
+                state.button.setVisibility( GONE );
+                state.button.setTranslationY( dpToPx( BUTTON_ANIMATION_OFFSET_DP ) );
+                state.button.setAlpha( 0f );
+                state.button.setScaleX( 0f );
+                state.button.setScaleY( 1f );
+                state.button.setClickable( false );
             }
             isAnimating = false;
         }
@@ -342,7 +358,8 @@ public class FabMenu extends FrameLayout {
      */
     public void clearMenuItems() {
         menuContainer.removeAllViews();
-        menuButtonsMap.clear();
+        menuItemsState.clear();
+
         // If menu is open, close it
         if( isOpen ) {
             setMenu( false );
@@ -373,10 +390,10 @@ public class FabMenu extends FrameLayout {
      * Enable or disable a menu item
      */
     public void setMenuItemEnabled( int menuItemId, boolean enabled ) {
-        MaterialButton button = menuButtonsMap.get( menuItemId );
-        if( button != null ) {
-            button.setEnabled( enabled );
-            button.setAlpha( enabled ? 1f : 0.5f );
+        MenuButtonState state = menuItemsState.get( menuItemId );
+        if( state != null ) {
+            state.button.setEnabled( enabled );
+            state.button.setAlpha( enabled ? 1f : 0.5f );
         }
     }
 
@@ -384,9 +401,14 @@ public class FabMenu extends FrameLayout {
      * Show or hide a menu item
      */
     public void setMenuItemVisible( int menuItemId, boolean visible ) {
-        MaterialButton button = menuButtonsMap.get( menuItemId );
-        if( button != null ) {
-            button.setVisibility( visible ? VISIBLE : GONE );
+        MenuButtonState state = menuItemsState.get( menuItemId );
+        if( state != null ) {
+            // Update the visibility state
+            state.isVisible = visible;
+            // If menu is open, apply the visibility change immediately
+            if( isOpen ) {
+                state.button.setVisibility( visible ? VISIBLE : GONE );
+            }
         }
     }
 
