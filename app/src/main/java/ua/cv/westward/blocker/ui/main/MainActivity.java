@@ -64,15 +64,9 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public void handleOnBackPressed() {
-            if( navHostFragment != null ) {
-                final NavController navController = navHostFragment.getNavController();
-                final int destId = navController.getCurrentDestination() != null
-                    ? navController.getCurrentDestination().getId()
-                    : -1;
-                if( AppScreenInfo.isTopLevelId( destId )) {
-                    finish();
-                    return;
-                }
+            if( isCurrentScreenTopLevel() ) {
+                finish();
+                return;
             }
             // Default back behavior
             setEnabled( false );
@@ -110,8 +104,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Inject Settings settings;
     private ActivityMainBinding binding;
-    private NavHostFragment navHostFragment;            // Cached reference to NavHostFragment for reuse.
-    private AppBarConfiguration appBarConfiguration;   // Top-level destinations (no back arrow).
+    private NavHostFragment navHostFragment;
+    private NavController navController;
+    private AppBarConfiguration appBarConfiguration;    // Top-level destinations (no back arrow).
+    private boolean isSelectionMode;                    // Whether selection mode is active in the current screen.
 
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
@@ -125,13 +121,14 @@ public class MainActivity extends AppCompatActivity {
 
         final MainViewModel viewModel = new ViewModelProvider( this ).get( MainViewModel.class );
         viewModel.getUIState().observe( this, state -> {
-            updateSelectionMode( state.selectionModeActive );
+            isSelectionMode = state.selectionModeActive;
+            setBottomNavVisibility( isCurrentScreenTopLevel() && !isSelectionMode );
             updateSmsBadgeCount( state.unreadSmsCount );
         });
 
         navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById( R.id.nav_host );
         if( navHostFragment != null ) {
-            final NavController navController = navHostFragment.getNavController();
+            navController = navHostFragment.getNavController();
             NavigationUI.setupWithNavController( binding.bottomNav, navController );
 
             // Configure top-level destinations (ActionBar shows no back arrow on these)
@@ -141,7 +138,7 @@ public class MainActivity extends AppCompatActivity {
 
             // Restore last selected screen
             if( savedInstanceState == null ) {
-                restoreLastSelectedScreen( navController );
+                restoreLastSelectedScreen();
             }
             // Save selection on change (store string key)
             binding.bottomNav.setOnItemSelectedListener(item -> selectScreen( navController, item ));
@@ -190,15 +187,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu( Menu menu ) {
         // Only show activity menu if not in a full-screen fragment
-        if( navHostFragment != null ) {
-            final NavController navController = navHostFragment.getNavController();
-            final int destId = navController.getCurrentDestination() != null
-                ? navController.getCurrentDestination().getId()
-                : -1;
-            // Don't show activity menu for non-top level fragments
-            if( !AppScreenInfo.isTopLevelId( destId )) {
-                return false;
-            }
+        // Don't show activity menu for non-top level fragments
+        if( !isCurrentScreenTopLevel() ) {
+            return false;
         }
         getMenuInflater().inflate( R.menu.main_menu, menu );
         return true;
@@ -208,14 +199,12 @@ public class MainActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected( @NonNull MenuItem item ) {
         if( item.getItemId() == R.id.action_settings ) {
             if( navHostFragment != null ) {
-                final NavController navController = navHostFragment.getNavController();
                 navController.navigate( R.id.nav_settings );
             }
             return true;
         }
         if( item.getItemId() == R.id.action_view_log ) {
             if( navHostFragment != null ) {
-                final NavController navController = navHostFragment.getNavController();
                 navController.navigate( R.id.nav_log );
             }
             return true;
@@ -290,14 +279,24 @@ public class MainActivity extends AppCompatActivity {
     // ================================================================
     // region UI business logic
 
+    private boolean isCurrentScreenTopLevel() {
+        if( navHostFragment != null ) {
+            final int destId = navController.getCurrentDestination() != null
+                ? navController.getCurrentDestination().getId()
+                : -1;
+            return AppScreenInfo.isTopLevelId( destId );
+        }
+        return false;
+    }
+
     private void manageScreenAppearance( @NonNull NavDestination destination ) {
         final AppScreenInfo info = AppScreenInfo.getById( destination.getId() );
         setTrailingImageVisibility( info.showTrailingIcon ? VISIBLE : GONE );
-        setBottomNavVisibility( info.topLevel );
+        setBottomNavVisibility( info.topLevel && !isSelectionMode );
         invalidateOptionsMenu();
     }
 
-    private void restoreLastSelectedScreen( @NonNull NavController navController ) {
+    private void restoreLastSelectedScreen() {
         final String key = settings.getString( COMMON_SELECTED_SCREEN );
         final int screenId = AppScreenInfo.getIdByKey( key );
 
@@ -323,13 +322,10 @@ public class MainActivity extends AppCompatActivity {
         // FragmentContainerView and BottomNavigationView are stacked vertically inside a
         // LinearLayout, so toggling GONE/VISIBLE on the bottom nav automatically resizes the
         // fragment view — no bottom-margin manipulation needed.
-        binding.bottomNav.setVisibility( visible ? VISIBLE : GONE );
-    }
-
-    private void updateSelectionMode( boolean active ) {
-        // Delegate visibility + margin management to setBottomNavVisibility so both
-        // selection-mode changes and fullscreen navigation stay consistent.
-        setBottomNavVisibility( !active );
+        final boolean isVisible = binding.bottomNav.getVisibility() == VISIBLE;
+        if( visible != isVisible ) {
+            binding.bottomNav.setVisibility( visible ? VISIBLE : GONE );
+        }
     }
 
     private void updateSmsBadgeCount( int count ) {

@@ -22,11 +22,11 @@ public final class DateUtils {
      */
     @NonNull
     public static String formatTime( long ts ) {
-        ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
-        DateTimeFormatter fmt = DateTimeFormatter
+        final ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
+        return DateTimeFormatter
             .ofLocalizedTime( FormatStyle.SHORT )
-            .withLocale( Locale.getDefault() );
-        return fmt.format( zdt );
+            .withLocale( Locale.getDefault() )
+            .format( zdt );
     }
 
     /**
@@ -34,11 +34,27 @@ public final class DateUtils {
      */
     @NonNull
     public static String formatDateTime( long ts ) {
-        ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
-        DateTimeFormatter fmt = DateTimeFormatter
+        final ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
+        return DateTimeFormatter
             .ofLocalizedDateTime( FormatStyle.MEDIUM, FormatStyle.SHORT )
-            .withLocale( Locale.getDefault() );
-        return fmt.format( zdt );
+            .withLocale( Locale.getDefault() )
+            .format( zdt );
+    }
+
+    @NonNull
+    public static String formatDateAndTime( long ts ) {
+        final ZonedDateTime zdt = Instant.ofEpochMilli( ts ).atZone( ZONE_ID );
+        final Locale locale = Locale.getDefault();
+        return String.format( "%s • %s",
+            DateTimeFormatter
+                .ofLocalizedDate( FormatStyle.MEDIUM )
+                .withLocale( locale )
+                .format( zdt ),
+            DateTimeFormatter
+                .ofLocalizedTime( FormatStyle.SHORT )
+                .withLocale( locale )
+                .format( zdt )
+        );
     }
 
     /**

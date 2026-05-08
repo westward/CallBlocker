@@ -90,8 +90,8 @@ public class SmsDetailTransformer {
                 // Today: "Today * HH:mm" (localized)
                 return String.format( todayHeader, "•", DateUtils.formatTime( wrapper.entity.timestamp ));
             } else {
-                // Localized date-time
-                return DateUtils.formatDateTime( wrapper.entity.timestamp );
+                // Localized date * time
+                return DateUtils.formatDateAndTime( wrapper.entity.timestamp );
             }
         }
     }

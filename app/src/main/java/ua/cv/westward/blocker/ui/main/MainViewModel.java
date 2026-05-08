@@ -43,12 +43,12 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
         if( id == R.id.action_selection_started ) {
             return Completable.fromAction( () -> setState( stateBuilder()
                 .selectionModeActive( true )
-                .build() ) );
+                .build() ));
         }
         else if( id == R.id.action_selection_done ) {
             return Completable.fromAction( () -> setState( stateBuilder()
                 .selectionModeActive( false )
-                .build() ) );
+                .build() ));
         }
         return Completable.complete();
     }
@@ -59,7 +59,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
             .filter( count -> requireState().unreadSmsCount != count )
             .doOnNext( count -> setState( stateBuilder()
                 .unreadSmsCount( count )
-                .build() ) )
+                .build() ))
             .ignoreElements()
             .onErrorComplete( ex -> {
                 Utils.logError( TAG, "Failed to handle unread SMS count", ex );
