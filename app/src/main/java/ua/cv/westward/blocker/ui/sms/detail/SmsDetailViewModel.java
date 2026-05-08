@@ -42,25 +42,27 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private final SmsRepository smsRepository;
     private final BlacklistRepository blacklistRepository;
-    private final Settings settings;
-    private final SmsEntity entity;
     private final LiveData<List<SmsDisplayItem>> smsLiveData;
 
     @Inject
-    public SmsDetailViewModel( @NonNull SmsRepository repository,
-                               @NonNull BlacklistRepository blacklistRepository,
-                               @NonNull Settings settings,
-                               @NonNull SavedStateHandle savedStateHandle ) {
-        this.smsRepository = repository;
+    public SmsDetailViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository,
+                               @NonNull SavedStateHandle savedStateHandle, @NonNull Settings settings ) {
+        this.smsRepository = smsRepository;
         this.blacklistRepository = blacklistRepository;
-        this.settings = settings;
-        this.entity = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
-        if( this.entity == null ) {
+
+        // Set initial data: SMS entity, phone number info
+        final SmsEntity entity = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
+        if( entity == null ) {
             throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_SENDER );
         }
+        final String defaultRegion = settings.getString( COMMON_COUNTRY_CODE );
+        setState( stateBuilder()
+            .entity( entity )
+            .numberInfo( PhoneUtils.lookupNumberInfo( entity.sender, defaultRegion ))
+            .build() );
 
         final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
-        smsLiveData = Transformations.map( repository.getBySender( entity.sender ), transformer::fromSmsList );
+        smsLiveData = Transformations.map( smsRepository.getBySender( entity.sender ), transformer::fromSmsList );
 
         doStartupActions();
     }
@@ -68,10 +70,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     @NonNull
     @Override
     protected SmsDetailState.Builder buildInitialState() {
-        final String defaultRegion = settings.getString( COMMON_COUNTRY_CODE );
-        return new SmsDetailState.Builder()
-            .entity( entity )
-            .numberInfo( PhoneUtils.lookupNumberInfo( entity.sender, defaultRegion ));
+        return new SmsDetailState.Builder();
     }
 
     @NonNull
@@ -138,22 +137,24 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
      * such as marking messages as read if they were unread.
      */
     private void doStartupActions() {
+        final SmsEntity entity = requireState().entity;
         // Entity is passed just to have log record on it
         if( entity.isUnread ) post( R.id.action_mark_read_sms, entity );
     }
 
     private Completable block() {
-        return Single.fromCallable( () -> PhoneUtils.normalizeNumber( entity.sender ))
+        return Single.fromCallable( this::requireSender )
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
-                .andThen( Single.fromCallable( () ->
-                    new BlacklistEntity.Builder()
-                        .phoneNumber( sender )
-                        .blockSms( true )
-                        .blockCalls( true )
-                        .note( "Blocked from SMS list" )
-                        .build() )
-                .flatMapCompletable( blacklistRepository::addToBlacklist )))
-            .compose( RxUtils.applyCompletableSchedulers() );
+                .flatMapCompletable( count -> blacklistRepository.addToBlacklist( new BlacklistEntity.Builder()
+                    .phoneNumber( sender )
+                    .blockSms( true )
+                    .blockCalls( true )
+                    .note( "Blocked from SMS list" )
+                    .build() ) ))
+            .compose( RxUtils.applyCompletableSchedulers() )
+            .doOnComplete( () -> setState( stateBuilder()
+                .blocked( true )
+                .build() ));
     }
 
     private Completable copy( @NonNull UIEvent uiEvent ) {
@@ -181,7 +182,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private Completable findWithBrowser() {
         return Completable.fromAction( () -> {
-            final String number = PhoneUtils.normalizeNumber( entity.sender );
+            final String number = requireSender();
             final Uri uri = Uri.parse( "https://www.google.com/search?q=" + Uri.encode( number ));
             setState( stateBuilder()
                 .navigateTo( SmsDetailState.Navigation.FIND_WITH_BROWSER, uri )
@@ -193,8 +194,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
      * Marks all messages from this sender as read.
      */
     private Completable markAsRead() {
-        final String number = PhoneUtils.normalizeNumber( entity.sender );
-        return smsRepository.markAllBySenderAsUnread( number, false )
+        return smsRepository.markAllBySenderAsUnread( requireSender(), false )
             .compose( RxUtils.applySingleSchedulers() )
             .ignoreElement();
     }
@@ -210,16 +210,28 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     }
 
     private Completable unblock() {
-        return Single.fromCallable( () -> PhoneUtils.normalizeNumber( entity.sender ))
+        return Single.fromCallable( this::requireSender )
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, false )
-                .andThen( blacklistRepository.removeFromBlacklistByNumber( sender )))
-            .compose( RxUtils.applyCompletableSchedulers() );
+                .flatMapCompletable( count -> blacklistRepository.removeFromBlacklistByNumber( sender )))
+            .compose( RxUtils.applyCompletableSchedulers() )
+            .doOnComplete( () -> setState( stateBuilder()
+                .blocked( false )
+                .build() ));
     }
 
     private Completable undelete( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( SmsEntity.class )
             .flatMapCompletable( smsRepository::insert )
             .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    // endregion
+
+    // region Helpers
+
+    @NonNull
+    private String requireSender() {
+        return requireState().entity.sender;
     }
 
     // endregion

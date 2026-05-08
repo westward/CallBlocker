@@ -77,8 +77,16 @@ public class SmsDetailState extends ViewModelState {
         }
 
         @NonNull
-        public Builder numberInfo( @NonNull PhoneNumberInfo numberInfo ) {
-            this.numberInfo = numberInfo;
+        public Builder numberInfo( @NonNull PhoneNumberInfo info ) {
+            numberInfo = info;
+            return this;
+        }
+
+        @NonNull
+        public Builder blocked( boolean value ) {
+            entity = entity.newBuilder()
+                .isBlocked( value )
+                .build();
             return this;
         }
     }

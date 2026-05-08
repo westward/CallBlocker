@@ -20,17 +20,7 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
 
     @Inject
     public MainViewModel( @NonNull SmsRepository repository ) {
-        addSubscription( repository.getUnreadCount()
-            .observeOn( AndroidSchedulers.mainThread() )
-            .doOnNext( count -> setState( stateBuilder()
-                .unreadSmsCount( count )
-                .build() ))
-            .ignoreElements()
-            .onErrorComplete( ex -> {
-                Utils.logError( TAG, "Failed to handle unread SMS count", ex );
-                return true;
-            })
-            .subscribe() );
+        addSubscription( handleUnreadSmsCount( repository ).subscribe() );
     }
 
     @NonNull
@@ -61,6 +51,20 @@ public class MainViewModel extends BaseViewModel<MainState, MainState.Builder> {
                 .build() ) );
         }
         return Completable.complete();
+    }
+
+    private Completable handleUnreadSmsCount( @NonNull SmsRepository repository ) {
+        return repository.getUnreadCount()
+            .observeOn( AndroidSchedulers.mainThread() )
+            .filter( count -> requireState().unreadSmsCount != count )
+            .doOnNext( count -> setState( stateBuilder()
+                .unreadSmsCount( count )
+                .build() ) )
+            .ignoreElements()
+            .onErrorComplete( ex -> {
+                Utils.logError( TAG, "Failed to handle unread SMS count", ex );
+                return true;
+            });
     }
 }
 

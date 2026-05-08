@@ -59,8 +59,8 @@ public class SmsRepository {
         return smsDao.getUnreadCount();
     }
 
-    public Completable markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
-        return Completable.fromAction( () -> smsDao.markAllBySenderAsBlocked( sender, isBlocked ));
+    public Single<Integer> markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {
+        return Single.fromCallable( () -> smsDao.markAllBySenderAsBlocked( sender, isBlocked ));
     }
 
     /** Marks all messages from the given sender as read or unread. */

@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.sms.list;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHARE_SMS;
 import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DETAIL;
 
@@ -121,7 +123,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         viewModel = new ViewModelProvider( this ).get( SmsListViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
-            binding.emptyView.setVisibility( list.isEmpty() ? View.VISIBLE : View.GONE );
+            binding.emptyView.setVisibility( list.isEmpty() ? VISIBLE : GONE );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             adapter.setSelectionState( state.selectedItems );
@@ -222,7 +224,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
      */
     private void updateListBottomPadding() {
         if( binding == null ) return;
-        final boolean toolbarVisible = binding.selectionToolbar.getVisibility() == View.VISIBLE;
+        final boolean toolbarVisible = binding.selectionToolbar.getVisibility() == VISIBLE;
         final int toolbarHeight     = toolbarVisible ? binding.selectionToolbar.getHeight() : 0;
         // When the toolbar is visible its height already embeds the nav-bar inset (via
         // paddingBottomSystemWindowInsets), so we use it directly.  When it is gone we
@@ -234,18 +236,20 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     private void updateSelectionToolbar( boolean isSelectionMode ) {
         if( isSelectionMode ) {
             // Make the toolbar visible (reset animation state so it isn't stuck off-screen)
-            if( binding.selectionToolbar.getVisibility() != View.VISIBLE ) {
+            if( binding.selectionToolbar.getVisibility() != VISIBLE ) {
                 mainViewModel.post( R.id.action_selection_started );
                 binding.selectionToolbar.setTranslationY( 0 );
                 binding.selectionToolbar.setAlpha( 1f );
-                binding.selectionToolbar.setVisibility( View.VISIBLE );
+                binding.selectionToolbar.setVisibility( VISIBLE );
             }
             // Post so the toolbar is fully measured before we read its height.
             binding.selectionToolbar.post( this::updateListBottomPadding );
         } else {
-            binding.selectionToolbar.setVisibility( View.GONE );
-            mainViewModel.post( R.id.action_selection_done );
-            updateListBottomPadding();
+            if( binding.selectionToolbar.getVisibility() == VISIBLE ) {
+                binding.selectionToolbar.setVisibility( GONE );
+                mainViewModel.post( R.id.action_selection_done );
+                updateListBottomPadding();
+            }
         }
     }
 

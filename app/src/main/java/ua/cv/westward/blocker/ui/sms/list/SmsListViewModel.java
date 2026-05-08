@@ -15,7 +15,6 @@ import javax.inject.Inject;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
-import io.reactivex.Single;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -137,14 +136,12 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
             .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             // For each sender, mark all their messages as blocked and add them to the blacklist.
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
-                .andThen( Single.fromCallable( () ->
-                    new BlacklistEntity.Builder()
-                        .phoneNumber( sender )
-                        .blockSms( true )
-                        .blockCalls( true )
-                        .note( "Blocked from SMS list" )
-                        .build() )
-                    .flatMapCompletable( blacklistRepository::addToBlacklist )))
+                .flatMapCompletable( count ->  blacklistRepository.addToBlacklist( new BlacklistEntity.Builder()
+                    .phoneNumber( sender )
+                    .blockSms( true )
+                    .blockCalls( true )
+                    .note( "Blocked from SMS list" )
+                    .build() )))
             .compose( RxUtils.applyCompletableSchedulers() )
             // After all senders are blocked, show a single popup message with the
             // total count of blocked senders and an undo option.
@@ -228,7 +225,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
         return Observable.fromIterable( items )
             .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, false )
-                .andThen( blacklistRepository.removeFromBlacklistByNumber( sender )))
+                .flatMapCompletable( count -> blacklistRepository.removeFromBlacklistByNumber( sender )))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 

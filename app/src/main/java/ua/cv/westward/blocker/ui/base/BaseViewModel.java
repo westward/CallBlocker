@@ -208,6 +208,20 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     }
 
     /**
+     * Returns the current UI state value.
+     * If the state is not set yet, an IllegalStateException is thrown.
+     */
+    @NonNull
+    protected S requireState() {
+        final S state = getUIState().getValue();
+        if( state == null ) {
+            throw new IllegalStateException( "State is not set yet" );
+        }
+        return state;
+    }
+
+
+    /**
      * Updates the current UI state with a new state.
      * @param state The new UI state to set.
      */

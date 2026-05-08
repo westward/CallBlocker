@@ -60,7 +60,7 @@ public interface SmsDao {
     Flowable<Integer> getUnreadCount();
 
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
-    void markAllBySenderAsBlocked( String sender, boolean isBlocked );
+    int markAllBySenderAsBlocked( String sender, boolean isBlocked );
 
     /** Marks all messages from the given sender as read/unread. */
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )
