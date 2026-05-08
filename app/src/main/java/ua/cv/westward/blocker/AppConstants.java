@@ -9,6 +9,7 @@ public class AppConstants {
         // no-op
     }
 
+    public static final String DATABASE_NAME     = "blocker_db";
     public static final String SHARED_PREFS_NAME = "settings";
 
     public static final long   LOG_CLEANUP_PERIOD = 60 * 60 * 1000L;              // 1 hour

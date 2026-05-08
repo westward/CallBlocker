@@ -14,6 +14,7 @@ import dagger.Provides;
 import dagger.hilt.InstallIn;
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import dagger.hilt.components.SingletonComponent;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.persistence.AppDatabase;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
@@ -44,7 +45,7 @@ Migration MIGRATION_1_2 = new Migration(1, 2) {
     @Provides
     @Singleton
     public static AppDatabase provideDatabase( @ApplicationContext Context context, Settings settings ) {
-        return Room.databaseBuilder(context, AppDatabase.class, "blocker_db")
+        return Room.databaseBuilder( context, AppDatabase.class, AppConstants.DATABASE_NAME )
 //            .addMigrations(MIGRATION_1_2 /*, MIGRATION_2_3, ...*/)
             .addCallback( new RoomDatabase.Callback() {
                 @Override

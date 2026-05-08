@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- FAB menu with: Open with browser, Block, Unblock
 - SMS detail date * time instead of comma
 
     Wish list

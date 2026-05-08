@@ -19,7 +19,7 @@ def MAIN_RES_DIRS = [
 android {
     namespace = 'ua.cv.westward.blocker'
     defaultConfig {
-        applicationId "ua.cv.westward.smscallblocker"
+        applicationId "ua.cv.westward.blocker"
         minSdk libs.versions.minSdk.get().toInteger()
         compileSdk libs.versions.compileSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
