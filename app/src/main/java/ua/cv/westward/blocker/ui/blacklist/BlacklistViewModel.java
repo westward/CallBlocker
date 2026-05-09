@@ -52,7 +52,7 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
     protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Add new entry
-        if( id == R.id.action_add_entity ) {
+        if( id == R.id.action_add_number ) {
             final BlacklistEntity entity = uiEvent.getPayload( BlacklistEntity.class );
             return repository.addToBlacklist( entity.newBuilder()
                     .phoneNumber( PhoneUtils.normalizeNumber( entity.phoneNumber ))
@@ -60,13 +60,13 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
                 .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Remove entry
-        else if( id == R.id.action_remove_entity ) {
+        else if( id == R.id.action_delete_number ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
             return repository.removeFromBlacklist( entry )
                 .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Update entry
-        else if( id == R.id.action_update_entity ) {
+        else if( id == R.id.action_update_number ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
             return repository.updateBlacklist( entry )
                 .compose( RxUtils.applyCompletableSchedulers() );

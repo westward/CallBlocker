@@ -178,8 +178,8 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         final int textColor = MaterialColors.getColor( binding.getRoot(), androidx.appcompat.R.attr.colorPrimary );
         final String initials = ContactInitialsDrawable.extractInitials( sender );
         final ContactInitialsDrawable drawable = new ContactInitialsDrawable( textColor, bgColor, initials );
-        ((MainActivity) activity).setTrailingImageDrawable( drawable );
-        ((MainActivity) activity).setTrailingImageVisibility( VISIBLE );
+        ((MainActivity) activity).setToolbarImageDrawable( drawable );
+        ((MainActivity) activity).setToolbarImageVisibility( VISIBLE );
     }
 
     private void updateFabMenu( @NonNull SmsEntity entity ) {

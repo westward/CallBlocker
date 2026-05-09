@@ -1,0 +1,517 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#1565C0;--primary-container:#D6E4FF;--on-primary:#fff;--on-primary-container:#001945;
+  --secondary:#8591A9;--secondary-container:#DCE3F9;--on-secondary-container:#131C2C;
+  --tertiary:#00695C;--tertiary-container:#B2DFDB;--on-tertiary-container:#00211C;
+  --error:#FF5449;--error-container:#FFDAD6;--on-error-container:#410002;
+  --surface:#FFFFFF;--surface-container-low:#F2F3FA;--surface-container:#ECEEF5;
+  --surface-container-high:#E3E5EC;--surface-container-highest:#DDE0E8;
+  --on-surface:#1A1C22;--on-surface-variant:#44474F;
+  --outline:#74777F;--outline-variant:#C4C6CF;
+  --inverse-surface:#2F3036;--inverse-on-surface:#F0F0F7;
+  --font:'Roboto',sans-serif;--mono:'Roboto Mono',monospace;
+}
+body{font-family:var(--font);background:#B8C4D8;display:flex;justify-content:center;
+  align-items:flex-start;padding:24px 12px 40px;min-height:100vh;gap:20px;flex-wrap:wrap;}
+
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.col-lbl{font-size:10px;font-weight:500;color:#3D4A5C;letter-spacing:0.08em;
+  text-transform:uppercase;text-align:center;}
+
+/* Phone */
+.phone{width:340px;background:var(--surface-container-low);border-radius:36px;overflow:hidden;
+  box-shadow:0 8px 28px rgba(21,101,192,0.18),0 2px 6px rgba(0,0,0,0.1);
+  display:flex;flex-direction:column;height:740px;position:relative;user-select:none;}
+
+/* Status bar */
+.sb{height:26px;background:var(--primary);color:#fff;display:flex;justify-content:space-between;
+  align-items:center;padding:0 20px;font-size:11px;font-weight:500;flex-shrink:0;}
+.sb-r{display:flex;gap:4px;align-items:center;}
+.sig{display:flex;gap:1.5px;align-items:flex-end;}
+.sig s{width:3px;border-radius:1px;background:rgba(255,255,255,.9);}
+.sig s:nth-child(1){height:4px;}.sig s:nth-child(2){height:7px;}
+.sig s:nth-child(3){height:10px;}.sig s:nth-child(4){height:13px;}
+
+/* Top App Bar */
+.tbar{height:64px;background:var(--primary);display:flex;align-items:center;
+  padding:0 4px;flex-shrink:0;}
+.tb-btn{width:48px;height:48px;border-radius:50%;border:none;background:transparent;
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s;flex-shrink:0;}
+.tb-btn:hover{background:rgba(255,255,255,.12);}
+.tb-title{flex:1;font-size:22px;font-weight:400;color:#fff;padding:0 4px;}
+
+/* Scroll */
+.scroll{flex:1;overflow-y:auto;background:var(--surface-container-low);}
+.scroll::-webkit-scrollbar{width:3px;}
+.scroll::-webkit-scrollbar-thumb{background:var(--outline-variant);border-radius:2px;}
+
+/* ── Section label ── */
+.section-lbl{font-size:11px;font-weight:500;color:var(--primary);
+  letter-spacing:0.08em;text-transform:uppercase;padding:16px 16px 8px;}
+
+/* ── Period chip row ── */
+.period-row{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;}
+.period-row::-webkit-scrollbar{display:none;}
+.period-chip{display:inline-flex;align-items:center;height:32px;padding:0 16px;
+  border-radius:8px;font-family:var(--font);font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--outline-variant);color:var(--on-surface-variant);
+  background:transparent;white-space:nowrap;transition:all .15s;}
+.period-chip.active{background:var(--secondary-container);border-color:transparent;
+  color:var(--on-secondary-container);}
+.period-chip:hover:not(.active){background:var(--surface-container-high);}
+
+/* ── Hero stat cards — M3 FilledCard ── */
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 8px;}
+.hero-card{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;}
+.hero-card.blocked{background:var(--error-container);}
+.hero-card.allowed{background:var(--tertiary-container);}
+.hero-card.rate{background:var(--primary-container);}
+.hero-card.blacklist{background:var(--surface-container-high);}
+.hero-icon{font-size:18px;margin-bottom:2px;}
+.hero-val{font-size:28px;font-weight:400;line-height:1;}
+.hero-card.blocked .hero-val{color:var(--on-error-container);}
+.hero-card.allowed .hero-val{color:var(--on-tertiary-container);}
+.hero-card.rate .hero-val{color:var(--on-primary-container);}
+.hero-card.blacklist .hero-val{color:var(--on-surface);}
+.hero-lbl{font-size:12px;font-weight:500;}
+.hero-card.blocked .hero-lbl{color:var(--on-error-container);opacity:.8;}
+.hero-card.allowed .hero-lbl{color:var(--on-tertiary-container);opacity:.8;}
+.hero-card.rate .hero-lbl{color:var(--on-primary-container);opacity:.8;}
+.hero-card.blacklist .hero-lbl{color:var(--on-surface-variant);}
+.hero-sub{font-size:11px;font-weight:400;}
+.hero-card.blocked .hero-sub{color:var(--on-error-container);opacity:.65;}
+.hero-card.allowed .hero-sub{color:var(--on-tertiary-container);opacity:.65;}
+.hero-card.rate .hero-sub{color:var(--on-primary-container);opacity:.65;}
+.hero-card.blacklist .hero-sub{color:var(--on-surface-variant);}
+
+/* ── Bar chart card ── */
+.chart-card{margin:0 16px 8px;background:var(--surface);border-radius:12px;
+  padding:14px;border:1px solid var(--outline-variant);}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.chart-title{font-size:14px;font-weight:500;color:var(--on-surface);}
+.chart-legend{display:flex;gap:12px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--on-surface-variant);}
+.legend-dot{width:8px;height:8px;border-radius:2px;}
+
+/* Bar chart itself */
+.chart-area{display:flex;align-items:flex-end;gap:4px;height:80px;}
+.bar-group{flex:1;display:flex;gap:2px;align-items:flex-end;}
+.bar{border-radius:2px 2px 0 0;min-height:2px;transition:height .4s cubic-bezier(.4,0,.2,1);}
+.bar.blocked{background:var(--error);}
+.bar.allowed{background:var(--tertiary);}
+.bar-group:hover .bar{opacity:.75;}
+.chart-labels{display:flex;gap:4px;margin-top:6px;}
+.bar-lbl{flex:1;text-align:center;font-size:10px;color:var(--on-surface-variant);
+  font-family:var(--mono);}
+
+/* ── SMS vs Calls breakdown ── */
+.breakdown-card{margin:0 16px 8px;background:var(--surface);border-radius:12px;
+  padding:14px;border:1px solid var(--outline-variant);}
+.breakdown-title{font-size:14px;font-weight:500;color:var(--on-surface);margin-bottom:12px;}
+.breakdown-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.breakdown-row:last-child{margin-bottom:0;}
+.breakdown-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;}
+.breakdown-info{flex:1;min-width:0;}
+.breakdown-name{font-size:13px;font-weight:500;color:var(--on-surface);margin-bottom:3px;}
+.breakdown-track{height:6px;background:var(--surface-container-high);border-radius:3px;overflow:hidden;}
+.breakdown-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+.breakdown-nums{display:flex;justify-content:space-between;margin-top:2px;}
+.breakdown-num{font-size:11px;font-family:var(--mono);}
+
+/* ── Top offenders ── */
+.offenders-card{margin:0 16px 8px;background:var(--surface);border-radius:12px;
+  overflow:hidden;border:1px solid var(--outline-variant);}
+.offender-item{display:flex;align-items:center;min-height:56px;padding:8px 14px;gap:12px;}
+.offender-item+.offender-item{border-top:1px solid var(--outline-variant);}
+.offender-item::before{content:'';position:absolute;inset:0;background:var(--on-surface);
+  opacity:0;transition:.1s;pointer-events:none;}
+.offender-rank{width:20px;font-size:13px;font-weight:500;color:var(--on-surface-variant);
+  text-align:center;flex-shrink:0;font-family:var(--mono);}
+.offender-avatar{width:36px;height:36px;border-radius:50%;background:var(--error-container);
+  color:var(--on-error-container);font-size:12px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.offender-info{flex:1;min-width:0;}
+.offender-name{font-size:14px;font-weight:500;color:var(--on-surface);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.offender-detail{font-size:12px;color:var(--on-surface-variant);}
+.offender-count{font-size:13px;font-weight:500;color:var(--error);
+  font-family:var(--mono);flex-shrink:0;}
+.offender-action{width:36px;height:36px;border-radius:50%;border:none;background:transparent;
+  color:var(--on-surface-variant);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:background .12s;}
+.offender-action:hover{background:var(--surface-container-high);}
+
+/* ── Quick switches ── */
+.switches-card{margin:0 16px 16px;background:var(--surface);border-radius:12px;
+  overflow:hidden;border:1px solid var(--outline-variant);}
+.switch-item{display:flex;align-items:center;min-height:56px;padding:8px 16px;gap:16px;
+  position:relative;}
+.switch-item+.switch-item{border-top:1px solid var(--outline-variant);}
+.switch-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  color:var(--on-surface-variant);flex-shrink:0;}
+.switch-text{flex:1;min-width:0;}
+.switch-headline{font-size:14px;font-weight:400;color:var(--on-surface);}
+.switch-support{font-size:12px;color:var(--on-surface-variant);}
+
+/* M3 Switch */
+.m3-switch{position:relative;width:52px;height:32px;flex-shrink:0;cursor:pointer;}
+.m3-switch input{opacity:0;width:0;height:0;position:absolute;}
+.switch-track{position:absolute;inset:0;border-radius:16px;background:var(--outline);
+  transition:background .2s;border:2px solid var(--outline);}
+.switch-thumb{position:absolute;top:50%;transform:translate(4px,-50%);
+  width:16px;height:16px;border-radius:50%;background:var(--surface);
+  transition:transform .2s,width .2s,height .2s,background .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.m3-switch input:checked ~ .switch-track{background:var(--primary);border-color:var(--primary);}
+.m3-switch input:checked ~ .switch-thumb{transform:translate(28px,-50%);
+  background:#fff;width:24px;height:24px;top:50%;}
+/* pressed state */
+.m3-switch:active .switch-thumb{width:28px;height:28px;}
+
+/* ── Bottom Navigation Bar ── */
+.nav-bar{background:var(--surface-container-low);display:flex;
+  border-top:1px solid var(--outline-variant);padding:8px 0 14px;flex-shrink:0;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;border:none;background:transparent;font-family:var(--font);}
+.nav-ind{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;position:relative;transition:background .2s;}
+.nav-item.active .nav-ind{background:var(--secondary-container);}
+.nav-lbl{font-size:12px;font-weight:500;color:var(--on-surface-variant);}
+.nav-item.active .nav-lbl{color:var(--on-surface);font-weight:500;}
+.nav-badge{position:absolute;top:1px;right:6px;background:var(--error);color:#fff;
+  font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+  border:2px solid var(--surface-container-low);}
+
+/* Snackbar */
+@keyframes sb-in{from{opacity:0;transform:translateX(-50%) translateY(6px)}
+  to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.snackbar{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);
+  background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;
+  padding:0 16px;height:48px;border-radius:4px;display:inline-flex;align-items:center;
+  white-space:nowrap;pointer-events:none;z-index:80;
+  animation:sb-in .2s ease-out;transition:opacity .25s;
+  box-shadow:0 3px 5px rgba(0,0,0,.2);}
+.snackbar.fade{opacity:0;}
+</style>
+
+<div style="display:flex;justify-content:center;padding:20px 12px 32px;background:transparent;gap:20px;flex-wrap:wrap;">
+
+<!-- ══ PHONE 1: Today view ══ -->
+<div class="col">
+<div class="col-lbl">Stats · Today period</div>
+<div class="phone" id="ph1">
+  <div class="sb">
+    <span>21:19</span>
+    <div class="sb-r">
+      <div class="sig"><s></s><s></s><s></s><s></s></div>
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="rgba(255,255,255,.9)"><path d="M7 1.7C4.9 1.7 3 2.6 1.7 3.9L0 2.2C1.8.8 4.3 0 7 0s5.2.8 7 2.2L12.3 3.9C11 2.6 9.1 1.7 7 1.7z"/><path d="M7 5.1c-1.2 0-2.3.5-3.1 1.3L2.2 4.7C3.5 3.4 5.2 2.6 7 2.6s3.5.8 4.8 2.1L10.1 6.4C9.3 5.6 8.2 5.1 7 5.1z"/><circle cx="7" cy="9" r="1.7"/></svg>
+      <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><rect x=".5" y=".5" width="14" height="9" rx="2" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="9" height="6" rx="1" fill="rgba(255,255,255,.9)"/><path d="M15.5 3v4a2 2 0 000-4z" fill="rgba(255,255,255,.4)"/></svg>
+    </div>
+  </div>
+  <div class="tbar">
+    <div class="tb-title" style="padding-left:16px;">Stats</div>
+    <button class="tb-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <div class="scroll">
+    <!-- Period filter chips -->
+    <div class="period-row">
+      <button class="period-chip active" onclick="setPeriod(this,'today')">Today</button>
+      <button class="period-chip" onclick="setPeriod(this,'week')">7 days</button>
+      <button class="period-chip" onclick="setPeriod(this,'month')">30 days</button>
+      <button class="period-chip" onclick="setPeriod(this,'all')">All time</button>
+    </div>
+
+    <!-- Hero cards -->
+    <div class="hero-grid">
+      <div class="hero-card blocked">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-error-container)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        <div class="hero-val" id="ph1-blocked">18</div>
+        <div class="hero-lbl">Blocked today</div>
+        <div class="hero-sub">12 SMS · 6 calls</div>
+      </div>
+      <div class="hero-card allowed">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-tertiary-container)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <div class="hero-val" id="ph1-allowed">34</div>
+        <div class="hero-lbl">Passed today</div>
+        <div class="hero-sub">28 SMS · 6 calls</div>
+      </div>
+      <div class="hero-card rate">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary-container)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <div class="hero-val" id="ph1-rate">34%</div>
+        <div class="hero-lbl">Block rate</div>
+        <div class="hero-sub">of all received</div>
+      </div>
+      <div class="hero-card blacklist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+        <div class="hero-val">1</div>
+        <div class="hero-lbl">In blacklist</div>
+        <div class="hero-sub">numbers blocked</div>
+      </div>
+    </div>
+
+    <!-- Bar chart: last 7 days -->
+    <div class="section-lbl">Last 7 days</div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Blocked per day</span>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--error);"></div>Blocked</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--tertiary);"></div>Passed</div>
+        </div>
+      </div>
+      <div class="chart-area" id="chart-bars">
+        <!-- Bars rendered by JS -->
+      </div>
+      <div class="chart-labels" id="chart-labels"></div>
+    </div>
+
+    <!-- SMS vs Calls breakdown -->
+    <div class="section-lbl">Breakdown</div>
+    <div class="breakdown-card">
+      <div class="breakdown-title">SMS vs Calls</div>
+      <div class="breakdown-row">
+        <div class="breakdown-icon" style="background:var(--error-container);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-error-container)" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <div class="breakdown-info">
+          <div class="breakdown-name">SMS blocked</div>
+          <div class="breakdown-track"><div class="breakdown-fill" style="width:72%;background:var(--error);"></div></div>
+          <div class="breakdown-nums">
+            <span class="breakdown-num" style="color:var(--error);">72%</span>
+            <span class="breakdown-num" style="color:var(--on-surface-variant);">12 of 40</span>
+          </div>
+        </div>
+      </div>
+      <div class="breakdown-row">
+        <div class="breakdown-icon" style="background:var(--error-container);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-error-container)" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.2 1.16 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <div class="breakdown-info">
+          <div class="breakdown-name">Calls blocked</div>
+          <div class="breakdown-track"><div class="breakdown-fill" style="width:50%;background:var(--error);"></div></div>
+          <div class="breakdown-nums">
+            <span class="breakdown-num" style="color:var(--error);">50%</span>
+            <span class="breakdown-num" style="color:var(--on-surface-variant);">6 of 12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top offenders -->
+    <div class="section-lbl">Top blocked senders</div>
+    <div class="offenders-card">
+      <div class="offender-item" style="cursor:pointer;" onclick="snack1('Opening detail…')">
+        <div class="offender-rank">1</div>
+        <div class="offender-avatar">65</div>
+        <div class="offender-info">
+          <div class="offender-name">6505551212</div>
+          <div class="offender-detail">SMS · United States</div>
+        </div>
+        <div class="offender-count">10×</div>
+        <button class="offender-action" onclick="event.stopPropagation();snack1('Removed from blacklist')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="offender-item" style="cursor:pointer;" onclick="snack1('Opening detail…')">
+        <div class="offender-rank">2</div>
+        <div class="offender-avatar">PB</div>
+        <div class="offender-info">
+          <div class="offender-name">Privat baks</div>
+          <div class="offender-detail">SMS & Calls · UA</div>
+        </div>
+        <div class="offender-count">5×</div>
+        <button class="offender-action" onclick="event.stopPropagation();snack1('Removed from blacklist')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="offender-item" style="cursor:pointer;" onclick="snack1('Opening detail…')">
+        <div class="offender-rank">3</div>
+        <div class="offender-avatar">51</div>
+        <div class="offender-info">
+          <div class="offender-name">515444</div>
+          <div class="offender-detail">SMS · Local short code</div>
+        </div>
+        <div class="offender-count">3×</div>
+        <button class="offender-action" onclick="event.stopPropagation();snack1('Removed from blacklist')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick switches -->
+    <div class="section-lbl">Quick settings</div>
+    <div class="switches-card">
+      <!-- Switch 1: Block calls -->
+      <div class="switch-item">
+        <div class="switch-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.2 1.16 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <div class="switch-text">
+          <div class="switch-headline">Block calls</div>
+          <div class="switch-support">From blacklisted numbers</div>
+        </div>
+        <label class="m3-switch">
+          <input type="checkbox" checked onchange="onSwitch(this,'Block calls')">
+          <div class="switch-track"></div>
+          <div class="switch-thumb"></div>
+        </label>
+      </div>
+      <!-- Switch 2: Block SMS -->
+      <div class="switch-item">
+        <div class="switch-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <div class="switch-text">
+          <div class="switch-headline">Block SMS</div>
+          <div class="switch-support">From blacklisted numbers</div>
+        </div>
+        <label class="m3-switch">
+          <input type="checkbox" checked onchange="onSwitch(this,'Block SMS')">
+          <div class="switch-track"></div>
+          <div class="switch-thumb"></div>
+        </label>
+      </div>
+      <!-- Switch 3: Unknown numbers -->
+      <div class="switch-item">
+        <div class="switch-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </div>
+        <div class="switch-text">
+          <div class="switch-headline">Block unknown callers</div>
+          <div class="switch-support">Not in your contacts</div>
+        </div>
+        <label class="m3-switch">
+          <input type="checkbox" onchange="onSwitch(this,'Block unknown callers')">
+          <div class="switch-track"></div>
+          <div class="switch-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <!-- Bottom nav -->
+  <div class="nav-bar">
+    <button class="nav-item" onclick="snack1('Call Log')">
+      <div class="nav-ind">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.2 1.16 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/><line x1="1" y1="1" x2="23" y2="23" stroke-width="2"/></svg>
+      </div>
+      <span class="nav-lbl">Call Log</span>
+    </button>
+    <button class="nav-item" onclick="snack1('SMS')">
+      <div class="nav-ind" style="position:relative;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span class="nav-badge">10</span>
+      </div>
+      <span class="nav-lbl">SMS</span>
+    </button>
+    <button class="nav-item" onclick="snack1('Blacklist')">
+      <div class="nav-ind">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+      </div>
+      <span class="nav-lbl">Blacklist</span>
+    </button>
+    <button class="nav-item active">
+      <div class="nav-ind">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <span class="nav-lbl">Stats</span>
+    </button>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+// Bar chart data by period
+const PERIODS = {
+  today: {
+    days: ['06','09','12','15','18','20','21'],
+    blocked: [2,0,3,1,4,5,3],
+    passed:  [5,2,4,3,6,8,6],
+    heroBlocked:'18', heroAllowed:'34', heroRate:'34%',
+    heroSub:'12 SMS · 6 calls', heroSubA:'28 SMS · 6 calls'
+  },
+  week: {
+    days: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    blocked: [8,5,12,3,18,4,9],
+    passed:  [12,10,20,8,34,15,18],
+    heroBlocked:'59', heroAllowed:'117', heroRate:'33%',
+    heroSub:'41 SMS · 18 calls', heroSubA:'85 SMS · 32 calls'
+  },
+  month: {
+    days: ['W1','W2','W3','W4','W5'],
+    blocked: [32,18,45,28,36],
+    passed:  [55,40,80,62,74],
+    heroBlocked:'159', heroAllowed:'311', heroRate:'34%',
+    heroSub:'112 SMS · 47 calls', heroSubA:'230 SMS · 81 calls'
+  },
+  all: {
+    days: ['Jan','Feb','Mar','Apr','May'],
+    blocked: [42,38,67,51,159],
+    passed:  [88,72,130,105,311],
+    heroBlocked:'357', heroAllowed:'706', heroRate:'34%',
+    heroSub:'250 SMS · 107 calls', heroSubA:'520 SMS · 186 calls'
+  }
+};
+
+let currentPeriod = 'today';
+
+function setPeriod(btn, period) {
+  document.querySelectorAll('.period-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  currentPeriod = period;
+  renderChart(period);
+  const d = PERIODS[period];
+  document.getElementById('ph1-blocked').textContent = d.heroBlocked;
+  document.getElementById('ph1-allowed').textContent = d.heroAllowed;
+  document.getElementById('ph1-rate').textContent = d.heroRate;
+}
+
+function renderChart(period) {
+  const d = PERIODS[period];
+  const barsEl = document.getElementById('chart-bars');
+  const labelsEl = document.getElementById('chart-labels');
+  const maxVal = Math.max(...d.blocked, ...d.passed);
+  barsEl.innerHTML = '';
+  labelsEl.innerHTML = '';
+  d.days.forEach((day, i) => {
+    const grp = document.createElement('div');
+    grp.className = 'bar-group';
+    const bH = Math.round((d.blocked[i] / maxVal) * 72);
+    const aH = Math.round((d.passed[i] / maxVal) * 72);
+    grp.innerHTML = `
+      <div class="bar blocked" style="flex:1;height:${bH}px;" title="Blocked: ${d.blocked[i]}"></div>
+      <div class="bar allowed" style="flex:1;height:${aH}px;" title="Passed: ${d.passed[i]}"></div>`;
+    barsEl.appendChild(grp);
+    const lbl = document.createElement('div');
+    lbl.className = 'bar-lbl';
+    lbl.textContent = day;
+    labelsEl.appendChild(lbl);
+  });
+}
+
+function onSwitch(input, name) {
+  snack1(name + (input.checked ? ' enabled' : ' disabled'));
+}
+
+function snack1(msg) {
+  document.querySelectorAll('#ph1 .snackbar').forEach(s => s.remove());
+  const s = document.createElement('div');
+  s.className = 'snackbar'; s.textContent = msg;
+  document.getElementById('ph1').appendChild(s);
+  setTimeout(() => { s.classList.add('fade'); setTimeout(() => s.remove(), 280); }, 2200);
+}
+
+// Init
+renderChart('today');
+</script>

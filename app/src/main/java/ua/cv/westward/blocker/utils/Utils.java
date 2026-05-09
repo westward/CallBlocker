@@ -5,8 +5,12 @@ import static org.apache.commons.lang3.StringUtils.capitalize;
 
 import android.content.Context;
 import android.os.Build;
+import android.text.Editable;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
+
+import org.apache.commons.lang3.StringUtils;
 
 import io.reactivex.exceptions.CompositeException;
 import timber.log.Timber;
@@ -20,6 +24,7 @@ public class Utils {
         return Math.round( dp * context.getResources().getDisplayMetrics().density );
     }
 
+    @NonNull
     public static String getDeviceName() {
         String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER : "Unknown manufacturer";
         String model = Build.MODEL != null ? Build.MODEL : "Unknown model";
@@ -28,6 +33,11 @@ public class Utils {
         } else {
             return capitalize( manufacturer ) + " " + model;
         }
+    }
+
+    public static String getValue( @NonNull EditText editText ) {
+        final Editable editable = editText.getText();
+        return editable != null ? editable.toString().trim() : StringUtils.EMPTY;
     }
 
     public static void logError( @NonNull String tag, @NonNull String prefix, @NonNull Throwable ex ) {

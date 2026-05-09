@@ -163,12 +163,12 @@ public class MainActivity extends AppCompatActivity {
 
     // endregion
 
-    // region Toolbar management
+    // region Top toolbar management
 
     /**
      * Sets the drawable for the trailing image.
      */
-    public void setTrailingImageDrawable( Drawable drawable ) {
+    public void setToolbarImageDrawable( Drawable drawable ) {
         binding.toolbarTrailingImage.setImageDrawable( drawable );
     }
 
@@ -176,7 +176,7 @@ public class MainActivity extends AppCompatActivity {
      * Sets the visibility for the trailing image.
      * @param visibility View.VISIBLE, View.INVISIBLE, or View.GONE
      */
-    public void setTrailingImageVisibility( int visibility ) {
+    public void setToolbarImageVisibility( int visibility ) {
         binding.toolbarTrailingImage.setVisibility( visibility );
     }
 
@@ -291,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void manageScreenAppearance( @NonNull NavDestination destination ) {
         final AppScreenInfo info = AppScreenInfo.getByScreenId( destination.getId() );
-        setTrailingImageVisibility( info.showTrailingIcon ? VISIBLE : GONE );
+        setToolbarImageVisibility( info.showToolbarIcon ? VISIBLE : GONE );
         setBottomNavVisibility( info.topLevel && !isSelectionMode );
         invalidateOptionsMenu();
     }

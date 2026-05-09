@@ -13,9 +13,9 @@ import ua.cv.westward.blocker.R;
  * Created by Vladimir Kuts on 25.04.2026.
  */
 public enum AppScreenInfo {
-    CALL_LOG   ( R.id.nav_call_log,     R.id.action_to_call_log,  true, false ),
-    SMS_LIST   ( R.id.nav_sms_list,     R.id.action_to_sms_list,  true, false ),
-    BLACKLIST  ( R.id.nav_blacklist,    R.id.action_to_blacklist, true, false ),
+    CALL_LOG   ( R.id.nav_call_log,     R.id.action_to_call_log,  true,  false ),
+    SMS_LIST   ( R.id.nav_sms_list,     R.id.action_to_sms_list,  true,  false ),
+    BLACKLIST  ( R.id.nav_blacklist,    R.id.action_to_blacklist, true,  false ),
     SMS_DETAIL ( R.id.nav_sms_detail,   R.integer.action_none,    false, true  ),
     SETTINGS   ( R.id.nav_settings,     R.integer.action_none,    false, false ),
     LOG        ( R.id.nav_log,          R.integer.action_none,    false, false ),
@@ -24,13 +24,13 @@ public enum AppScreenInfo {
     public final int screenId;
     public final int navActionId;
     public final boolean topLevel;
-    public final boolean showTrailingIcon;
+    public final boolean showToolbarIcon;
 
-    AppScreenInfo( int screenId, int navActionId, boolean topLevel, boolean showTrailingIcon ) {
+    AppScreenInfo( int screenId, int navActionId, boolean topLevel, boolean showToolbarIcon ) {
         this.screenId = screenId;
         this.navActionId = navActionId;
         this.topLevel = topLevel;
-        this.showTrailingIcon = showTrailingIcon;
+        this.showToolbarIcon = showToolbarIcon;
     }
 
     @NonNull
