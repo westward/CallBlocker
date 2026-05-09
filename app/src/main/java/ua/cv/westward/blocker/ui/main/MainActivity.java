@@ -300,21 +300,17 @@ public class MainActivity extends AppCompatActivity {
         final String key = settings.getString( COMMON_SELECTED_SCREEN );
         final int screenId = AppScreenInfo.getIdByKey( key );
 
-        if( binding.bottomNav.getSelectedItemId() != screenId ) {
-            binding.bottomNav.setSelectedItemId( screenId );
-            // Only navigate if not already at the destination
-            if( navController.getCurrentDestination() == null ||
-                navController.getCurrentDestination().getId() != screenId ) {
-                navController.navigate( screenId );
-            }
+        final NavDestination dest = navController.getCurrentDestination();
+        if( dest == null || dest.getId() != screenId ) {
+            navController.navigate( screenId );
         }
     }
 
     private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
-        // Save top selected screen ID to settings
+        // Save top selected screen ID to settings.
         final String key = AppScreenInfo.getKeyById( item.getItemId() );
         settings.setString( COMMON_SELECTED_SCREEN, key );
-        // Let NavigationUI handle navigation
+        // Let NavigationUI handle navigation. Without this call the screen wouldn't change.
         return NavigationUI.onNavDestinationSelected( item, navController );
     }
 

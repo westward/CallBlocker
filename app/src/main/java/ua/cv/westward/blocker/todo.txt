@@ -1,7 +1,6 @@
     ToDo list
   -------------------
 - SMS detail + new SMS to the same number = mark as read
-- Bug: SMS detail + new SMS = navbar became visible
 
     Wish list
   -------------------

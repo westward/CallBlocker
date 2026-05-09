@@ -38,6 +38,7 @@ import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
 @AndroidEntryPoint
@@ -73,7 +74,19 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
-            binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? VISIBLE : GONE );
+            if( list == null || list.isEmpty() ) {
+                binding.emptyView.setVisibility( VISIBLE );
+            } else {
+                binding.emptyView.setVisibility( GONE );
+                // Dynamically check if any SMS items are unread and mark them as read
+                final boolean hasUnreadItems = list.stream()
+                    .filter( item -> item instanceof SmsDisplayItem.Sms )
+                    .map( item -> (SmsDisplayItem.Sms) item )
+                    .anyMatch( item -> item.entity.isUnread );
+                if( hasUnreadItems ) {
+                    viewModel.post( R.id.action_mark_read_sms );
+                }
+            }
         });
 
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {

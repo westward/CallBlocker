@@ -12,6 +12,7 @@ import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.Transformations;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -63,8 +64,6 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
         final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
         smsLiveData = Transformations.map( smsRepository.getBySender( entity.sender ), transformer::fromSmsList );
-
-        doStartupActions();
     }
 
     @NonNull
@@ -131,17 +130,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     // ================================================================
     // region Business logic
-
-    /**
-     * Performs necessary actions when the screen is opened,
-     * such as marking messages as read if they were unread.
-     */
-    private void doStartupActions() {
-        final SmsEntity entity = requireState().entity;
-        // Entity is passed just to have log record on it
-        if( entity.isUnread ) post( R.id.action_mark_read_sms, entity );
-    }
-
+    
     private Completable block() {
         return Single.fromCallable( this::requireSender )
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
@@ -192,9 +181,11 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     /**
      * Marks all messages from this sender as read.
+     * Request is delayed by 2 seconds before executing the repository call.
      */
     private Completable markAsRead() {
-        return smsRepository.markAllBySenderAsUnread( requireSender(), false )
+        return Completable.timer( 2, TimeUnit.SECONDS )
+            .andThen( smsRepository.markAllBySenderAsUnread( requireSender(), false ))
             .compose( RxUtils.applySingleSchedulers() )
             .ignoreElement();
     }

@@ -39,8 +39,12 @@ public enum AppScreenInfo {
      * @return Screen ID corresponding to the given key.
      */
     public static int getIdByKey( @NonNull String key ) {
-        final AppScreenInfo item = EnumUtils.getEnum( AppScreenInfo.class, key, SMS_LIST );
-        return item.screenId;
+        for( AppScreenInfo item : values() ) {
+            if( item.screenKey.equals( key ) ) {
+                return item.screenId;
+            }
+        }
+        return R.id.nav_sms_list;
     }
 
     /**
