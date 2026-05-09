@@ -290,7 +290,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void manageScreenAppearance( @NonNull NavDestination destination ) {
-        final AppScreenInfo info = AppScreenInfo.getById( destination.getId() );
+        final AppScreenInfo info = AppScreenInfo.getByScreenId( destination.getId() );
         setTrailingImageVisibility( info.showTrailingIcon ? VISIBLE : GONE );
         setBottomNavVisibility( info.topLevel && !isSelectionMode );
         invalidateOptionsMenu();
@@ -298,19 +298,26 @@ public class MainActivity extends AppCompatActivity {
 
     private void restoreLastSelectedScreen() {
         final String key = settings.getString( COMMON_SELECTED_SCREEN );
-        final int screenId = AppScreenInfo.getIdByKey( key );
+        final AppScreenInfo info = AppScreenInfo.getByKey( key );
 
         final NavDestination dest = navController.getCurrentDestination();
-        if( dest == null || dest.getId() != screenId ) {
-            navController.navigate( screenId );
+        if( dest == null || dest.getId() != info.screenId ) {
+            // Navigate using actions to properly handle back stack clearing
+            navController.navigate( info.navActionId );
         }
     }
 
     private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
         // Save top selected screen ID to settings.
-        final String key = AppScreenInfo.getKeyById( item.getItemId() );
-        settings.setString( COMMON_SELECTED_SCREEN, key );
-        // Let NavigationUI handle navigation. Without this call the screen wouldn't change.
+        final AppScreenInfo info = AppScreenInfo.getByScreenId( item.getItemId() );
+        settings.setString( COMMON_SELECTED_SCREEN, info.name() );
+
+        // Navigate using actions to properly handle back stack clearing for top-level destinations
+        if( info.topLevel ) {
+            navController.navigate( info.navActionId );
+            return true;
+        }
+        // For non-top-level destinations, let NavigationUI handle navigation.
         return NavigationUI.onNavDestinationSelected( item, navController );
     }
 

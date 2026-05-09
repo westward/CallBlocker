@@ -8,6 +8,9 @@
         <item>@id/action_selection_clear</item>
     </integer-array>
 
+    <!-- Common -->
+    <item name="action_none" type="integer">-1</item>
+
     <item name="action_add_entity" type="id"/>
     <item name="action_delete_entity" type="id"/>
     <item name="action_remove_entity" type="id"/>

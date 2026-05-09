@@ -4,6 +4,23 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/nav_sms_list">
 
+    <!-- Global actions accessible from all fragments -->
+    <action
+        android:id="@+id/action_to_sms_list"
+        app:destination="@id/nav_sms_list"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+    <action
+        android:id="@+id/action_to_blacklist"
+        app:destination="@id/nav_blacklist"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+    <action
+        android:id="@+id/action_to_call_log"
+        app:destination="@id/nav_call_log"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
     <fragment
         android:id="@+id/nav_sms_list"
         android:name="ua.cv.westward.blocker.ui.sms.list.SmsListFragment"

@@ -1,12 +1,15 @@
 package ua.cv.westward.blocker.ui.sms.detail;
 
 import android.content.Context;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StyleRes;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -56,6 +59,11 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
 
         void bind( @NonNull SmsDisplayItem.Sms item ) {
             binding.smsBody.setText( item.entity.body );
+            // Use cached text appearance resource ID based on unread status
+            @StyleRes int textAppearanceResId = item.entity.isUnread
+                ? textAppearanceEmphasized
+                : textAppearanceNormal;
+            TextViewCompat.setTextAppearance( binding.smsBody, textAppearanceResId );
         }
 
         private void showPopupMenu( View v ) {
@@ -106,11 +114,19 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
 
     private final LayoutInflater layoutInflater;
     private final OnSmsActionListener actionListener;
+    private @StyleRes int textAppearanceEmphasized = -1;
+    private @StyleRes int textAppearanceNormal = -1;
 
     public SmsDetailAdapter( @NonNull Context context, OnSmsActionListener actionListener ) {
         super( DIFF_CALLBACK );
         this.layoutInflater = LayoutInflater.from( context );
         this.actionListener = actionListener;
+
+        // Cache text appearance resource IDs upfront
+        this.textAppearanceEmphasized = resolveTextAppearanceAttr( context,
+            com.google.android.material.R.attr.textAppearanceBodyMediumEmphasized );
+        this.textAppearanceNormal = resolveTextAppearanceAttr( context,
+            com.google.android.material.R.attr.textAppearanceBodyMedium );
     }
 
     @Override
@@ -150,5 +166,18 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
         else if( actionId == R.id.menu_delete ) {
             actionListener.onDelete( item.entity );
         }
+    }
+
+    /**
+     * Resolve a text appearance attribute from the context's theme.
+     * @param attrResId The attribute resource ID to resolve
+     * @return The resolved style resource ID, or -1 if not found
+     */
+    private static @StyleRes int resolveTextAppearanceAttr( Context context, int attrResId ) {
+        final TypedValue typedValue = new TypedValue();
+        if( context.getTheme().resolveAttribute( attrResId, typedValue, true )) {
+            return typedValue.resourceId;
+        }
+        return -1;
     }
 }

@@ -13,53 +13,39 @@ import ua.cv.westward.blocker.R;
  * Created by Vladimir Kuts on 25.04.2026.
  */
 public enum AppScreenInfo {
-    SMS_LIST   ( R.id.nav_sms_list,  "sms_list",  true, false ),
-    BLACKLIST  ( R.id.nav_blacklist, "blacklist", true, false ),
-    CALL_LOG   ( R.id.nav_call_log,  "call_log",  true, false ),
-    SMS_DETAIL ( R.id.nav_sms_detail,"sms_detail",false,true  ),
-    SETTINGS   ( R.id.nav_settings,  "settings",  false,false ),
-    LOG        ( R.id.nav_log,       "log",       false,false ),
-    DUMMY      ( -1,          "dummy",     false,false );
+    CALL_LOG   ( R.id.nav_call_log,     R.id.action_to_call_log,  true, false ),
+    SMS_LIST   ( R.id.nav_sms_list,     R.id.action_to_sms_list,  true, false ),
+    BLACKLIST  ( R.id.nav_blacklist,    R.id.action_to_blacklist, true, false ),
+    SMS_DETAIL ( R.id.nav_sms_detail,   R.integer.action_none,    false, true  ),
+    SETTINGS   ( R.id.nav_settings,     R.integer.action_none,    false, false ),
+    LOG        ( R.id.nav_log,          R.integer.action_none,    false, false ),
+    DUMMY      ( R.integer.action_none, R.integer.action_none,    false, false );
 
     public final int screenId;
-    public final String screenKey;
+    public final int navActionId;
     public final boolean topLevel;
     public final boolean showTrailingIcon;
 
-    AppScreenInfo( int screenId, String screenKey, boolean topLevel, boolean showTrailingIcon ) {
+    AppScreenInfo( int screenId, int navActionId, boolean topLevel, boolean showTrailingIcon ) {
         this.screenId = screenId;
-        this.screenKey = screenKey;
+        this.navActionId = navActionId;
         this.topLevel = topLevel;
         this.showTrailingIcon = showTrailingIcon;
     }
 
-    /**
-     * Get screen ID by its key. If key is not found, returns SMS_LIST screen ID as default.
-     * @param key Screen key to look up.
-     * @return Screen ID corresponding to the given key.
-     */
-    public static int getIdByKey( @NonNull String key ) {
-        for( AppScreenInfo item : values() ) {
-            if( item.screenKey.equals( key ) ) {
-                return item.screenId;
-            }
-        }
-        return R.id.nav_sms_list;
-    }
-
-    /**
-     * Get screen key by its ID. If ID is not found, returns SMS_LIST screen key as default.
-     * @param id Screen ID to look up.
-     * @return Screen key corresponding to the given ID.
-     */
     @NonNull
-    public static String getKeyById( int id ) {
+    public static AppScreenInfo getByScreenId( int id ) {
         for( AppScreenInfo item : values() ) {
             if( item.screenId == id ) {
-                return item.screenKey;
+                return item;
             }
         }
-        return SMS_LIST.screenKey;
+        return DUMMY;
+    }
+
+    @NonNull
+    public static AppScreenInfo getByKey( @NonNull String key ) {
+        return EnumUtils.getEnum( AppScreenInfo.class, key, CALL_LOG );
     }
 
     /**
@@ -69,9 +55,9 @@ public enum AppScreenInfo {
     @NonNull
     public static int[] getTopLevelIds() {
         return EnumUtils.getEnumList( AppScreenInfo.class ).stream()
-           .filter( screen -> screen.topLevel )
-           .mapToInt( screen -> screen.screenId )
-           .toArray();
+            .filter( screen -> screen.topLevel )
+            .mapToInt( screen -> screen.screenId )
+            .toArray();
     }
 
     /**
@@ -81,17 +67,7 @@ public enum AppScreenInfo {
      */
     public static boolean isTopLevelId( int id ) {
         return EnumUtils.getEnumList( AppScreenInfo.class ).stream()
-           .filter( screen -> screen.topLevel )
-           .anyMatch( screen -> screen.screenId == id );
-    }
-
-    @NonNull
-    public static AppScreenInfo getById( int id ) {
-        for( AppScreenInfo item : values() ) {
-            if( item.screenId == id ) {
-                return item;
-            }
-        }
-        return DUMMY;
+            .filter( screen -> screen.topLevel )
+            .anyMatch( screen -> screen.screenId == id );
     }
 }

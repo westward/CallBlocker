@@ -184,7 +184,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
      * Request is delayed by 2 seconds before executing the repository call.
      */
     private Completable markAsRead() {
-        return Completable.timer( 2, TimeUnit.SECONDS )
+        return Completable.timer( AppConstants.DEFAULT_MARK_SMS_AS_READ, TimeUnit.SECONDS )
             .andThen( smsRepository.markAllBySenderAsUnread( requireSender(), false ))
             .compose( RxUtils.applySingleSchedulers() )
             .ignoreElement();

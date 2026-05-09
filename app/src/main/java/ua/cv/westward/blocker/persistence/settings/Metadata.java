@@ -18,10 +18,10 @@ import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     AppScreenInfo.CALL_LOG.screenKey ),         // SMS screen is the default
+    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     AppScreenInfo.CALL_LOG.name() ),          // SMS screen is the default
     COMMON_COUNTRY_CODE    ( "COUNTRY_CODE",        AppConstants.DEFAULT_COUNTRY_CODE ),
 
-    LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),                     // INFO is the default log level
+    LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),                   // INFO is the default log level
     LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),
     LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",   AppConstants.LOG_DEFAULT_CLEANUP_HOURS );
 
