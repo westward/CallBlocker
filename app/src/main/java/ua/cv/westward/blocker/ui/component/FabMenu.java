@@ -47,8 +47,8 @@ public class FabMenu extends FrameLayout {
     }
 
     // Constants
-    private static final float COLLAPSED_FAB_SIZE_DP = 64f;
-    private static final float EXPANDED_FAB_SIZE_DP = 56f;
+    private static final float COLLAPSED_FAB_SIZE_DP = 56f;
+    private static final float EXPANDED_FAB_SIZE_DP = 48f;
     private static final long  STAGGER_DELAY = 50;
     private static final float MENU_BUTTON_SPACING_DP = 0f;
     private static final float MENU_MARGIN_END_DP = 16f;

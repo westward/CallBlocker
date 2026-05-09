@@ -97,6 +97,9 @@
     <string name="note_optional">Note (optional)</string>
     <string name="block_calls">Block calls</string>
     <string name="block_sms">Block SMS</string>
+    <string name="blacklist_calls">calls</string>
+    <string name="blacklist_sms">sms</string>
+    <string name="blacklist_blocked_at">Blocked at %1$s</string>
 
     <!-- Call types -->
     <string name="call_type_incoming">Incoming</string>

@@ -50,7 +50,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
         binding.fab.setOnClickListener( v -> showAddOrEditDialog( null ));
 
         viewModel = new ViewModelProvider( this ).get( BlacklistViewModel.class );
-        viewModel.getBlacklist().observe( getViewLifecycleOwner(), list -> {
+        viewModel.getBlacklistLiveData().observe( getViewLifecycleOwner(), list -> {
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });
@@ -125,12 +125,12 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
     }
 
     @Override
-    public void onEdit( BlacklistEntity entity ) {
+    public void onItemEdit( @NonNull BlacklistEntity entity ) {
         showAddOrEditDialog( entity );
     }
 
     @Override
-    public void onRemove( @NonNull BlacklistEntity entity ) {
+    public void onItemRemove( @NonNull BlacklistEntity entity ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_remove_title )
             .setMessage( getString( R.string.dialog_remove_message, entity.phoneNumber ))

@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/item_layout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -11,6 +12,8 @@
         style="?attr/listItemCardViewSegmentedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true"
         app:cardBackgroundColor="?attr/colorSurfaceBright">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -18,113 +21,111 @@
             android:layout_height="wrap_content">
 
             <!-- Block icon -->
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/block_icon"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:padding="8dp"
-                android:background="@color/color_blocked_bg"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 android:src="@drawable/outline_block_24"
-                app:tint="@color/color_blocked"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                tools:background="?attr/colorPrimaryContainer"
+                tools:src="@drawable/ic_person" />
 
-            <!-- Number -->
+            <!--
+                Barrier sits at the START edge of whichever indicator is wider.
+                The indicators themselves do NOT reference this barrier —
+                that would create a circular dependency and collapse all views.
+            -->
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/indicators_barrier"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="start"
+                app:constraint_referenced_ids="indicator_sms,indicator_calls" />
+
+            <!-- Number — stretches up to the barrier -->
             <TextView
                 android:id="@+id/phone_number"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textStyle="bold"
                 app:layout_constraintTop_toTopOf="@id/block_icon"
                 app:layout_constraintStart_toEndOf="@id/block_icon"
-                app:layout_constraintEnd_toStartOf="@id/edit_btn"
+                app:layout_constraintEnd_toStartOf="@id/indicators_barrier"
                 tools:text="333-22-55"/>
 
-            <!-- Added date -->
+            <!-- Added date — stretches up to the barrier -->
             <TextView
                 android:id="@+id/blocked_at"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
+                android:layout_marginTop="2dp"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintTop_toBottomOf="@id/phone_number"
                 app:layout_constraintStart_toEndOf="@id/block_icon"
-                app:layout_constraintEnd_toStartOf="@id/edit_btn"
+                app:layout_constraintEnd_toStartOf="@id/indicators_barrier"
                 tools:text="June 5, 2024" />
 
-            <!-- Edit button -->
-            <ImageButton
-                android:id="@+id/edit_btn"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_edit"
-                android:contentDescription="@string/edit"
-                app:tint="?attr/colorPrimary"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/remove_btn" />
-
-            <!-- Remove button -->
-            <ImageButton
-                android:id="@+id/remove_btn"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_delete"
-                android:contentDescription="@string/remove"
-                app:tint="?attr/colorError"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent" />
-
-            <!-- Note text -->
+            <!-- Calls indicator — wrap_content, right-aligned. Its natural width
+                 drives the barrier position and sets the reference width for sms. -->
             <TextView
-                android:id="@+id/blacklist_note"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:fontStyle="italic"
-                android:visibility="gone"
-                app:layout_constraintTop_toBottomOf="@id/block_icon"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                tools:text="This number is blocked for spam calls"
-                tools:visibility="visible" />
-
-            <!-- Chips row -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chip_group"
+                android:id="@+id/indicator_calls"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:layout_constraintTop_toBottomOf="@id/blacklist_note"
-                app:layout_constraintStart_toStartOf="parent">
+                android:text="@string/blacklist_calls"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:background="@drawable/sms_status_background"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:gravity="center"
+                android:clickable="false"
+                app:layout_constraintTop_toTopOf="@id/phone_number"
+                app:layout_constraintEnd_toEndOf="parent" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_block_calls"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/block_calls"
-                    android:clickable="false"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    app:chipIconVisible="false" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_block_sms"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/block_sms"
-                    android:clickable="false"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    app:chipIconVisible="false" />
-            </com.google.android.material.chip.ChipGroup>
+            <!-- SMS indicator — 0dp: start_toStartOf indicator_calls + same end
+                 = exactly equal width to indicator_calls, no circular dependency. -->
+            <TextView
+                android:id="@+id/indicator_sms"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/blacklist_sms"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:background="@drawable/sms_status_background"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:gravity="center"
+                android:clickable="false"
+                app:layout_constraintTop_toBottomOf="@id/indicator_calls"
+                app:layout_constraintStart_toStartOf="@id/indicator_calls"
+                app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.google.android.material.listitem.ListItemCardView>
+
+    <!-- Trailing actions, revealed when the card is swiped left -->
+    <com.google.android.material.listitem.ListItemRevealLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        app:primaryActionSwipeMode="direct">
+        <!-- Delete button (swipe right to left) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/blacklist_delete_btn"
+            style="?attr/materialIconButtonFilledStyle"
+            app:icon="@drawable/ic_delete"
+            app:backgroundTint="@color/color_blocked"
+            android:layout_width="58dp"
+            android:layout_height="64dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="@string/remove" />
+    </com.google.android.material.listitem.ListItemRevealLayout>
+
 </com.google.android.material.listitem.ListItemLayout>

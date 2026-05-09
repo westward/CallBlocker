@@ -23,12 +23,12 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
     private static final String TAG = BlacklistFragment.TAG;
 
     private final BlacklistRepository repository;
-    private final LiveData<List<BlacklistEntity>> blacklist;
+    private final LiveData<List<BlacklistEntity>> blacklistLiveData;
 
     @Inject
     public BlacklistViewModel( @NonNull BlacklistRepository repository ) {
         this.repository = repository;
-        this.blacklist  = repository.getBlacklist();
+        this.blacklistLiveData = repository.getBlacklist();
     }
 
     @Override
@@ -42,8 +42,8 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
         return TAG;
     }
 
-    public LiveData<List<BlacklistEntity>> getBlacklist() {
-        return blacklist;
+    public LiveData<List<BlacklistEntity>> getBlacklistLiveData() {
+        return blacklistLiveData;
     }
 
     /* Internal */

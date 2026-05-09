@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- SMS detail + new SMS to the same number = mark as read
 
     Wish list
   -------------------
