@@ -72,17 +72,17 @@ public class CallReceiver extends BroadcastReceiver {
             .flatMapCompletable( entry -> {
                 final boolean blocked = entry != null && entry.blockCalls;
                 final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
-                Timber.tag( TAG ).i( "Logged call from: %s, type: %d, duration: %ds, blocked: %b", number, callType, duration, blocked );
+                Timber.tag( TAG ).i( "Logged call: %s, type: %d, duration: %ds, blocked: %b", number, callType, duration, blocked );
                 return callLogRepository.insertCall( new CallLogEntity.Builder()
                     .phoneNumber( number )
                     .callType( callType )
                     .isBlocked( blocked )
                     .duration( duration )
-                    .build() )
-                    .compose( RxUtils.applyCompletableSchedulers() );
+                    .build() );
             })
+            .compose( RxUtils.applyCompletableSchedulers() )
             .onErrorComplete(ex -> {
-                Timber.tag( TAG ).e( ex, "Failed to log call from: %s", number );
+                Timber.tag( TAG ).e( ex, "Failed to log call with: %s", number );
                 return true;
             })
             .subscribe();

@@ -24,9 +24,10 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.CallLogHeaderBinding;
 import ua.cv.westward.blocker.databinding.CallLogItemBinding;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.utils.DateUtils;
 
-public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.ViewHolder> {
+public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.ViewHolder> {
 
     /* OnCallActionListener */
 
@@ -46,7 +47,7 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
             this.binding = binding;
         }
 
-        void bind( @NonNull CallLogListItem.DateHeader header ) {
+        void bind( @NonNull CallDisplayItem.DateHeader header ) {
             binding.headerDateText.setText( header.dateLabel );
         }
     }
@@ -63,34 +64,42 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
 
         void bind( @NonNull CallLogEntity entry ) {
             super.bind( entry.indexInSection, entry.sectionCount );
-            binding.callNumberText.setText( entry.phoneNumber );
-            binding.callDateTimeText.setText( DateUtils.formatTime( entry.timestamp ));
-            binding.callDurationText.setText( DateUtils.formatDuration( entry.duration ));
+            binding.callNumber.setText( entry.phoneNumber );
+            binding.callDateTime.setText( DateUtils.formatTime( entry.timestamp ));
 
-            switch ( entry.callType ) {
+            // Call duration
+            if( entry.duration > 0 ) {
+                binding.callDuration.setVisibility( View.VISIBLE );
+                binding.callDuration.setText( DateUtils.formatDuration( entry.duration ) );
+            } else {
+                binding.callDuration.setVisibility( View.GONE );
+            }
+
+            // Avatar
+            final String initials = ContactInitialsDrawable.extractInitials( entry.phoneNumber );
+            final ContactInitialsDrawable drawable = new ContactInitialsDrawable( avatarTextColor, avatarBgColor, initials );
+            binding.avatar.setImageDrawable( drawable );
+
+            switch( entry.callType ) {
                 case CallLogEntity.TYPE_INCOMING:
-                    binding.callTypeText.setText( R.string.call_type_incoming );
-                    binding.callTypeIcon.setImageResource( R.drawable.ic_call_incoming );
-                    binding.callTypeIcon.setColorFilter( colorIncoming );
-                    binding.callTypeText.setTextColor( colorIncoming );
+                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_callback_24 );
+                    binding.callTypeLabel.setText( R.string.call_type_incoming );
+                    binding.callTypeLabel.setTextColor( colorIncoming );
                     break;
                 case CallLogEntity.TYPE_OUTGOING:
-                    binding.callTypeText.setText( R.string.call_type_outgoing );
-                    binding.callTypeIcon.setImageResource( R.drawable.ic_call_outgoing );
-                    binding.callTypeIcon.setColorFilter( colorOutgoing );
-                    binding.callTypeText.setTextColor( colorOutgoing );
+                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_forwarded_24 );
+                    binding.callTypeLabel.setText( R.string.call_type_outgoing );
+                    binding.callTypeLabel.setTextColor( colorOutgoing );
                     break;
                 case CallLogEntity.TYPE_MISSED:
-                    binding.callTypeText.setText( R.string.call_type_missed );
-                    binding.callTypeIcon.setImageResource( R.drawable.ic_call_missed );
-                    binding.callTypeIcon.setColorFilter( colorMissed );
-                    binding.callTypeText.setTextColor( colorMissed );
+                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_missed_24 );
+                    binding.callTypeLabel.setText( R.string.call_type_missed );
+                    binding.callTypeLabel.setTextColor( colorMissed );
                     break;
                 case CallLogEntity.TYPE_BLOCKED:
-                    binding.callTypeText.setText( R.string.call_type_blocked );
-                    binding.callTypeIcon.setImageResource( R.drawable.outline_block_24 );
-                    binding.callTypeIcon.setColorFilter( colorBlocked );
-                    binding.callTypeText.setTextColor( colorBlocked );
+                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_cancel_24 );
+                    binding.callTypeLabel.setText( R.string.call_type_blocked );
+                    binding.callTypeLabel.setTextColor( colorBlocked );
                     break;
             }
 
@@ -112,6 +121,33 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
         }
     }
 
+    private static final DiffUtil.ItemCallback<CallDisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+        @Override
+        public boolean areItemsTheSame( @NonNull CallDisplayItem a, @NonNull CallDisplayItem b ) {
+            if( a.getItemType() != b.getItemType() ) return false;
+            if( a instanceof CallDisplayItem.DateHeader ) {
+                return a.getLabel().equals( b.getLabel() );
+            } else {
+                return ((CallDisplayItem.CallItem) a).entity.id == ((CallDisplayItem.CallItem) b).entity.id;
+            }
+        }
+
+        @Override
+        public boolean areContentsTheSame( @NonNull CallDisplayItem a, @NonNull CallDisplayItem b ) {
+            if( a instanceof CallDisplayItem.DateHeader ) {
+                return a.getLabel().equals( b.getLabel() );
+            } else {
+                final CallLogEntity ea = ((CallDisplayItem.CallItem) a).entity;
+                final CallLogEntity eb = ((CallDisplayItem.CallItem) b).entity;
+                return Strings.CS.equals( ea.phoneNumber, eb.phoneNumber )
+                    && ea.timestamp == eb.timestamp
+                    && ea.callType == eb.callType
+                    && ea.indexInSection == eb.indexInSection
+                    && ea.sectionCount == eb.sectionCount;
+            }
+        }
+    };
+
     /* ---- Adapter ---- */
 
     private final LayoutInflater layoutInflater;
@@ -121,33 +157,8 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     final int colorOutgoing;
     final int colorMissed;
     final int colorBlocked;
-
-    private static final DiffUtil.ItemCallback<CallLogListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
-            @Override
-            public boolean areItemsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
-                if( a.getItemType() != b.getItemType() ) return false;
-                if( a instanceof CallLogListItem.DateHeader ) {
-                    return a.getLabel().equals( b.getLabel() );
-                } else {
-                    return ((CallLogListItem.CallItem) a).entity.id == ((CallLogListItem.CallItem) b).entity.id;
-                }
-            }
-
-            @Override
-            public boolean areContentsTheSame( @NonNull CallLogListItem a, @NonNull CallLogListItem b ) {
-                if( a instanceof CallLogListItem.DateHeader ) {
-                    return a.getLabel().equals( b.getLabel() );
-                } else {
-                    final CallLogEntity ea = ((CallLogListItem.CallItem) a).entity;
-                    final CallLogEntity eb = ((CallLogListItem.CallItem) b).entity;
-                    return Strings.CS.equals( ea.phoneNumber, eb.phoneNumber )
-                        && ea.timestamp == eb.timestamp
-                        && ea.callType == eb.callType
-                        && ea.indexInSection == eb.indexInSection
-                        && ea.sectionCount == eb.sectionCount;
-                }
-            }
-        };
+    final int avatarTextColor;
+    final int avatarBgColor;
 
     public CallLogAdapter( @NonNull Context context, OnCallActionListener listener ) {
         super( DIFF_CALLBACK );
@@ -157,6 +168,8 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
         this.colorOutgoing  = ContextCompat.getColor( context, R.color.color_outgoing );
         this.colorMissed    = ContextCompat.getColor( context, R.color.color_missed );
         this.colorBlocked   = ContextCompat.getColor( context, R.color.color_blocked );
+        this.avatarTextColor = ContextCompat.getColor( context, R.color.contact_initials );
+        this.avatarBgColor = ContextCompat.getColor( context, R.color.contact_background );
     }
 
     @Override
@@ -167,18 +180,18 @@ public class CallLogAdapter extends ListAdapter<CallLogListItem, RecyclerView.Vi
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        return viewType == CallLogListItem.TYPE_HEADER
+        return viewType == CallDisplayItem.TYPE_HEADER
             ? new DateHeaderViewHolder( CallLogHeaderBinding.inflate( layoutInflater, parent, false ))
             : new CallLogViewHolder( CallLogItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
     public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
-        final CallLogListItem item = getItem( position );
+        final CallDisplayItem item = getItem( position );
         if( holder instanceof DateHeaderViewHolder ) {
-            ( (DateHeaderViewHolder) holder ).bind( (CallLogListItem.DateHeader) item );
+            ( (DateHeaderViewHolder) holder ).bind( (CallDisplayItem.DateHeader) item );
         } else {
-            ( (CallLogViewHolder) holder ).bind( ((CallLogListItem.CallItem) item ).entity );
+            ( (CallLogViewHolder) holder ).bind( ((CallDisplayItem.CallItem) item ).entity );
         }
     }
 }

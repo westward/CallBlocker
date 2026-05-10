@@ -15,73 +15,73 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="10dp">
+            android:layout_height="wrap_content">
 
             <!-- Call type icon -->
-            <FrameLayout
-                android:id="@+id/call_type_frame"
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/avatar"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_circle_primary"
+                android:layout_marginRight="2dp"
+                android:layout_marginBottom="2dp"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <ImageView
-                    android:id="@+id/call_type_icon"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:padding="8dp"
-                    android:scaleType="fitCenter"
-                    android:importantForAccessibility="no"
-                    tools:src="@drawable/ic_call_incoming"
-                    tools:ignore="ContentDescription" />
-
-            </FrameLayout>
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:background="?attr/colorPrimaryContainer"
+                tools:src="@drawable/ic_person"
+                tools:ignore="RtlHardcoded" />
 
             <!-- Phone number -->
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/call_number_text"
+                android:id="@+id/call_number"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textStyle="bold"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:maxLines="1"
                 android:ellipsize="end"
-                app:layout_constraintTop_toTopOf="@id/call_type_frame"
-                app:layout_constraintStart_toEndOf="@id/call_type_frame"
-                app:layout_constraintEnd_toStartOf="@id/call_date_time_text"
+                app:layout_constraintTop_toTopOf="@id/avatar"
+                app:layout_constraintStart_toEndOf="@id/avatar"
+                app:layout_constraintEnd_toStartOf="@id/call_date_time"
                 tools:text="374-02-55" />
 
-            <!-- Call type label -->
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/call_type_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <!-- Call type -->
+            <ImageView
+                android:id="@+id/call_type_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:layout_marginStart="16dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintTop_toBottomOf="@id/call_number_text"
-                app:layout_constraintStart_toEndOf="@id/call_type_frame"
-                tools:text="cellular call" />
+                app:layout_constraintStart_toEndOf="@id/avatar"
+                app:layout_constraintBottom_toBottomOf="@id/avatar"
+                tools:src="@drawable/outline_phone_callback_24" />
 
-            <!-- Duration -->
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/call_duration_text"
+                android:id="@+id/call_type_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintBaseline_toBaselineOf="@id/call_type_text"
-                app:layout_constraintStart_toEndOf="@id/call_type_text"
+                app:layout_constraintStart_toEndOf="@id/call_type_icon"
+                app:layout_constraintTop_toBottomOf="@id/call_number"
+                tools:text="cellular call" />
+
+            <!-- Duration -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/call_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:layout_constraintStart_toEndOf="@id/call_type_label"
+                app:layout_constraintTop_toBottomOf="@id/call_number"
                 tools:text="04:50" />
 
             <!-- Date/time -->
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/call_date_time_text"
+                android:id="@+id/call_date_time"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -91,46 +91,47 @@
                 android:maxLines="1"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                app:layout_constraintTop_toTopOf="@id/call_number_text"
+                app:layout_constraintTop_toTopOf="@id/call_number"
                 app:layout_constraintEnd_toEndOf="parent"
                 tools:text="12 march 1900" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.listitem.ListItemCardView>
 
-    <!-- Trailing actions, revealed when the card is swiped left -->
+    <!-- Leading actions, revealed when the card is swiped right -->
     <com.google.android.material.listitem.ListItemRevealLayout
         android:layout_width="wrap_content"
-        android:layout_height="match_parent">
-
-<!--
-        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square"
--->
-
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:primaryActionSwipeMode="direct">
         <!-- Block button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/call_block_btn"
-            style="?attr/materialIconButtonFilledTonalStyle"
+            style="?attr/materialIconButtonFilledStyle"
             app:icon="@drawable/outline_block_24"
-            app:iconTint="@color/color_blocked"
-            android:layout_width="64dp"
+            android:layout_width="58dp"
             android:layout_height="64dp"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
             android:contentDescription="@string/block_number" />
+    </com.google.android.material.listitem.ListItemRevealLayout>
 
-        <!-- Delete button -->
+    <!-- Trailing actions, revealed when the card is swiped left -->
+    <com.google.android.material.listitem.ListItemRevealLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        app:primaryActionSwipeMode="direct">
+        <!-- Delete button (swipe right to left) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/call_delete_btn"
             style="?attr/materialIconButtonFilledStyle"
-            app:icon="@drawable/ic_delete"
+            app:icon="@drawable/outline_delete_24"
             app:backgroundTint="@color/color_blocked"
-            android:layout_width="64dp"
+            android:layout_width="58dp"
             android:layout_height="64dp"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
             android:contentDescription="@string/delete" />
-
     </com.google.android.material.listitem.ListItemRevealLayout>
 
 </com.google.android.material.listitem.ListItemLayout>

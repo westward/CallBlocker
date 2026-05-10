@@ -6,14 +6,14 @@
     <item
         android:id="@+id/action_log_share"
         android:title="@string/log_share"
-        android:icon="@drawable/ic_share"
+        android:icon="@drawable/outline_share_24"
         app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_log_clear"
         android:title="@string/log_clear"
-        android:icon="@drawable/ic_delete"
+        android:icon="@drawable/outline_delete_24"
         app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="ifRoom" />
 

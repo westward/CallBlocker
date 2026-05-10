@@ -3,12 +3,12 @@
 
     <item
         android:id="@+id/nav_call_log"
-        android:icon="@drawable/ic_call_log"
+        android:icon="@drawable/outline_add_call_24"
         android:title="@string/nav_call_log" />
 
     <item
         android:id="@+id/nav_sms_list"
-        android:icon="@drawable/ic_sms"
+        android:icon="@drawable/outline_sms_24"
         android:title="@string/nav_sms" />
 
     <item

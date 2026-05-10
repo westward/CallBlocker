@@ -76,7 +76,7 @@
         app:collapsedIcon="@drawable/outline_bolt_24"
         app:fabColorCollapsed="?attr/colorPrimary"
         app:fabIconTintCollapsed="?attr/colorOnPrimary"
-        app:expandedIcon="@drawable/ic_close_24"
+        app:expandedIcon="@drawable/outline_close_24"
         app:fabColorExpanded="?attr/colorPrimary"
         app:fabIconTintExpanded="?attr/colorOnPrimary"
         app:layout_constraintBottom_toBottomOf="parent"

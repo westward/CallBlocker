@@ -37,6 +37,6 @@
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="16dp"
         android:contentDescription="@string/add_to_blacklist"
-        app:srcCompat="@drawable/ic_add" />
+        app:srcCompat="@drawable/outline_add_24" />
 
 </FrameLayout>

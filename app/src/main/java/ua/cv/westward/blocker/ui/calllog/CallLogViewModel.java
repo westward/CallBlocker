@@ -29,7 +29,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private final CallLogRepository callLogRepository;
     private final BlacklistRepository blacklistRepository;
-    private final LiveData<List<CallLogListItem>> sectionedCalls;
+    private final LiveData<List<CallDisplayItem>> sectionedCalls;
 
     @Inject
     public CallLogViewModel( @NonNull CallLogRepository callLogRepository,
@@ -52,12 +52,12 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     }
 
     /**
-     * Returns a live list interleaved with {@link CallLogListItem.DateHeader} items that
-     * divide calls into day-sections. Each {@link CallLogListItem.CallItem} carries
+     * Returns a live list interleaved with {@link CallDisplayItem.DateHeader} items that
+     * divide calls into day-sections. Each {@link CallDisplayItem.CallItem} carries
      * a pre-computed {@code indexInSection} and {@code sectionCount} for use by the adapter.
      */
     @NonNull
-    public LiveData<List<CallLogListItem>> getSectionedCalls() {
+    public LiveData<List<CallDisplayItem>> getSectionedCalls() {
         return sectionedCalls;
     }
 
@@ -92,8 +92,8 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     }
 
     @NonNull
-    private static List<CallLogListItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
-        final List<CallLogListItem> result = new ArrayList<>();
+    private static List<CallDisplayItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
+        final List<CallDisplayItem> result = new ArrayList<>();
         if( calls.isEmpty() ) return result;
 
         // Group consecutive entries that share the same calendar day.
@@ -115,14 +115,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
         // Build the flat list: header → items, filling section-position fields.
         for( int g = 0; g < groups.size(); g++ ) {
-            result.add( new CallLogListItem.DateHeader( groupDates.get( g )));
+            result.add( new CallDisplayItem.DateHeader( groupDates.get( g )));
             final List<CallLogEntity> group = groups.get( g );
             final int count = group.size();
             for( int i = 0; i < count; i++ ) {
                 final CallLogEntity entity = group.get( i );
                 entity.indexInSection = i;
                 entity.sectionCount = count;
-                result.add( new CallLogListItem.CallItem( entity ));
+                result.add( new CallDisplayItem.CallItem( entity ));
             }
         }
 

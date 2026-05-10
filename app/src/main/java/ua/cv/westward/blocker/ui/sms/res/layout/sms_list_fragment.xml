@@ -69,7 +69,7 @@
                 android:layout_weight="1"
                 android:minWidth="48dp"
                 app:layout_overflowText="@string/mark_as_read"
-                app:layout_overflowIcon="@drawable/ic_mark_chat_read">
+                app:layout_overflowIcon="@drawable/outline_mark_chat_read_24">
                 <Button
                     android:id="@+id/selection_mark_read_sms"
                     style="?attr/materialIconButtonStyle"
@@ -77,7 +77,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:contentDescription="@string/mark_as_read"
-                    app:icon="@drawable/ic_mark_chat_read" />
+                    app:icon="@drawable/outline_mark_chat_read_24" />
             </FrameLayout>
 
             <FrameLayout
@@ -86,7 +86,7 @@
                 android:layout_weight="1"
                 android:minWidth="48dp"
                 app:layout_overflowText="@string/share"
-                app:layout_overflowIcon="@drawable/ic_share">
+                app:layout_overflowIcon="@drawable/outline_share_24">
                 <Button
                     android:id="@+id/selection_share_sms"
                     style="?attr/materialIconButtonStyle"
@@ -94,7 +94,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:contentDescription="@string/share"
-                    app:icon="@drawable/ic_share" />
+                    app:icon="@drawable/outline_share_24" />
             </FrameLayout>
 
             <FrameLayout
@@ -103,7 +103,7 @@
                 android:layout_weight="1"
                 android:minWidth="48dp"
                 app:layout_overflowText="@string/delete"
-                app:layout_overflowIcon="@drawable/ic_delete">
+                app:layout_overflowIcon="@drawable/outline_delete_24">
                 <Button
                     android:id="@+id/selection_delete_sms"
                     style="?attr/materialIconButtonStyle"
@@ -111,7 +111,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:contentDescription="@string/delete"
-                    app:icon="@drawable/ic_delete" />
+                    app:icon="@drawable/outline_delete_24" />
             </FrameLayout>
 
         </com.google.android.material.overflow.OverflowLinearLayout>

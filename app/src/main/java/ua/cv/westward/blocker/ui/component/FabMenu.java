@@ -75,8 +75,8 @@ public class FabMenu extends FrameLayout {
     private boolean hasFabIconTintExpanded = false;  // Track if tint was explicitly set
     private boolean hasFabIconTintCollapsed = false;  // Track if tint was explicitly set
 
-    @DrawableRes private int collapsedIconResId = R.drawable.ic_add;
-    @DrawableRes private int expandedIconResId = R.drawable.ic_add;
+    @DrawableRes private int collapsedIconResId = R.drawable.outline_add_24;
+    @DrawableRes private int expandedIconResId = R.drawable.outline_add_24;
 
     private OnMenuItemClickListener menuItemClickListener;
     private final View.OnClickListener menuButtonClickListener = v -> {
@@ -117,8 +117,8 @@ public class FabMenu extends FrameLayout {
                 if( ta.hasValue( R.styleable.FabMenu_fabIconTintCollapsed ) ) {
                     hasFabIconTintCollapsed = true;
                 }
-                collapsedIconResId = ta.getResourceId( R.styleable.FabMenu_collapsedIcon, R.drawable.ic_add );
-                expandedIconResId = ta.getResourceId( R.styleable.FabMenu_expandedIcon, R.drawable.ic_add );
+                collapsedIconResId = ta.getResourceId( R.styleable.FabMenu_collapsedIcon, R.drawable.outline_add_24 );
+                expandedIconResId = ta.getResourceId( R.styleable.FabMenu_expandedIcon, R.drawable.outline_add_24 );
                 pendingMenuResId = ta.getResourceId( R.styleable.FabMenu_menu, -1 );
             }
         }
