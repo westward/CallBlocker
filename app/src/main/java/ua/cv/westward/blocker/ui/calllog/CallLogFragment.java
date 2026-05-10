@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuCompat;
 import androidx.core.view.MenuProvider;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -38,6 +39,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         @Override
         public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
             menuInflater.inflate( R.menu.menu_call_log, menu );
+            MenuCompat.setGroupDividerEnabled( menu, true );
         }
 
         @Override

@@ -19,7 +19,6 @@ import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.DateUtils;
-import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 
 @HiltViewModel
@@ -68,20 +67,23 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         final int id = uiEvent.getId();
         // Delete a call log entry.
         if( id == R.id.action_delete_number ) {
-            final CallLogEntity entry = uiEvent.getPayload( CallLogEntity.class );
-            return callLogRepository.deleteCall( entry )
+            return uiEvent.getRxPayload( CallLogEntity.class )
+                .flatMapCompletable( callLogRepository::deleteCall )
                 .compose( RxUtils.applyCompletableSchedulers() );
+            // todo snackbar, undo
         }
         // Quick block: adds the caller to the blacklist blocking both calls and SMS.
         else if( id == R.id.action_block_number ) {
-            final String payload = uiEvent.getPayload( String.class );
-            return blacklistRepository.addToBlacklist( new BlacklistEntity.Builder()
-                    .phoneNumber( PhoneUtils.normalizeNumber( payload ))
-                    .blockCalls( true )
-                    .blockSms( true )
-                    .note( "Blocked from call log" )
-                    .build() )
+            return uiEvent.getRxPayload( CallLogEntity.class )
+                .flatMapCompletable( entity -> blacklistRepository.addToBlacklist(
+                    new BlacklistEntity.Builder()
+                        .phoneNumber( entity.phoneNumber )
+                        .blockCalls( true )
+                        .blockSms( true )
+                        .note( "Blocked from call log" )
+                        .build() ))
                 .compose( RxUtils.applyCompletableSchedulers() );
+            // todo snackbar, undo
         }
         // Delete all call log entries.
         else if( id == R.id.action_delete_all_calls ) {

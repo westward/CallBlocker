@@ -19,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuCompat;
 import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -192,6 +193,7 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
         getMenuInflater().inflate( R.menu.main_menu, menu );
+        MenuCompat.setGroupDividerEnabled( menu, true );
         return true;
     }
 

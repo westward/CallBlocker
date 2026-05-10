@@ -64,7 +64,8 @@ public class UIEvent {
         if( type.isAssignableFrom( payloadType )) {
             return type.cast( payload );
         } else {
-            throw new ClassCastException( "Payload is not of type " + type.getName() );
+            throw new ClassCastException( String.format( "Expected payload of type %s but got %s",
+                type.getName(), payloadType.getName() ));
         }
     }
 

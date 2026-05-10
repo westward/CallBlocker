@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- Reorder call log toolbar menu: fragment's items first.
 - Call log popup menu: Call back, Copy number, Add to contacts, Block number, Delete entry, Find with browser
 - Refactor swipe to block.
 - Refactor swipe to delete.

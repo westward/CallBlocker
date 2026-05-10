@@ -61,7 +61,7 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
             super( binding.getRoot() );
             this.binding = binding;
 
-            binding.cardView.setOnClickListener( v -> shortClickListener() );
+            binding.cardView.setOnClickListener( this::showPopupMenu );
             binding.cardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
                 @Override
                 public void onSwipe( int swipeOffset ) {
@@ -72,7 +72,6 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                     swipeStateListener( newState, revealGravity );
                 }
             });
-            binding.itemLayout.setOnClickListener( this::showPopupMenu );
         }
 
         void bind( @NonNull CallLogEntity entry ) {
@@ -115,14 +114,6 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                     binding.callTypeLabel.setTextColor( colorBlocked );
                     break;
             }
-        }
-
-        private void shortClickListener() {
-            final CallDisplayItem item = getItem( getBindingAdapterPosition() );
-            if( !( item instanceof CallDisplayItem.Call)) return;
-
-            final CallLogEntity entity = ((CallDisplayItem.Call) item ).entity;
-            listener.onItemAction( R.id.action_block_number, entity );
         }
 
         private void swipeStateListener( int newState, int revealGravity ) {
