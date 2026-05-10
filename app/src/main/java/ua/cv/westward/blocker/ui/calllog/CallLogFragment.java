@@ -6,6 +6,7 @@ import static android.view.View.VISIBLE;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.ContactsContract;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -130,33 +131,28 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         else if( target.where() == CallLogState.Navigation.COPY_NUMBER ) {
             target.payload().ifPresent( payload -> copyToClipboard( (String) payload ));
         }
+        // Call back phone number
+        else if( target.where() == CallLogState.Navigation.CALL_BACK ) {
+            target.payload().ifPresent( payload -> {
+                final String number = (String) payload;
+                final Intent intent = new Intent( Intent.ACTION_DIAL );
+                intent.setData( Uri.parse( "tel:" + number ));
+                safeStartActivity( intent );
+            });
+        }
+        // Add number to contacts
+        else if( target.where() == CallLogState.Navigation.ADD_CONTACT ) {
+            target.payload().ifPresent( payload -> {
+                final String number = (String) payload;
+                final Intent intent = new Intent( Intent.ACTION_INSERT_OR_EDIT );
+                intent.setType( ContactsContract.Contacts.CONTENT_ITEM_TYPE );
+                intent.putExtra( ContactsContract.Intents.Insert.PHONE, number );
+                intent.putExtra( ContactsContract.Intents.Insert.PHONE_TYPE,
+                                 ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE );
+                safeStartActivity( intent );
+            });
+        }
     }
-
-//    public void onItemBlock( @NonNull CallLogEntity entry ) {
-//        new MaterialAlertDialogBuilder( requireContext() )
-//            .setTitle( R.string.dialog_block_title )
-//            .setMessage( getString( R.string.dialog_block_message, entry.phoneNumber ))
-//            .setPositiveButton( R.string.block, ( d, w ) -> {
-//                viewModel.post( R.id.action_block_number, entry.phoneNumber );
-//                showSnackbar( getString( R.string.number_blocked, entry.phoneNumber ));
-//            })
-//            .setNegativeButton( R.string.cancel, null )
-//            .setCancelable( false )
-//            .show();
-//    }
-
-//    public void onItemDelete( @NonNull CallLogEntity entry ) {
-//        new MaterialAlertDialogBuilder( requireContext() )
-//            .setTitle( R.string.dialog_delete_title )
-//            .setMessage( R.string.dialog_delete_call_message )
-//            .setPositiveButton( R.string.delete, ( d, w ) -> {
-//                viewModel.post( R.id.action_delete_entity, entry );
-//                showSnackbar( R.string.call_deleted, 0 );
-//            })
-//            .setNegativeButton( R.string.cancel, null )
-//            .setCancelable( false )
-//            .show();
-//    }
 
     // endregion
 }

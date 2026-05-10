@@ -7,7 +7,7 @@ import ua.cv.westward.blocker.ui.base.ViewModelState;
 
 public class CallLogState extends ViewModelState {
 
-    public enum Navigation {CALL_BACK, COPY_NUMBER, FIND_WITH_BROWSER}
+    public enum Navigation {ADD_CONTACT, CALL_BACK, COPY_NUMBER, FIND_WITH_BROWSER}
 
      /* CallLogState */
 

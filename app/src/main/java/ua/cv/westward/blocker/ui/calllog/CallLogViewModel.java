@@ -86,7 +86,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         }
         // Call back
         else if( id == R.id.action_call_back ) {
-            // todo
+            return callBackNumber( uiEvent );
         }
         // Copy phone number to clipboard
         else if( id == R.id.action_copy_number ) {
@@ -94,7 +94,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         }
         // Add number to contacts
         else if( id == R.id.action_add_contact ) {
-            // todo
+            return addContact( uiEvent );
         }
         // Find phone number
         else if( id == R.id.action_find_number ) {
@@ -151,6 +151,15 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         return result;
     }
 
+    private Completable addContact( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .map( entity -> entity.phoneNumber )
+            .doOnSuccess( number -> setState( stateBuilder()
+                .navigateTo( CallLogState.Navigation.ADD_CONTACT, number )
+                .build() ))
+            .ignoreElement();
+    }
+
     private Completable blockNumber( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
             .flatMapSingle( entity -> blacklistRepository.addToBlacklist(
@@ -166,6 +175,15 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
                 .popupMessage( makePopupMessage( R.string.number_blocked, entity.phoneNumber )
                     .setActionText( getString( R.string.undo ))
                     .setActionCallback( () -> post( R.id.action_unblock_number, entity )))
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable callBackNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .map( entity -> entity.phoneNumber )
+            .doOnSuccess( number -> setState( stateBuilder()
+                .navigateTo( CallLogState.Navigation.CALL_BACK, number )
                 .build() ))
             .ignoreElement();
     }

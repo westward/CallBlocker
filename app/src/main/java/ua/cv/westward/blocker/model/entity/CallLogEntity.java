@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.model.entity;
 
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
@@ -41,6 +42,12 @@ public class CallLogEntity {
             .callType( callType )
             .isBlocked( isBlocked )
             .duration( duration );
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return String.format( "CallLogEntity {%s}", phoneNumber );
     }
 
     /* Builder */

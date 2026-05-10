@@ -1,7 +1,5 @@
     ToDo list
   -------------------
-- Call back the number
-- Add to contacts menu action
 - Apply all options to system receivers
 - Notifications
 
