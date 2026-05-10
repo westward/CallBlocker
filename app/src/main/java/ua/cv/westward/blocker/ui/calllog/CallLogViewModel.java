@@ -26,6 +26,9 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private static final String TAG = CallLogFragment.TAG;
 
+    // ================================================================
+    // region ViewModel
+
     private final CallLogRepository callLogRepository;
     private final BlacklistRepository blacklistRepository;
     private final LiveData<List<CallDisplayItem>> sectionedCalls;
@@ -60,30 +63,21 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         return sectionedCalls;
     }
 
-    /* Internal */
+    // endregion
+
+    // ================================================================
+    // region UI Events
 
     @Override
     protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Delete a call log entry.
         if( id == R.id.action_delete_number ) {
-            return uiEvent.getRxPayload( CallLogEntity.class )
-                .flatMapCompletable( callLogRepository::deleteCall )
-                .compose( RxUtils.applyCompletableSchedulers() );
-            // todo snackbar, undo
+            return deleteNumber( uiEvent );
         }
         // Quick block: adds the caller to the blacklist blocking both calls and SMS.
         else if( id == R.id.action_block_number ) {
-            return uiEvent.getRxPayload( CallLogEntity.class )
-                .flatMapCompletable( entity -> blacklistRepository.addToBlacklist(
-                    new BlacklistEntity.Builder()
-                        .phoneNumber( entity.phoneNumber )
-                        .blockCalls( true )
-                        .blockSms( true )
-                        .note( "Blocked from call log" )
-                        .build() ))
-                .compose( RxUtils.applyCompletableSchedulers() );
-            // todo snackbar, undo
+            return blockNumber( uiEvent );
         }
         // Delete all call log entries.
         else if( id == R.id.action_delete_all_calls ) {
@@ -96,7 +90,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         }
         // Copy phone number to clipboard
         else if( id == R.id.action_copy_number ) {
-            // todo
+            return copyNumber( uiEvent );
         }
         // Add number to contacts
         else if( id == R.id.action_add_contact ) {
@@ -104,10 +98,21 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         }
         // Find phone number
         else if( id == R.id.action_find_number ) {
-            // todo
+            return findWithBrowser( uiEvent );
+        }
+        else if( id == R.id.action_unblock_number ) {
+            return unblockNumber( uiEvent );
+        }
+        else if( id == R.id.action_undelete_number ) {
+            return undeleteNumber( uiEvent );
         }
         return Completable.complete();
     }
+
+    // endregion
+
+    // ================================================================
+    // region Business logic
 
     @NonNull
     private static List<CallDisplayItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
@@ -143,7 +148,70 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
                 result.add( new CallDisplayItem.Call( entity ));
             }
         }
-
         return result;
     }
+
+    private Completable blockNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .flatMapSingle( entity -> blacklistRepository.addToBlacklist(
+                    new BlacklistEntity.Builder()
+                        .phoneNumber( entity.phoneNumber )
+                        .blockCalls( true )
+                        .blockSms( true )
+                        .note( "Blocked from call log" )
+                        .build() )
+                .toSingle( () -> entity ))
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( entity -> setState( stateBuilder()
+                .popupMessage( makePopupMessage( R.string.number_blocked, entity.phoneNumber )
+                    .setActionText( getString( R.string.undo ))
+                    .setActionCallback( () -> post( R.id.action_unblock_number, entity )))
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable copyNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .map( entity -> entity.phoneNumber )
+            .doOnSuccess( number -> setState( stateBuilder()
+                .navigateTo( CallLogState.Navigation.COPY_NUMBER, number )
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable deleteNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .flatMapSingle( entity -> callLogRepository.deleteCall( entity )
+                .toSingle( () -> entity ))
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( entity -> setState( stateBuilder()
+                .popupMessage( makePopupMessage( R.string.number_deleted, entity.phoneNumber )
+                    .setActionText( getString( R.string.undo ))
+                    .setActionCallback( () -> post( R.id.action_undelete_number, entity )))
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable findWithBrowser( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .map( entity -> entity.phoneNumber )
+            .doOnSuccess( number -> setState( stateBuilder()
+                .navigateTo( CallLogState.Navigation.FIND_WITH_BROWSER, number )
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable unblockNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .flatMapCompletable( entity -> blacklistRepository.removeFromBlacklistByNumber( entity.phoneNumber ))
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    private Completable undeleteNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .flatMapCompletable( callLogRepository::insertCall )
+            .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    // endregion
 }

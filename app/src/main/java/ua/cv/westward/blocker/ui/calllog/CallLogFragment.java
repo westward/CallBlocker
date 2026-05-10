@@ -3,6 +3,8 @@ package ua.cv.westward.blocker.ui.calllog;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -25,6 +27,7 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
+import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 
 @AndroidEntryPoint
@@ -46,7 +49,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
             if( item.getItemId() == R.id.action_delete_all ) {
                 new MaterialAlertDialogBuilder( requireContext() )
-                    .setTitle( R.string.dialog_delete_title )
+                    .setTitle( R.string.call_log_delete_title )
                     .setMessage( R.string.call_log_delete_all_confirm )
                     .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.action_delete_all_calls ))
                     .setNegativeButton( R.string.cancel, null )
@@ -79,18 +82,25 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
+
         // Add MenuProvider for options menu
         requireActivity().addMenuProvider( new CallLogMenuProvider(), getViewLifecycleOwner());
+
         // Setup RecyclerView with spacing between items
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.callLog.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setAdapter( adapter );
+
         // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
         viewModel.getSectionedCalls().observe( getViewLifecycleOwner(), items -> {
             adapter.submitList( items );
             binding.emptyView.setVisibility( (items == null || items.isEmpty()) ? VISIBLE : GONE );
+        });
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+            state.navigation.getTarget().ifPresent( this::dispatchNavigation );
         });
     }
 
@@ -105,6 +115,21 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     @Override
     public void onItemAction( int actionId, @NonNull CallLogEntity entry ) {
         viewModel.post( actionId, entry );
+    }
+
+    private void dispatchNavigation( @NonNull NavTarget<CallLogState.Navigation> target ) {
+        // Find phone number with browser
+        if( target.where() == CallLogState.Navigation.FIND_WITH_BROWSER ) {
+            target.payload().ifPresent( payload -> {
+                final Intent intent = new Intent( Intent.ACTION_VIEW, (Uri) payload );
+                intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
+                safeStartActivity( Intent.createChooser( intent, getString( R.string.sms_detail_find_number )));
+            });
+        }
+        // Copy SMS content to clipboard
+        else if( target.where() == CallLogState.Navigation.COPY_NUMBER ) {
+            target.payload().ifPresent( payload -> copyToClipboard( (String) payload ));
+        }
     }
 
 //    public void onItemBlock( @NonNull CallLogEntity entry ) {

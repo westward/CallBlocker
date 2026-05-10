@@ -1,6 +1,8 @@
 package ua.cv.westward.blocker.ui.base;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.view.View;
 
@@ -12,6 +14,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
 
+import timber.log.Timber;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.ui.PopupMessage;
 import ua.cv.westward.blocker.utils.Utils;
@@ -22,6 +25,18 @@ import ua.cv.westward.blocker.utils.Utils;
 public class BaseFragment extends Fragment {
 
     private static final String TAG = "BaseFragment";
+
+    protected void copyToClipboard( @NonNull String text ) {
+        final ClipboardManager clipboard = ContextCompat.getSystemService( requireContext(), ClipboardManager.class );
+        if( clipboard != null ) {
+            final ClipData clip = ClipData.newPlainText( "SMS", text );
+            clipboard.setPrimaryClip( clip );
+            showSnackbar( R.string.copied_to_clipboard, 0 );
+        } else {
+            Timber.tag( TAG ).w( "Clipboard service is not available" );
+            showSnackbar( R.string.clipboard_unavailable, R.color.snackbar_error );
+        }
+    }
 
     protected void safeStartActivity( @NonNull Intent intent ) {
         // resolveActivity() may return null on Android 11+ (API 30+) due to Package Visibility

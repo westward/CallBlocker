@@ -1,9 +1,7 @@
     ToDo list
   -------------------
-- Call log popup menu: Call back, Copy number, Add to contacts, Block number, Delete entry, Find with browser
-- Refactor swipe to block.
-- Refactor swipe to delete.
 - Call back the number
+- Add to contacts menu action
 - Apply all options to system receivers
 - Notifications
 

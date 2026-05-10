@@ -6,8 +6,6 @@ import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.COP
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.FIND_WITH_BROWSER;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.SHARE_SMS;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,7 +16,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -29,7 +26,6 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.stream.Stream;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import timber.log.Timber;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -152,18 +148,6 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
                 intent.putExtra( Intent.EXTRA_TEXT, (String) payload );
                 safeStartActivity( Intent.createChooser( intent, "Share SMS via" ));
             });
-        }
-    }
-
-    private void copyToClipboard( @NonNull String text ) {
-        final ClipboardManager clipboard = ContextCompat.getSystemService( requireContext(), ClipboardManager.class );
-        if( clipboard != null ) {
-            final ClipData clip = ClipData.newPlainText( "SMS", text );
-            clipboard.setPrimaryClip( clip );
-            showSnackbar( R.string.copied_to_clipboard, 0 );
-        } else {
-            Timber.tag( TAG ).w( "Clipboard service is not available" );
-            showSnackbar( R.string.clipboard_unavailable, R.color.snackbar_error );
         }
     }
 
