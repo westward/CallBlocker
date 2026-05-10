@@ -101,32 +101,35 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     /* CallLogAdapter.OnCallActionListener */
 
     @Override
-    public void onItemBlock( @NonNull CallLogEntity entry ) {
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_block_title )
-            .setMessage( getString( R.string.dialog_block_message, entry.phoneNumber ))
-            .setPositiveButton( R.string.block, ( d, w ) -> {
-                viewModel.post( R.id.action_block_phone_number, entry.phoneNumber );
-                showSnackbar( getString( R.string.number_blocked, entry.phoneNumber ));
-            })
-            .setNegativeButton( R.string.cancel, null )
-            .setCancelable( false )
-            .show();
+    public void onItemAction( int actionId, @NonNull CallLogEntity entry ) {
+        viewModel.post( actionId, entry );
     }
 
-    @Override
-    public void onItemDelete( @NonNull CallLogEntity entry ) {
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_delete_title )
-            .setMessage( R.string.dialog_delete_call_message )
-            .setPositiveButton( R.string.delete, ( d, w ) -> {
-                viewModel.post( R.id.action_delete_entity, entry );
-                showSnackbar( R.string.call_deleted, 0 );
-            })
-            .setNegativeButton( R.string.cancel, null )
-            .setCancelable( false )
-            .show();
-    }
+//    public void onItemBlock( @NonNull CallLogEntity entry ) {
+//        new MaterialAlertDialogBuilder( requireContext() )
+//            .setTitle( R.string.dialog_block_title )
+//            .setMessage( getString( R.string.dialog_block_message, entry.phoneNumber ))
+//            .setPositiveButton( R.string.block, ( d, w ) -> {
+//                viewModel.post( R.id.action_block_number, entry.phoneNumber );
+//                showSnackbar( getString( R.string.number_blocked, entry.phoneNumber ));
+//            })
+//            .setNegativeButton( R.string.cancel, null )
+//            .setCancelable( false )
+//            .show();
+//    }
+
+//    public void onItemDelete( @NonNull CallLogEntity entry ) {
+//        new MaterialAlertDialogBuilder( requireContext() )
+//            .setTitle( R.string.dialog_delete_title )
+//            .setMessage( R.string.dialog_delete_call_message )
+//            .setPositiveButton( R.string.delete, ( d, w ) -> {
+//                viewModel.post( R.id.action_delete_entity, entry );
+//                showSnackbar( R.string.call_deleted, 0 );
+//            })
+//            .setNegativeButton( R.string.cancel, null )
+//            .setCancelable( false )
+//            .show();
+//    }
 
     // endregion
 }

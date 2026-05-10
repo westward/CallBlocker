@@ -19,8 +19,10 @@
 
     <!-- Call log -->
     <item name="action_block_phone_number" type="id"/>
-    <item name="action_delete_entity" type="id"/>
     <item name="action_delete_all_calls" type="id" />
+    <item name="action_call_back" type="id" />
+    <item name="action_copy_number" type="id" />
+    <item name="action_add_contact" type="id" />
 
     <!-- SMS -->
     <item name="action_block_sms" type="id"/>

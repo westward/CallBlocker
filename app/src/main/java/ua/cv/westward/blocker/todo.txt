@@ -1,15 +1,20 @@
     ToDo list
   -------------------
+- Reorder call log toolbar menu: fragment's items first.
+- Call log popup menu: Call back, Copy number, Add to contacts, Block number, Delete entry, Find with browser
+- Refactor swipe to block.
+- Refactor swipe to delete.
+- Call back the number
+- Apply all options to system receivers
+- Notifications
 
     Wish list
   -------------------
+- Stats screen: to be continued... (number of blocked calls/sms, top blocked numbers, etc.)
 - Add Crashlytics (if it's free)
 - Sms list: Filter All - Blocked - Allowed
 - Formatted sender number (with country code, etc.)
-
-- call back the number
 - When sms sender is from our contacts, show the contact's avatar.
-
 
     Maybe list
   -------------------
@@ -19,6 +24,7 @@
 - Message 'First seen xx days ago' in sms detail
 - Validation for the country code in the settings.
   Use PhoneNumberUtils getCountryCodeForRegion() to check if the country code is valid.
+- Call log: badge with # of new logged calls
 
 
 

@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -33,8 +34,7 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
     /* OnCallActionListener */
 
     public interface OnCallActionListener {
-        void onItemBlock( @NonNull CallLogEntity entry );
-        void onItemDelete( @NonNull CallLogEntity entry );
+        void onItemAction( int actionId, @NonNull CallLogEntity entry );
     }
 
     /* ---- DateHeaderViewHolder ---- */
@@ -72,6 +72,7 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                     swipeStateListener( newState, revealGravity );
                 }
             });
+            binding.itemLayout.setOnClickListener( this::showPopupMenu );
         }
 
         void bind( @NonNull CallLogEntity entry ) {
@@ -121,7 +122,7 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
             if( !( item instanceof CallDisplayItem.Call)) return;
 
             final CallLogEntity entity = ((CallDisplayItem.Call) item ).entity;
-            listener.onItemBlock( entity );
+            listener.onItemAction( R.id.action_block_number, entity );
         }
 
         private void swipeStateListener( int newState, int revealGravity ) {
@@ -133,14 +134,32 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                     if( displayItem instanceof CallDisplayItem.Call ) {
                         final CallDisplayItem.Call item = (CallDisplayItem.Call) displayItem;
                         if( revealGravity == Gravity.START ) {
-                            listener.onItemBlock( item.entity );
+                            listener.onItemAction( R.id.action_block_number, item.entity );
                         } else if( revealGravity == Gravity.END ) {
-                            listener.onItemDelete( item.entity );
+                            listener.onItemAction( R.id.action_delete_number, item.entity );
                         }
                     }
                 }
                 itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
             }
+        }
+
+        private void showPopupMenu( View v ) {
+            final int position = getBindingAdapterPosition();
+            if( position == RecyclerView.NO_POSITION ) return;
+            if( position >= CallLogAdapter.this.getItemCount() ) return;
+
+            final CallDisplayItem item = CallLogAdapter.this.getCurrentList().get( position );
+            if( !(item instanceof CallDisplayItem.Call) ) return;
+            final CallLogEntity entity = ((CallDisplayItem.Call) item ).entity;
+
+            final PopupMenu popup = new PopupMenu( v.getContext(), v );
+            popup.getMenuInflater().inflate( R.menu.menu_call_log_context, popup.getMenu() );
+            popup.setOnMenuItemClickListener(menuItem -> {
+                listener.onItemAction( menuItem.getItemId(), entity );
+                return true;
+            });
+            popup.show();
         }
     }
 

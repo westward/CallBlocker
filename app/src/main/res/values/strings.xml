@@ -56,9 +56,8 @@
 
     <!-- Dialogs -->
     <string name="dialog_delete_title">Delete</string>
-    <string name="dialog_delete_sms_message">Delete this SMS message?</string>
     <string name="dialog_delete_call_message">Delete this call log entry?</string>
-    <string name="dialog_block_title">Block Number</string>
+    <string name="dialog_block_title">Block number</string>
     <string name="dialog_block_message">Add %1$s to the blacklist and block all calls and SMS?</string>
     <string name="dialog_remove_title">Remove from Blacklist</string>
     <string name="dialog_remove_message">Remove %1$s from the blacklist?</string>
@@ -115,6 +114,12 @@
     <!-- Call log -->
     <string name="call_log_delete_all">Delete all</string>
     <string name="call_log_delete_all_confirm">Do you really want to delete all call log entries?</string>
+    <string name="call_log_call_back">Call back</string>
+    <string name="call_log_copy_number">Copy number</string>
+    <string name="call_log_add_to_contacts">Add to contacts</string>
+    <string name="call_log_find_number">Find phone number</string>
+    <string name="call_log_block_number">Block number</string>
+    <string name="call_log_delete_number">Delete</string>
 
     <!-- Log screen -->
     <string name="log_screen_title">App Log</string>

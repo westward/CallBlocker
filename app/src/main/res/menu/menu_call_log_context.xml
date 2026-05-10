@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_call_back"
+        android:title="@string/call_log_call_back" />
+    <item
+        android:id="@+id/action_copy_number"
+        android:title="@string/call_log_copy_number" />
+    <item
+        android:id="@+id/action_add_contact"
+        android:title="@string/call_log_add_to_contacts" />
+    <item
+        android:id="@+id/action_find_number"
+        android:title="@string/call_log_find_number" />
+    <item
+        android:id="@+id/action_block_number"
+        android:title="@string/call_log_block_number" />
+    <item
+        android:id="@+id/action_delete_number"
+        android:title="@string/call_log_delete_number" />
+</menu>

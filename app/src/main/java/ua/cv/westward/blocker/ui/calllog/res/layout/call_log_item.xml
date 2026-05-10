@@ -40,6 +40,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:fontFamily="sans-serif"
                 android:maxLines="1"
                 android:ellipsize="end"
                 app:layout_constraintTop_toTopOf="@id/avatar"
@@ -55,7 +56,8 @@
                 android:layout_marginStart="16dp"
                 app:layout_constraintStart_toEndOf="@id/avatar"
                 app:layout_constraintBottom_toBottomOf="@id/avatar"
-                tools:src="@drawable/outline_phone_callback_24" />
+                tools:src="@drawable/outline_phone_callback_24"
+                tools:ignore="ContentDescription" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/call_type_label"

@@ -67,13 +67,13 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
         // Delete a call log entry.
-        if( id == R.id.action_delete_entity ) {
+        if( id == R.id.action_delete_number ) {
             final CallLogEntity entry = uiEvent.getPayload( CallLogEntity.class );
             return callLogRepository.deleteCall( entry )
                 .compose( RxUtils.applyCompletableSchedulers() );
         }
         // Quick block: adds the caller to the blacklist blocking both calls and SMS.
-        else if( id == R.id.action_block_phone_number ) {
+        else if( id == R.id.action_block_number ) {
             final String payload = uiEvent.getPayload( String.class );
             return blacklistRepository.addToBlacklist( new BlacklistEntity.Builder()
                     .phoneNumber( PhoneUtils.normalizeNumber( payload ))
@@ -87,6 +87,22 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         else if( id == R.id.action_delete_all_calls ) {
             return callLogRepository.deleteAllCalls()
                 .compose( RxUtils.applyCompletableSchedulers() );
+        }
+        // Call back
+        else if( id == R.id.action_call_back ) {
+            // todo
+        }
+        // Copy phone number to clipboard
+        else if( id == R.id.action_copy_number ) {
+            // todo
+        }
+        // Add number to contacts
+        else if( id == R.id.action_add_contact ) {
+            // todo
+        }
+        // Find phone number
+        else if( id == R.id.action_find_number ) {
+            // todo
         }
         return Completable.complete();
     }
