@@ -14,6 +14,7 @@
     <!-- Blacklist -->
     <item name="action_add_number" type="id"/>
     <item name="action_delete_number" type="id"/>
+    <item name="action_undelete_number" type="id"/>
     <item name="action_update_number" type="id"/>
 
     <!-- Call log -->
@@ -32,8 +33,8 @@
     <item name="action_open_sms_details" type="id"/>
     <item name="action_share_sms" type="id"/>
     <item name="action_unblock_number" type="id"/>
-    <item name="action_undo_block_sms" type="id"/>
-    <item name="action_undo_delete_sms" type="id"/>
+    <item name="action_unblock_sms" type="id"/>
+    <item name="action_undelete_sms" type="id"/>
 
     <!-- Selection -->
     <item name="action_selection_started" type="id"/>

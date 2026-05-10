@@ -14,7 +14,6 @@ import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
-import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 
 @HiltViewModel
@@ -54,21 +53,38 @@ public class BlacklistViewModel extends BaseViewModel<BlacklistState, BlacklistS
         // Add new entry
         if( id == R.id.action_add_number ) {
             final BlacklistEntity entity = uiEvent.getPayload( BlacklistEntity.class );
-            return repository.addToBlacklist( entity.newBuilder()
-                    .phoneNumber( PhoneUtils.normalizeNumber( entity.phoneNumber ))
-                    .build() )
-                .compose( RxUtils.applyCompletableSchedulers() );
+            //noinspection DataFlowIssue
+            return repository.addToBlacklist( entity )
+                .compose( RxUtils.applyCompletableSchedulers() )
+                .doOnComplete( () -> setState( stateBuilder()
+                    .popupMessage( makePopupMessage( R.string.number_blocked, entity.phoneNumber ))
+                    .build() ));
         }
         // Remove entry
         else if( id == R.id.action_delete_number ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
+            //noinspection DataFlowIssue
             return repository.removeFromBlacklist( entry )
-                .compose( RxUtils.applyCompletableSchedulers() );
+                .compose( RxUtils.applyCompletableSchedulers() )
+                .doOnComplete( () -> setState( stateBuilder()
+                    .popupMessage( makePopupMessage( R.string.number_removed, entry.phoneNumber )
+                        .setActionText( getString( R.string.undo ) )
+                        .setActionCallback( () -> post( R.id.action_undelete_number, entry )))
+                    .build() ));
         }
         // Update entry
         else if( id == R.id.action_update_number ) {
             final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
             return repository.updateBlacklist( entry )
+                .compose( RxUtils.applyCompletableSchedulers() )
+                .doOnComplete( () -> setState( stateBuilder()
+                    .popupMessage( makePopupMessage( R.string.blacklist_updated ))
+                    .build() ));
+        }
+        // Undelete entry (re-add)
+        else if( id == R.id.action_undelete_number ) {
+            final BlacklistEntity entry = uiEvent.getPayload( BlacklistEntity.class );
+            return repository.addToBlacklist( entry )
                 .compose( RxUtils.applyCompletableSchedulers() );
         }
         return Completable.complete();

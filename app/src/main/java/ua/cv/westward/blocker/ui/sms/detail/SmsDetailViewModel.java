@@ -108,7 +108,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             return delete( uiEvent );
         }
         // Undelete SMS (from undo snackbar action)
-        else if( id == R.id.action_undo_delete_sms ) {
+        else if( id == R.id.action_undelete_sms ) {
             return undelete( uiEvent );
         }
         // Block sender/number
@@ -164,7 +164,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             .doOnSuccess( entity -> setState( stateBuilder()
                 .popupMessage( makePopupMessage( R.string.sms_deleted, 1 )
                     .setActionText( getString( R.string.undo ) )
-                    .setActionCallback( () -> post( R.id.action_undo_delete_sms, entity )))
+                    .setActionCallback( () -> post( R.id.action_undelete_sms, entity )))
                 .build() ) )
             .ignoreElement();
     }

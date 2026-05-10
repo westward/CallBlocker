@@ -21,6 +21,7 @@ import ua.cv.westward.blocker.databinding.BlacklistFragmentBinding;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
+import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @AndroidEntryPoint
@@ -65,6 +66,10 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
             adapter.submitList( list );
             binding.emptyView.setVisibility( (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE );
         });
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            //
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+        });
     }
 
     @Override
@@ -85,16 +90,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
 
     @Override
     public void onItemRemove( @NonNull BlacklistEntity entity ) {
-        new MaterialAlertDialogBuilder( requireContext() )
-            .setTitle( R.string.dialog_remove_title )
-            .setMessage( getString( R.string.dialog_remove_message, entity.phoneNumber ))
-            .setPositiveButton( R.string.remove, ( d, w ) -> {
-                viewModel.post( R.id.action_delete_number, entity );
-                showSnackbar( R.string.number_removed, 0 );
-            })
-            .setNegativeButton( R.string.cancel, null )
-            .setCancelable( false )
-            .show();
+        viewModel.post( R.id.action_delete_number, entity );
     }
 
     // endregion
@@ -167,22 +163,20 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
 
                 if( entity == null ) {
                     viewModel.post( R.id.action_add_number, new BlacklistEntity.Builder()
-                        .phoneNumber( number )
+                        .phoneNumber( PhoneUtils.normalizeNumber( number ))
                         .blockCalls( blockCalls )
                         .blockSms( blockSms )
                         .note( note )
                         .build() );
-                    showSnackbar( getString( R.string.number_blocked, number ));                        //fixme
                 } else {
                     viewModel.post( R.id.action_update_number, entity.newBuilder()
-                        .phoneNumber( number )
+                        .phoneNumber( PhoneUtils.normalizeNumber( number ))
                         .blockCalls( blockCalls )
                         .blockSms( blockSms )
                         .note( note )
                         .build() );
-                    showSnackbar( R.string.blacklist_updated, 0 );      //fixme
                 }
-            } )
+            })
             .setNegativeButton( R.string.cancel, null )
             .setCancelable( false )
             .show();

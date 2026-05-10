@@ -114,12 +114,12 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
                 .flatMapCompletable( selection -> share( selection.messages ));
         }
         // Undo block SMS
-        else if( id == R.id.action_undo_block_sms ) {
+        else if( id == R.id.action_unblock_sms ) {
             return uiEvent.getRxPayload( SmsEntitySelection.class )
                 .flatMapCompletable( selection -> unblock( selection.messages ));
         }
         // Undo delete SMS: re-inserts all previously deleted messages
-        else if( id == R.id.action_undo_delete_sms ) {
+        else if( id == R.id.action_undelete_sms ) {
             return uiEvent.getRxPayload( SmsEntitySelection.class )
                 .flatMapCompletable( selection -> undelete( selection.messages ));
         }
@@ -149,7 +149,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
                 .selectionRemove( items )
                 .popupMessage( makePopupMessage( R.string.sms_senders_blocked, items.size() )
                     .setActionText( getString( R.string.undo ) )
-                    .setActionCallback( () -> post( R.id.action_undo_block_sms, new SmsEntitySelection( items ))))
+                    .setActionCallback( () -> post( R.id.action_unblock_sms, new SmsEntitySelection( items ))))
                 .build() ));
     }
 
@@ -173,7 +173,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
                 .selectionRemove( items )
                 .popupMessage( makePopupMessage( R.string.sms_deleted, messages.size() )
                     .setActionText( getString( R.string.undo ))
-                    .setActionCallback( () -> post( R.id.action_undo_delete_sms, new SmsEntitySelection( messages ))))
+                    .setActionCallback( () -> post( R.id.action_undelete_sms, new SmsEntitySelection( messages ))))
                 .build() ))
             .ignoreElement();
     }
