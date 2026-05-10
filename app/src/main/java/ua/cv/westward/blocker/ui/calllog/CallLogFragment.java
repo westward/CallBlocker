@@ -101,7 +101,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     /* CallLogAdapter.OnCallActionListener */
 
     @Override
-    public void onBlock( @NonNull CallLogEntity entry ) {
+    public void onItemBlock( @NonNull CallLogEntity entry ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_block_title )
             .setMessage( getString( R.string.dialog_block_message, entry.phoneNumber ))
@@ -115,7 +115,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     }
 
     @Override
-    public void onDelete( @NonNull CallLogEntity entry ) {
+    public void onItemDelete( @NonNull CallLogEntity entry ) {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.dialog_delete_title )
             .setMessage( R.string.dialog_delete_call_message )
@@ -126,12 +126,6 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
             .setNegativeButton( R.string.cancel, null )
             .setCancelable( false )
             .show();
-    }
-
-    @Override
-    public void onSwipe( @NonNull CallLogEntity entry, int newState ) {
-        // Post the close event to 'reset' the throttleFirst logic in the ViewModel
-        viewModel.post( R.id.action_swipe_close, entry );
     }
 
     // endregion

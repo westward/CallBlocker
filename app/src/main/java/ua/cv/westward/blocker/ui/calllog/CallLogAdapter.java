@@ -1,8 +1,10 @@
 package ua.cv.westward.blocker.ui.calllog;
 
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
+import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
 
 import android.content.Context;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,7 +18,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
-import com.google.android.material.listitem.SwipeableListItem;
 
 import org.apache.commons.lang3.Strings;
 
@@ -32,9 +33,8 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
     /* OnCallActionListener */
 
     public interface OnCallActionListener {
-        void onBlock( @NonNull CallLogEntity entry );
-        void onDelete( @NonNull CallLogEntity entry );
-        void onSwipe( @NonNull CallLogEntity entry, @SwipeableListItem.SwipeState int newState );
+        void onItemBlock( @NonNull CallLogEntity entry );
+        void onItemDelete( @NonNull CallLogEntity entry );
     }
 
     /* ---- DateHeaderViewHolder ---- */
@@ -47,7 +47,7 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
             this.binding = binding;
         }
 
-        void bind( @NonNull CallDisplayItem.DateHeader header ) {
+        void bind( @NonNull CallDisplayItem.Date header ) {
             binding.headerDateText.setText( header.dateLabel );
         }
     }
@@ -60,6 +60,18 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
         CallLogViewHolder( @NonNull CallLogItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
+
+            binding.cardView.setOnClickListener( v -> shortClickListener() );
+            binding.cardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
+                @Override
+                public void onSwipe( int swipeOffset ) {
+                    // no-op
+                }
+                @Override
+                public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
+                    swipeStateListener( newState, revealGravity );
+                }
+            });
         }
 
         void bind( @NonNull CallLogEntity entry ) {
@@ -102,43 +114,56 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                     binding.callTypeLabel.setTextColor( colorBlocked );
                     break;
             }
+        }
 
-            binding.callBlockBtn.setOnClickListener( v -> listener.onBlock( entry ));
-            binding.callDeleteBtn.setOnClickListener( v -> listener.onDelete( entry ));
-            binding.itemCardView.addSwipeCallback( new ListItemCardView.SwipeCallback() {
-                @Override
-                public void onSwipe( int swipeOffset ) {
-                    // no-op
-                }
+        private void shortClickListener() {
+            final CallDisplayItem item = getItem( getBindingAdapterPosition() );
+            if( !( item instanceof CallDisplayItem.Call)) return;
 
-                @Override
-                public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
-                    if( newState == STATE_CLOSED ) {
-                        listener.onSwipe( entry, newState );
+            final CallLogEntity entity = ((CallDisplayItem.Call) item ).entity;
+            listener.onItemBlock( entity );
+        }
+
+        private void swipeStateListener( int newState, int revealGravity ) {
+            if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final CallDisplayItem displayItem = getItem( position );
+
+                    if( displayItem instanceof CallDisplayItem.Call ) {
+                        final CallDisplayItem.Call item = (CallDisplayItem.Call) displayItem;
+                        if( revealGravity == Gravity.START ) {
+                            listener.onItemBlock( item.entity );
+                        } else if( revealGravity == Gravity.END ) {
+                            listener.onItemDelete( item.entity );
+                        }
                     }
                 }
-            });
+                itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
+            }
         }
     }
+
+    /* ---- DiffUtil ---- */
 
     private static final DiffUtil.ItemCallback<CallDisplayItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
         public boolean areItemsTheSame( @NonNull CallDisplayItem a, @NonNull CallDisplayItem b ) {
             if( a.getItemType() != b.getItemType() ) return false;
-            if( a instanceof CallDisplayItem.DateHeader ) {
+            if( a instanceof CallDisplayItem.Date ) {
                 return a.getLabel().equals( b.getLabel() );
             } else {
-                return ((CallDisplayItem.CallItem) a).entity.id == ((CallDisplayItem.CallItem) b).entity.id;
+                return ((CallDisplayItem.Call) a).entity.id == ((CallDisplayItem.Call) b).entity.id;
             }
         }
 
         @Override
         public boolean areContentsTheSame( @NonNull CallDisplayItem a, @NonNull CallDisplayItem b ) {
-            if( a instanceof CallDisplayItem.DateHeader ) {
+            if( a instanceof CallDisplayItem.Date ) {
                 return a.getLabel().equals( b.getLabel() );
             } else {
-                final CallLogEntity ea = ((CallDisplayItem.CallItem) a).entity;
-                final CallLogEntity eb = ((CallDisplayItem.CallItem) b).entity;
+                final CallLogEntity ea = ((CallDisplayItem.Call) a).entity;
+                final CallLogEntity eb = ((CallDisplayItem.Call) b).entity;
                 return Strings.CS.equals( ea.phoneNumber, eb.phoneNumber )
                     && ea.timestamp == eb.timestamp
                     && ea.callType == eb.callType
@@ -189,9 +214,9 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
     public void onBindViewHolder( @NonNull RecyclerView.ViewHolder holder, int position ) {
         final CallDisplayItem item = getItem( position );
         if( holder instanceof DateHeaderViewHolder ) {
-            ( (DateHeaderViewHolder) holder ).bind( (CallDisplayItem.DateHeader) item );
+            ( (DateHeaderViewHolder) holder ).bind( (CallDisplayItem.Date) item );
         } else {
-            ( (CallLogViewHolder) holder ).bind( ((CallDisplayItem.CallItem) item ).entity );
+            ( (CallLogViewHolder) holder ).bind( ((CallDisplayItem.Call) item ).entity );
         }
     }
 }

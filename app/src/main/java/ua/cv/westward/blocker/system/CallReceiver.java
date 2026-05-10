@@ -20,44 +20,79 @@ public class CallReceiver extends BroadcastReceiver {
     private static final String TAG = "CallReceiver";
 
     // Simple state machine kept in static fields (process-level, sufficient for call tracking)
-    private static String sLastState    = TelephonyManager.EXTRA_STATE_IDLE;
-    private static long   sCallStart    = 0;
-    private static String sIncomingNumber = null;
+    private static String  sLastState       = TelephonyManager.EXTRA_STATE_IDLE;
+    private static long    sCallStart       = 0;
+    private static String  sIncomingNumber  = null;
+    // Outgoing call tracking
+    private static boolean sIsOutgoing      = false;
+    private static String  sOutgoingNumber  = null;
 
     @Override
     public void onReceive( Context context, @NonNull Intent intent ) {
-        if( !TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals( intent.getAction() )) return;
+        final String action = intent.getAction();
 
-        final String state = intent.getStringExtra( TelephonyManager.EXTRA_STATE );
+        // ── Outgoing call: system announces the dialed number BEFORE the call is placed ──
+        if( Intent.ACTION_NEW_OUTGOING_CALL.equals( action )) {
+            sIsOutgoing     = true;
+            sOutgoingNumber = intent.getStringExtra( Intent.EXTRA_PHONE_NUMBER );
+            Timber.tag( TAG ).i( "Outgoing call to: %s", sOutgoingNumber );
+            return;
+        }
+
+        if( !TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals( action )) return;
+
+        final String state  = intent.getStringExtra( TelephonyManager.EXTRA_STATE );
         final String number = intent.getStringExtra( TelephonyManager.EXTRA_INCOMING_NUMBER );
         if( number != null ) sIncomingNumber = number;
 
-        // Incoming call, ringing stage
+        // ── Incoming call: ringing stage ──────────────────────────────────────────────────
         if( TelephonyManager.EXTRA_STATE_RINGING.equals( state )
-            && !TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
+                && !TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
+            sIsOutgoing = false;   // ringing always means incoming
             Timber.tag( TAG ).i( "Incoming call from: %s", sIncomingNumber );
         }
-        // Incoming call, answered stage
+        // ── OFFHOOK: either an incoming call was answered, or an outgoing call was dialled ─
         else if( TelephonyManager.EXTRA_STATE_OFFHOOK.equals( state )
-            && TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
+                && !TelephonyManager.EXTRA_STATE_OFFHOOK.equals( sLastState )) {
             sCallStart = System.currentTimeMillis();
-            Timber.tag( TAG ).i( "Call answered" );
+            if( TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
+                // Incoming call answered
+                sIsOutgoing = false;
+                Timber.tag( TAG ).i( "Incoming call answered" );
+            } else {
+                // No RINGING state before OFFHOOK → outgoing call started
+                // (sIsOutgoing / sOutgoingNumber were already set by ACTION_NEW_OUTGOING_CALL,
+                //  but we set the flag here as a fallback for API 29+ where that broadcast
+                //  may not carry the number.)
+                sIsOutgoing = true;
+                Timber.tag( TAG ).i( "Outgoing call started to: %s", sOutgoingNumber );
+            }
         }
-        // Call ended (either answered or missed)
+        // ── IDLE: call ended for any reason ──────────────────────────────────────────────
         else if( TelephonyManager.EXTRA_STATE_IDLE.equals( state )) {
             if( TelephonyManager.EXTRA_STATE_RINGING.equals( sLastState )) {
-                // Missed call
+                // Missed incoming call (RINGING → IDLE without going to OFFHOOK)
                 if( sIncomingNumber != null ) {
                     logCall( context, sIncomingNumber, CallLogEntity.TYPE_MISSED, 0 );
                 }
             } else if( TelephonyManager.EXTRA_STATE_OFFHOOK.equals( sLastState )) {
-                // Call ended
                 final int duration = (int) ((System.currentTimeMillis() - sCallStart) / 1000);
-                if( sIncomingNumber != null ) {
-                    logCall( context, sIncomingNumber, CallLogEntity.TYPE_INCOMING, duration );
+                if( sIsOutgoing ) {
+                    // Outgoing call ended
+                    if( sOutgoingNumber != null ) {
+                        logCall( context, sOutgoingNumber, CallLogEntity.TYPE_OUTGOING, duration );
+                    }
+                } else {
+                    // Incoming call ended
+                    if( sIncomingNumber != null ) {
+                        logCall( context, sIncomingNumber, CallLogEntity.TYPE_INCOMING, duration );
+                    }
                 }
             }
+            // Reset all state
             sIncomingNumber = null;
+            sOutgoingNumber = null;
+            sIsOutgoing     = false;
         }
         sLastState = state;
     }

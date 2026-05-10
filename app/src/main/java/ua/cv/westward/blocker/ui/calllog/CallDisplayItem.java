@@ -8,7 +8,7 @@ import ua.cv.westward.blocker.model.entity.CallLogEntity;
 
 /**
  * Sealed-like base class for items displayed in the sectioned call-log list.
- * Two concrete subtypes: {@link DateHeader} and {@link CallItem}.
+ * Two concrete subtypes: {@link Date} and {@link Call}.
  */
 public abstract class CallDisplayItem {
 
@@ -24,10 +24,10 @@ public abstract class CallDisplayItem {
 
     /* ---- Date section header ------------------------------------------- */
 
-    public static final class DateHeader extends CallDisplayItem {
+    public static final class Date extends CallDisplayItem {
         public final String dateLabel;
 
-        public DateHeader( @NonNull String dateLabel ) {
+        public Date( @NonNull String dateLabel ) {
             this.dateLabel = dateLabel;
         }
 
@@ -43,10 +43,10 @@ public abstract class CallDisplayItem {
 
     /* ---- Single call log row ------------------------------------------- */
 
-    public static final class CallItem extends CallDisplayItem {
+    public static final class Call extends CallDisplayItem {
         public final CallLogEntity entity;
 
-        public CallItem( CallLogEntity entity ) {
+        public Call( CallLogEntity entity ) {
             this.entity = entity;
         }
 

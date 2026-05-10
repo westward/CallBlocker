@@ -52,8 +52,8 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     }
 
     /**
-     * Returns a live list interleaved with {@link CallDisplayItem.DateHeader} items that
-     * divide calls into day-sections. Each {@link CallDisplayItem.CallItem} carries
+     * Returns a live list interleaved with {@link CallDisplayItem.Date} items that
+     * divide calls into day-sections. Each {@link CallDisplayItem.Call} carries
      * a pre-computed {@code indexInSection} and {@code sectionCount} for use by the adapter.
      */
     @NonNull
@@ -115,14 +115,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
         // Build the flat list: header → items, filling section-position fields.
         for( int g = 0; g < groups.size(); g++ ) {
-            result.add( new CallDisplayItem.DateHeader( groupDates.get( g )));
+            result.add( new CallDisplayItem.Date( groupDates.get( g )));
             final List<CallLogEntity> group = groups.get( g );
             final int count = group.size();
             for( int i = 0; i < count; i++ ) {
                 final CallLogEntity entity = group.get( i );
                 entity.indexInSection = i;
                 entity.sectionCount = count;
-                result.add( new CallDisplayItem.CallItem( entity ));
+                result.add( new CallDisplayItem.Call( entity ));
             }
         }
 

@@ -139,6 +139,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 final int position = getBindingAdapterPosition();
                 if( position != RecyclerView.NO_POSITION ) {
                     final SmsDisplayItem displayItem = getItem( position );
+
                     if( displayItem instanceof Sms ) {
                         final Sms item = (Sms) displayItem;
                         if( revealGravity == Gravity.START ) {

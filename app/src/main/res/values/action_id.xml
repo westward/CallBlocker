@@ -21,7 +21,6 @@
     <item name="action_block_phone_number" type="id"/>
     <item name="action_delete_entity" type="id"/>
     <item name="action_delete_all_calls" type="id" />
-    <item name="action_swipe_close" type="id"/>
 
     <!-- SMS -->
     <item name="action_block_sms" type="id"/>
