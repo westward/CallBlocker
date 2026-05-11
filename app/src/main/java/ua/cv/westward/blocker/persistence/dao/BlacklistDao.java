@@ -35,4 +35,7 @@ public interface BlacklistDao {
 
     @Query("SELECT COUNT(*) FROM blacklist WHERE phoneNumber = :number")
     int countByNumber( String number );
+
+    @Query("SELECT COUNT(*) FROM blacklist")
+    int count();
 }
