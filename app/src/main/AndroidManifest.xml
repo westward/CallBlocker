@@ -22,6 +22,9 @@
     <!-- Notifications (API 33+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Contacts (optional — used by "block unknown callers" feature) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <application
         android:name=".BlockerApplication"
         android:allowBackup="true"
