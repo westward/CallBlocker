@@ -17,6 +17,10 @@ import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
+import ua.cv.westward.blocker.persistence.repository.StatsRepository;
+import ua.cv.westward.blocker.persistence.settings.Metadata;
+import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 
 public class SmsReceiver extends BroadcastReceiver {
@@ -93,15 +97,30 @@ public class SmsReceiver extends BroadcastReceiver {
             .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class );
         final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
         final SmsRepository smsRepository = ep.getSmsRepository();
+        final StatsRepository statsRepository = ep.getStatsRepository();
+        final Settings settings = ep.getSettings();
+
+        // Global SMS-blocking toggle: if disabled, accept all without checking blacklist
+        final boolean blockSmsEnabled = settings.getBoolean( Metadata.BLOCK_SMS );
+        final boolean blockUnknown    = settings.getBoolean( Metadata.BLOCK_UNKNOWN_CALLERS );
 
         blacklistRepository.isNumberBlocked( finalSender )
-            .map( entity -> entity.blockSms )
+            .map( entity -> {
+                // Blacklist entry says to block SMS
+                if( blockSmsEnabled && entity.blockSms ) return true;
+                // "Block unknown callers" — number not in blacklist (blockSms=false means not listed)
+                // and not in contacts
+                if( blockSmsEnabled && blockUnknown && !entity.blockSms
+                        && !ContactsUtils.isKnownContact( context, finalSender ) ) return true;
+                return false;
+            } )
             .flatMapCompletable( blocked -> smsRepository.insert( new SmsEntity.Builder()
                     .sender( finalSender )
                     .body( finalBody )
                     .timestamp( finalTimestamp )
                     .isBlocked( blocked )
                     .build() )
+                .andThen( statsRepository.recordSmsEvent( finalSender, blocked ) )
                 .doOnComplete(() -> {
                     if( blocked ) {
                         Timber.tag( TAG ).i( "SMS blocked from: %s", finalSender );

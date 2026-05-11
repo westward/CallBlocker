@@ -18,6 +18,10 @@ import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
+import ua.cv.westward.blocker.persistence.repository.StatsRepository;
+import ua.cv.westward.blocker.persistence.settings.Metadata;
+import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -27,6 +31,8 @@ public class BlockerCallScreeningService extends CallScreeningService {
 
     private BlacklistRepository blacklistRepository;
     private CallLogRepository callLogRepository;
+    private StatsRepository statsRepository;
+    private Settings settings;
 
     @Override
     public void onScreenCall( @NonNull Call.Details callDetails ) {
@@ -37,6 +43,8 @@ public class BlockerCallScreeningService extends CallScreeningService {
             final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( getApplicationContext(), ReceiverEntryPoint.class );
             blacklistRepository = ep.getBlacklistRepository();
             callLogRepository = ep.getCallLogRepository();
+            statsRepository   = ep.getStatsRepository();
+            settings          = ep.getSettings();
             handleIncomingCall( callDetails )
                 .subscribe();
         } else {
@@ -56,12 +64,22 @@ public class BlockerCallScreeningService extends CallScreeningService {
     }
 
     private Single<Boolean> acceptOrBlockCall( @NonNull BlacklistEntity entity, @NonNull String number ) {
-        if( entity.blockCalls ) {
+        final boolean callsEnabled   = settings.getBoolean( Metadata.BLOCK_CALLS );
+        final boolean blockUnknown   = settings.getBoolean( Metadata.BLOCK_UNKNOWN_CALLERS );
+
+        final boolean shouldBlock =
+            ( callsEnabled && entity.blockCalls ) ||
+            ( callsEnabled && blockUnknown && !entity.blockCalls
+                && !ContactsUtils.isKnownContact( getApplicationContext(), number ) );
+
+        if( shouldBlock ) {
             Timber.tag( TAG ).i( "Blocking call from: %s", number );
             return recordBlockedCall( number )
+                .andThen( statsRepository.recordCallEvent( number, true ) )
                 .toSingle( () -> false );
         } else {
-            return Single.just( true );
+            return statsRepository.recordCallEvent( number, false )
+                .toSingle( () -> true );
         }
     }
 
