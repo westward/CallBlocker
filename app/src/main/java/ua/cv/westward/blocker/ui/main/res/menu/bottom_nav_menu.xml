@@ -16,4 +16,9 @@
         android:icon="@drawable/outline_block_24"
         android:title="@string/nav_blacklist" />
 
+    <item
+        android:id="@+id/nav_stats"
+        android:icon="@drawable/outline_bar_chart_24"
+        android:title="@string/nav_stats" />
+
 </menu>
