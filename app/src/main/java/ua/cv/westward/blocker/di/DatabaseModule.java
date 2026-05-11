@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import javax.inject.Singleton;
@@ -17,6 +18,7 @@ import dagger.hilt.components.SingletonComponent;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.persistence.AppDatabase;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
+import ua.cv.westward.blocker.persistence.dao.BlockEventDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 import ua.cv.westward.blocker.persistence.dao.LogDao;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
@@ -32,21 +34,30 @@ import ua.cv.westward.blocker.utils.PhoneUtils;
 @InstallIn(SingletonComponent.class)
 public final class DatabaseModule {
 
-/*
-Migration MIGRATION_1_2 = new Migration(1, 2) {
-    @Override
-    public void migrate(@NonNull SupportSQLiteDatabase database) {
-        // Example: Add a new column
-        database.execSQL("ALTER TABLE users ADD COLUMN last_update INTEGER");
-    }
-};
-*/
+    static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate( @NonNull SupportSQLiteDatabase database ) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS `block_events` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL," +
+                "`phoneNumber` TEXT," +
+                "`eventType` INTEGER NOT NULL," +
+                "`timestamp` INTEGER NOT NULL," +
+                "`wasBlocked` INTEGER NOT NULL)" );
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_block_events_timestamp` " +
+                "ON `block_events` (`timestamp`)" );
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_block_events_phoneNumber` " +
+                "ON `block_events` (`phoneNumber`)" );
+        }
+    };
 
     @Provides
     @Singleton
     public static AppDatabase provideDatabase( @ApplicationContext Context context, Settings settings ) {
         return Room.databaseBuilder( context, AppDatabase.class, AppConstants.DATABASE_NAME )
-//            .addMigrations(MIGRATION_1_2 /*, MIGRATION_2_3, ...*/)
+            .addMigrations( MIGRATION_1_2 )
             .addCallback( new RoomDatabase.Callback() {
                 @Override
                 public void onCreate( @NonNull SupportSQLiteDatabase db ) {
@@ -81,5 +92,11 @@ Migration MIGRATION_1_2 = new Migration(1, 2) {
     @Singleton
     public static LogDao provideLogDao( AppDatabase db ) {
         return db.logDao();
+    }
+
+    @Provides
+    @Singleton
+    public static BlockEventDao provideBlockEventDao( AppDatabase db ) {
+        return db.blockEventDao();
     }
 }

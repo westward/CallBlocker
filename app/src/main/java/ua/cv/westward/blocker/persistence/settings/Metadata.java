@@ -23,7 +23,12 @@ public enum Metadata {
 
     LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),                   // INFO is the default log level
     LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),
-    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",   AppConstants.LOG_DEFAULT_CLEANUP_HOURS );
+    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",   AppConstants.LOG_DEFAULT_CLEANUP_HOURS ),
+
+    // Quick switches surfaced on the Stats screen
+    BLOCK_CALLS            ( "BLOCK_CALLS",         Boolean.TRUE ),
+    BLOCK_SMS              ( "BLOCK_SMS",           Boolean.TRUE ),
+    BLOCK_UNKNOWN_CALLERS  ( "BLOCK_UNKNOWN_CALLERS", Boolean.FALSE );
 
 
     final String key;
