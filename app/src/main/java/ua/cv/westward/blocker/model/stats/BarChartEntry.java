@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.model;
+package ua.cv.westward.blocker.model.stats;
 
 /** One column group on the Stats bar chart — represents a single time bucket. */
 public class BarChartEntry {
