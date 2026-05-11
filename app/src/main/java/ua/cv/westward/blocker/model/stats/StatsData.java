@@ -5,9 +5,6 @@ import androidx.annotation.NonNull;
 import java.util.Collections;
 import java.util.List;
 
-import ua.cv.westward.blocker.model.StatsPeriod;
-import ua.cv.westward.blocker.model.TopOffender;
-
 /**
  * Immutable snapshot of stats for a given period, handed to the Stats UI.
  */

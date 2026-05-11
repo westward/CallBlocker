@@ -14,6 +14,7 @@
     <string name="nav_sms">SMS</string>
     <string name="nav_blacklist">Blacklist</string>
     <string name="nav_call_log">Call Log</string>
+    <string name="nav_stats">Stats</string>
 
     <!-- Permissions -->
     <string name="permissions_required_title">Permissions Required</string>
@@ -161,5 +162,41 @@
     <string name="sms_detail_fab_find_number">Find number</string>
     <string name="sms_detail_fab_block_number">Block sender</string>
     <string name="sms_detail_fab_unblock_number">Unblock sender</string>
+
+    <!-- Stats screen -->
+    <string name="stats_period_today">Today</string>
+    <string name="stats_period_7days">7 days</string>
+    <string name="stats_period_30days">30 days</string>
+    <string name="stats_period_all">All time</string>
+
+    <string name="stats_hero_blocked_title">Blocked</string>
+    <string name="stats_hero_passed_title">Passed</string>
+    <string name="stats_hero_block_rate_title">Block rate</string>
+    <string name="stats_hero_blacklist_title">Blacklist</string>
+    <string name="stats_blacklist_sub">numbers blocked</string>
+    <string name="stats_sms_calls_split">SMS %1$d · Calls %2$d</string>
+    <string name="stats_block_rate_sub">of %1$d total</string>
+
+    <string name="stats_legend_blocked">Blocked</string>
+    <string name="stats_legend_passed">Passed</string>
+    <string name="stats_chart_no_data">No data for this period</string>
+
+    <string name="stats_top_offenders_title">Top blocked senders</string>
+    <string name="stats_top_offenders_empty">No blocked senders yet</string>
+    <string name="stats_times_blocked">%1$d times blocked</string>
+
+    <string name="stats_quick_switches_title">Quick settings</string>
+    <string name="stats_switch_block_calls">Block calls</string>
+    <string name="stats_switch_block_sms">Block SMS</string>
+    <string name="stats_switch_block_unknown">Block unknown callers</string>
+    <string name="stats_switch_block_unknown_sub">Numbers not in your contacts</string>
+
+    <string name="stats_block_calls_on">Call blocking enabled</string>
+    <string name="stats_block_calls_off">Call blocking disabled</string>
+    <string name="stats_block_sms_on">SMS blocking enabled</string>
+    <string name="stats_block_sms_off">SMS blocking disabled</string>
+    <string name="stats_block_unknown_on">Unknown callers will be blocked</string>
+    <string name="stats_block_unknown_off">Unknown callers will no longer be blocked</string>
+    <string name="stats_contacts_permission_denied">READ_CONTACTS permission denied — feature unavailable</string>
 
 </resources>
