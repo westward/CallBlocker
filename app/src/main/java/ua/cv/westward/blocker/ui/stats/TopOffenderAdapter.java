@@ -1,19 +1,18 @@
 package ua.cv.westward.blocker.ui.stats;
 
+import android.annotation.SuppressLint;
+import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
-import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import ua.cv.westward.blocker.R;
+import ua.cv.westward.blocker.databinding.TopOffenderItemBinding;
 import ua.cv.westward.blocker.model.stats.TopOffender;
 
 /**
@@ -23,17 +22,42 @@ import ua.cv.westward.blocker.model.stats.TopOffender;
  */
 public class TopOffenderAdapter extends RecyclerView.Adapter<TopOffenderAdapter.ViewHolder> {
 
+    /* OnUnblockListener */
+
     public interface OnUnblockListener {
         void onUnblock( @NonNull String phoneNumber );
     }
 
-    private final List<TopOffender>  items    = new ArrayList<>();
-    private final OnUnblockListener  listener;
+    /* ViewHolder */
 
-    public TopOffenderAdapter( @NonNull OnUnblockListener listener ) {
+    public class ViewHolder extends RecyclerView.ViewHolder {
+        private final TopOffenderItemBinding binding;
+
+        ViewHolder( @NonNull TopOffenderItemBinding binding ) {
+            super( binding.getRoot() );
+            this.binding = binding;
+        }
+
+        void bind( @NonNull TopOffender item, int position ) {
+            binding.offenderRank.setText( String.valueOf( position + 1 ) );
+            binding.offenderNumber.setText( item.phoneNumber );
+            binding.offenderCount.setText( context.getString( R.string.stats_times_blocked, item.blockedCount ));
+            binding.unblockBtn.setOnClickListener( v -> listener.onUnblock( item.phoneNumber ));
+        }
+    }
+
+    /* TopOffenderAdapter */
+
+    private final Context context;
+    private final List<TopOffender> items = new ArrayList<>();
+    private final OnUnblockListener listener;
+
+    public TopOffenderAdapter( @NonNull Context context, @NonNull OnUnblockListener listener ) {
+        this.context = context;
         this.listener = listener;
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void submitList( @NonNull List<TopOffender> newList ) {
         items.clear();
         items.addAll( newList );
@@ -43,39 +67,19 @@ public class TopOffenderAdapter extends RecyclerView.Adapter<TopOffenderAdapter.
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType ) {
-        final View view = LayoutInflater.from( parent.getContext() )
-            .inflate( R.layout.item_top_offender, parent, false );
-        return new ViewHolder( view );
+        final LayoutInflater inflater = LayoutInflater.from( parent.getContext() );
+        return new ViewHolder( TopOffenderItemBinding.inflate( inflater, parent, false ));
     }
 
     @Override
     public void onBindViewHolder( @NonNull ViewHolder holder, int position ) {
         final TopOffender item = items.get( position );
-        holder.rank.setText( String.valueOf( position + 1 ) );
-        holder.phoneNumber.setText( item.phoneNumber );
-        holder.blockedCount.setText( holder.itemView.getContext()
-            .getString( R.string.stats_times_blocked, item.blockedCount ) );
-        holder.unblockBtn.setOnClickListener( v -> listener.onUnblock( item.phoneNumber ) );
+        holder.bind( item, position );
     }
 
     @Override
     public int getItemCount() {
         return items.size();
-    }
-
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView     rank;
-        final TextView     phoneNumber;
-        final TextView     blockedCount;
-        final MaterialButton unblockBtn;
-
-        ViewHolder( @NonNull View itemView ) {
-            super( itemView );
-            rank         = itemView.findViewById( R.id.offender_rank );
-            phoneNumber  = itemView.findViewById( R.id.offender_number );
-            blockedCount = itemView.findViewById( R.id.offender_count );
-            unblockBtn   = itemView.findViewById( R.id.offender_unblock_btn );
-        }
     }
 }
 

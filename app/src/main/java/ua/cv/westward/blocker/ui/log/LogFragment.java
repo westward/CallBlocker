@@ -221,7 +221,7 @@ public class LogFragment extends BaseFragment {
         new MaterialAlertDialogBuilder( requireContext() )
             .setTitle( R.string.log_cleanup_time )
             .setSingleChoiceItems( labels, checkedItem, ( dialog, which ) -> {
-                viewModel.post( R.id.action_log_set_cleanup_hours, hours[which] );
+                viewModel.post( R.id.action_log_cleanup_hours, hours[which] );
                 dialog.dismiss();
             })
             .setNegativeButton( R.string.cancel, null )

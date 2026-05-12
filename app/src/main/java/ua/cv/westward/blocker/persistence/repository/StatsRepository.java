@@ -1,8 +1,11 @@
 package ua.cv.westward.blocker.persistence.repository;
 
+import androidx.annotation.NonNull;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -68,6 +71,7 @@ public class StatsRepository {
 
     // ---- Internal ----
 
+    @NonNull
     private StatsData buildStatsData( StatsPeriod period ) {
         final long[] range = periodRange( period );
         final long from = range[0];
@@ -94,7 +98,8 @@ public class StatsRepository {
     }
 
     /** Returns [fromMillis, toMillis) for the given period. */
-    private static long[] periodRange( StatsPeriod period ) {
+    @NonNull
+    private static long[] periodRange( @NonNull StatsPeriod period ) {
         final Calendar cal = Calendar.getInstance();
         final long now = cal.getTimeInMillis();
 
@@ -128,7 +133,7 @@ public class StatsRepository {
         }
     }
 
-    private List<BucketRow> fetchBuckets( StatsPeriod period, long from, long to ) {
+    private List<BucketRow> fetchBuckets( @NonNull StatsPeriod period, long from, long to ) {
         switch( period ) {
             case TODAY:  return blockEventDao.getHourlyBuckets( from, to );
             case WEEK:
@@ -138,34 +143,36 @@ public class StatsRepository {
         }
     }
 
-    private List<BarChartEntry> buildChartEntries( StatsPeriod period, List<BucketRow> buckets ) {
+    @NonNull
+    private List<BarChartEntry> buildChartEntries( @NonNull StatsPeriod period, @NonNull List<BucketRow> buckets ) {
         final List<BarChartEntry> result = new ArrayList<>( buckets.size() );
         for( BucketRow row : buckets ) {
-            result.add( new BarChartEntry( bucketLabel( period, row.bucket ), row.blocked, row.passed ) );
+            result.add( new BarChartEntry( bucketLabel( period, row.bucket ), row.blocked, row.passed ));
         }
         return result;
     }
 
     /** Converts a raw bucket key to a human-readable chart label. */
-    private static String bucketLabel( StatsPeriod period, long bucket ) {
+    @NonNull
+    private static String bucketLabel( @NonNull StatsPeriod period, long bucket ) {
         switch( period ) {
             case TODAY: {
                 // bucket = hours since epoch
                 final long ms = bucket * 3_600_000L;
                 return new SimpleDateFormat( "HH:00", Locale.getDefault() )
-                    .format( new java.util.Date( ms ) );
+                    .format( new Date( ms ) );
             }
             case WEEK: {
                 // bucket = days since epoch
                 final long ms = bucket * 86_400_000L;
                 return new SimpleDateFormat( "EEE", Locale.getDefault() )
-                    .format( new java.util.Date( ms ) );
+                    .format( new Date( ms ) );
             }
             case MONTH: {
                 // bucket = days since epoch
                 final long ms = bucket * 86_400_000L;
                 return new SimpleDateFormat( "d", Locale.getDefault() )
-                    .format( new java.util.Date( ms ) );
+                    .format( new Date( ms ) );
             }
             case ALL:
             default: {

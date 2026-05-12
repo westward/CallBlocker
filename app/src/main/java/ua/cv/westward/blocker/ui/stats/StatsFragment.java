@@ -1,5 +1,8 @@
 package ua.cv.westward.blocker.ui.stats;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
+
 import android.Manifest;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,13 +16,11 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.chip.Chip;
-
 import java.util.Collections;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.databinding.FragmentStatsBinding;
+import ua.cv.westward.blocker.databinding.StatsFragmentBinding;
 import ua.cv.westward.blocker.model.stats.StatsData;
 import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
@@ -33,7 +34,7 @@ import ua.cv.westward.blocker.utils.ContactsUtils;
 @AndroidEntryPoint
 public class StatsFragment extends BaseFragment {
 
-    private FragmentStatsBinding binding;
+    private StatsFragmentBinding binding;
     private StatsViewModel       viewModel;
     private TopOffenderAdapter   offenderAdapter;
 
@@ -41,7 +42,7 @@ public class StatsFragment extends BaseFragment {
     private final ActivityResultLauncher<String> contactsPermissionLauncher =
         registerForActivityResult( new ActivityResultContracts.RequestPermission(), granted -> {
             if( granted ) {
-                viewModel.post( R.id.action_stats_toggle_block_unknown, true );
+                viewModel.post( R.id.action_toggle_block_unknown, true );
             } else {
                 // Keep switch OFF and inform user
                 binding.switchBlockUnknown.setChecked( false );
@@ -54,10 +55,8 @@ public class StatsFragment extends BaseFragment {
 
     @Nullable
     @Override
-    public View onCreateView( @NonNull LayoutInflater inflater,
-                              @Nullable ViewGroup container,
-                              @Nullable Bundle savedInstanceState ) {
-        binding = FragmentStatsBinding.inflate( inflater, container, false );
+    public View onCreateView( @NonNull LayoutInflater inflater,@Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
+        binding = StatsFragmentBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
 
@@ -65,19 +64,17 @@ public class StatsFragment extends BaseFragment {
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
 
-        offenderAdapter = new TopOffenderAdapter(
-            number -> viewModel.post( R.id.action_stats_unblock_number, number ) );
-        binding.topOffendersList.setLayoutManager( new LinearLayoutManager( requireContext() ) );
+        offenderAdapter = new TopOffenderAdapter( requireContext(),
+            number -> viewModel.post( R.id.action_stats_unblock_number, number ));
+        binding.topOffendersList.setLayoutManager( new LinearLayoutManager( requireContext() ));
         binding.topOffendersList.setAdapter( offenderAdapter );
         binding.topOffendersList.setNestedScrollingEnabled( false );
-
-        viewModel = new ViewModelProvider( this ).get( StatsViewModel.class );
-        viewModel.getUIState().observe( getViewLifecycleOwner(), this::render );
 
         setupChips();
         setupSwitches();
 
-        viewModel.loadStats();
+        viewModel = new ViewModelProvider( this ).get( StatsViewModel.class );
+        viewModel.getUIState().observe( getViewLifecycleOwner(), this::render );
     }
 
     @Override
@@ -92,28 +89,22 @@ public class StatsFragment extends BaseFragment {
     // region Render state
 
     private void render( @NonNull StatsState state ) {
-        // Snackbar
-        state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
-
         // Loading indicator
-        binding.statsProgressBar.setVisibility( state.isLoading ? View.VISIBLE : View.GONE );
-
+        binding.statsProgressBar.setVisibility( state.isLoading ? VISIBLE : GONE );
         // Period chips — sync without triggering listeners
         updateChipSelection( state.period );
-
         // Switches — sync without triggering listeners (temporarily block them)
-        binding.switchBlockCalls.setOnCheckedChangeListener( null );
-        binding.switchBlockSms.setOnCheckedChangeListener( null );
-        binding.switchBlockUnknown.setOnCheckedChangeListener( null );
+        dismissSwitches();
         binding.switchBlockCalls.setChecked( state.blockCalls );
         binding.switchBlockSms.setChecked( state.blockSms );
         binding.switchBlockUnknown.setChecked( state.blockUnknown );
         setupSwitches();   // re-attach listeners
-
         // Stats data
         if( state.statsData != null ) {
             bindStats( state.statsData );
         }
+        // Snackbar
+        state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
     }
 
     private void bindStats( @NonNull StatsData data ) {
@@ -126,7 +117,7 @@ public class StatsFragment extends BaseFragment {
         binding.heroPassedSub.setText( getString( R.string.stats_sms_calls_split,
             data.passedSms, data.passedCalls ) );
 
-        binding.heroBlockRate.setText( data.blockRatePercent() + "%" );
+        binding.heroBlockRate.setText( getString( R.string.stats_rate_percent, data.blockRatePercent() ));
         binding.heroBlockRateSub.setText( getString( R.string.stats_block_rate_sub,
             data.blockedTotal + data.passedTotal ) );
 
@@ -134,18 +125,13 @@ public class StatsFragment extends BaseFragment {
         binding.heroBlacklistSub.setText( getString( R.string.stats_blacklist_sub ) );
 
         // Bar chart
-        binding.barChart.setEntries( data.chartEntries.isEmpty()
-            ? Collections.emptyList()
-            : data.chartEntries );
-        binding.chartEmptyLabel.setVisibility(
-            data.chartEntries.isEmpty() ? View.VISIBLE : View.GONE );
+        binding.barChart.setEntries( data.chartEntries.isEmpty() ? Collections.emptyList() : data.chartEntries );
+        binding.chartEmptyLabel.setVisibility( data.chartEntries.isEmpty() ? VISIBLE : GONE );
 
         // Top offenders
         offenderAdapter.submitList( data.topOffenders );
-        binding.topOffendersEmptyLabel.setVisibility(
-            data.topOffenders.isEmpty() ? View.VISIBLE : View.GONE );
-        binding.topOffendersList.setVisibility(
-            data.topOffenders.isEmpty() ? View.GONE : View.VISIBLE );
+        binding.topOffendersEmptyLabel.setVisibility( data.topOffenders.isEmpty() ? VISIBLE : GONE );
+        binding.topOffendersList.setVisibility( data.topOffenders.isEmpty() ? GONE : VISIBLE );
     }
 
     // endregion
@@ -154,10 +140,10 @@ public class StatsFragment extends BaseFragment {
     // region Period chips
 
     private void setupChips() {
-        binding.chipToday.setOnClickListener( v -> selectPeriod( StatsPeriod.TODAY ) );
-        binding.chip7days.setOnClickListener( v -> selectPeriod( StatsPeriod.WEEK ) );
-        binding.chip30days.setOnClickListener( v -> selectPeriod( StatsPeriod.MONTH ) );
-        binding.chipAll.setOnClickListener( v -> selectPeriod( StatsPeriod.ALL ) );
+        binding.chipToday.setOnClickListener( v -> selectPeriod( StatsPeriod.TODAY ));
+        binding.chip7days.setOnClickListener( v -> selectPeriod( StatsPeriod.WEEK ));
+        binding.chip30days.setOnClickListener( v -> selectPeriod( StatsPeriod.MONTH ));
+        binding.chipAll.setOnClickListener( v -> selectPeriod( StatsPeriod.ALL ));
     }
 
     private void selectPeriod( StatsPeriod period ) {
@@ -165,10 +151,10 @@ public class StatsFragment extends BaseFragment {
     }
 
     private void updateChipSelection( @NonNull StatsPeriod period ) {
-        ((Chip) binding.chipToday).setChecked( period == StatsPeriod.TODAY );
-        ((Chip) binding.chip7days).setChecked( period == StatsPeriod.WEEK );
-        ((Chip) binding.chip30days).setChecked( period == StatsPeriod.MONTH );
-        ((Chip) binding.chipAll).setChecked( period == StatsPeriod.ALL );
+        binding.chipToday.setChecked( period == StatsPeriod.TODAY );
+        binding.chip7days.setChecked( period == StatsPeriod.WEEK );
+        binding.chip30days.setChecked( period == StatsPeriod.MONTH );
+        binding.chipAll.setChecked( period == StatsPeriod.ALL );
     }
 
     // endregion
@@ -176,24 +162,30 @@ public class StatsFragment extends BaseFragment {
     // ================================================================
     // region Quick switches
 
+    private void dismissSwitches() {
+        binding.switchBlockCalls.setOnCheckedChangeListener( null );
+        binding.switchBlockSms.setOnCheckedChangeListener( null );
+        binding.switchBlockUnknown.setOnCheckedChangeListener( null );
+    }
+
     private void setupSwitches() {
-        binding.switchBlockCalls.setOnCheckedChangeListener( ( btn, checked ) ->
-            viewModel.post( R.id.action_stats_toggle_block_calls, checked ) );
+        binding.switchBlockCalls.setOnCheckedChangeListener( (btn, checked) ->
+            viewModel.post( R.id.action_toggle_block_calls, checked ));
 
-        binding.switchBlockSms.setOnCheckedChangeListener( ( btn, checked ) ->
-            viewModel.post( R.id.action_stats_toggle_block_sms, checked ) );
+        binding.switchBlockSms.setOnCheckedChangeListener( (btn, checked) ->
+            viewModel.post( R.id.action_toggle_block_sms, checked ));
 
-        binding.switchBlockUnknown.setOnCheckedChangeListener( ( btn, checked ) -> {
+        binding.switchBlockUnknown.setOnCheckedChangeListener( (btn, checked) -> {
             if( checked ) {
-                if( ContactsUtils.hasContactsPermission( requireContext() ) ) {
-                    viewModel.post( R.id.action_stats_toggle_block_unknown, true );
+                if( ContactsUtils.hasContactsPermission( requireContext() )) {
+                    viewModel.post( R.id.action_toggle_block_unknown, true );
                 } else {
                     // Don't persist yet — wait for permission result
                     binding.switchBlockUnknown.setChecked( false );
                     contactsPermissionLauncher.launch( Manifest.permission.READ_CONTACTS );
                 }
             } else {
-                viewModel.post( R.id.action_stats_toggle_block_unknown, false );
+                viewModel.post( R.id.action_toggle_block_unknown, false );
             }
         });
     }

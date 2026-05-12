@@ -108,7 +108,7 @@ public class LogViewModel extends BaseViewModel<LogState, LogState.Builder> {
                 .flatMapCompletable( this::setAutoscrollLog );
         }
         // Save cleanup-horizon preference and delete entries older than that.
-        else if( id == R.id.action_log_set_cleanup_hours ) {
+        else if( id == R.id.action_log_cleanup_hours) {
             return Single.fromCallable( () -> uiEvent.getPayload( Long.class ))
                 .flatMapCompletable( this::setLogCleanupTime );
         }

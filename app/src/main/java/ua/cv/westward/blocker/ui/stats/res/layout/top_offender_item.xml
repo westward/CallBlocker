@@ -46,7 +46,7 @@
 
     <!-- Unblock icon button -->
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/offender_unblock_btn"
+        android:id="@+id/unblock_btn"
         style="?attr/materialIconButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

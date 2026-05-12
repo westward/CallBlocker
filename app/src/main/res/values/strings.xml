@@ -176,6 +176,7 @@
     <string name="stats_blacklist_sub">numbers blocked</string>
     <string name="stats_sms_calls_split">SMS %1$d · Calls %2$d</string>
     <string name="stats_block_rate_sub">of %1$d total</string>
+    <string name="stats_rate_percent">%d%%</string>
 
     <string name="stats_legend_blocked">Blocked</string>
     <string name="stats_legend_passed">Passed</string>
