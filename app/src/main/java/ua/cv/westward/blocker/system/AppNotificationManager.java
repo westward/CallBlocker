@@ -1,0 +1,209 @@
+package ua.cv.westward.blocker.system;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.os.Build;
+
+import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import androidx.navigation.NavDeepLinkBuilder;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+import dagger.hilt.android.qualifiers.ApplicationContext;
+import ua.cv.westward.blocker.R;
+import ua.cv.westward.blocker.persistence.settings.Metadata;
+import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.ui.main.MainActivity;
+
+/**
+ * Centralised notification manager for the two app-level notification types:
+ * <ul>
+ *   <li>New (unblocked) incoming SMS  — controlled by {@link Metadata#NOTIFY_NEW_SMS}</li>
+ *   <li>Blocked incoming call          — controlled by {@link Metadata#NOTIFY_BLOCKED_CALL}</li>
+ * </ul>
+ *
+ * <p>Each type uses its own {@link NotificationChannel} and an {@link NotificationCompat.InboxStyle}
+ * summary notification so multiple events accumulate in a single notification that is updated
+ * in-place rather than spawning one notification per event.</p>
+ *
+ * <p>Call {@link #createChannels()} once at application startup (idempotent).</p>
+ */
+@Singleton
+public class AppNotificationManager {
+
+    // ── Channel IDs ──────────────────────────────────────────────────────────────────────
+    public static final String CHANNEL_NEW_SMS      = "channel_new_sms";
+    public static final String CHANNEL_BLOCKED_CALL = "channel_blocked_call";
+
+    // ── Notification IDs (fixed so we update instead of stacking) ────────────────────────
+    private static final int NOTIF_ID_SMS  = 1;
+    private static final int NOTIF_ID_CALL = 2;
+
+    /** Maximum number of inbox lines retained in the summary. */
+    private static final int MAX_LINES = 5;
+
+    // ── State ─────────────────────────────────────────────────────────────────────────────
+    private final Context context;
+    private final Settings settings;
+
+    /** Recent lines shown in the SMS InboxStyle notification. Lives for the process lifetime. */
+    private final Deque<String> smsLines  = new ArrayDeque<>();
+    /** Recent lines shown in the Blocked-Call InboxStyle notification. */
+    private final Deque<String> callLines = new ArrayDeque<>();
+
+    // ── Constructor ───────────────────────────────────────────────────────────────────────
+
+    @Inject
+    public AppNotificationManager( @ApplicationContext @NonNull Context context,
+                                   @NonNull Settings settings ) {
+        this.context  = context;
+        this.settings = settings;
+    }
+
+    // ── Public API ────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Register notification channels. Safe to call multiple times (Android deduplicates).
+     * Must be invoked before any notification is posted (i.e. in {@code Application.onCreate}).
+     */
+    public void createChannels() {
+        final NotificationManager nm = context.getSystemService( NotificationManager.class );
+        if( nm == null ) return;
+
+        final NotificationChannel smsChannel = new NotificationChannel(
+            CHANNEL_NEW_SMS,
+            context.getString( R.string.notif_channel_sms_name ),
+            NotificationManager.IMPORTANCE_DEFAULT
+        );
+        smsChannel.setDescription( context.getString( R.string.notif_channel_sms_desc ) );
+        nm.createNotificationChannel( smsChannel );
+
+        final NotificationChannel callChannel = new NotificationChannel(
+            CHANNEL_BLOCKED_CALL,
+            context.getString( R.string.notif_channel_calls_name ),
+            NotificationManager.IMPORTANCE_DEFAULT
+        );
+        callChannel.setDescription( context.getString( R.string.notif_channel_calls_desc ) );
+        nm.createNotificationChannel( callChannel );
+    }
+
+    /**
+     * Post or update the "New SMS" InboxStyle notification.
+     *
+     * <p>No-op if {@link Metadata#NOTIFY_NEW_SMS} is {@code false} or
+     * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).</p>
+     *
+     * @param sender Originating phone number / address.
+     * @param body   SMS body text.
+     */
+    public void notifyNewSms( @NonNull String sender, @NonNull String body ) {
+        if( !settings.getBoolean( Metadata.NOTIFY_NEW_SMS ) ) return;
+        if( lacksNotificationPermission() ) return;
+
+        final String line = sender + ": " + body;
+        addLine( smsLines, line );
+
+        final NotificationCompat.InboxStyle style = buildInboxStyle(
+            smsLines, context.getResources().getQuantityString(
+                R.plurals.notif_sms_summary, smsLines.size(), smsLines.size() ) );
+
+        final Notification notif = new NotificationCompat.Builder( context, CHANNEL_NEW_SMS )
+            .setSmallIcon( R.drawable.outline_sms_24 )
+            .setContentTitle( context.getString( R.string.notif_new_sms_title ) )
+            .setContentText( line )
+            .setStyle( style )
+            .setNumber( smsLines.size() )
+            .setContentIntent( buildTapIntent( R.id.nav_sms_list ) )
+            .setAutoCancel( true )
+            .build();
+
+        postNotification( NOTIF_ID_SMS, notif );
+    }
+
+    /**
+     * Post or update the "Blocked Call" InboxStyle notification.
+     *
+     * <p>No-op if {@link Metadata#NOTIFY_BLOCKED_CALL} is {@code false} or
+     * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).</p>
+     *
+     * @param number Phone number of the blocked caller.
+     */
+    public void notifyBlockedCall( @NonNull String number ) {
+        if( !settings.getBoolean( Metadata.NOTIFY_BLOCKED_CALL ) ) return;
+        if( lacksNotificationPermission() ) return;
+
+        addLine( callLines, number );
+
+        final NotificationCompat.InboxStyle style = buildInboxStyle(
+            callLines, context.getResources().getQuantityString(
+                R.plurals.notif_calls_summary, callLines.size(), callLines.size() ) );
+
+        final Notification notif = new NotificationCompat.Builder( context, CHANNEL_BLOCKED_CALL )
+            .setSmallIcon( R.drawable.outline_block_24 )
+            .setContentTitle( context.getString( R.string.notif_blocked_call_title ) )
+            .setContentText( number )
+            .setStyle( style )
+            .setNumber( callLines.size() )
+            .setContentIntent( buildTapIntent( R.id.nav_call_log ) )
+            .setAutoCancel( true )
+            .build();
+
+        postNotification( NOTIF_ID_CALL, notif );
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────────────
+
+    @NonNull
+    private static NotificationCompat.InboxStyle buildInboxStyle(
+            @NonNull Deque<String> lines, @NonNull String summary ) {
+        final NotificationCompat.InboxStyle style = new NotificationCompat.InboxStyle()
+            .setSummaryText( summary );
+        for( String line : lines ) style.addLine( line );
+        return style;
+    }
+
+    @NonNull
+    private android.app.PendingIntent buildTapIntent( int destinationId ) {
+        return new NavDeepLinkBuilder( context )
+            .setComponentName( MainActivity.class )
+            .setGraph( R.navigation.nav_graph )
+            .setDestination( destinationId )
+            .createPendingIntent();
+    }
+
+    @SuppressLint("MissingPermission")
+    private void postNotification( int id, @NonNull Notification notification ) {
+        NotificationManagerCompat.from( context ).notify( id, notification );
+    }
+
+    private boolean lacksNotificationPermission() {
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ) {
+            return ContextCompat.checkSelfPermission(
+                context, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED;
+        }
+        return false;   // permission not required below API 33
+    }
+
+    private static void addLine( @NonNull Deque<String> deque, @NonNull String line ) {
+        if( deque.size() >= MAX_LINES ) deque.pollFirst();
+        deque.addLast( line );
+    }
+}
+
+
+
+
+

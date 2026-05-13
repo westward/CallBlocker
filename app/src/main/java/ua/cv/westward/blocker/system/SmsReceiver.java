@@ -99,18 +99,18 @@ public class SmsReceiver extends BroadcastReceiver {
         final SmsRepository smsRepository = ep.getSmsRepository();
         final StatsRepository statsRepository = ep.getStatsRepository();
         final Settings settings = ep.getSettings();
+        final AppNotificationManager notificationManager = ep.getNotificationManager();
 
         // Global SMS-blocking toggle: if disabled, accept all without checking blacklist
         final boolean blockSmsEnabled = settings.getBoolean( Metadata.BLOCK_SMS );
-        final boolean blockUnknown    = settings.getBoolean( Metadata.BLOCK_UNKNOWN_CALLERS );
+        final boolean blockUnknown    = settings.getBoolean( Metadata.BLOCK_UNKNOWN_SENDERS );
 
         blacklistRepository.isNumberBlocked( finalSender )
             .map( entity -> {
                 // Blacklist entry says to block SMS
                 if( blockSmsEnabled && entity.blockSms ) return true;
-                // "Block unknown callers" — number not in blacklist (blockSms=false means not listed)
-                // and not in contacts
-                if( blockSmsEnabled && blockUnknown && !entity.blockSms
+                // "Block unknown senders" — number is not on the blacklist and not in contacts
+                if( blockSmsEnabled && blockUnknown
                         && !ContactsUtils.isKnownContact( context, finalSender ) ) return true;
                 return false;
             } )
@@ -127,6 +127,7 @@ public class SmsReceiver extends BroadcastReceiver {
                         abortBroadcast();
                     } else {
                         Timber.tag( TAG ).i( "SMS received from: %s", finalSender );
+                        notificationManager.notifyNewSms( finalSender, finalBody );
                     }
                 }))
             .compose( RxUtils.applyCompletableSchedulers() )

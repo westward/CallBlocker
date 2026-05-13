@@ -16,6 +16,7 @@ import io.reactivex.plugins.RxJavaPlugins;
 import timber.log.Timber;
 import ua.cv.westward.blocker.model.entity.LogLevel;
 import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.system.AppNotificationManager;
 
 /**
  * Application class annotated with @HiltAndroidApp so Hilt can generate
@@ -36,6 +37,7 @@ public class BlockerApplication extends Application {
 
     @Inject TimberAppLogTree appLogTree;
     @Inject Settings settings;
+    @Inject AppNotificationManager appNotificationManager;
 
     @Override
     public void onCreate() {
@@ -44,6 +46,8 @@ public class BlockerApplication extends Application {
         // DI already instantiated core dependencies.
         // Now it's OK to adjust logging.
         appLogTree.setLogLevel( LogLevel.fromString( settings.getString( LOG_LEVEL )));
+        // Register notification channels (idempotent; must happen before any notification is posted)
+        appNotificationManager.createChannels();
         // A global RxJava error handler which catches some exceptions
         RxJavaPlugins.setErrorHandler( BlockerApplication::globalRxErrorHandler );
     }

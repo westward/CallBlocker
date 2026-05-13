@@ -8,6 +8,7 @@ import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.system.AppNotificationManager;
 
 /**
  * Hilt entry point used by BroadcastReceivers and non-Hilt Services
@@ -21,4 +22,5 @@ public interface ReceiverEntryPoint {
     BlacklistRepository getBlacklistRepository();
     StatsRepository getStatsRepository();
     Settings getSettings();
+    AppNotificationManager getNotificationManager();
 }

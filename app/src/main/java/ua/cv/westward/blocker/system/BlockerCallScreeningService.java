@@ -33,6 +33,7 @@ public class BlockerCallScreeningService extends CallScreeningService {
     private CallLogRepository callLogRepository;
     private StatsRepository statsRepository;
     private Settings settings;
+    private AppNotificationManager notificationManager;
 
     @Override
     public void onScreenCall( @NonNull Call.Details callDetails ) {
@@ -41,10 +42,11 @@ public class BlockerCallScreeningService extends CallScreeningService {
         if( callDetails.getCallDirection() == DIRECTION_INCOMING ) {
             // CallScreeningService is not a Hilt component — use EntryPoint accessor
             final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( getApplicationContext(), ReceiverEntryPoint.class );
-            blacklistRepository = ep.getBlacklistRepository();
-            callLogRepository = ep.getCallLogRepository();
-            statsRepository   = ep.getStatsRepository();
-            settings          = ep.getSettings();
+            blacklistRepository   = ep.getBlacklistRepository();
+            callLogRepository     = ep.getCallLogRepository();
+            statsRepository       = ep.getStatsRepository();
+            settings              = ep.getSettings();
+            notificationManager   = ep.getNotificationManager();
             handleIncomingCall( callDetails )
                 .subscribe();
         } else {
@@ -69,13 +71,14 @@ public class BlockerCallScreeningService extends CallScreeningService {
 
         final boolean shouldBlock =
             ( callsEnabled && entity.blockCalls ) ||
-            ( callsEnabled && blockUnknown && !entity.blockCalls
+            ( callsEnabled && blockUnknown
                 && !ContactsUtils.isKnownContact( getApplicationContext(), number ) );
 
         if( shouldBlock ) {
             Timber.tag( TAG ).i( "Blocking call from: %s", number );
             return recordBlockedCall( number )
                 .andThen( statsRepository.recordCallEvent( number, true ) )
+                .doOnComplete( () -> notificationManager.notifyBlockedCall( number ) )
                 .toSingle( () -> false );
         } else {
             return statsRepository.recordCallEvent( number, false )

@@ -200,4 +200,24 @@
     <string name="stats_block_unknown_off">Unknown callers will no longer be blocked</string>
     <string name="stats_contacts_permission_denied">READ_CONTACTS permission denied — feature unavailable</string>
 
+    <!-- Notification channels -->
+    <string name="notif_channel_sms_name">New SMS</string>
+    <string name="notif_channel_sms_desc">Notifications for new unblocked incoming SMS messages</string>
+    <string name="notif_channel_calls_name">Blocked Calls</string>
+    <string name="notif_channel_calls_desc">Notifications for blocked incoming calls</string>
+
+    <!-- Notification titles -->
+    <string name="notif_new_sms_title">New SMS</string>
+    <string name="notif_blocked_call_title">Blocked Call</string>
+
+    <!-- Notification InboxStyle summary lines -->
+    <plurals name="notif_sms_summary">
+        <item quantity="one">%d new message</item>
+        <item quantity="other">%d new messages</item>
+    </plurals>
+    <plurals name="notif_calls_summary">
+        <item quantity="one">%d blocked call</item>
+        <item quantity="other">%d blocked calls</item>
+    </plurals>
+
 </resources>
