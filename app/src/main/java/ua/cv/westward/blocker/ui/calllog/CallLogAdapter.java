@@ -26,7 +26,7 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.CallLogHeaderBinding;
 import ua.cv.westward.blocker.databinding.CallLogItemBinding;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
-import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
+import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
 import ua.cv.westward.blocker.utils.DateUtils;
 
 public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.ViewHolder> {
@@ -87,10 +87,8 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                 binding.callDuration.setVisibility( View.GONE );
             }
 
-            // Avatar
-            final String initials = ContactInitialsDrawable.extractInitials( entry.phoneNumber );
-            final ContactInitialsDrawable drawable = new ContactInitialsDrawable( avatarTextColor, avatarBgColor, initials );
-            binding.avatar.setImageDrawable( drawable );
+            // Avatar: load contact photo or fall back to initials
+            ContactAvatarLoader.load( binding.avatar, entry.phoneNumber, avatarTextColor, avatarBgColor );
 
             switch( entry.callType ) {
                 case CallLogEntity.TYPE_INCOMING:

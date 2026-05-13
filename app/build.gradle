@@ -96,4 +96,7 @@ dependencies {
     implementation libs.libphonenumber
     implementation libs.libphonenumber.carrier
     implementation libs.libphonenumber.geocoder
+
+    // Image loading
+    implementation libs.glide
 }

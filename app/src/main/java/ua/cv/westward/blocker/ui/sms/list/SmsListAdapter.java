@@ -28,7 +28,7 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsListItemBinding;
 import ua.cv.westward.blocker.databinding.SmsSectionHeaderBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
+import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Header;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Sms;
@@ -101,14 +101,12 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 binding.messageCount.setVisibility( View.GONE );
             }
 
-            // Avatar icon: show check mark if selected, otherwise initials avatar
+            // Avatar: show check mark when selected, otherwise load contact photo or initials
             if( isSelected ) {
                 binding.avatar.setImageResource( R.drawable.ic_check_circle );
                 binding.cardView.setChecked( true );
             } else {
-                final String initials = ContactInitialsDrawable.extractInitials( item.entity.sender );
-                final ContactInitialsDrawable drawable = new ContactInitialsDrawable( avatarTextColor, avatarBgColor, initials );
-                binding.avatar.setImageDrawable( drawable );
+                ContactAvatarLoader.load( binding.avatar, item.entity.sender, avatarTextColor, avatarBgColor );
                 binding.cardView.setChecked( false );
             }
         }

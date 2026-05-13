@@ -28,21 +28,22 @@
                 app:layout_constraintGuide_percent="0.8" />
 
             <!-- Avatar circle -->
+
+            <!-- Message count badge (shown when sender has more than 1 message) -->
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/avatar"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:layout_marginRight="2dp"
                 android:layout_marginBottom="2dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="0.521"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 tools:background="?attr/colorPrimaryContainer"
-                tools:src="@drawable/ic_person"
-                tools:ignore="RtlHardcoded" />
+                tools:ignore="RtlHardcoded"
+                tools:src="@drawable/ic_person" />
 
-            <!-- Message count badge (shown when sender has more than 1 message) -->
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/message_count"
                 android:layout_width="wrap_content"

@@ -35,6 +35,9 @@ libphonenumber          = "9.0.30"
 libphonenumber-carrier  = "2.30"
 libphonenumber-geocoder = "3.30"
 
+# Image loading
+glide                   = "4.16.0"
+
 
 [libraries]
 # AndroidX Core UI
@@ -72,6 +75,8 @@ commons-lang3                 = { group = "org.apache.commons",            name 
 libphonenumber                = { group = "com.googlecode.libphonenumber", name = "libphonenumber",           version.ref = "libphonenumber"   }
 libphonenumber-carrier        = { group = "com.googlecode.libphonenumber", name = "carrier",                  version.ref = "libphonenumber-carrier" }
 libphonenumber-geocoder       = { group = "com.googlecode.libphonenumber", name = "geocoder",                 version.ref = "libphonenumber-geocoder" }
+# Image loading
+glide                         = { group = "com.github.bumptech.glide",     name = "glide",                    version.ref = "glide"            }
 
 [plugins]
 android-application  = { id = "com.android.application",          version.ref = "agp"  }

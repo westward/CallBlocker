@@ -1,7 +1,6 @@
     ToDo list
   -------------------
 - Apply all options to system receivers
-- Notifications
 
     Wish list
   -------------------

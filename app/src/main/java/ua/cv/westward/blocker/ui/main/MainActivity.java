@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -179,6 +180,15 @@ public class MainActivity extends AppCompatActivity {
      */
     public void setToolbarImageVisibility( int visibility ) {
         binding.toolbarTrailingImage.setVisibility( visibility );
+    }
+
+    /**
+     * Returns the toolbar trailing {@link ImageView} so fragments can load
+     * contact photos into it directly (e.g. via {@link ua.cv.westward.blocker.ui.component.ContactAvatarLoader}).
+     */
+    @NonNull
+    public ImageView getToolbarImageView() {
+        return binding.toolbarTrailingImage;
     }
 
     // endregion

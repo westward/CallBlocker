@@ -31,7 +31,7 @@ import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
-import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
+import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
@@ -157,12 +157,10 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
             activity.getSupportActionBar().setTitle( sender );
         }
 
-        // Set Contact image or Sender initials in toolbar
-        final int bgColor = MaterialColors.getColor( binding.getRoot(), com.google.android.material.R.attr.colorPrimaryContainer );
+        // Load contact photo (or initials fallback) into the toolbar trailing image
+        final int bgColor   = MaterialColors.getColor( binding.getRoot(), com.google.android.material.R.attr.colorPrimaryContainer );
         final int textColor = MaterialColors.getColor( binding.getRoot(), androidx.appcompat.R.attr.colorPrimary );
-        final String initials = ContactInitialsDrawable.extractInitials( sender );
-        final ContactInitialsDrawable drawable = new ContactInitialsDrawable( textColor, bgColor, initials );
-        ((MainActivity) activity).setToolbarImageDrawable( drawable );
+        ContactAvatarLoader.load( ((MainActivity) activity).getToolbarImageView(), sender, textColor, bgColor );
         ((MainActivity) activity).setToolbarImageVisibility( VISIBLE );
     }
 
