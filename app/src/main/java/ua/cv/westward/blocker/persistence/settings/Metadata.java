@@ -18,18 +18,30 @@ import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 @SuppressWarnings({"java:S1144", "unused"})
 public enum Metadata {
 
-    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",     AppScreenInfo.CALL_LOG.name() ),          // SMS screen is the default
-    COMMON_COUNTRY_CODE    ( "COUNTRY_CODE",        AppConstants.DEFAULT_COUNTRY_CODE ),
+    COMMON_SELECTED_SCREEN ( "SELECTED_SCREEN",       AppScreenInfo.CALL_LOG.name() ),          // SMS screen is the default
+    COMMON_COUNTRY_CODE    ( "COUNTRY_CODE",          AppConstants.DEFAULT_COUNTRY_CODE ),
 
-    LOG_LEVEL              ( "LOG_LEVEL",           LogLevel.INFO.name() ),                   // INFO is the default log level
-    LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",      Boolean.TRUE ),
-    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",   AppConstants.LOG_DEFAULT_CLEANUP_HOURS ),
+    // Logging settings
+    LOG_LEVEL              ( "LOG_LEVEL",             LogLevel.INFO.name() ),                   // INFO is the default log level
+    LOG_AUTOSCROLL         ( "LOG_AUTOSCROLL",        Boolean.TRUE ),
+    LOG_CLEANUP_HOURS      ( "LOG_CLEANUP_HOURS",     AppConstants.LOG_DEFAULT_CLEANUP_HOURS ),
 
     // Quick switches surfaced on the Stats screen
-    BLOCK_CALLS            ( "BLOCK_CALLS",         Boolean.TRUE ),
-    BLOCK_SMS              ( "BLOCK_SMS",           Boolean.TRUE ),
-    BLOCK_UNKNOWN_CALLERS  ( "BLOCK_UNKNOWN_CALLERS", Boolean.FALSE );
+    BLOCK_CALLS            ( "BLOCK_CALLS",           Boolean.TRUE ),
+    BLOCK_SMS              ( "BLOCK_SMS",             Boolean.TRUE ),
+    BLOCK_UNKNOWN_CALLERS  ( "BLOCK_UNKNOWN_CALLERS", Boolean.FALSE ),
 
+    // Block calls settings
+    BLOCK_BLACKLIST_CALLS  ( "BLACKLIST_CALLS",       Boolean.FALSE ),
+    BLOCK_HIDDEN_NUMBERS   ( "BLOCK_HIDDEN",          Boolean.FALSE ),
+    BLOCK_CALL_ACTION      ( "BLOCK_CALL_ACTION",     AppConstants.DEFAULT_BLOCK_CALL_ACTION ),
+    // Block SMS settings
+    BLOCK_BLACKLIST_SMS    ( "BLACKLIST_SMS",         Boolean.FALSE ),
+    BLOCK_UNKNOWN_SENDERS  ( "BLOCK_UNKNOWN_SENDERS", Boolean.FALSE ),
+    BLOCK_ALPHA_SENDERS    ( "BLOCK_ALPHA_SENDERS",   Boolean.FALSE ),
+    // Notification settings
+    NOTIFY_NEW_SMS         ( "NOTIFY_NEW_SMS",        Boolean.TRUE ),
+    NOTIFY_BLOCKED_CALL    ( "NOTIFY_BLOCKED_CALL",   Boolean.TRUE );
 
     final String key;
     @Settings.Type

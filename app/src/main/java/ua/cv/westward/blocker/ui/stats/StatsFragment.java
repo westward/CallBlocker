@@ -101,13 +101,13 @@ public class StatsFragment extends BaseFragment {
         setupSwitches();   // re-attach listeners
         // Stats data
         if( state.statsData != null ) {
-            bindStats( state.statsData );
+            updateStats( state.statsData );
         }
         // Snackbar
         state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
     }
 
-    private void bindStats( @NonNull StatsData data ) {
+    private void updateStats( @NonNull StatsData data ) {
         // Hero cards
         binding.heroBlocked.setText( String.valueOf( data.blockedTotal ) );
         binding.heroBlockedSub.setText( getString( R.string.stats_sms_calls_split,

@@ -1,22 +1,26 @@
 package ua.cv.westward.blocker.ui.component;
 
+import static com.google.android.material.R.attr.colorErrorContainer;
+import static com.google.android.material.R.attr.colorOnSurfaceVariant;
+import static com.google.android.material.R.attr.colorTertiaryContainer;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.R;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.Collections;
 import java.util.List;
 
 import ua.cv.westward.blocker.model.stats.BarChartEntry;
+import ua.cv.westward.blocker.utils.Utils;
 
 /**
  * A lightweight bar-chart View for the Stats screen.
@@ -62,16 +66,16 @@ public class BlockStatsBarChart extends View {
     }
 
     private void init( @NonNull Context context ) {
-        groupGap     = dp( context, BAR_GROUP_GAP_DP );
-        pairGap      = dp( context, BAR_PAIR_GAP_DP );
-        labelHeight  = dp( context, LABEL_HEIGHT_DP );
-        minBarHeight = dp( context, MIN_BAR_HEIGHT_DP );
+        groupGap     = Utils.dpToPx( context, BAR_GROUP_GAP_DP );
+        pairGap      = Utils.dpToPx( context, BAR_PAIR_GAP_DP );
+        labelHeight  = Utils.dpToPx( context, LABEL_HEIGHT_DP );
+        minBarHeight = Utils.dpToPx( context, MIN_BAR_HEIGHT_DP );
 
-        blockedPaint.setColor( resolveColor( context, R.attr.colorErrorContainer ) );
-        passedPaint.setColor( resolveColor( context, R.attr.colorTertiaryContainer ) );
+        blockedPaint.setColor( MaterialColors.getColor( context, colorErrorContainer, 0 ));
+        passedPaint.setColor( MaterialColors.getColor( context, colorTertiaryContainer, 0 ));
 
-        labelPaint.setColor( resolveColor( context, R.attr.colorOnSurfaceVariant ) );
-        labelPaint.setTextSize( dp( context, 10 ) );
+        labelPaint.setColor( MaterialColors.getColor( context, colorOnSurfaceVariant, 0 ));
+        labelPaint.setTextSize( Utils.dpToPx( context, 10 ));
         labelPaint.setTextAlign( Paint.Align.CENTER );
     }
 
@@ -100,7 +104,7 @@ public class BlockStatsBarChart extends View {
             maxVal = Math.max( maxVal, e.blocked + e.passed );
         }
 
-        final float cornerRadius = dp( getContext(), 2 );
+        final float cornerRadius = Utils.dpToPx( getContext(), 2 );
 
         for( int i = 0; i < n; i++ ) {
             final BarChartEntry entry  = entries.get( i );
@@ -133,19 +137,6 @@ public class BlockStatsBarChart extends View {
                              chartHeight + labelHeight * 0.8f,
                              labelPaint );
         }
-    }
-
-    // ---- Helpers ----
-
-    private static float dp( Context ctx, int value ) {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP, value, ctx.getResources().getDisplayMetrics() );
-    }
-
-    private static int resolveColor( Context context, int attrRes ) {
-        final TypedValue out = new TypedValue();
-        context.getTheme().resolveAttribute( attrRes, out, true );
-        return out.data;
     }
 }
 

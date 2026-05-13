@@ -5,22 +5,22 @@
         android:title="@string/pref_category_incoming_calls"
         app:iconSpaceReserved="false">
         <SwitchPreferenceCompat
-            app:key="enable_blacklist_calls"
+            app:key="BLACKLIST_CALLS"
             app:title="@string/pref_enable_blacklist_calls"
             app:iconSpaceReserved="false"
             app:defaultValue="false" />
         <SwitchPreferenceCompat
-            app:key="block_hidden_number_calls"
+            app:key="BLOCK_HIDDEN"
             app:title="@string/pref_block_hidden_number_calls"
             app:iconSpaceReserved="false"
             app:defaultValue="false" />
         <SwitchPreferenceCompat
-            app:key="block_calls_except_contacts"
+            app:key="BLOCK_UNKNOWN_CALLERS"
             app:title="@string/pref_block_calls_except_contacts"
             app:iconSpaceReserved="false"
             app:defaultValue="false" />
         <ListPreference
-            app:key="block_call_action"
+            app:key="BLOCK_CALL_ACTION"
             app:title="@string/pref_block_call_action"
             app:entries="@array/block_call_action_entries"
             app:entryValues="@array/block_call_action_values"
@@ -32,17 +32,17 @@
         android:title="@string/pref_category_sms"
         app:iconSpaceReserved="false">
         <SwitchPreferenceCompat
-            app:key="enable_blacklist_sms"
+            app:key="BLACKLIST_SMS"
             app:title="@string/pref_enable_blacklist_sms"
             app:iconSpaceReserved="false"
             app:defaultValue="false" />
         <SwitchPreferenceCompat
-            app:key="block_sms_except_contacts"
+            app:key="BLOCK_UNKNOWN_SENDERS"
             app:title="@string/pref_block_sms_except_contacts"
             app:iconSpaceReserved="false"
             app:defaultValue="false" />
         <SwitchPreferenceCompat
-            app:key="block_sms_alphanumeric"
+            app:key="BLOCK_ALPHA_SENDERS"
             app:title="@string/pref_block_sms_alphanumeric"
             app:iconSpaceReserved="false"
             app:defaultValue="false" />
@@ -52,12 +52,12 @@
         android:title="@string/pref_category_notifications"
         app:iconSpaceReserved="false">
         <SwitchPreferenceCompat
-            app:key="enable_sms_notification"
+            app:key="NOTIFY_NEW_SMS"
             app:title="@string/pref_enable_sms_notification"
             app:iconSpaceReserved="false"
             app:defaultValue="true" />
         <SwitchPreferenceCompat
-            app:key="enable_call_block_notification"
+            app:key="NOTIFY_BLOCKED_CALL"
             app:title="@string/pref_enable_call_block_notification"
             app:iconSpaceReserved="false"
             app:defaultValue="true" />
