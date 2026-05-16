@@ -11,8 +11,6 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.schedulers.Schedulers;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
@@ -24,6 +22,7 @@ import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
+import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.Builder> {
@@ -35,7 +34,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private final CallLogRepository callLogRepository;
     private final BlacklistRepository blacklistRepository;
-    private final LiveData<List<CallDisplayItem>> sectionedCalls;
+    private final MutableLiveData<List<CallDisplayItem>> sectionedCalls;
 
     @Inject
     public CallLogViewModel( @NonNull CallLogRepository callLogRepository,
@@ -45,18 +44,19 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
         // Use RxJava to query contacts asynchronously and build sectioned list
         this.sectionedCalls = new MutableLiveData<>();
-        callLogRepository.getAllCalls()
-            .toObservable()
-            .subscribeOn( Schedulers.computation() )
-            .map( calls -> buildSectionedList( calls ))
-            .observeOn( AndroidSchedulers.mainThread() )
-            .subscribe(
-                sectionedList -> ((MutableLiveData<List<CallDisplayItem>>) sectionedCalls).setValue( sectionedList ),
-                throwable -> {
-                    logError( "Failed to build sectioned call list", throwable );
-                    ((MutableLiveData<List<CallDisplayItem>>) sectionedCalls).setValue( new ArrayList<>() );
-                }
-            );
+        addSubscription( callLogRepository.getAllCalls()
+            .map( this::buildSectionedList )
+            .compose( RxUtils.applySchedulers() )
+            .doOnNext( sectionedCalls::setValue )
+            .ignoreElements()
+            .onErrorComplete( ex -> {
+                Utils.logError( getTag(), "Failed to build sectioned call list", ex );
+                setState( stateBuilder()
+                    .popupMessage( makeErrorMessage( R.string.call_log_load_error ))
+                    .build() );
+                return true; // Prevent error from crashing the stream
+            })
+            .subscribe() );
     }
 
     @NonNull
@@ -72,7 +72,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     }
 
     /**
-     * Returns a live list interleaved with {@link CallDisplayItem.Date} items that
+     * Returns a live list interleaved with {@link CallDisplayItem.Header} items that
      * divide calls into day-sections. Each {@link CallDisplayItem.Call} carries
      * a pre-computed {@code indexInSection} and {@code sectionCount} for use by the adapter.
      */
@@ -134,7 +134,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     /**
      * Builds a sectioned call list with contact information. Returns a list interleaved with
-     * {@link CallDisplayItem.Date} items that divide calls into day-sections. Each
+     * {@link CallDisplayItem.Header} items that divide calls into day-sections. Each
      * {@link CallDisplayItem.Call} carries pre-computed {@code indexInSection} and {@code sectionCount},
      * plus resolved {@link ContactInfo} if available.
      */
@@ -162,18 +162,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
         // Build the flat list: header → items, filling section-position fields and querying contact info.
         for( int g = 0; g < groups.size(); g++ ) {
-            result.add( new CallDisplayItem.Date( groupDates.get( g )));
+            result.add( new CallDisplayItem.Header( groupDates.get( g )));
             final List<CallLogEntity> group = groups.get( g );
             final int count = group.size();
             for( int i = 0; i < count; i++ ) {
                 final CallLogEntity entity = group.get( i );
-                entity.indexInSection = i;
-                entity.sectionCount = count;
-
-                // Query contact info for this phone number
-                final ContactInfo contactInfo = getWithContext( context ->
-                    ContactsUtils.getContactInfo( context, entity.phoneNumber ));
-                result.add( new CallDisplayItem.Call( entity, contactInfo ));
+                // Query contact info for this phone number using the base ViewModel's context helper
+                final ContactInfo contactInfo = getWithContext( context -> ContactsUtils.getContactInfo( context, entity.phoneNumber ));
+                result.add( new CallDisplayItem.Call( entity, contactInfo, i, count ));
             }
         }
         return result;

@@ -1,7 +1,6 @@
 package ua.cv.westward.blocker.persistence.repository;
 
 import androidx.annotation.NonNull;
-import androidx.lifecycle.LiveData;
 
 import java.util.List;
 
@@ -10,6 +9,7 @@ import javax.inject.Singleton;
 
 import io.reactivex.Completable;
 import io.reactivex.Flowable;
+import io.reactivex.Observable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
@@ -41,12 +41,12 @@ public class SmsRepository {
         return Completable.fromAction( () -> smsDao.deleteAllBySenders( senders ));
     }
 
-    public LiveData<List<SmsEntity>> getAllAggregated() {
+    public Observable<List<SmsEntity>> getAllAggregated() {
         return smsDao.getAllAggregated();
     }
 
     /** Returns a live, reactive list of all messages from the given sender. */
-    public LiveData<List<SmsEntity>> getBySender( @NonNull String sender ) {
+    public Observable<List<SmsEntity>> getBySender( @NonNull String sender ) {
         return smsDao.getBySender( sender );
     }
 

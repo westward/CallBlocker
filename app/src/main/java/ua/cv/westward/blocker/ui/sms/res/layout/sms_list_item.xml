@@ -79,7 +79,7 @@
                 app:layout_constraintEnd_toStartOf="@id/guideline"
                 tools:text="John Doe" />
 
-            <!-- Date/Time -->
+            <!-- Header/Time -->
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/date_time"
                 android:layout_width="wrap_content"

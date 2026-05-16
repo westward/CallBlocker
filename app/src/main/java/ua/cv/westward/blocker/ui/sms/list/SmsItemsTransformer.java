@@ -17,6 +17,8 @@ import java.util.List;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
+import ua.cv.westward.blocker.utils.ContactInfo;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 
 /**
  * Helper class to transform a flat list of Sms items into a list
@@ -39,7 +41,9 @@ public class SmsItemsTransformer {
             final int size = items.size();
             list.add( new SmsDisplayItem.Header( sectionTitles[index] ) );
             for( int i = 0; i < size; i++ ) {
-                list.add( new SmsDisplayItem.Sms( items.get( i ), getSegmentedPosition( i, size )));
+                final SmsEntity entity = items.get( i );
+                final ContactInfo info = ContactsUtils.getContactInfo( context, entity.sender );
+                list.add( new SmsDisplayItem.Sms( entity, info, getSegmentedPosition( i, size )));
             }
         }
 
@@ -74,10 +78,12 @@ public class SmsItemsTransformer {
     private static final int SECTION_THIS_YEAR  = 4;
     private static final int SECTION_OLDER      = 5;
 
+    private final Context context;
     // Section header titles, in the index order of the sections defined above
     private final String[] sectionTitles;
 
     public SmsItemsTransformer( @NonNull Context context ) {
+        this.context = context;
         sectionTitles = new String[] {
             context.getString( R.string.sms_section_today ),
             context.getString( R.string.sms_section_yesterday ),

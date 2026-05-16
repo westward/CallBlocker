@@ -5,7 +5,7 @@ import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DE
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Transformations;
+import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +27,7 @@ import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 import ua.cv.westward.blocker.ui.sms.SmsFormatter;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
+import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.Builder> {
@@ -38,15 +39,31 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
 
     private final SmsRepository smsRepository;
     private final BlacklistRepository blacklistRepository;
-    private final LiveData<List<SmsDisplayItem>> smsLiveData;
+    private final MutableLiveData<List<SmsDisplayItem>> smsLiveData;
 
     @Inject
     public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
         this.smsRepository       = smsRepository;
         this.blacklistRepository = blacklistRepository;
+        this.smsLiveData = new MutableLiveData<>();
 
         final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
-        smsLiveData = Transformations.map( smsRepository.getAllAggregated(), transformer::fromSmsList );
+        addSubscription( smsRepository.getAllAggregated()
+            .map( transformer::fromSmsList )
+            .compose( RxUtils.applySchedulers() )
+            .doOnNext( smsLiveData::setValue )
+            .ignoreElements()
+            .onErrorComplete( ex -> {
+                // Log the error and show an empty list if the DB query fails for any reason.
+                // This is a fallback to prevent the entire screen from breaking; the error will be visible in logs and can be fixed later.
+                Utils.logError( getTag(), "Failed to load SMS messages", ex );
+                smsLiveData.postValue( new ArrayList<>() );
+                setState( stateBuilder()
+                    .popupMessage( makeErrorMessage( R.string.sms_load_error ))
+                    .build() );
+                return true;
+            })
+            .subscribe() );
     }
 
     @NonNull
@@ -91,7 +108,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
         }
         // Show SMS details: navigates to a detail screen
         else if( id == R.id.action_open_sms_details ) {
-            return uiEvent.getRxPayload( SmsEntity.class )
+            return uiEvent.getRxPayload( SmsDisplayItem.Sms.class )
                 .flatMapCompletable( this::showDetail );
         }
         // Clear selection — posted by the fragment after share/copy-text actions
@@ -212,9 +229,9 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
             .ignoreElement();
     }
 
-    private Completable showDetail( @NonNull SmsEntity entity ) {
+    private Completable showDetail( @NonNull SmsDisplayItem.Sms item ) {
         return Completable.fromAction( () -> setState( stateBuilder()
-            .navigateTo( SHOW_DETAIL, entity )
+            .navigateTo( SHOW_DETAIL, item )
             .build() ));
     }
 

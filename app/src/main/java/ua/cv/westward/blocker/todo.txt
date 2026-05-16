@@ -1,6 +1,7 @@
     ToDo list
   -------------------
 - Apply all options to system receivers
+- Ask Read contacts permission somehow in the app, maybe on start ?
 
     Wish list
   -------------------

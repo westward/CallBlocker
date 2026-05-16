@@ -20,7 +20,7 @@ import ua.cv.westward.blocker.model.entity.SmsEntity;
  * Each message is formatted as:
  * <p>
  * From: [sender]
- * Date: [formatted date-time]
+ * Header: [formatted date-time]
  * Message: [body]
  * <p>
  * Created by Vladimir Kuts on 03.05.2026.
@@ -48,7 +48,7 @@ public class SmsFormatter {
     @NonNull
     public String asText( @NonNull SmsEntity sms ) {
         return "From: "    + sms.sender + "\n"
-            +  "Date: "    + formatDateTime( sms.timestamp ) + "\n"
+            +  "Header: "    + formatDateTime( sms.timestamp ) + "\n"
             +  "Message: " + sms.body;
     }
 

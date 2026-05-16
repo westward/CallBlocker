@@ -1,12 +1,18 @@
 package ua.cv.westward.blocker.ui.sms;
 
+import android.net.Uri;
+
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.google.android.material.listitem.ListItemLayout;
 
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Objects;
+
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.utils.ContactInfo;
 
 /**
  * Sealed-like base class for items displayed in the sectioned SMS list.
@@ -51,19 +57,37 @@ public abstract class SmsDisplayItem {
 
     public static final class Sms extends SmsDisplayItem {
 
-        @NonNull
-        public final SmsEntity entity;
+        @NonNull public final SmsEntity entity;
+        @Nullable public final ContactInfo contactInfo;
         // Segmented list position of this item (FIRST, MIDDLE, LAST, or NONE).
-        @ListItemLayout.Position
-        public final int position;
+        @ListItemLayout.Position public final int position;
 
-        public Sms( @NonNull SmsEntity entity, @ListItemLayout.Position int position ) {
+        public Sms( @NonNull SmsEntity entity, @Nullable ContactInfo contactInfo, @ListItemLayout.Position int position ) {
             this.entity      = entity;
+            this.contactInfo = contactInfo;
             this.position    = position;
         }
 
         @Override
         public int getItemType() { return TYPE_SMS; }
+
+        @NonNull
+        public String getDisplayName() {
+            if( contactInfo != null && contactInfo.displayName != null ) {
+                return contactInfo.displayName;
+            } else {
+                return Objects.requireNonNullElse( entity.sender, StringUtils.EMPTY );
+            }
+        }
+
+        @Nullable
+        public Uri getPhotoUriString() {
+            if( contactInfo != null && contactInfo.photoUri != null ) {
+                return contactInfo.photoUri;
+            } else {
+                return null;
+            }
+        }
 
         @NonNull
         @Override

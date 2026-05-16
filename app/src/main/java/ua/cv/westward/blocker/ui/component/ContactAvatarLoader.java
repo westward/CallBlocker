@@ -1,14 +1,16 @@
 package ua.cv.westward.blocker.ui.component;
 
+import android.content.Context;
+import android.net.Uri;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 
-import ua.cv.westward.blocker.utils.ContactInfo;
-import ua.cv.westward.blocker.utils.ContactsUtils;
+import ua.cv.westward.blocker.R;
 
 /**
  * Single entry-point for loading a contact's avatar into an {@link ImageView}.
@@ -26,7 +28,13 @@ import ua.cv.westward.blocker.utils.ContactsUtils;
  */
 public final class ContactAvatarLoader {
 
-    private ContactAvatarLoader() {}
+    final int textColor;  // Initials text color for the fallback drawable.
+    final int bgColor;    // Circle background color for the fallback drawable.
+
+    public ContactAvatarLoader( @NonNull Context context ) {
+        this.textColor = ContextCompat.getColor( context, R.color.contact_initials );
+        this.bgColor = ContextCompat.getColor( context, R.color.contact_background );
+    }
 
     /**
      * Loads the contact photo for {@code sender} into {@code imageView}.
@@ -35,16 +43,13 @@ public final class ContactAvatarLoader {
      * {@link ContactInitialsDrawable} is set directly without any async work.
      *
      * @param imageView Target view; must have a live context.
-     * @param sender    Phone number / address to look up.
-     * @param textColor Initials text color for the fallback drawable.
-     * @param bgColor   Circle background color for the fallback drawable.
+     * @param displayName Contact's display name (used to extract initials for the fallback drawable).
+     * @param  photoUri Contact's photo URI, if available. If null, the fallback drawable will be used.
      */
-    public static void load( @NonNull ImageView imageView, @Nullable String sender, int textColor, int bgColor ) {
+    public void load( @NonNull ImageView imageView, @NonNull String displayName, @Nullable Uri photoUri ) {
         // Look up the contact info for the sender. This is a synchronous call, but it should be fast
         // since it uses the indexed PhoneLookup URI. If it fails for any reason, we'll just show initials.
-        final ContactInfo info = ContactsUtils.getContactInfo( imageView.getContext(), sender );
-        final String name = (info != null && info.displayName != null) ? info.displayName : sender;
-        final String initials = ContactInitialsDrawable.extractInitials( name );
+        final String initials = ContactInitialsDrawable.extractInitials( displayName );
         // Create the fallback drawable immediately in case we need it, and also to use as the Glide
         final ContactInitialsDrawable fallback = new ContactInitialsDrawable( textColor, bgColor, initials );
 
@@ -52,9 +57,9 @@ public final class ContactAvatarLoader {
         // is not color-filtered by the theme tint.
         imageView.setImageTintList( null );
 
-        if( info != null && info.photoUri != null ) {
+        if( photoUri != null ) {
             Glide.with( imageView )
-                .load( info.photoUri )
+                .load( photoUri )
                 .centerCrop()
                 .placeholder( fallback )
                 .error( fallback )

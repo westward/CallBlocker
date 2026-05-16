@@ -82,6 +82,8 @@
     <string name="sms_marked_read">SMS marked as read: %d</string>
     <string name="no_activity_for_intent">No activity found to handle this action</string>
     <string name="ui_event_failed">An error occurred while processing this action (see logs)</string>
+    <string name="call_log_load_error">Failed to load call log (see logs)</string>
+    <string name="sms_load_error">Failed to load SMS message(s) (see logs)</string>
 
     <!-- Blacklist dialog fields -->
     <string name="add_to_blacklist">Add to Blacklist</string>

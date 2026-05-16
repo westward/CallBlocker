@@ -13,7 +13,6 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -41,7 +40,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
         void onItemBlock( @NonNull SmsEntity entity );
         void onItemDelete( @NonNull SmsEntity entity );
         /** Called when the user taps a group item outside selection mode to open the detail view. */
-        void onItemOpen( @NonNull SmsEntity entity );
+        void onItemOpen( @NonNull SmsDisplayItem.Sms item );
         /** Called when the user clicks a selected item or long-presses any item. */
         void onToggleSelection( @NonNull SmsEntity entity );
     }
@@ -89,8 +88,6 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             binding.itemLayout.updateAppearance( item.position );
 
             // Update content
-            binding.sender.setText( item.entity.sender );
-            binding.sender.setTypeface( null, item.entity.isUnread ? Typeface.BOLD : Typeface.NORMAL );
             binding.dateTime.setText( timeFormatter.formatTimestamp( item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
             binding.status.setVisibility( item.entity.isBlocked ? VISIBLE : GONE );
@@ -103,12 +100,17 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 binding.messageCount.setVisibility( GONE );
             }
 
+            // Display name
+            final String displayName = item.getDisplayName();
+            binding.sender.setText( displayName );
+            binding.sender.setTypeface( null, item.entity.isUnread ? Typeface.BOLD : Typeface.NORMAL );
+
             // Avatar: show check mark when selected, otherwise load contact photo or initials
             if( isSelected ) {
                 binding.avatar.setImageResource( R.drawable.ic_check_circle );
                 binding.cardView.setChecked( true );
             } else {
-                ContactAvatarLoader.load( binding.avatar, item.entity.sender, avatarTextColor, avatarBgColor );
+                avatarLoader.load( binding.avatar, displayName, item.getPhotoUriString() );
                 binding.cardView.setChecked( false );
             }
         }
@@ -121,7 +123,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             if( isSelectionMode() ) {
                 listener.onToggleSelection( item.entity );
             } else {
-                listener.onItemOpen( item.entity );
+                listener.onItemOpen( item );
             }
         }
 
@@ -188,9 +190,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
 
     private final LayoutInflater layoutInflater;
     private final TimeFormatter timeFormatter = new TimeFormatter();
+    private final ContactAvatarLoader avatarLoader;
     private final SmsListAdapter.OnSmsActionListener listener;
-    private final int avatarTextColor;
-    private final int avatarBgColor;
 
     // Current selection state, pushed from the ViewModel
     private Set<SmsEntity> selection = Collections.emptySet();
@@ -198,9 +199,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
     public SmsListAdapter( @NonNull Context context, SmsListAdapter.OnSmsActionListener listener ) {
         super( DIFF_CALLBACK );
         this.layoutInflater = LayoutInflater.from( context );
+        this.avatarLoader = new ContactAvatarLoader( context );
         this.listener = listener;
-        this.avatarTextColor = ContextCompat.getColor( context, R.color.contact_initials );
-        this.avatarBgColor = ContextCompat.getColor( context, R.color.contact_background );
     }
 
     @Override

@@ -8,6 +8,7 @@ import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_SELECT
 import android.app.role.RoleManager;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -31,7 +32,6 @@ import androidx.navigation.ui.NavigationUI;
 
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -187,12 +187,10 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Loads a contact avatar (or initials fallback) into the toolbar trailing image.
      * Glide is called here so that fragments only need to supply the data.
-     * @param sender Phone number / address to look up.
      */
-    public void setToolbarContactAvatar( @Nullable String sender ) {
-        final int bgColor   = MaterialColors.getColor( binding.getRoot(), com.google.android.material.R.attr.colorPrimaryContainer );
-        final int textColor = MaterialColors.getColor( binding.getRoot(), androidx.appcompat.R.attr.colorPrimary );
-        ContactAvatarLoader.load( binding.toolbarTrailingImage, sender, textColor, bgColor );
+    public void setToolbarContactAvatar( @NonNull String displayName, @Nullable Uri photoUri ) {
+        new ContactAvatarLoader( this )
+            .load( binding.toolbarTrailingImage, displayName, photoUri );
     }
 
     // endregion

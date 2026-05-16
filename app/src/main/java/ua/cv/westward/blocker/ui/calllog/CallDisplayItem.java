@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.calllog;
 
+import android.net.Uri;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -10,7 +12,7 @@ import ua.cv.westward.blocker.utils.ContactInfo;
 
 /**
  * Sealed-like base class for items displayed in the sectioned call-log list.
- * Two concrete subtypes: {@link Date} and {@link Call}.
+ * Two concrete subtypes: {@link Header} and {@link Call}.
  */
 public abstract class CallDisplayItem {
 
@@ -24,12 +26,12 @@ public abstract class CallDisplayItem {
         return StringUtils.EMPTY;
     }
 
-    /* ---- Date section header ------------------------------------------- */
+    /* ---- Header section header ------------------------------------------- */
 
-    public static final class Date extends CallDisplayItem {
+    public static final class Header extends CallDisplayItem {
         public final String dateLabel;
 
-        public Date( @NonNull String dateLabel ) {
+        public Header( @NonNull String dateLabel ) {
             this.dateLabel = dateLabel;
         }
 
@@ -48,14 +50,39 @@ public abstract class CallDisplayItem {
     public static final class Call extends CallDisplayItem {
         @NonNull  public final CallLogEntity entity;
         @Nullable public final ContactInfo contactInfo;
+        // Position of this item within its day-section (0-based). Not stored in DB.
+        public final int   indexInSection;
+        // Total number of items in this day-section. Not stored in DB.
+        public final int   sectionCount;
 
-        public Call( @NonNull CallLogEntity entity, @Nullable ContactInfo contactInfo ) {
+
+        public Call( @NonNull CallLogEntity entity, @Nullable ContactInfo contactInfo, int index, int count ) {
             this.entity = entity;
             this.contactInfo = contactInfo;
+            this.indexInSection = index;
+            this.sectionCount = count;
         }
 
         @Override
         public int getItemType() { return TYPE_CALL; }
+
+        @NonNull
+        public String getDisplayName() {
+            if( contactInfo != null && contactInfo.displayName != null ) {
+                return contactInfo.displayName;
+            } else {
+                return entity.phoneNumber;
+            }
+        }
+
+        @Nullable
+        public Uri getPhotoUriString() {
+            if( contactInfo != null && contactInfo.photoUri != null ) {
+                return contactInfo.photoUri;
+            } else {
+                return null;
+            }
+        }
     }
 }
 

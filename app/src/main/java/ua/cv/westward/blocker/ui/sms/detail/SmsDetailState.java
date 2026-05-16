@@ -1,10 +1,14 @@
 package ua.cv.westward.blocker.ui.sms.detail;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import org.apache.commons.lang3.StringUtils;
 
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
+import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
 /**
@@ -23,12 +27,16 @@ public class SmsDetailState extends ViewModelState {
     @NonNull public final NavTrigger<Navigation> navigation;
     @NonNull public final PhoneNumberInfo numberInfo;
     @NonNull public final SmsEntity entity;
+    @NonNull public final String displayName;
+    @Nullable public final ContactInfo contactInfo;
 
     private SmsDetailState( @NonNull Builder builder ) {
         super( builder );
         navigation = builder.navigation;
         numberInfo = builder.numberInfo;
         entity = builder.entity;
+        displayName = builder.displayName;
+        contactInfo = builder.contactInfo;
     }
 
     @Override
@@ -44,11 +52,15 @@ public class SmsDetailState extends ViewModelState {
         private final NavTrigger<Navigation> navigation;
         private PhoneNumberInfo numberInfo;
         private SmsEntity entity;
+        private String displayName;
+        private ContactInfo contactInfo;
 
         public Builder() {
             navigation = new NavTrigger<>();
             numberInfo = PhoneNumberInfo.UNKNOWN();
             entity = null;
+            displayName = StringUtils.EMPTY;
+            contactInfo = null;
         }
 
         protected Builder( @NonNull SmsDetailState state ) {
@@ -56,6 +68,8 @@ public class SmsDetailState extends ViewModelState {
             navigation = new NavTrigger<>( state.navigation );
             numberInfo = state.numberInfo;
             entity = state.entity;
+            displayName = state.displayName;
+            contactInfo = state.contactInfo;
         }
 
         @NonNull
@@ -67,6 +81,16 @@ public class SmsDetailState extends ViewModelState {
         @NonNull
         public Builder entity( @NonNull SmsEntity entity ) {
             this.entity = entity;
+            this.displayName = entity.sender;
+            return this;
+        }
+
+        @NonNull
+        public Builder contactInfo( @Nullable ContactInfo contactInfo ) {
+            this.contactInfo = contactInfo;
+            if( contactInfo != null && contactInfo.displayName != null ) {
+                displayName = contactInfo.displayName;
+            }
             return this;
         }
 

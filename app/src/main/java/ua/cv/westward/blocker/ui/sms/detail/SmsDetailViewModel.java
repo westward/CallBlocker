@@ -8,8 +8,8 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.SavedStateHandle;
-import androidx.lifecycle.Transformations;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -30,8 +30,10 @@ import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsFormatter;
+import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.PhoneUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
+import ua.cv.westward.blocker.utils.Utils;
 
 @HiltViewModel
 public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailState.Builder> {
@@ -43,7 +45,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private final SmsRepository smsRepository;
     private final BlacklistRepository blacklistRepository;
-    private final LiveData<List<SmsDisplayItem>> smsLiveData;
+    private final MutableLiveData<List<SmsDisplayItem>> smsLiveData;
 
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository,
@@ -52,18 +54,34 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         this.blacklistRepository = blacklistRepository;
 
         // Set initial data: SMS entity, phone number info
-        final SmsEntity entity = savedStateHandle.get( AppConstants.TAG_SMS_SENDER );
+        final SmsEntity entity = savedStateHandle.get( AppConstants.TAG_SMS_ENTITY );
+        final ContactInfo contactInfo = savedStateHandle.get( AppConstants.TAG_CONTACT_INFO );
         if( entity == null ) {
-            throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_SENDER );
+            throw new IllegalArgumentException( "SmsEntity must be provided with key: " + AppConstants.TAG_SMS_ENTITY );
         }
+
         final String defaultRegion = settings.getString( COMMON_COUNTRY_CODE );
         setState( stateBuilder()
             .entity( entity )
+            .contactInfo( contactInfo )
             .numberInfo( PhoneUtils.lookupNumberInfo( entity.sender, defaultRegion ))
             .build() );
 
+        smsLiveData = new MutableLiveData<>();
         final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
-        smsLiveData = Transformations.map( smsRepository.getBySender( entity.sender ), transformer::fromSmsList );
+        addSubscription( smsRepository.getBySender( entity.sender )
+            .map( transformer::fromSmsList )
+            .compose( RxUtils.applySchedulers() )
+            .doOnNext( smsLiveData::postValue )
+            .ignoreElements()
+            .onErrorComplete( ex -> {
+                Utils.logError( getTag(), "Error loading SMS messages for sender: " + entity.sender, ex );
+                setState( stateBuilder()
+                    .popupMessage( makeErrorMessage( R.string.sms_load_error ))
+                    .build() );
+                return true;
+            })
+            .subscribe() );
     }
 
     @NonNull

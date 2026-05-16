@@ -2,7 +2,6 @@ package ua.cv.westward.blocker.model.entity;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
-import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "call_logs")
@@ -20,11 +19,6 @@ public class CallLogEntity {
     public final int     callType;
     public final boolean isBlocked;
     public final int     duration;        // in seconds
-
-    // Position of this item within its day-section (0-based). Not stored in DB.
-    @Ignore public int   indexInSection;
-    // Total number of items in this day-section. Not stored in DB.
-    @Ignore public int   sectionCount;
 
     public CallLogEntity( long id, String phoneNumber, long timestamp, int callType, boolean isBlocked, int duration ) {
         this.id = id;

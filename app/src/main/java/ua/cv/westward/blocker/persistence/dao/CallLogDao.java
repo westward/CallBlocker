@@ -1,6 +1,5 @@
 package ua.cv.westward.blocker.persistence.dao;
 
-import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -9,6 +8,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 
 @Dao
@@ -21,7 +21,7 @@ public interface CallLogDao {
     void delete( CallLogEntity entry );
 
     @Query("SELECT * FROM call_logs ORDER BY timestamp DESC")
-    LiveData<List<CallLogEntity>> getAllCalls();
+    Observable<List<CallLogEntity>> getAllCalls();
 
     @Query("DELETE FROM call_logs WHERE id = :id")
     void deleteById( long id );

@@ -7,7 +7,6 @@ import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DE
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +30,7 @@ import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainViewModel;
+import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 
 @AndroidEntryPoint
@@ -162,8 +162,8 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     }
 
     @Override
-    public void onItemOpen( @NonNull SmsEntity entity ) {
-        viewModel.post( R.id.action_open_sms_details, entity );
+    public void onItemOpen( @NonNull SmsDisplayItem.Sms item ) {
+        viewModel.post( R.id.action_open_sms_details, item );
     }
 
     @Override
@@ -180,8 +180,10 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         // Open the SMS detail fragment, passing the sender as an argument so it can load the relevant messages
         if( target.where() == SHOW_DETAIL ) {
             target.payload().ifPresent( sender -> {
+                final SmsDisplayItem.Sms item = (SmsDisplayItem.Sms) sender;
                 final Bundle args = new Bundle();
-                args.putParcelable( AppConstants.TAG_SMS_SENDER, (Parcelable) sender );
+                args.putParcelable( AppConstants.TAG_SMS_ENTITY, item.entity );
+                args.putParcelable( AppConstants.TAG_CONTACT_INFO, item.contactInfo );
                 NavHostFragment.findNavController( this )
                     .navigate( R.id.action_smsListFragment_to_smsDetailFragment, args );
             });

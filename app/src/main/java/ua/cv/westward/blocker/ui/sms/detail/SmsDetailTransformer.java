@@ -16,6 +16,8 @@ import java.util.List;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
+import ua.cv.westward.blocker.utils.ContactInfo;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.DateUtils;
 
 /**
@@ -76,7 +78,8 @@ public class SmsDetailTransformer {
                 groupYear = wrapper.year;
                 groupHourMinute = wrapper.hourMinute;
             }
-            list.add( new SmsDisplayItem.Sms( wrapper.entity, POSITION_SINGLE ));
+            final ContactInfo contactInfo = ContactsUtils.getContactInfo( context, item.sender );
+            list.add( new SmsDisplayItem.Sms( wrapper.entity, contactInfo, POSITION_SINGLE ));
         }
 
         @NonNull
@@ -98,9 +101,11 @@ public class SmsDetailTransformer {
 
     /* SmsDetailTransformer */
 
+    private final Context context;
     private final String todayHeader;
 
     public SmsDetailTransformer( @NonNull Context context ) {
+        this.context = context;;
         todayHeader = context.getString( R.string.sms_detail_header_today );
     }
 

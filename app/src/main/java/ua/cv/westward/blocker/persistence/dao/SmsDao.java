@@ -10,6 +10,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import io.reactivex.Flowable;
+import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 
 @Dao
@@ -46,11 +47,11 @@ public interface SmsDao {
             "GROUP BY s1.sender " +
             "ORDER BY s1.timestamp DESC"
     )
-    LiveData<List<SmsEntity>> getAllAggregated();
+    Observable<List<SmsEntity>> getAllAggregated();
 
     /** Returns a live, reactive list of all messages from the given sender. */
     @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
-    LiveData<List<SmsEntity>> getBySender( String sender );
+    Observable<List<SmsEntity>> getBySender( String sender );
 
     /** Returns all messages from any of the given senders. */
     @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )

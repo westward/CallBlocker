@@ -32,6 +32,7 @@ import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
+import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
 
 @AndroidEntryPoint
@@ -83,7 +84,7 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         });
 
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
-            updateTopAppBar( state.entity.sender );
+            updateTopAppBar( state.displayName, state.contactInfo );
             updateFabMenu( state.entity );
             updateNumberInfo( state.entity, state.numberInfo );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
@@ -148,14 +149,15 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         }
     }
 
-    private void updateTopAppBar( String sender ) {
+    private void updateTopAppBar( @NonNull String displayName, @Nullable ContactInfo contactInfo ) {
         final AppCompatActivity activity = (AppCompatActivity) requireActivity();
         if( activity.getSupportActionBar() != null ) {
-            activity.getSupportActionBar().setTitle( sender );
+            activity.getSupportActionBar().setTitle( displayName );
+            // Load contact photo (or initials fallback) into the toolbar trailing image
+            final Uri photoUri = contactInfo != null ? contactInfo.photoUri : null;
+            ((MainActivity) activity).setToolbarContactAvatar( displayName, photoUri );
+            ((MainActivity) activity).setToolbarImageVisibility( VISIBLE );
         }
-        // Load contact photo (or initials fallback) into the toolbar trailing image
-        ((MainActivity) activity).setToolbarContactAvatar( sender );
-        ((MainActivity) activity).setToolbarImageVisibility( VISIBLE );
     }
 
     private void updateFabMenu( @NonNull SmsEntity entity ) {

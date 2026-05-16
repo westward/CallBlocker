@@ -1,13 +1,12 @@
 package ua.cv.westward.blocker.persistence.repository;
 
-import androidx.lifecycle.LiveData;
-
 import java.util.List;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import io.reactivex.Completable;
+import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 
@@ -21,7 +20,7 @@ public class CallLogRepository {
         this.callDao = callDao;
     }
 
-    public LiveData<List<CallLogEntity>> getAllCalls() {
+    public Observable<List<CallLogEntity>> getAllCalls() {
         return callDao.getAllCalls();
     }
 
