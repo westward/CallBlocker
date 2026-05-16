@@ -73,9 +73,9 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/avatar_author"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@drawable/ic_person"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:src="@drawable/photo_author"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 android:contentDescription="@string/about_author_avatar_desc" />
@@ -113,27 +113,17 @@
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
-            <LinearLayout
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="12dp"
+                android:text="@string/about_description"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:lineSpacingMultiplier="1.45"
+                app:drawableStartCompat="@drawable/outline_bolt_24"
+                android:drawableTint="?attr/colorPrimary"
+                android:drawablePadding="16dp" />
 
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/outline_bolt_24"
-                    app:tint="?attr/colorPrimary"
-                    android:contentDescription="@null" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/about_description"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:lineSpacingMultiplier="1.45" />
-            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- ── Copyright ── -->

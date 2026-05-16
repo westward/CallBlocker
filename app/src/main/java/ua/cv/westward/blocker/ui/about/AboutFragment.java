@@ -10,9 +10,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.CircleCrop;
-
 import ua.cv.westward.blocker.BuildConfig;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.FragmentAboutBinding;
@@ -36,14 +33,6 @@ public class AboutFragment extends Fragment {
         super.onViewCreated( view, savedInstanceState );
 
         binding.textVersion.setText( getString( R.string.about_version, BuildConfig.VERSION_NAME ) );
-
-        // Load author avatar — uses real photo if available, falls back to person icon
-        Glide.with( this )
-            .load( R.drawable.photo_author )
-            .transform( new CircleCrop() )
-            .placeholder( R.drawable.ic_person )
-            .error( R.drawable.ic_person )
-            .into( binding.avatarAuthor );
 
         binding.btnLicenses.setOnClickListener( v ->
             Navigation.findNavController( v ).navigate( R.id.action_about_to_licenses ) );

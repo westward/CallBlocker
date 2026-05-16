@@ -231,7 +231,7 @@
     <string name="about_created_by">Created by Vladimir Kuts</string>
     <string name="about_author_role">Android Developer</string>
     <string name="about_author_avatar_desc">Author avatar</string>
-    <string name="about_description">Blocky was created for myself and for anyone who is tired of spam SMS messages and phone calls from unknown scammers. Take back control of your phone — block the noise, keep the peace.</string>
+    <string name="about_description">Blocky was created for myself and for anyone who is tired of SMS spam and phone calls from unknown scammers.\nTake back control of your phone — block the noise, keep the peace.</string>
     <string name="about_copyright">© 2026 Vladimir Kuts. All rights reserved.</string>
     <string name="about_btn_licenses">Open Source Licenses</string>
     <string name="about_btn_dedication">Dedicated to Rika, Ginger and Fluff</string>
