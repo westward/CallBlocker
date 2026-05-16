@@ -4,12 +4,33 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Shield background -->
-    <path
-        android:fillColor="#1565C0"
-        android:pathData="M54,20 L80,32 L80,56 C80,70 68,82 54,88 C40,82 28,70 28,56 L28,32 Z"/>
-    <!-- Block symbol -->
+
+    <!--
+        Shield path: outer sub-path from outline_shield_moon_24 (960x960 viewport),
+        scaled to 108x108 with: new = 54 + (orig - 480) * 0.08
+        All vertices fit inside the circular launcher clip (r=36, centre=54,54).
+          top    (480, 80)  ->  (54, 22)   dist=32
+          shoulders (160,200) -> (28, 32)  dist=34
+          bottom (480,880)  ->  (54, 86)   dist=32
+        Blue background shows around the white shield.
+
+        Stop symbol: red octagon (stop-sign shape) + white horizontal bar.
+    -->
+
+    <!-- White filled shield (real heraldic shape) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,36c-9.94,0 -18,8.06 -18,18s8.06,18 18,18 18,-8.06 18,-18S63.94,36 54,36zM40,54c0,-7.73 6.27,-14 14,-14 3.24,0 6.21,1.1 8.58,2.94L42.94,62.58C41.1,60.21 40,57.24 40,54zM54,68c-3.24,0 -6.21,-1.1 -8.58,-2.94L65.06,45.42C66.9,47.79 68,50.76 68,54c0,7.73 -6.27,14 -14,14z"/>
+        android:pathData="M54,86 Q43,83 36,73 Q28,63 28,51 L28,32 L54,22 L80,32 L80,51 Q80,63 72,73 Q65,83 54,86 Z"/>
+
+    <!-- Red stop-sign octagon, centre=(54,54), r=18, flat sides N/S/E/W -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M71,47 L71,61 L61,71 L47,71 L37,61 L37,47 L47,37 L61,37 Z"/>
+
+    <!-- White diagonal slash top-left to bottom-right, ~9dp wide, through centre (54,54) -->
+    <!-- Line from (40,40) to (69,69); perp offset +/-2.83 at 135deg gives 9dp width -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,43 L43,37 L72,66 L66,72 Z"/>
+
 </vector>

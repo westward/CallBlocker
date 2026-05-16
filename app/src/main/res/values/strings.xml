@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common -->
-    <string name="app_name">SMS &amp; Call Blocker</string>
+    <string name="app_name">Blocky</string>
     <string name="common_enabled">Enabled</string>
     <string name="common_disabled">Disabled</string>
 

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SMS &amp; Call Blocker</string>
     <string name="sms_detail_header_today">Сегодня %s %s</string>
 </resources>
