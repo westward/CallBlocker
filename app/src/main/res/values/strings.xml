@@ -243,15 +243,14 @@
     <string name="license_view_full">View full license online</string>
 
     <!-- Dedication screen -->
-    <string name="dedication_screen_title">My Rabbits</string>
+    <string name="dedication_screen_title">With love</string>
     <string name="dedication_header_emoji">🐰</string>
     <string name="dedication_header_title">With Love</string>
     <string name="dedication_header_subtitle">This app is dedicated to them</string>
     <string name="dedication_rika">Rika</string>
     <string name="dedication_ginger">Ginger</string>
     <string name="dedication_fluff">Fluff</string>
-    <string name="dedication_photo_placeholder_note">📷 Photos coming soon</string>
-    <string name="dedication_message">To Rika, Ginger, and Fluff — my three fluffy companions who fill every day with warmth, curiosity, and tiny thumping paws.\n\nThis app was built to protect my peace,\nbut you are the ones who bring it. 🐰❤️</string>
+    <string name="dedication_message">To Rika, Ginger, and Fluff — my three fluffy companions who fill every day with warmth, curiosity, and tiny thumping paws.\n\nThis app was built to protect my peace,\nbut you are the ones who bring it.</string>
     <string name="dedication_signature">— Vladimir Kuts</string>
 
 </resources>

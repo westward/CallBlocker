@@ -60,6 +60,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:orientation="horizontal"
             android:layout_marginHorizontal="12dp"
             android:layout_marginTop="24dp"
@@ -174,18 +175,6 @@
             </LinearLayout>
 
         </LinearLayout>
-
-        <!-- ── Photo placeholder note ── -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:paddingHorizontal="20dp"
-            android:text="@string/dedication_photo_placeholder_note"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:gravity="center"
-            android:fontFamily="sans-serif-light" />
 
         <!-- ── Dedication message card ── -->
         <com.google.android.material.card.MaterialCardView

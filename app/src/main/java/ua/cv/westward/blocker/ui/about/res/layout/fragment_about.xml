@@ -73,12 +73,10 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/avatar_author"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:padding="14dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:src="@drawable/ic_person"
-                android:background="?attr/colorPrimaryContainer"
-                app:tint="?attr/colorOnPrimaryContainer"
+                android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 android:contentDescription="@string/about_author_avatar_desc" />
 
