@@ -225,4 +225,33 @@
         <item quantity="other">%d blocked calls</item>
     </plurals>
 
+    <!-- About screen -->
+    <string name="about_screen_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_created_by">Created by Vladimir Kuts</string>
+    <string name="about_author_role">Android Developer</string>
+    <string name="about_author_avatar_desc">Author avatar</string>
+    <string name="about_description">Blocky was created for myself and for anyone who is tired of spam SMS messages and phone calls from unknown scammers. Take back control of your phone — block the noise, keep the peace.</string>
+    <string name="about_copyright">© 2026 Vladimir Kuts. All rights reserved.</string>
+    <string name="about_btn_licenses">Open Source Licenses</string>
+    <string name="about_btn_dedication">Dedicated to Rika, Ginger and Fluff</string>
+
+    <!-- Licenses screen -->
+    <string name="licenses_screen_title">Open Source Licenses</string>
+    <string name="license_expand">Show license text</string>
+    <string name="license_collapse">Hide license text</string>
+    <string name="license_view_full">View full license online</string>
+
+    <!-- Dedication screen -->
+    <string name="dedication_screen_title">My Rabbits</string>
+    <string name="dedication_header_emoji">🐰</string>
+    <string name="dedication_header_title">With Love</string>
+    <string name="dedication_header_subtitle">This app is dedicated to them</string>
+    <string name="dedication_rika">Rika</string>
+    <string name="dedication_ginger">Ginger</string>
+    <string name="dedication_fluff">Fluff</string>
+    <string name="dedication_photo_placeholder_note">📷 Photos coming soon</string>
+    <string name="dedication_message">To Rika, Ginger, and Fluff — my three fluffy companions who fill every day with warmth, curiosity, and tiny thumping paws.\n\nThis app was built to protect my peace,\nbut you are the ones who bring it. 🐰❤️</string>
+    <string name="dedication_signature">— Vladimir Kuts</string>
+
 </resources>

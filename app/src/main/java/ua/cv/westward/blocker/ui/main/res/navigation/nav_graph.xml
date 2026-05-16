@@ -64,4 +64,26 @@
         android:name="ua.cv.westward.blocker.ui.stats.StatsFragment"
         android:label="@string/nav_stats" />
 
+    <fragment
+        android:id="@+id/nav_about"
+        android:name="ua.cv.westward.blocker.ui.about.AboutFragment"
+        android:label="@string/about_screen_title">
+        <action
+            android:id="@+id/action_about_to_licenses"
+            app:destination="@id/nav_licenses" />
+        <action
+            android:id="@+id/action_about_to_dedication"
+            app:destination="@id/nav_dedication" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_licenses"
+        android:name="ua.cv.westward.blocker.ui.about.LicensesFragment"
+        android:label="@string/licenses_screen_title" />
+
+    <fragment
+        android:id="@+id/nav_dedication"
+        android:name="ua.cv.westward.blocker.ui.about.DedicationFragment"
+        android:label="@string/dedication_screen_title" />
+
 </navigation>

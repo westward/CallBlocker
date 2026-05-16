@@ -221,6 +221,12 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         }
+        if( item.getItemId() == R.id.action_about ) {
+            if( navHostFragment != null ) {
+                navController.navigate( R.id.nav_about );
+            }
+            return true;
+        }
         return super.onOptionsItemSelected( item );
     }
 

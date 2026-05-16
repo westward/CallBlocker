@@ -20,6 +20,9 @@ public enum AppScreenInfo {
     SMS_DETAIL ( R.id.nav_sms_detail,   R.integer.action_none,    false, true  ),
     SETTINGS   ( R.id.nav_settings,     R.integer.action_none,    false, false ),
     LOG        ( R.id.nav_log,          R.integer.action_none,    false, false ),
+    ABOUT      ( R.id.nav_about,        R.integer.action_none,    false, false ),
+    LICENSES   ( R.id.nav_licenses,     R.integer.action_none,    false, false ),
+    DEDICATION ( R.id.nav_dedication,   R.integer.action_none,    false, false ),
     DUMMY      ( R.integer.action_none, R.integer.action_none,    false, false );
 
     public final int screenId;

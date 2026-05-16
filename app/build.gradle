@@ -15,6 +15,7 @@ def MAIN_RES_DIRS = [
         'settings',
         'sms',
         'stats',
+        'about',
 ]
 
 android {

@@ -51,4 +51,13 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- Hero card with flat top and rounded bottom corners (used in About / Dedication screens) -->
+    <style name="ShapeAppearance.About.HeroCard" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeTopRight">0dp</item>
+        <item name="cornerSizeBottomLeft">28dp</item>
+        <item name="cornerSizeBottomRight">28dp</item>
+    </style>
+
 </resources>

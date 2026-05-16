@@ -16,6 +16,12 @@
             android:title="@string/toolbar_menu_view_log"
             android:orderInCategory="101"
             app:showAsAction="never" />
+
+        <item
+            android:id="@+id/action_about"
+            android:title="@string/about_screen_title"
+            android:orderInCategory="200"
+            app:showAsAction="never" />
     </group>
 </menu>
 
