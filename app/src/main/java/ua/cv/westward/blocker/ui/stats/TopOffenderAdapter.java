@@ -39,7 +39,7 @@ public class TopOffenderAdapter extends RecyclerView.Adapter<TopOffenderAdapter.
         }
 
         void bind( @NonNull TopOffender item, int position ) {
-            binding.offenderRank.setText( String.valueOf( position + 1 ) );
+            binding.offenderRank.setText( String.valueOf( position + 1 ));
             binding.offenderNumber.setText( item.phoneNumber );
             binding.offenderCount.setText( context.getString( R.string.stats_times_blocked, item.blockedCount ));
             binding.unblockBtn.setOnClickListener( v -> listener.onUnblock( item.phoneNumber ));

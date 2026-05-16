@@ -11,13 +11,13 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuCompat;
@@ -31,6 +31,7 @@ import androidx.navigation.ui.NavigationUI;
 
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.ActivityMainBinding;
 import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
 import ua.cv.westward.blocker.utils.PermissionUtils;
 
 @AndroidEntryPoint
@@ -183,12 +185,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Returns the toolbar trailing {@link ImageView} so fragments can load
-     * contact photos into it directly (e.g. via {@link ua.cv.westward.blocker.ui.component.ContactAvatarLoader}).
+     * Loads a contact avatar (or initials fallback) into the toolbar trailing image.
+     * Glide is called here so that fragments only need to supply the data.
+     * @param sender Phone number / address to look up.
      */
-    @NonNull
-    public ImageView getToolbarImageView() {
-        return binding.toolbarTrailingImage;
+    public void setToolbarContactAvatar( @Nullable String sender ) {
+        final int bgColor   = MaterialColors.getColor( binding.getRoot(), com.google.android.material.R.attr.colorPrimaryContainer );
+        final int textColor = MaterialColors.getColor( binding.getRoot(), androidx.appcompat.R.attr.colorPrimary );
+        ContactAvatarLoader.load( binding.toolbarTrailingImage, sender, textColor, bgColor );
     }
 
     // endregion

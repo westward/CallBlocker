@@ -1,10 +1,12 @@
 package ua.cv.westward.blocker.ui.calllog;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.utils.ContactInfo;
 
 /**
  * Sealed-like base class for items displayed in the sectioned call-log list.
@@ -44,10 +46,12 @@ public abstract class CallDisplayItem {
     /* ---- Single call log row ------------------------------------------- */
 
     public static final class Call extends CallDisplayItem {
-        public final CallLogEntity entity;
+        @NonNull  public final CallLogEntity entity;
+        @Nullable public final ContactInfo contactInfo;
 
-        public Call( CallLogEntity entity ) {
+        public Call( @NonNull CallLogEntity entity, @Nullable ContactInfo contactInfo ) {
             this.entity = entity;
+            this.contactInfo = contactInfo;
         }
 
         @Override

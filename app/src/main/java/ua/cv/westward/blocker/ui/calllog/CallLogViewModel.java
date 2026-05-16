@@ -2,7 +2,7 @@ package ua.cv.westward.blocker.ui.calllog;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Transformations;
+import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +11,8 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
@@ -18,6 +20,8 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
+import ua.cv.westward.blocker.utils.ContactInfo;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 
@@ -38,7 +42,21 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
                              @NonNull BlacklistRepository blacklistRepository ) {
         this.callLogRepository   = callLogRepository;
         this.blacklistRepository = blacklistRepository;
-        this.sectionedCalls = Transformations.map( callLogRepository.getAllCalls(), CallLogViewModel::buildSectionedList );
+
+        // Use RxJava to query contacts asynchronously and build sectioned list
+        this.sectionedCalls = new MutableLiveData<>();
+        callLogRepository.getAllCalls()
+            .toObservable()
+            .subscribeOn( Schedulers.computation() )
+            .map( calls -> buildSectionedList( calls ))
+            .observeOn( AndroidSchedulers.mainThread() )
+            .subscribe(
+                sectionedList -> ((MutableLiveData<List<CallDisplayItem>>) sectionedCalls).setValue( sectionedList ),
+                throwable -> {
+                    logError( "Failed to build sectioned call list", throwable );
+                    ((MutableLiveData<List<CallDisplayItem>>) sectionedCalls).setValue( new ArrayList<>() );
+                }
+            );
     }
 
     @NonNull
@@ -114,8 +132,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     // ================================================================
     // region Business logic
 
+    /**
+     * Builds a sectioned call list with contact information. Returns a list interleaved with
+     * {@link CallDisplayItem.Date} items that divide calls into day-sections. Each
+     * {@link CallDisplayItem.Call} carries pre-computed {@code indexInSection} and {@code sectionCount},
+     * plus resolved {@link ContactInfo} if available.
+     */
     @NonNull
-    private static List<CallDisplayItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
+    private List<CallDisplayItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
         final List<CallDisplayItem> result = new ArrayList<>();
         if( calls.isEmpty() ) return result;
 
@@ -136,7 +160,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             current.add( entry );
         }
 
-        // Build the flat list: header → items, filling section-position fields.
+        // Build the flat list: header → items, filling section-position fields and querying contact info.
         for( int g = 0; g < groups.size(); g++ ) {
             result.add( new CallDisplayItem.Date( groupDates.get( g )));
             final List<CallLogEntity> group = groups.get( g );
@@ -145,7 +169,11 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
                 final CallLogEntity entity = group.get( i );
                 entity.indexInSection = i;
                 entity.sectionCount = count;
-                result.add( new CallDisplayItem.Call( entity ));
+
+                // Query contact info for this phone number
+                final ContactInfo contactInfo = getWithContext( context ->
+                    ContactsUtils.getContactInfo( context, entity.phoneNumber ));
+                result.add( new CallDisplayItem.Call( entity, contactInfo ));
             }
         }
         return result;

@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.sms.list;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
 
@@ -91,14 +93,14 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             binding.sender.setTypeface( null, item.entity.isUnread ? Typeface.BOLD : Typeface.NORMAL );
             binding.dateTime.setText( timeFormatter.formatTimestamp( item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
-            binding.status.setVisibility( item.entity.isBlocked ? View.VISIBLE : View.GONE );
+            binding.status.setVisibility( item.entity.isBlocked ? VISIBLE : GONE );
 
             // Message count badge: show when there are multiple messages from this sender
             if( item.entity.totalCount > 1 ) {
-                binding.messageCount.setVisibility( View.VISIBLE );
+                binding.messageCount.setVisibility( VISIBLE );
                 binding.messageCount.setText( String.valueOf( item.entity.totalCount ));
             } else {
-                binding.messageCount.setVisibility( View.GONE );
+                binding.messageCount.setVisibility( GONE );
             }
 
             // Avatar: show check mark when selected, otherwise load contact photo or initials

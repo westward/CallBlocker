@@ -1,8 +1,9 @@
 package ua.cv.westward.blocker.utils;
 
-import android.Manifest;
+import static android.Manifest.permission.READ_CONTACTS;
+import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.ContactsContract;
@@ -17,7 +18,49 @@ import androidx.core.content.ContextCompat;
  */
 public final class ContactsUtils {
 
+    private static final String TAG = "ContactsUtils";
+
     private ContactsUtils() {}
+
+    /**
+     * Returns the contact information (display name and thumbnail photo URI) for the
+     * contact associated with the given phone number, or {@code null} if the contact does not exist
+     * or READ_CONTACTS permission is not granted.
+     * <p>
+     * Uses the indexed {@link ContactsContract.PhoneLookup} URI to find the contact quickly.
+     */
+    @Nullable
+    public static ContactInfo getContactInfo( Context context, @Nullable String phoneNumber ) {
+        if( !hasContactsPermission( context ) ) return null;
+        if( phoneNumber == null || phoneNumber.isEmpty() ) return null;
+
+        final Uri phoneLookupUri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode( phoneNumber ) );
+
+        try( Cursor cursor = context.getContentResolver().query(
+                phoneLookupUri,
+                new String[]{
+                        ContactsContract.PhoneLookup.DISPLAY_NAME_PRIMARY,
+                        ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
+                },
+                null, null, null )) {
+
+            if( cursor != null && cursor.moveToFirst() ) {
+                final String displayName = cursor.getString( 0 );
+                final String photoUriString = cursor.getString( 1 );
+                final Uri photoUri = (photoUriString != null && !photoUriString.isEmpty())
+                        ? Uri.parse( photoUriString )
+                        : null;
+                return new ContactInfo( displayName, photoUri );
+            }
+        } catch( Exception ex ) {
+            Utils.logError( TAG, "Failed to query contact information for number: " + phoneNumber, ex );
+        }
+
+        return null;
+    }
+
 
     /**
      * Returns {@code true} if the given phone number is stored in the device contacts.
@@ -25,20 +68,14 @@ public final class ContactsUtils {
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isKnownContact( Context context, String phoneNumber ) {
-        if( ContextCompat.checkSelfPermission( context, Manifest.permission.READ_CONTACTS )
-                != PackageManager.PERMISSION_GRANTED ) {
-            return false;
-        }
+        if( !hasContactsPermission( context )) return false;
         if( phoneNumber == null || phoneNumber.isEmpty() ) return false;
 
-        final Uri uri = Uri.withAppendedPath(
-            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-            Uri.encode( phoneNumber ) );
-
+        final Uri uri = Uri.withAppendedPath( ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode( phoneNumber ));
         try( Cursor cursor = context.getContentResolver().query(
                 uri,
                 new String[]{ ContactsContract.PhoneLookup._ID },
-                null, null, null ) ) {
+                null, null, null )) {
             return cursor != null && cursor.moveToFirst();
         } catch( Exception e ) {
             return false;
@@ -47,38 +84,6 @@ public final class ContactsUtils {
 
     /** Returns {@code true} if READ_CONTACTS permission is currently granted. */
     public static boolean hasContactsPermission( Context context ) {
-        return ContextCompat.checkSelfPermission( context, Manifest.permission.READ_CONTACTS )
-               == PackageManager.PERMISSION_GRANTED;
-    }
-
-    /**
-     * Returns the thumbnail photo {@link Uri} for the contact associated with the given phone
-     * number, or {@code null} if the contact does not exist, has no photo, or READ_CONTACTS
-     * permission is not granted.
-     *
-     * <p>Uses the indexed {@link ContactsContract.PhoneLookup} URI so the query is fast enough
-     * to be called from the UI thread.</p>
-     */
-    @Nullable
-    public static Uri getContactPhotoUri( Context context, @Nullable String phoneNumber ) {
-        if( !hasContactsPermission( context ) ) return null;
-        if( phoneNumber == null || phoneNumber.isEmpty() ) return null;
-
-        final Uri uri = Uri.withAppendedPath(
-            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-            Uri.encode( phoneNumber ) );
-
-        try( Cursor cursor = context.getContentResolver().query(
-                uri,
-                new String[]{ ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI },
-                null, null, null ) ) {
-            if( cursor != null && cursor.moveToFirst() ) {
-                final String raw = cursor.getString( 0 );
-                if( raw != null && !raw.isEmpty() ) {
-                    return Uri.parse( raw );
-                }
-            }
-        } catch( Exception ignored ) {}
-        return null;
+        return ContextCompat.checkSelfPermission( context, READ_CONTACTS ) == PERMISSION_GRANTED;
     }
 }

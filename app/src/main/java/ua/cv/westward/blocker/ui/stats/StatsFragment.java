@@ -74,7 +74,11 @@ public class StatsFragment extends BaseFragment {
         setupSwitches();
 
         viewModel = new ViewModelProvider( this ).get( StatsViewModel.class );
-        viewModel.getUIState().observe( getViewLifecycleOwner(), this::render );
+        viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            renderState( state );
+            // Optional snackbar
+            state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
+        });
     }
 
     @Override
@@ -88,7 +92,7 @@ public class StatsFragment extends BaseFragment {
     // ================================================================
     // region Render state
 
-    private void render( @NonNull StatsState state ) {
+    private void renderState( @NonNull StatsState state ) {
         // Loading indicator
         binding.statsProgressBar.setVisibility( state.isLoading ? VISIBLE : GONE );
         // Period chips — sync without triggering listeners
@@ -103,8 +107,6 @@ public class StatsFragment extends BaseFragment {
         if( state.statsData != null ) {
             updateStats( state.statsData );
         }
-        // Snackbar
-        state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
     }
 
     private void updateStats( @NonNull StatsData data ) {

@@ -19,8 +19,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.color.MaterialColors;
-
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.stream.Stream;
@@ -31,7 +29,6 @@ import ua.cv.westward.blocker.databinding.SmsDetailFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
-import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainActivity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
@@ -156,11 +153,8 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         if( activity.getSupportActionBar() != null ) {
             activity.getSupportActionBar().setTitle( sender );
         }
-
         // Load contact photo (or initials fallback) into the toolbar trailing image
-        final int bgColor   = MaterialColors.getColor( binding.getRoot(), com.google.android.material.R.attr.colorPrimaryContainer );
-        final int textColor = MaterialColors.getColor( binding.getRoot(), androidx.appcompat.R.attr.colorPrimary );
-        ContactAvatarLoader.load( ((MainActivity) activity).getToolbarImageView(), sender, textColor, bgColor );
+        ((MainActivity) activity).setToolbarContactAvatar( sender );
         ((MainActivity) activity).setToolbarImageVisibility( VISIBLE );
     }
 

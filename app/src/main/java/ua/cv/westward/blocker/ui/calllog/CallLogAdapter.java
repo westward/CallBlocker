@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.calllog;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
 
@@ -27,6 +29,7 @@ import ua.cv.westward.blocker.databinding.CallLogHeaderBinding;
 import ua.cv.westward.blocker.databinding.CallLogItemBinding;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
+import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.DateUtils;
 
 public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.ViewHolder> {
@@ -74,22 +77,33 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
             });
         }
 
-        void bind( @NonNull CallLogEntity entry ) {
+        void bind( @NonNull CallLogEntity entry, @Nullable ContactInfo contactInfo ) {
             super.bind( entry.indexInSection, entry.sectionCount );
             binding.callNumber.setText( entry.phoneNumber );
+            // Call time and duration
             binding.callDateTime.setText( DateUtils.formatTime( entry.timestamp ));
-
-            // Call duration
             if( entry.duration > 0 ) {
-                binding.callDuration.setVisibility( View.VISIBLE );
+                binding.callDuration.setVisibility( VISIBLE );
                 binding.callDuration.setText( DateUtils.formatDuration( entry.duration ) );
             } else {
-                binding.callDuration.setVisibility( View.GONE );
+                binding.callDuration.setVisibility( GONE );
             }
-
             // Avatar: load contact photo or fall back to initials
-            ContactAvatarLoader.load( binding.avatar, entry.phoneNumber, avatarTextColor, avatarBgColor );
-
+            // Prefer displayName from ContactInfo if available, otherwise use phone number
+            final String displayNameOrNumber = (contactInfo != null && contactInfo.displayName != null)
+                    ? contactInfo.displayName
+                    : entry.phoneNumber;
+            if( contactInfo != null && contactInfo.photoUri != null ) {
+                // Load the preloaded photo URI directly
+                Glide.with( binding.avatar )
+                    .load( contactInfo.photoUri )
+                    .centerCrop()
+                    .into( binding.avatar );
+            } else {
+                // Use the standard avatar loader for initials fallback
+                ContactAvatarLoader.load( binding.avatar, entry.phoneNumber, avatarTextColor, avatarBgColor );
+            }
+            // Call type
             switch( entry.callType ) {
                 case CallLogEntity.TYPE_INCOMING:
                     binding.callTypeIcon.setImageResource( R.drawable.outline_phone_callback_24 );
@@ -170,13 +184,16 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
             if( a instanceof CallDisplayItem.Date ) {
                 return a.getLabel().equals( b.getLabel() );
             } else {
-                final CallLogEntity ea = ((CallDisplayItem.Call) a).entity;
-                final CallLogEntity eb = ((CallDisplayItem.Call) b).entity;
+                final CallDisplayItem.Call ca = (CallDisplayItem.Call) a;
+                final CallDisplayItem.Call cb = (CallDisplayItem.Call) b;
+                final CallLogEntity ea = ca.entity;
+                final CallLogEntity eb = cb.entity;
                 return Strings.CS.equals( ea.phoneNumber, eb.phoneNumber )
                     && ea.timestamp == eb.timestamp
                     && ea.callType == eb.callType
                     && ea.indexInSection == eb.indexInSection
-                    && ea.sectionCount == eb.sectionCount;
+                    && ea.sectionCount == eb.sectionCount
+                    && (ca.contactInfo != null ? ca.contactInfo.equals( cb.contactInfo ) : cb.contactInfo == null);
             }
         }
     };
@@ -224,7 +241,8 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
         if( holder instanceof DateHeaderViewHolder ) {
             ( (DateHeaderViewHolder) holder ).bind( (CallDisplayItem.Date) item );
         } else {
-            ( (CallLogViewHolder) holder ).bind( ((CallDisplayItem.Call) item ).entity );
+            final CallDisplayItem.Call callItem = (CallDisplayItem.Call) item;
+            ( (CallLogViewHolder) holder ).bind( callItem.entity, callItem.contactInfo );
         }
     }
 }
