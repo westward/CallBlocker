@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.main;
 
+import static android.Manifest.permission.READ_CONTACTS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
@@ -7,7 +8,6 @@ import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_SELECT
 
 import android.app.role.RoleManager;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
@@ -101,9 +101,14 @@ public class MainActivity extends AppCompatActivity {
         }
     );
 
-    private final ActivityResultLauncher<String[]> permissionLauncher = registerForActivityResult(
+    private final ActivityResultLauncher<String[]> requiredPermissionLauncher = registerForActivityResult(
         new ActivityResultContracts.RequestMultiplePermissions(),
-        this::onPermissionsResult
+        this::onRequiredPermissionsResult
+    );
+
+    private final ActivityResultLauncher<String[]> optionalPermissionLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestMultiplePermissions(),
+        this::onOptionalPermissionsResult
     );
 
     @Inject Settings settings;
@@ -151,7 +156,7 @@ public class MainActivity extends AppCompatActivity {
                 (controller, dest, args) -> manageScreenAppearance( dest ));
         }
 
-        checkAndRequestPermissions();
+        checkAndRequestRequiredPermissions();
         // Handle back press using OnBackPressedDispatcher
         getOnBackPressedDispatcher().addCallback(this, new BackPressedCallback() );
     }
@@ -168,13 +173,6 @@ public class MainActivity extends AppCompatActivity {
     // endregion
 
     // region Top toolbar management
-
-    /**
-     * Sets the drawable for the trailing image.
-     */
-    public void setToolbarImageDrawable( Drawable drawable ) {
-        binding.toolbarTrailingImage.setImageDrawable( drawable );
-    }
 
     /**
      * Sets the visibility for the trailing image.
@@ -231,7 +229,7 @@ public class MainActivity extends AppCompatActivity {
     // ================================================================
     // region Permissions check
 
-    private void checkAndRequestPermissions() {
+    private void checkAndRequestRequiredPermissions() {
         final List<String> missing = new ArrayList<>();
         for( String perm : PermissionUtils.REQUIRED_PERMISSIONS ) {
             if( ContextCompat.checkSelfPermission( this, perm ) != PERMISSION_GRANTED ) {
@@ -243,8 +241,28 @@ public class MainActivity extends AppCompatActivity {
                 .setTitle( R.string.permissions_required_title )
                 .setMessage( R.string.permissions_required_message )
                 .setCancelable( false )
-                .setPositiveButton( R.string.grant, ( d, w ) -> permissionLauncher.launch( missing.toArray( new String[0] )))
+                .setPositiveButton( R.string.grant, ( d, w ) -> requiredPermissionLauncher.launch( missing.toArray( new String[0] )))
                 .setNegativeButton( R.string.later, null )
+                .setCancelable( false )
+                .show();
+        } else {
+            checkAndRequestOptionalPermissions();
+        }
+    }
+
+    private void checkAndRequestOptionalPermissions() {
+        final List<String> missing = new ArrayList<>();
+        for( String perm : PermissionUtils.OPTIONAL_PERMISSIONS ) {
+            if( ContextCompat.checkSelfPermission( this, perm ) != PERMISSION_GRANTED ) {
+                missing.add( perm );
+            }
+        }
+        if( !missing.isEmpty() ) {
+            new MaterialAlertDialogBuilder( this )
+                .setTitle( R.string.contacts_permission_title )
+                .setMessage( R.string.contacts_permission_message )
+                .setPositiveButton( R.string.grant, ( d, w ) -> optionalPermissionLauncher.launch( missing.toArray( new String[0] )))
+                .setNegativeButton( R.string.skip, ( d, w ) -> promptCallScreeningRole() )
                 .setCancelable( false )
                 .show();
         } else {
@@ -252,7 +270,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void onPermissionsResult( @NonNull Map<String, Boolean> results ) {
+    private void onRequiredPermissionsResult( @NonNull Map<String, Boolean> results ) {
         boolean allGranted = true;
         for( Boolean granted : results.values() ) {
             if( !Boolean.TRUE.equals( granted )) {
@@ -261,10 +279,20 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if( allGranted ) {
-            promptCallScreeningRole();
+            checkAndRequestOptionalPermissions();
         } else {
             Toast.makeText( this, R.string.permissions_partially_granted, Toast.LENGTH_LONG ).show();
         }
+    }
+
+    private void onOptionalPermissionsResult( @NonNull Map<String, Boolean> results ) {
+        // READ_CONTACTS is optional — the app works fine without it.
+        // ContactsUtils already guards every query with hasContactsPermission().
+        final boolean granted = Boolean.TRUE.equals( results.get( READ_CONTACTS ) );
+        if( !granted ) {
+            Toast.makeText( this, R.string.contacts_permission_denied_info, Toast.LENGTH_LONG ).show();
+        }
+        promptCallScreeningRole();
     }
 
     // endregion

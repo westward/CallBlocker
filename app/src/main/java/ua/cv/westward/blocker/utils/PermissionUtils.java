@@ -9,9 +9,17 @@ public final class PermissionUtils {
 
     public static final String[] REQUIRED_PERMISSIONS;
 
+    /**
+     * Optional permissions that improve the user experience but are not required for core
+     * blocking functionality. The app must remain fully functional if these are denied.
+     */
+    public static final String[] OPTIONAL_PERMISSIONS = new String[] {
+            Manifest.permission.READ_CONTACTS
+    };
+
     static {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            REQUIRED_PERMISSIONS = new String[]{
+            REQUIRED_PERMISSIONS = new String[] {
                     Manifest.permission.RECEIVE_SMS,
                     Manifest.permission.READ_SMS,
                     Manifest.permission.READ_PHONE_STATE,
@@ -20,7 +28,7 @@ public final class PermissionUtils {
                     Manifest.permission.POST_NOTIFICATIONS
             };
         } else {
-            REQUIRED_PERMISSIONS = new String[]{
+            REQUIRED_PERMISSIONS = new String[] {
                     Manifest.permission.RECEIVE_SMS,
                     Manifest.permission.READ_SMS,
                     Manifest.permission.READ_PHONE_STATE,

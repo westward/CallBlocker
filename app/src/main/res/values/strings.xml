@@ -20,6 +20,9 @@
     <string name="permissions_required_title">Permissions Required</string>
     <string name="permissions_required_message">This app needs SMS, phone call, and notification permissions to block unwanted contacts. Please grant all permissions to ensure full functionality.</string>
     <string name="permissions_partially_granted">Some permissions were denied. Blocking functionality may be limited.</string>
+    <string name="contacts_permission_title">Contacts Access</string>
+    <string name="contacts_permission_message">Allow access to your contacts so the app can display contact names and photos next to phone numbers. The app works fully without this permission — blocking is unaffected.</string>
+    <string name="contacts_permission_denied_info">Contact names and photos will not be shown (permission not granted).</string>
     <string name="grant">Grant</string>
     <string name="later">Later</string>
 
