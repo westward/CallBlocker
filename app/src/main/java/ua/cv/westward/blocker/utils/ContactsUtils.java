@@ -78,11 +78,13 @@ public final class ContactsUtils {
                 null, null, null )) {
             return cursor != null && cursor.moveToFirst();
         } catch( Exception e ) {
+            Utils.logError( TAG, "Failed to check if number is a known contact: " + phoneNumber, e );
             return false;
         }
     }
 
     /** Returns {@code true} if READ_CONTACTS permission is currently granted. */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean hasContactsPermission( Context context ) {
         return ContextCompat.checkSelfPermission( context, READ_CONTACTS ) == PERMISSION_GRANTED;
     }

@@ -101,9 +101,9 @@ public class AppNotificationManager {
 
     /**
      * Post or update the "New SMS" InboxStyle notification.
-     *
-     * <p>No-op if {@link Metadata#NOTIFY_NEW_SMS} is {@code false} or
-     * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).</p>
+     * <p>
+     * No-op if {@link Metadata#NOTIFY_NEW_SMS} is {@code false} or
+     * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).
      *
      * @param sender Originating phone number / address.
      * @param body   SMS body text.
@@ -134,9 +134,9 @@ public class AppNotificationManager {
 
     /**
      * Post or update the "Blocked Call" InboxStyle notification.
-     *
-     * <p>No-op if {@link Metadata#NOTIFY_BLOCKED_CALL} is {@code false} or
-     * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).</p>
+     * <p>
+     *  No-op if {@link Metadata#NOTIFY_BLOCKED_CALL} is {@code false} or
+     * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).
      *
      * @param number Phone number of the blocked caller.
      */

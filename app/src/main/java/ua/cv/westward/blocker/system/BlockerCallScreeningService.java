@@ -77,8 +77,8 @@ public class BlockerCallScreeningService extends CallScreeningService {
         if( shouldBlock ) {
             Timber.tag( TAG ).i( "Blocking call from: %s", number );
             return recordBlockedCall( number )
-                .andThen( statsRepository.recordCallEvent( number, true ) )
-                .doOnComplete( () -> notificationManager.notifyBlockedCall( number ) )
+                .andThen( statsRepository.recordCallEvent( number, true ))
+                .doOnComplete( () -> notificationManager.notifyBlockedCall( number ))
                 .toSingle( () -> false );
         } else {
             return statsRepository.recordCallEvent( number, false )
