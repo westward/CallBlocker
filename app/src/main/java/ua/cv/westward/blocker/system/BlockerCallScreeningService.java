@@ -116,18 +116,23 @@ public class BlockerCallScreeningService extends CallScreeningService {
             respondToCall( callDetails, new CallResponse.Builder()
                 .setDisallowCall( false )
                 .build() );
-        } else {
-            final boolean shouldIgnoreCall = settings.getString( BLOCK_CALL_ACTION ).equals( "ignore" );
-
+        } else if( settings.getString( BLOCK_CALL_ACTION ).equals( "ignore" )) {
+            // "Ignore" — device stays completely silent; call still rings on carrier side
+            // and drops to voicemail after the normal timeout. Caller hears ringing.
             respondToCall( callDetails, new CallResponse.Builder()
                 .setDisallowCall( true )
+                .setRejectCall( false )
                 .setSilenceCall( true )
-
-//                .setRejectCall( true )
                 .setSkipNotification( true )
                 .setSkipCallLog( true )
-
-
+                .build() );
+        } else {
+            // "Reject" — call is terminated immediately; caller goes to voicemail / busy.
+            respondToCall( callDetails, new CallResponse.Builder()
+                .setDisallowCall( true )
+                .setRejectCall( true )
+                .setSkipNotification( true )
+                .setSkipCallLog( true )
                 .build() );
         }
     }
