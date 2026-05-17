@@ -10,6 +10,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.MultiTransformation;
+import com.bumptech.glide.load.resource.bitmap.FitCenter;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.bumptech.glide.request.RequestOptions;
 
@@ -29,9 +31,7 @@ public class DedicationFragment extends Fragment {
     private FragmentDedicationBinding binding;
 
     @Override
-    public View onCreateView( @NonNull LayoutInflater inflater,
-                               @Nullable ViewGroup container,
-                               @Nullable Bundle savedInstanceState ) {
+    public View onCreateView( @NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState ) {
         binding = FragmentDedicationBinding.inflate( inflater, container, false );
         return binding.getRoot();
     }
@@ -41,8 +41,10 @@ public class DedicationFragment extends Fragment {
         super.onViewCreated( view, savedInstanceState );
 
         final RequestOptions opts = new RequestOptions()
-            .centerCrop()
-            .transform( new RoundedCorners( 28 ) )
+            .transform( new MultiTransformation<>(
+                new FitCenter(),
+                new RoundedCorners( 28 )
+            ))
             .placeholder( R.drawable.ic_rabbit_placeholder )
             .error( R.drawable.ic_rabbit_placeholder );
 
