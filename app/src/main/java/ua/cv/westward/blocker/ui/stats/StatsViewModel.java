@@ -12,8 +12,6 @@ import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
-import ua.cv.westward.blocker.persistence.settings.Metadata;
-import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.RxUtils;
 
@@ -26,26 +24,23 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
 
     private final StatsRepository     statsRepository;
     private final BlacklistRepository blacklistRepository;
-    private final Settings            settings;
 
     @Inject
     public StatsViewModel( @NonNull StatsRepository statsRepository,
-                           @NonNull BlacklistRepository blacklistRepository,
-                           @NonNull Settings settings ) {
+                           @NonNull BlacklistRepository blacklistRepository ) {
         this.statsRepository     = statsRepository;
         this.blacklistRepository = blacklistRepository;
-        this.settings            = settings;
+
+        setState( stateBuilder()
+            .period( StatsPeriod.TODAY )
+            .build() );
 
         post( R.id.action_stats_reload );
     }
 
     @Override
     protected StatsState.Builder buildInitialState() {
-        return new StatsState.Builder()
-            .period( StatsPeriod.TODAY )
-            .blockCalls( settings.getBoolean( Metadata.BLOCK_CALLS ))
-            .blockSms( settings.getBoolean( Metadata.BLOCK_SMS ))
-            .blockUnknown( settings.getBoolean( Metadata.BLOCK_UNKNOWN_CALLERS ));
+        return new StatsState.Builder();
     }
 
     @NonNull
@@ -65,15 +60,6 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
         }
         if( id == R.id.action_stats_unblock_number ) {
             return unblockNumber( uiEvent );
-        }
-        if( id == R.id.action_toggle_block_calls ) {
-            return toggleBlockCalls( uiEvent );
-        }
-        if( id == R.id.action_toggle_block_sms ) {
-            return toggleBlockSms( uiEvent );
-        }
-        if( id == R.id.action_toggle_block_unknown ) {
-            return toggleBlockUnknown( uiEvent );
         }
         return Completable.complete();
     }
@@ -105,48 +91,6 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
                 .isLoading( true )
                 .build() ) )
             .flatMapCompletable( this::loadStatsForPeriod );
-    }
-
-    private Completable toggleBlockCalls( @NonNull UIEvent uiEvent ) {
-        return uiEvent.getRxPayload( Boolean.class )
-            .doOnSuccess( value -> {
-                settings.setBoolean( Metadata.BLOCK_CALLS, value );
-                setState( stateBuilder()
-                    .blockCalls( value )
-                    .popupMessage( makePopupMessage( value
-                        ? R.string.stats_block_calls_on
-                        : R.string.stats_block_calls_off ) )
-                    .build() );
-            } )
-            .ignoreElement();
-    }
-
-    private Completable toggleBlockSms( @NonNull UIEvent uiEvent ) {
-        return uiEvent.getRxPayload( Boolean.class )
-            .doOnSuccess( value -> {
-                settings.setBoolean( Metadata.BLOCK_SMS, value );
-                setState( stateBuilder()
-                    .blockSms( value )
-                    .popupMessage( makePopupMessage( value
-                        ? R.string.stats_block_sms_on
-                        : R.string.stats_block_sms_off ) )
-                    .build() );
-            } )
-            .ignoreElement();
-    }
-
-    private Completable toggleBlockUnknown( @NonNull UIEvent uiEvent ) {
-        return uiEvent.getRxPayload( Boolean.class )
-            .doOnSuccess( value -> {
-                settings.setBoolean( Metadata.BLOCK_UNKNOWN_CALLERS, value );
-                setState( stateBuilder()
-                    .blockUnknown( value )
-                    .popupMessage( makePopupMessage( value
-                        ? R.string.stats_block_unknown_on
-                        : R.string.stats_block_unknown_off ) )
-                    .build() );
-            } )
-            .ignoreElement();
     }
 
     private Completable unblockNumber( @NonNull UIEvent uiEvent ) {

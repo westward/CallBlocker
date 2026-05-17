@@ -18,18 +18,12 @@ public class StatsState extends ViewModelState {
     @Nullable
     public final StatsData   statsData;
     public final boolean     isLoading;
-    public final boolean     blockCalls;
-    public final boolean     blockSms;
-    public final boolean     blockUnknown;
 
     protected StatsState( @NonNull Builder builder ) {
         super( builder );
         this.period      = builder.period;
         this.statsData   = builder.statsData;
         this.isLoading   = builder.isLoading;
-        this.blockCalls  = builder.blockCalls;
-        this.blockSms    = builder.blockSms;
-        this.blockUnknown = builder.blockUnknown;
     }
 
     @Override
@@ -44,9 +38,6 @@ public class StatsState extends ViewModelState {
         private StatsPeriod period      = StatsPeriod.TODAY;
         private StatsData   statsData   = null;
         private boolean     isLoading   = false;
-        private boolean     blockCalls  = true;
-        private boolean     blockSms    = true;
-        private boolean     blockUnknown = false;
 
         public Builder() {}
 
@@ -55,9 +46,6 @@ public class StatsState extends ViewModelState {
             this.period      = state.period;
             this.statsData   = state.statsData;
             this.isLoading   = state.isLoading;
-            this.blockCalls  = state.blockCalls;
-            this.blockSms    = state.blockSms;
-            this.blockUnknown = state.blockUnknown;
         }
 
         @NonNull
@@ -78,21 +66,6 @@ public class StatsState extends ViewModelState {
 
         public Builder isLoading( boolean isLoading ) {
             this.isLoading = isLoading;
-            return this;
-        }
-
-        public Builder blockCalls( boolean blockCalls ) {
-            this.blockCalls = blockCalls;
-            return this;
-        }
-
-        public Builder blockSms( boolean blockSms ) {
-            this.blockSms = blockSms;
-            return this;
-        }
-
-        public Builder blockUnknown( boolean blockUnknown ) {
-            this.blockUnknown = blockUnknown;
             return this;
         }
     }

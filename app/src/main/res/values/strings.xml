@@ -191,12 +191,6 @@
     <string name="stats_top_offenders_empty">No blocked senders yet</string>
     <string name="stats_times_blocked">%1$d times blocked</string>
 
-    <string name="stats_quick_switches_title">Quick settings</string>
-    <string name="stats_switch_block_calls">Block calls</string>
-    <string name="stats_switch_block_sms">Block SMS</string>
-    <string name="stats_switch_block_unknown">Block unknown callers</string>
-    <string name="stats_switch_block_unknown_sub">Numbers not in your contacts</string>
-
     <string name="stats_block_calls_on">Call blocking enabled</string>
     <string name="stats_block_calls_off">Call blocking disabled</string>
     <string name="stats_block_sms_on">SMS blocking enabled</string>

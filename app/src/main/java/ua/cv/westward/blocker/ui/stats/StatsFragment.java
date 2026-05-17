@@ -3,14 +3,11 @@ package ua.cv.westward.blocker.ui.stats;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
-import android.Manifest;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
@@ -24,7 +21,6 @@ import ua.cv.westward.blocker.databinding.StatsFragmentBinding;
 import ua.cv.westward.blocker.model.stats.StatsData;
 import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
-import ua.cv.westward.blocker.utils.ContactsUtils;
 
 /**
  * Stats screen — shows hero numbers, a bar chart, top offenders, and quick switches.
@@ -37,18 +33,6 @@ public class StatsFragment extends BaseFragment {
     private StatsFragmentBinding binding;
     private StatsViewModel       viewModel;
     private TopOffenderAdapter   offenderAdapter;
-
-    // Launcher for READ_CONTACTS permission (needed for "block unknown callers" switch)
-    private final ActivityResultLauncher<String> contactsPermissionLauncher =
-        registerForActivityResult( new ActivityResultContracts.RequestPermission(), granted -> {
-            if( granted ) {
-                viewModel.post( R.id.action_toggle_block_unknown, true );
-            } else {
-                // Keep switch OFF and inform user
-                binding.switchBlockUnknown.setChecked( false );
-                showSnackbar( R.string.stats_contacts_permission_denied, R.color.snackbar_error );
-            }
-        });
 
     // ================================================================
     // region Fragment lifecycle
@@ -71,7 +55,6 @@ public class StatsFragment extends BaseFragment {
         binding.topOffendersList.setNestedScrollingEnabled( false );
 
         setupChips();
-        setupSwitches();
 
         viewModel = new ViewModelProvider( this ).get( StatsViewModel.class );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
@@ -97,12 +80,6 @@ public class StatsFragment extends BaseFragment {
         binding.statsProgressBar.setVisibility( state.isLoading ? VISIBLE : GONE );
         // Period chips — sync without triggering listeners
         updateChipSelection( state.period );
-        // Switches — sync without triggering listeners (temporarily block them)
-        dismissSwitches();
-        binding.switchBlockCalls.setChecked( state.blockCalls );
-        binding.switchBlockSms.setChecked( state.blockSms );
-        binding.switchBlockUnknown.setChecked( state.blockUnknown );
-        setupSwitches();   // re-attach listeners
         // Stats data
         if( state.statsData != null ) {
             updateStats( state.statsData );
@@ -157,39 +134,6 @@ public class StatsFragment extends BaseFragment {
         binding.chip7days.setChecked( period == StatsPeriod.WEEK );
         binding.chip30days.setChecked( period == StatsPeriod.MONTH );
         binding.chipAll.setChecked( period == StatsPeriod.ALL );
-    }
-
-    // endregion
-
-    // ================================================================
-    // region Quick switches
-
-    private void dismissSwitches() {
-        binding.switchBlockCalls.setOnCheckedChangeListener( null );
-        binding.switchBlockSms.setOnCheckedChangeListener( null );
-        binding.switchBlockUnknown.setOnCheckedChangeListener( null );
-    }
-
-    private void setupSwitches() {
-        binding.switchBlockCalls.setOnCheckedChangeListener( (btn, checked) ->
-            viewModel.post( R.id.action_toggle_block_calls, checked ));
-
-        binding.switchBlockSms.setOnCheckedChangeListener( (btn, checked) ->
-            viewModel.post( R.id.action_toggle_block_sms, checked ));
-
-        binding.switchBlockUnknown.setOnCheckedChangeListener( (btn, checked) -> {
-            if( checked ) {
-                if( ContactsUtils.hasContactsPermission( requireContext() )) {
-                    viewModel.post( R.id.action_toggle_block_unknown, true );
-                } else {
-                    // Don't persist yet — wait for permission result
-                    binding.switchBlockUnknown.setChecked( false );
-                    contactsPermissionLauncher.launch( Manifest.permission.READ_CONTACTS );
-                }
-            } else {
-                viewModel.post( R.id.action_toggle_block_unknown, false );
-            }
-        });
     }
 
     // endregion

@@ -26,6 +26,32 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setCountryCodeDialogHint();
     }
 
+    // Launcher for READ_CONTACTS permission (needed for "block unknown callers" switch)
+//    private final ActivityResultLauncher<String> contactsPermissionLauncher =
+//        registerForActivityResult( new ActivityResultContracts.RequestPermission(), granted -> {
+//            if( granted ) {
+//                viewModel.post( R.id.action_toggle_block_unknown, true );
+//            } else {
+//                // Keep switch OFF and inform user
+//                binding.switchBlockUnknown.setChecked( false );
+//                showSnackbar( R.string.stats_contacts_permission_denied, R.color.snackbar_error );
+//            }
+//        });
+
+//     binding.switchBlockUnknown.setOnCheckedChangeListener( (btn, checked) -> {
+//        if( checked ) {
+//            if( ContactsUtils.hasContactsPermission( requireContext() )) {
+//                viewModel.post( R.id.action_toggle_block_unknown, true );
+//            } else {
+//                // Don't persist yet — wait for permission result
+//                binding.switchBlockUnknown.setChecked( false );
+//                contactsPermissionLauncher.launch( Manifest.permission.READ_CONTACTS );
+//            }
+//        } else {
+//            viewModel.post( R.id.action_toggle_block_unknown, false );
+//        }
+//    });
+
     private void setCountryCodeDialogHint() {
         EditTextPreference preference = findPreference("COUNTRY_CODE");
         if( preference != null ) {
