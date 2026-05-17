@@ -2,6 +2,7 @@
   -------------------
 - Apply all options to system receivers
 - Use displayName in notifications instead of the phone number
+- Use Today / Yesterday / Older in the call log
 
     Wish list
   -------------------

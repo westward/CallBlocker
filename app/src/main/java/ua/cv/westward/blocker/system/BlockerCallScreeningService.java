@@ -1,6 +1,10 @@
 package ua.cv.westward.blocker.system;
 
 import static android.telecom.Call.Details.DIRECTION_INCOMING;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_BLACKLIST_CALLS;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_CALL_ACTION;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_HIDDEN_NUMBERS;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_UNKNOWN_CALLERS;
 
 import android.telecom.Call;
 import android.telecom.CallScreeningService;
@@ -19,7 +23,6 @@ import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
-import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
@@ -47,7 +50,14 @@ public class BlockerCallScreeningService extends CallScreeningService {
             statsRepository       = ep.getStatsRepository();
             settings              = ep.getSettings();
             notificationManager   = ep.getNotificationManager();
-            handleIncomingCall( callDetails )
+
+            Single.fromCallable( () -> getPhoneNumber( callDetails ))
+                .flatMapCompletable( number -> blacklistRepository.isNumberBlocked( number )
+                    .flatMap( entity -> acceptOrBlockCall( entity, number ))
+                    .compose( RxUtils.applySingleSchedulers() )
+                    .doOnSuccess( allowCall -> respond( callDetails, allowCall ))
+                    .ignoreElement()
+                    .onErrorComplete(ex -> handleError( callDetails, number, ex )))
                 .subscribe();
         } else {
             Timber.tag( TAG ).d( "Non-incoming call, allowing by default. Direction: %d", callDetails.getCallDirection() );
@@ -55,24 +65,15 @@ public class BlockerCallScreeningService extends CallScreeningService {
         }
     }
 
-    private Completable handleIncomingCall( @NonNull Call.Details callDetails ) {
-        return Single.fromCallable( () -> getPhoneNumber( callDetails ))
-            .flatMapCompletable( number -> blacklistRepository.isNumberBlocked( number )
-                .flatMap( entity -> acceptOrBlockCall( entity, number ))
-                .compose( RxUtils.applySingleSchedulers() )
-                .doOnSuccess( allowCall -> respond( callDetails, allowCall ))
-                .ignoreElement()
-                .onErrorComplete(ex -> handleError( callDetails, number, ex )));
-    }
-
     private Single<Boolean> acceptOrBlockCall( @NonNull BlacklistEntity entity, @NonNull String number ) {
-        final boolean callsEnabled   = settings.getBoolean( Metadata.BLOCK_CALLS );
-        final boolean blockUnknown   = settings.getBoolean( Metadata.BLOCK_UNKNOWN_CALLERS );
+        final boolean blockBlackList = settings.getBoolean( BLOCK_BLACKLIST_CALLS );
+        final boolean blockUnknown   = settings.getBoolean( BLOCK_UNKNOWN_CALLERS );
+        final boolean blockHidden    = settings.getBoolean( BLOCK_HIDDEN_NUMBERS );
 
         final boolean shouldBlock =
-            ( callsEnabled && entity.blockCalls ) ||
-            ( callsEnabled && blockUnknown
-                && !ContactsUtils.isKnownContact( getApplicationContext(), number ) );
+            ( blockBlackList && entity.blockCalls ) ||
+            ( blockUnknown && !ContactsUtils.isKnownContact( getApplicationContext(), number )) ||
+            ( blockHidden && StringUtils.isEmpty( number ));
 
         if( shouldBlock ) {
             Timber.tag( TAG ).i( "Blocking call from: %s", number );
@@ -116,11 +117,17 @@ public class BlockerCallScreeningService extends CallScreeningService {
                 .setDisallowCall( false )
                 .build() );
         } else {
+            final boolean shouldIgnoreCall = settings.getString( BLOCK_CALL_ACTION ).equals( "ignore" );
+
             respondToCall( callDetails, new CallResponse.Builder()
                 .setDisallowCall( true )
-                .setRejectCall( true )
+                .setSilenceCall( true )
+
+//                .setRejectCall( true )
                 .setSkipNotification( true )
-                .setSkipCallLog( false )
+                .setSkipCallLog( true )
+
+
                 .build() );
         }
     }

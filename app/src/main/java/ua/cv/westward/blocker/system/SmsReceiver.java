@@ -65,13 +65,12 @@ public class SmsReceiver extends BroadcastReceiver {
         }
 
         // Obtain repositories via Hilt EntryPoint (BroadcastReceivers cannot use field injection directly)
-        final ReceiverEntryPoint ep = EntryPointAccessors
-            .fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class );
-        final BlacklistRepository    blacklistRepository = ep.getBlacklistRepository();
-        final SmsRepository          smsRepository = ep.getSmsRepository();
-        final StatsRepository        statsRepository = ep.getStatsRepository();
+        final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class );
+        final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
+        final SmsRepository smsRepository = ep.getSmsRepository();
+        final StatsRepository statsRepository = ep.getStatsRepository();
         final AppNotificationManager notificationManager = ep.getNotificationManager();
-        final Settings               settings = ep.getSettings();
+        final Settings settings = ep.getSettings();
 
         blacklistRepository.isNumberBlocked( smsInfo.sender )
             .map( entity -> shouldBlockSms( context, settings, entity ))
