@@ -103,7 +103,7 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
                         .isLoading( true )
                         .build() );
                     post( R.id.action_stats_reload );
-                } ) );
+                } ));
     }
 }
 
