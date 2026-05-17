@@ -1,7 +1,11 @@
 package ua.cv.westward.blocker.ui.settings;
 
+import android.Manifest;
 import android.os.Bundle;
+import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.EditTextPreference;
@@ -9,11 +13,31 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
+import androidx.preference.SwitchPreferenceCompat;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
+import ua.cv.westward.blocker.persistence.settings.Metadata;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
+
+    /** Key of the preference that triggered the READ_CONTACTS permission request. */
+    private String pendingContactsPermKey = null;
+
+    /** Launcher for READ_CONTACTS permission (shared by BLOCK_UNKNOWN_CALLERS and BLOCK_UNKNOWN_SENDERS). */
+    private final ActivityResultLauncher<String> contactsPermissionLauncher =
+        registerForActivityResult( new ActivityResultContracts.RequestPermission(), granted -> {
+            if( granted && pendingContactsPermKey != null ) {
+                SwitchPreferenceCompat pref = findPreference( pendingContactsPermKey );
+                if( pref != null ) pref.setChecked( true );
+            } else {
+                showContactsPermissionDeniedSnackbar();
+            }
+            pendingContactsPermKey = null;
+        });
 
     @Override
     public void onCreatePreferences( @Nullable Bundle savedInstanceState, String rootKey ) {
@@ -24,33 +48,29 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setListSummaries( getPreferenceScreen() );
         setEditTextSummaries( getPreferenceScreen() );
         setCountryCodeDialogHint();
+        setupContactsPermissionSwitch( Metadata.BLOCK_UNKNOWN_CALLERS.key );
+        setupContactsPermissionSwitch( Metadata.BLOCK_UNKNOWN_SENDERS.key );
     }
 
-    // Launcher for READ_CONTACTS permission (needed for "block unknown callers" switch)
-//    private final ActivityResultLauncher<String> contactsPermissionLauncher =
-//        registerForActivityResult( new ActivityResultContracts.RequestPermission(), granted -> {
-//            if( granted ) {
-//                viewModel.post( R.id.action_toggle_block_unknown, true );
-//            } else {
-//                // Keep switch OFF and inform user
-//                binding.switchBlockUnknown.setChecked( false );
-//                showSnackbar( R.string.stats_contacts_permission_denied, R.color.snackbar_error );
-//            }
-//        });
-
-//     binding.switchBlockUnknown.setOnCheckedChangeListener( (btn, checked) -> {
-//        if( checked ) {
-//            if( ContactsUtils.hasContactsPermission( requireContext() )) {
-//                viewModel.post( R.id.action_toggle_block_unknown, true );
-//            } else {
-//                // Don't persist yet — wait for permission result
-//                binding.switchBlockUnknown.setChecked( false );
-//                contactsPermissionLauncher.launch( Manifest.permission.READ_CONTACTS );
-//            }
-//        } else {
-//            viewModel.post( R.id.action_toggle_block_unknown, false );
-//        }
-//    });
+    /**
+     * Attaches an onPreferenceChangeListener to the given switch preference that checks for
+     * READ_CONTACTS permission when the switch is turned on.  If the permission is not yet
+     * granted, the change is vetoed and the permission request is launched instead; the switch
+     * will be turned on automatically once the user grants the permission.
+     */
+    private void setupContactsPermissionSwitch( String key ) {
+        SwitchPreferenceCompat pref = findPreference( key );
+        if( pref == null ) return;
+        pref.setOnPreferenceChangeListener( ( preference, newValue ) -> {
+            boolean checked = Boolean.TRUE.equals( newValue );
+            if( checked && !ContactsUtils.hasContactsPermission( requireContext() )) {
+                pendingContactsPermKey = key;
+                contactsPermissionLauncher.launch( Manifest.permission.READ_CONTACTS );
+                return false; // Don't persist yet — wait for permission result
+            }
+            return true;
+        });
+    }
 
     private void setCountryCodeDialogHint() {
         EditTextPreference preference = findPreference("COUNTRY_CODE");
@@ -91,6 +111,13 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             for( int i = 0; i < group.getPreferenceCount(); i++ ) {
                 setListSummaries( group.getPreference( i ) );
             }
+        }
+    }
+
+    private void showContactsPermissionDeniedSnackbar() {
+        final View view = getView();
+        if( view != null ) {
+            Snackbar.make( view, R.string.stats_contacts_permission_denied, Snackbar.LENGTH_LONG ).show();
         }
     }
 

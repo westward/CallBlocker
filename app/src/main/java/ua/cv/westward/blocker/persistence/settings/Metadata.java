@@ -43,7 +43,7 @@ public enum Metadata {
     NOTIFY_NEW_SMS         ( "NOTIFY_NEW_SMS",        Boolean.TRUE ),
     NOTIFY_BLOCKED_CALL    ( "NOTIFY_BLOCKED_CALL",   Boolean.TRUE );
 
-    final String key;
+    public final String key;
     @Settings.Type
     final int type;
     final Object defaultValue;
