@@ -40,8 +40,6 @@ public class BlockerCallScreeningService extends CallScreeningService {
 
     @Override
     public void onScreenCall( @NonNull Call.Details callDetails ) {
-        Timber.tag( TAG ).d( "Call.Details: %s", callDetails.toString() );
-
         if( callDetails.getCallDirection() == DIRECTION_INCOMING ) {
             // CallScreeningService is not a Hilt component — use EntryPoint accessor
             final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( getApplicationContext(), ReceiverEntryPoint.class );
@@ -60,7 +58,7 @@ public class BlockerCallScreeningService extends CallScreeningService {
                     .onErrorComplete(ex -> handleError( callDetails, number, ex )))
                 .subscribe();
         } else {
-            Timber.tag( TAG ).d( "Non-incoming call, allowing by default. Direction: %d", callDetails.getCallDirection() );
+            // Non-incoming calls are allowed
             respond( callDetails, true );
         }
     }
