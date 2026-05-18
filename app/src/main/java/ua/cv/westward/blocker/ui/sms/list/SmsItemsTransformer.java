@@ -85,12 +85,12 @@ public class SmsItemsTransformer {
     public SmsItemsTransformer( @NonNull Context context ) {
         this.context = context;
         sectionTitles = new String[] {
-            context.getString( R.string.sms_section_today ),
-            context.getString( R.string.sms_section_yesterday ),
-            context.getString( R.string.sms_section_this_month ),
-            context.getString( R.string.sms_section_last_month ),
-            context.getString( R.string.sms_section_this_year ),
-            context.getString( R.string.sms_section_older ),
+            context.getString( R.string.list_section_today ),
+            context.getString( R.string.list_section_yesterday ),
+            context.getString( R.string.list_section_this_month ),
+            context.getString( R.string.list_section_last_month ),
+            context.getString( R.string.list_section_this_year ),
+            context.getString( R.string.list_section_older ),
         };
     }
 

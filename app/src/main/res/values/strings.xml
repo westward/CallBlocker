@@ -139,13 +139,13 @@
     <string name="log_level_error">Error</string>
     <string name="log_level_changed">Log level changed to %s</string>
 
-    <!-- SMS list sections -->
-    <string name="sms_section_today">Today</string>
-    <string name="sms_section_yesterday">Yesterday</string>
-    <string name="sms_section_this_month">This Month</string>
-    <string name="sms_section_last_month">Last Month</string>
-    <string name="sms_section_this_year">This Year</string>
-    <string name="sms_section_older">Older</string>
+    <!-- SMS/call list sections -->
+    <string name="list_section_today">Today</string>
+    <string name="list_section_yesterday">Yesterday</string>
+    <string name="list_section_this_month">This Month</string>
+    <string name="list_section_last_month">Last Month</string>
+    <string name="list_section_this_year">This Year</string>
+    <string name="list_section_older">Older</string>
 
     <!-- SMS detail screen -->
     <string name="sms_detail_phone_info">Phone number info</string>
@@ -214,6 +214,26 @@
     <string name="about_copyright">© 2026 Vladimir Kuts. All rights reserved.</string>
     <string name="about_btn_licenses">Open Source Licenses</string>
     <string name="about_btn_dedication">Dedicated to Rika, Ginger and Fluff</string>
+
+    <!-- Data Safety screen -->
+    <string name="data_safety_screen_title">Data Safety</string>
+    <string name="about_btn_data_safety">Data Safety</string>
+    <string name="data_safety_header_subtitle">How your data is handled</string>
+
+    <string name="data_safety_no_sharing_title">No third-party sharing</string>
+    <string name="data_safety_no_sharing_body">The app never shares any of your data with third parties. Your information stays strictly between you and your device.</string>
+
+    <string name="data_safety_no_online_storage_title">No online storage</string>
+    <string name="data_safety_no_online_storage_body">The app does not transmit or store any data on remote servers. No cloud, no backend — nothing leaves your device over the network.</string>
+
+    <string name="data_safety_on_device_title">SMS and calls stay on your device</string>
+    <string name="data_safety_on_device_body">All SMS messages and call records processed by the app are stored exclusively in the local database on your device.</string>
+
+    <string name="data_safety_clear_data_title">You are in control</string>
+    <string name="data_safety_clear_data_body">You can clear all app data at any time via the Android system settings (Settings → Apps → Blocky → Clear data).</string>
+
+    <string name="data_safety_log_title">App log is local and private</string>
+    <string name="data_safety_log_body">The diagnostic log is written solely to assist with end-user support if needed. It never leaves your device automatically and can be cleared or shared only by you.</string>
 
     <!-- Licenses screen -->
     <string name="licenses_screen_title">Open Source Licenses</string>

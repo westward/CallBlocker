@@ -26,8 +26,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:paddingTop="48dp"
-                android:paddingBottom="36dp"
+                android:paddingTop="40dp"
+                android:paddingBottom="32dp"
                 android:paddingHorizontal="24dp">
 
                 <!-- App icon -->
@@ -41,7 +41,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:text="@string/app_name"
                     android:textAppearance="?attr/textAppearanceDisplaySmall"
                     android:textColor="?attr/colorOnPrimaryContainer"
@@ -52,7 +52,7 @@
                     android:id="@+id/text_version"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:textAppearance="?attr/textAppearanceLabelLarge"
                     android:textColor="?attr/colorOnPrimaryContainer"
                     android:alpha="0.72"
@@ -155,6 +155,19 @@
             android:gravity="start|center_vertical"
             android:text="@string/about_btn_dedication"
             app:icon="@drawable/outline_favorite_24"
+            app:iconGravity="textStart" />
+
+        <!-- ── Data Safety button ── -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_data_safety"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="4dp"
+            android:gravity="start|center_vertical"
+            android:text="@string/about_btn_data_safety"
+            app:icon="@drawable/outline_privacy_tip_24"
             app:iconGravity="textStart" />
 
         <!-- ── Licenses button ── -->

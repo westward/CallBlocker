@@ -39,6 +39,9 @@ public class AboutFragment extends Fragment {
 
         binding.btnDedication.setOnClickListener( v ->
             Navigation.findNavController( v ).navigate( R.id.action_about_to_dedication ) );
+
+        binding.btnDataSafety.setOnClickListener( v ->
+            Navigation.findNavController( v ).navigate( R.id.action_about_to_data_safety ) );
     }
 
     @Override

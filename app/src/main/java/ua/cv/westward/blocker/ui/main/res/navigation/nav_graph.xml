@@ -74,6 +74,9 @@
         <action
             android:id="@+id/action_about_to_dedication"
             app:destination="@id/nav_dedication" />
+        <action
+            android:id="@+id/action_about_to_data_safety"
+            app:destination="@id/nav_data_safety" />
     </fragment>
 
     <fragment
@@ -85,5 +88,10 @@
         android:id="@+id/nav_dedication"
         android:name="ua.cv.westward.blocker.ui.about.DedicationFragment"
         android:label="@string/dedication_screen_title" />
+
+    <fragment
+        android:id="@+id/nav_data_safety"
+        android:name="ua.cv.westward.blocker.ui.about.DataSafetyFragment"
+        android:label="@string/data_safety_screen_title" />
 
 </navigation>

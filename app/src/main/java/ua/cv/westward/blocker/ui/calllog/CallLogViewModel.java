@@ -4,7 +4,6 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -18,9 +17,6 @@ import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
-import ua.cv.westward.blocker.utils.ContactInfo;
-import ua.cv.westward.blocker.utils.ContactsUtils;
-import ua.cv.westward.blocker.utils.DateUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -44,8 +40,9 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
         // Use RxJava to query contacts asynchronously and build sectioned list
         this.sectionedCalls = new MutableLiveData<>();
+        final CallLogItemsTransformer transformer = getWithContext( CallLogItemsTransformer::new );
         addSubscription( callLogRepository.getAllCalls()
-            .map( this::buildSectionedList )
+            .map( transformer::fromCallList )
             .compose( RxUtils.applySchedulers() )
             .doOnNext( sectionedCalls::setValue )
             .ignoreElements()
@@ -132,48 +129,6 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     // ================================================================
     // region Business logic
 
-    /**
-     * Builds a sectioned call list with contact information. Returns a list interleaved with
-     * {@link CallDisplayItem.Header} items that divide calls into day-sections. Each
-     * {@link CallDisplayItem.Call} carries pre-computed {@code indexInSection} and {@code sectionCount},
-     * plus resolved {@link ContactInfo} if available.
-     */
-    @NonNull
-    private List<CallDisplayItem> buildSectionedList( @NonNull List<CallLogEntity> calls ) {
-        final List<CallDisplayItem> result = new ArrayList<>();
-        if( calls.isEmpty() ) return result;
-
-        // Group consecutive entries that share the same calendar day.
-        List<List<CallLogEntity>> groups    = new ArrayList<>();
-        List<String>              groupDates = new ArrayList<>();
-        List<CallLogEntity>       current   = null;
-        String                    currentDate = null;
-
-        for( CallLogEntity entry : calls ) {
-            final String date = DateUtils.formatSectionDate( entry.timestamp );
-            if ( !date.equals( currentDate )) {
-                current = new ArrayList<>();
-                groups.add( current );
-                groupDates.add( date );
-                currentDate = date;
-            }
-            current.add( entry );
-        }
-
-        // Build the flat list: header → items, filling section-position fields and querying contact info.
-        for( int g = 0; g < groups.size(); g++ ) {
-            result.add( new CallDisplayItem.Header( groupDates.get( g )));
-            final List<CallLogEntity> group = groups.get( g );
-            final int count = group.size();
-            for( int i = 0; i < count; i++ ) {
-                final CallLogEntity entity = group.get( i );
-                // Query contact info for this phone number using the base ViewModel's context helper
-                final ContactInfo contactInfo = getWithContext( context -> ContactsUtils.getContactInfo( context, entity.phoneNumber ));
-                result.add( new CallDisplayItem.Call( entity, contactInfo, i, count ));
-            }
-        }
-        return result;
-    }
 
     private Completable addContact( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
