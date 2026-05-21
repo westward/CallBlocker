@@ -31,6 +31,7 @@ import ua.cv.westward.blocker.databinding.CallLogHeaderBinding;
 import ua.cv.westward.blocker.databinding.CallLogItemBinding;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
+import ua.cv.westward.blocker.ui.sms.list.TimeFormatter;
 import ua.cv.westward.blocker.utils.DateUtils;
 
 public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.ViewHolder> {
@@ -81,7 +82,7 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
         void bind( @NonNull CallDisplayItem.Call item ) {
             super.bind( item.indexInSection, item.sectionCount );
             // Call time and duration
-            binding.callDateTime.setText( DateUtils.formatTime( item.entity.timestamp ));
+            binding.callDateTime.setText( timeFormatter.formatTimestamp( item.entity.timestamp ));
             if( item.entity.duration > 0 ) {
                 binding.callDuration.setVisibility( VISIBLE );
                 binding.callDuration.setText( DateUtils.formatDuration( item.entity.duration ));
@@ -191,8 +192,9 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
     /* ---- Adapter ---- */
 
     private final LayoutInflater layoutInflater;
-    private final OnCallActionListener listener;
+    private final TimeFormatter timeFormatter = new TimeFormatter();
     private final ContactAvatarLoader avatarLoader;
+    private final OnCallActionListener listener;
 
     final int colorIncoming;
     final int colorOutgoing;

@@ -21,6 +21,7 @@ public class AppConstants {
     public static final int    DEFAULT_MARK_SMS_AS_READ = 5;            // Seconds
     public static final String DEFAULT_BLOCK_CALL_ACTION = "reject";    // Call blocking action (ignore/reject)
 
+    /* Fragments arguments */
     public static final String TAG_SMS_ENTITY = "SmsEntity";
     public static final String TAG_CONTACT_INFO = "ContactInfo";
 }

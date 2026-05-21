@@ -92,7 +92,7 @@
                 android:maxWidth="140dp"
                 android:ellipsize="middle"
                 android:maxLines="1"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintTop_toTopOf="@id/call_number"
                 app:layout_constraintEnd_toEndOf="parent"

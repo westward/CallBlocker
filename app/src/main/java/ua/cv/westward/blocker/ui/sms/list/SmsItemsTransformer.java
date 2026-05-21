@@ -88,7 +88,7 @@ public class SmsItemsTransformer {
             context.getString( R.string.list_section_today ),
             context.getString( R.string.list_section_yesterday ),
             context.getString( R.string.list_section_this_month ),
-            context.getString( R.string.list_section_last_month ),
+            context.getString( R.string.list_section_prev_month ),
             context.getString( R.string.list_section_this_year ),
             context.getString( R.string.list_section_older ),
         };

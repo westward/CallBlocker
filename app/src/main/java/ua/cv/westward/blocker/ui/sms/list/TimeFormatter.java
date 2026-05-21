@@ -7,13 +7,14 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.FormatStyle;
 import java.util.Locale;
 
 /**
  * Timestamp formatter for SMS list items. Formats the timestamp as:
  * - time only if today
- * - day and month if this year
+ * - day and month and time if this year
  * - day, month, year otherwise
  * <p>
  * Created by Vladimir Kuts on 03.05.2026.
@@ -22,7 +23,7 @@ public class TimeFormatter {
 
     private final ZoneId zoneId;
     private final DateTimeFormatter timeFmt;
-    private final DateTimeFormatter dayMonthFmt;
+    private final DateTimeFormatter dayMonthTimeFmt;
     private final DateTimeFormatter dayMonthYearFmt;
 
     private final LocalDate today;
@@ -31,7 +32,11 @@ public class TimeFormatter {
     public TimeFormatter() {
         zoneId = ZoneId.systemDefault();
         timeFmt = DateTimeFormatter.ofLocalizedTime( FormatStyle.SHORT ).withLocale( Locale.getDefault() );
-        dayMonthFmt = DateTimeFormatter.ofPattern( "d MMM", Locale.getDefault() );
+        dayMonthTimeFmt = new DateTimeFormatterBuilder()
+                .appendPattern( "d MMM · " )
+                .append( DateTimeFormatter.ofLocalizedTime( FormatStyle.SHORT ).withLocale( Locale.getDefault() ) )
+                .toFormatter()
+                .withLocale( Locale.getDefault() );
         dayMonthYearFmt = DateTimeFormatter.ofLocalizedDate( FormatStyle.MEDIUM ).withLocale( Locale.getDefault() );
 
         final ZonedDateTime now = ZonedDateTime.now( zoneId );
@@ -48,7 +53,7 @@ public class TimeFormatter {
         }
         // If the date is within the current year, show day and month
         if( currentYear == zdt.getYear() ) {
-            return dayMonthFmt.format( zdt );
+            return dayMonthTimeFmt.format( zdt );
         }
         // Otherwise, show day, month and year
         return dayMonthYearFmt.format( zdt );

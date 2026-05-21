@@ -10,7 +10,7 @@
     <!-- Navigation -->
     <string name="nav_sms">SMS</string>
     <string name="nav_blacklist">Blacklist</string>
-    <string name="nav_call_log">Call Log</string>
+    <string name="nav_call_log">Call history</string>
     <string name="nav_stats">Stats</string>
 
     <!-- Permissions -->
@@ -143,7 +143,7 @@
     <string name="list_section_today">Today</string>
     <string name="list_section_yesterday">Yesterday</string>
     <string name="list_section_this_month">This Month</string>
-    <string name="list_section_last_month">Last Month</string>
+    <string name="list_section_prev_month">Previous Month</string>
     <string name="list_section_this_year">This Year</string>
     <string name="list_section_older">Older</string>
 
