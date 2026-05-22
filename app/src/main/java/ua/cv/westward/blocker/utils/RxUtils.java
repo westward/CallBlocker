@@ -13,7 +13,7 @@ import io.reactivex.schedulers.Schedulers;
  * <p>>
  * Hint: transform is allocated only once.
  */
-public class RxUtils {
+public final class RxUtils {
 
     private RxUtils() {
         // no-op

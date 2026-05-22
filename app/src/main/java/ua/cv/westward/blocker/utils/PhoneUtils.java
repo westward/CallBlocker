@@ -20,7 +20,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Locale;
 
-public class PhoneUtils {
+public final class PhoneUtils {
 
     private static final String TAG = "PhoneUtils";
 

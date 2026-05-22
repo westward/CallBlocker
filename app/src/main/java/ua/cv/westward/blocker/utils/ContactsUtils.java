@@ -2,6 +2,9 @@ package ua.cv.westward.blocker.utils;
 
 import static android.Manifest.permission.READ_CONTACTS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+import static com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType.EXACT_MATCH;
+import static com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType.NSN_MATCH;
+import static com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType.SHORT_NSN_MATCH;
 
 import android.content.Context;
 import android.database.Cursor;
@@ -10,6 +13,11 @@ import android.provider.ContactsContract;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
+import com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType;
+
+import timber.log.Timber;
 
 /**
  * Utility helpers for querying the system Contacts database.
@@ -35,14 +43,14 @@ public final class ContactsUtils {
         if( phoneNumber == null || phoneNumber.isEmpty() ) return null;
 
         final Uri phoneLookupUri = Uri.withAppendedPath(
-                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-                Uri.encode( phoneNumber ) );
+            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+            Uri.encode( phoneNumber ) );
 
         try( Cursor cursor = context.getContentResolver().query(
                 phoneLookupUri,
                 new String[]{
-                        ContactsContract.PhoneLookup.DISPLAY_NAME_PRIMARY,
-                        ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
+                    ContactsContract.PhoneLookup.DISPLAY_NAME_PRIMARY,
+                    ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
                 },
                 null, null, null )) {
 
@@ -57,10 +65,8 @@ public final class ContactsUtils {
         } catch( Exception ex ) {
             Utils.logError( TAG, "Failed to query contact information for number: " + phoneNumber, ex );
         }
-
         return null;
     }
-
 
     /**
      * Returns {@code true} if the given phone number is stored in the device contacts.
@@ -71,16 +77,29 @@ public final class ContactsUtils {
         if( !hasContactsPermission( context )) return false;
         if( phoneNumber == null || phoneNumber.isEmpty() ) return false;
 
-        final Uri uri = Uri.withAppendedPath( ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode( phoneNumber ));
         try( Cursor cursor = context.getContentResolver().query(
-                uri,
-                new String[]{ ContactsContract.PhoneLookup._ID },
-                null, null, null )) {
-            return cursor != null && cursor.moveToFirst();
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                new String[] {
+                    ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER
+                },
+            null, null, null )) {
+
+            if( cursor != null && cursor.moveToFirst() ) {
+                final PhoneNumberUtil phoneUtil = PhoneNumberUtil.getInstance();
+                do {
+                    final String contactNumber = cursor.getString( 0 );
+                    final MatchType matchType = phoneUtil.isNumberMatch( phoneNumber, contactNumber );
+                    if( matchType == EXACT_MATCH || matchType == NSN_MATCH || matchType == SHORT_NSN_MATCH ) {
+                        Timber.tag( TAG ).d( "Number '%s' has %s with contact number '%s'",
+                            phoneNumber, matchType, contactNumber );
+                        return true;
+                    }
+                } while( cursor.moveToNext() );
+            }
         } catch( Exception e ) {
-            Utils.logError( TAG, "Failed to check if number is a known contact: " + phoneNumber, e );
-            return false;
+            Utils.logError( TAG, "Failed to check if number '%s' is a known contact", e, phoneNumber );
         }
+        return false;
     }
 
     /** Returns {@code true} if READ_CONTACTS permission is currently granted. */
