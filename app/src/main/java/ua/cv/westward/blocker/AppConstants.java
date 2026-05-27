@@ -11,6 +11,7 @@ public class AppConstants {
 
     public static final String DATABASE_NAME     = "blocker_db";
     public static final String SHARED_PREFS_NAME = "settings";
+    public static final String GOOGLE_SEARCH_URL = "https://www.google.com/search?q=";
 
     /* Log */
     public static final long   LOG_CLEANUP_PERIOD = 60 * 60 * 1000L;    // 1 hour

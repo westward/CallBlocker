@@ -16,8 +16,11 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
 import androidx.core.view.MenuCompat;
 import androidx.core.view.MenuProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -92,6 +95,24 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         binding.callLog.addItemDecoration( new SegmentedListDecoration( requireContext() ));
         adapter = new CallLogAdapter( requireContext(), this );
         binding.callLog.setAdapter( adapter );
+
+        // Apply navigation bar insets so list content is never clipped by the system
+        // navigation bar — portrait: bottom; landscape: left or right depending on rotation.
+        // Base paddings are captured once from the XML values before the listener fires.
+        final int basePadLeft   = binding.callLog.getPaddingLeft();
+        final int basePadTop    = binding.callLog.getPaddingTop();
+        final int basePadRight  = binding.callLog.getPaddingRight();
+        final int basePadBottom = binding.callLog.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener( binding.callLog, ( v, insets ) -> {
+            final Insets nav = insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            v.setPadding(
+                basePadLeft   + nav.left,
+                basePadTop,
+                basePadRight  + nav.right,
+                basePadBottom + nav.bottom
+            );
+            return insets;
+        });
 
         // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
