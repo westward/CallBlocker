@@ -20,6 +20,14 @@ def MAIN_RES_DIRS = [
 
 android {
     namespace = 'ua.cv.westward.blocker'
+    signingConfigs {
+        projectDebug {
+            storeFile file("$rootDir/keystore/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
     defaultConfig {
         applicationId "ua.cv.westward.blocker"
         minSdk libs.versions.minSdk.get().toInteger()
@@ -29,6 +37,9 @@ android {
         versionName "1.0"
     }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.projectDebug
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
