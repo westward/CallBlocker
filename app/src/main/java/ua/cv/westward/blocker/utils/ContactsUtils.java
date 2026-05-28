@@ -80,7 +80,8 @@ public final class ContactsUtils {
         try( Cursor cursor = context.getContentResolver().query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 new String[] {
-                    ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER
+                    ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER,
+                    ContactsContract.PhoneLookup.DISPLAY_NAME_PRIMARY
                 },
             null, null, null )) {
 
@@ -88,10 +89,10 @@ public final class ContactsUtils {
                 final PhoneNumberUtil phoneUtil = PhoneNumberUtil.getInstance();
                 do {
                     final String contactNumber = cursor.getString( 0 );
+                    final String contactName = cursor.getString( 1 );
                     final MatchType matchType = phoneUtil.isNumberMatch( phoneNumber, contactNumber );
                     if( matchType == EXACT_MATCH || matchType == NSN_MATCH || matchType == SHORT_NSN_MATCH ) {
-                        Timber.tag( TAG ).d( "Number '%s' has %s with contact number '%s'",
-                            phoneNumber, matchType, contactNumber );
+                        Timber.tag( TAG ).d( "Number '%s' has %s with contact '%s'", phoneNumber, matchType, contactName );
                         return true;
                     }
                 } while( cursor.moveToNext() );

@@ -173,7 +173,7 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
      * @param attrResId The attribute resource ID to resolve
      * @return The resolved style resource ID, or -1 if not found
      */
-    private static @StyleRes int resolveTextAppearanceAttr( Context context, int attrResId ) {
+    private static @StyleRes int resolveTextAppearanceAttr( @NonNull Context context, int attrResId ) {
         final TypedValue typedValue = new TypedValue();
         if( context.getTheme().resolveAttribute( attrResId, typedValue, true )) {
             return typedValue.resourceId;

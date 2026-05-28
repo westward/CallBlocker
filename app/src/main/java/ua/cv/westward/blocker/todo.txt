@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- Apply all options to system receivers
 - Use displayName in notifications instead of the phone number
 
     Wish list
