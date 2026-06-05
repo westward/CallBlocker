@@ -16,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -129,6 +131,22 @@ public class LogFragment extends BaseFragment {
         binding.logRecycler.addItemDecoration(itemDecoration);
         adapter = new LogAdapter( view.getContext() );
         binding.logRecycler.setAdapter( adapter );
+
+        // Apply system-bar insets so items aren't clipped by the navigation bar in any orientation.
+        // Base paddings from XML (top: 4dp, bottom: 8dp) are captured as floor values.
+        final int basePadT = binding.logRecycler.getPaddingTop();
+        final int basePadB = binding.logRecycler.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener( binding.logRecycler, ( v, insets ) -> {
+            final androidx.core.graphics.Insets nav =
+                insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            v.setPadding(
+                nav.left,
+                basePadT,
+                nav.right,
+                basePadB + nav.bottom
+            );
+            return insets;
+        });
 
         // Connect ViewModel
         viewModel = new ViewModelProvider( this ).get( LogViewModel.class );
@@ -289,4 +307,3 @@ public class LogFragment extends BaseFragment {
 
     // endregion
 }
-

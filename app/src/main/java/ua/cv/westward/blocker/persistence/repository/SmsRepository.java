@@ -63,6 +63,10 @@ public class SmsRepository {
         return Single.fromCallable( () -> smsDao.markAllBySenderAsBlocked( sender, isBlocked ));
     }
 
+    public Single<Integer> markAllAsUnread( boolean isUnread ) {
+        return Single.fromCallable( () -> smsDao.markAllAsUnread( isUnread ));
+    }
+
     /** Marks all messages from the given sender as read or unread. */
     public Single<Integer> markAllBySenderAsUnread( @NonNull String sender, boolean isUnread ) {
         return Single.fromCallable( () -> smsDao.markAllBySenderAsUnread( sender, isUnread ));

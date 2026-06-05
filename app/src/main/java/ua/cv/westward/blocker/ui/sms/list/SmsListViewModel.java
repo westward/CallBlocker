@@ -106,6 +106,10 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
             return uiEvent.getRxPayload( SmsEntitySelection.class )
                 .flatMapCompletable( selection -> markAsRead( selection.messages ));
         }
+        // Mark as read all SMS
+        else if( id == R.id.action_mark_read_all ) {
+            return markAsReadAll();
+        }
         // Show SMS details: navigates to a detail screen
         else if( id == R.id.action_open_sms_details ) {
             return uiEvent.getRxPayload( SmsDisplayItem.Sms.class )
@@ -210,6 +214,15 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
             .doOnSuccess( count -> setState( stateBuilder()
                 .selectionClear()
                 .popupMessage( makePopupMessage( R.string.sms_marked_read, count ))
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable markAsReadAll() {
+        return smsRepository.markAllAsUnread( false )
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( count -> setState( stateBuilder()
+                .popupMessage( makePopupMessage( R.string.sms_list_marked_as_read, count ))
                 .build() ))
             .ignoreElement();
     }

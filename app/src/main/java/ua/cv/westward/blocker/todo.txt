@@ -1,5 +1,6 @@
     ToDo list
   -------------------
+- SMS detail: add "Blacklist" banner if sender is blacklisted.
 - Use displayName in notifications instead of the phone number
 
     Wish list
