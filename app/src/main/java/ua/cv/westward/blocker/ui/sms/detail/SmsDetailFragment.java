@@ -178,8 +178,9 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
             binding.countryChip.setText( countryInfo );
             binding.countryChip.setVisibility( VISIBLE );
         }
-        // Sender status (blocked/unblocked)
-        binding.statusChip.setVisibility( entity.isBlocked ? VISIBLE : GONE );
+        // Sender status (blocked/unblocked, blacklisted)
+        binding.blockedChip.setVisibility( entity.isBlocked ? VISIBLE : GONE );
+        binding.blacklistChip.setVisibility( entity.isBlacklisted ? VISIBLE : GONE );
     }
 
     // endregion

@@ -1,10 +1,12 @@
     ToDo list
   -------------------
-- Apply all options to system receivers
+- SMS list: swipe to reveal items has not enough height.
+- swipe to block: disable if item already blocked
 - Use displayName in notifications instead of the phone number
 
     Wish list
   -------------------
+- Auto delete option for blacklist items
 - Add Crashlytics (if it's free)
 - Sms list: Filter All - Blocked - Allowed
 - Formatted sender number (with country code, etc.)

@@ -45,7 +45,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     private final SmsRepository smsRepository;
     private final BlacklistRepository blacklistRepository;
-    private final MutableLiveData<List<SmsDisplayItem>> smsLiveData;
+    private final MutableLiveData<List<SmsDisplayItem>> smsLiveData = new MutableLiveData<>();
 
     @Inject
     public SmsDetailViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository,
@@ -67,21 +67,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
             .numberInfo( PhoneUtils.lookupNumberInfo( entity.sender, defaultRegion ))
             .build() );
 
-        smsLiveData = new MutableLiveData<>();
-        final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
-        addSubscription( smsRepository.getBySender( entity.sender )
-            .map( transformer::fromSmsList )
-            .compose( RxUtils.applySchedulers() )
-            .doOnNext( smsLiveData::postValue )
-            .ignoreElements()
-            .onErrorComplete( ex -> {
-                Utils.logError( getTag(), "Error loading SMS messages for sender: " + entity.sender, ex );
-                setState( stateBuilder()
-                    .popupMessage( makeErrorMessage( R.string.sms_load_error ))
-                    .build() );
-                return true;
-            })
-            .subscribe() );
+        addSubscription( smsMessagesFlow( smsRepository, entity ).subscribe() );
     }
 
     @NonNull
@@ -148,7 +134,23 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
 
     // ================================================================
     // region Business logic
-    
+
+    private Completable smsMessagesFlow( @NonNull SmsRepository smsRepository, @NonNull SmsEntity entity ) {
+        final SmsDetailTransformer transformer = getWithContext( SmsDetailTransformer::new );
+        return smsRepository.getBySender( entity.sender )
+            .map( transformer::fromSmsList )
+            .compose( RxUtils.applySchedulers() )
+            .doOnNext( smsLiveData::postValue )
+            .ignoreElements()
+            .onErrorComplete( ex -> {
+                Utils.logError( getTag(), "Error loading SMS messages for sender: " + entity.sender, ex );
+                setState( stateBuilder()
+                    .popupMessage( makeErrorMessage( R.string.sms_load_error ) )
+                    .build() );
+                return true;
+            });
+    }
+
     private Completable block() {
         return Single.fromCallable( this::requireSender )
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )

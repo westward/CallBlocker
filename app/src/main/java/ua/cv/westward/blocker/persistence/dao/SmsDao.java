@@ -12,24 +12,27 @@ import java.util.List;
 import io.reactivex.Flowable;
 import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsRecord;
 
 @Dao
 public interface SmsDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert( SmsEntity message );
+    void insert( SmsRecord message );
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert( List<SmsEntity> messages );
+    void insert( List<SmsRecord> messages );
 
     @Delete
-    void delete( SmsEntity message );
+    void delete( SmsRecord message );
 
     /** Deletes all messages from any of the given senders. */
     @Query( "DELETE FROM sms WHERE sender IN (:senders)" )
     void deleteAllBySenders( List<String> senders );
 
-    @Query( "SELECT * FROM sms ORDER BY timestamp DESC" )
+    @Query( "SELECT *, (SELECT COUNT(*) FROM blacklist WHERE phoneNumber = sender) > 0 AS isBlacklisted, " +
+            "0 AS totalCount, 0 AS unreadCount " +
+            "FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAll();
 
     /**
@@ -38,7 +41,8 @@ public interface SmsDao {
      */
     @Query(
         "SELECT s1.id AS id, s1.sender AS sender, s1.body AS body, s1.timestamp AS timestamp, " +
-            "s1.isBlocked AS isBlocked, s1.isUnread AS isUnread, " +
+            "s1.isUnread AS isUnread, s1.isBlocked AS isBlocked, " +
+            "(SELECT COUNT(*) FROM blacklist WHERE phoneNumber = s1.sender) > 0 AS isBlacklisted, " +
             "COUNT(*) AS totalCount, " +
             "SUM(CASE WHEN s2.isUnread = 1 THEN 1 ELSE 0 END) AS unreadCount " +
             "FROM sms s1 " +
@@ -50,11 +54,15 @@ public interface SmsDao {
     Observable<List<SmsEntity>> getAllAggregated();
 
     /** Returns a live, reactive list of all messages from the given sender. */
-    @Query( "SELECT * FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
+    @Query( "SELECT *, (SELECT COUNT(*) FROM blacklist WHERE phoneNumber = :sender) > 0 AS isBlacklisted, " +
+            "0 AS totalCount, 0 AS unreadCount " +
+            "FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
     Observable<List<SmsEntity>> getBySender( String sender );
 
     /** Returns all messages from any of the given senders. */
-    @Query( "SELECT * FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
+    @Query( "SELECT *, (SELECT COUNT(*) FROM blacklist WHERE phoneNumber = sender) > 0 AS isBlacklisted, " +
+            "0 AS totalCount, 0 AS unreadCount " +
+            "FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
     List<SmsEntity> getBySenders( List<String> senders );
 
     @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1" )

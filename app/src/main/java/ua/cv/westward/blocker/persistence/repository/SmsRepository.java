@@ -3,6 +3,7 @@ package ua.cv.westward.blocker.persistence.repository;
 import androidx.annotation.NonNull;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -12,6 +13,7 @@ import io.reactivex.Flowable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.entity.SmsRecord;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
 
 @Singleton
@@ -25,15 +27,18 @@ public class SmsRepository {
     }
 
     public Completable insert( @NonNull SmsEntity msg ) {
-        return Completable.fromAction( () -> smsDao.insert( msg ));
+        return Completable.fromAction( () -> smsDao.insert( SmsRecord.fromEntity( msg ) ));
     }
 
     public Completable insert( @NonNull List<SmsEntity> messages ) {
-        return Completable.fromAction( () -> smsDao.insert( messages ));
+        final List<SmsRecord> records = messages.stream()
+            .map( SmsRecord::fromEntity )
+            .collect( Collectors.toList() );
+        return Completable.fromAction( () -> smsDao.insert( records ));
     }
 
     public Completable delete( @NonNull SmsEntity msg ) {
-        return Completable.fromAction( () -> smsDao.delete( msg ));
+        return Completable.fromAction( () -> smsDao.delete( SmsRecord.fromEntity( msg ) ));
     }
 
     /** Deletes every message whose sender is in {@code senders}. */
