@@ -17,20 +17,27 @@
         Stop symbol: red octagon (stop-sign shape) + white horizontal bar.
     -->
 
-    <!-- White filled shield (real heraldic shape) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,86 Q43,83 36,73 Q28,63 28,51 L28,32 L54,22 L80,32 L80,51 Q80,63 72,73 Q65,83 54,86 Z"/>
+    <!-- Grouped for scaling: shield and stop symbol -->
+    <group
+        android:scaleX="0.88"
+        android:scaleY="0.88"
+        android:pivotX="54"
+        android:pivotY="54">
+        <!-- White filled shield (real heraldic shape) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,86 Q43,83 36,73 Q28,63 28,51 L28,32 L54,22 L80,32 L80,51 Q80,63 72,73 Q65,83 54,86 Z"/>
 
-    <!-- Red stop-sign octagon, centre=(54,54), r=18, flat sides N/S/E/W -->
-    <path
-        android:fillColor="#E53935"
-        android:pathData="M71,47 L71,61 L61,71 L47,71 L37,61 L37,47 L47,37 L61,37 Z"/>
+        <!-- Red stop-sign octagon, centre=(54,54), r=18, flat sides N/S/E/W -->
+        <path
+            android:fillColor="#E53935"
+            android:pathData="M71,47 L71,61 L61,71 L47,71 L37,61 L37,47 L47,37 L61,37 Z"/>
 
-    <!-- White diagonal slash top-left to bottom-right, ~9dp wide, through centre (54,54) -->
-    <!-- Line from (40,40) to (69,69); perp offset +/-2.83 at 135deg gives 9dp width -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M37,43 L43,37 L72,66 L66,72 Z"/>
+        <!-- White diagonal slash top-left to bottom-right, ~9dp wide, through centre (54,54) -->
+        <!-- Line from (40,40) to (69,69); perp offset +/-2.83 at 135deg gives 9dp width -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M37,43 L43,37 L72,66 L66,72 Z"/>
+    </group>
 
 </vector>
