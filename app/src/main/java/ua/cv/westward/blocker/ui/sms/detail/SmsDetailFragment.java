@@ -12,10 +12,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewGroup.MarginLayoutParams;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -63,7 +66,38 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         adapter = new SmsDetailAdapter( view.getContext(), this );
         binding.smsList.setAdapter( adapter );
 
+        // Apply system-bar insets so items aren't clipped by the navigation bar in any orientation.
+        // Store base paddings from XML (16dp horizontal, 8dp vertical) as the floor values.
+        final int basePadH = binding.smsList.getPaddingLeft();   // 16 dp
+        final int basePadV = binding.smsList.getPaddingTop();    // 8 dp
+        ViewCompat.setOnApplyWindowInsetsListener( binding.smsList, ( v, insets ) -> {
+            final androidx.core.graphics.Insets nav =
+                insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            v.setPadding(
+                basePadH + nav.left,
+                basePadV,
+                basePadH + nav.right,
+                basePadV + nav.bottom
+            );
+            return insets;
+        });
+
         binding.fabMenu.setMenuItemClickListener( menuItemId -> viewModel.post( menuItemId ));
+
+        // Apply system-bar insets to the FAB so it stays above the navigation bar in any orientation.
+        // Base margins (16 dp each) are captured from the XML layout before any inset pass.
+        final MarginLayoutParams fabLp = (MarginLayoutParams) binding.fabMenu.getLayoutParams();
+        final int baseFabMarginBottom = fabLp.bottomMargin;
+        final int baseFabMarginEnd    = fabLp.rightMargin;   // ConstraintLayout stores end as right
+        ViewCompat.setOnApplyWindowInsetsListener( binding.fabMenu, ( v, insets ) -> {
+            final androidx.core.graphics.Insets nav =
+                insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            final MarginLayoutParams lp = (MarginLayoutParams) v.getLayoutParams();
+            lp.bottomMargin = baseFabMarginBottom + nav.bottom;
+            lp.rightMargin  = baseFabMarginEnd    + nav.right;
+            v.setLayoutParams( lp );
+            return insets;
+        });
 
         viewModel = new ViewModelProvider( this ).get( SmsDetailViewModel.class );
         viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {

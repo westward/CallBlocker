@@ -61,7 +61,7 @@ public class CallReceiver extends BroadcastReceiver {
 
     private void handleRingingState() {
         sIsOutgoing = false;   // ringing always means incoming
-        Timber.tag( TAG ).d( "Incoming call from: %s", sPhoneNumber );
+        Timber.tag( TAG ).d( "New incoming call" );
     }
 
     private void handleOffHookState() {
@@ -76,7 +76,7 @@ public class CallReceiver extends BroadcastReceiver {
             //  but we set the flag here as a fallback for API 29+ where that broadcast
             //  may not carry the number.)
             sIsOutgoing = true;
-            Timber.tag( TAG ).d( "Outgoing call started to: %s", sPhoneNumber );
+            Timber.tag( TAG ).d( "New outgoing call started" );
         }
     }
 

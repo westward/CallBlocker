@@ -71,6 +71,9 @@ public interface SmsDao {
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
     int markAllBySenderAsBlocked( String sender, boolean isBlocked );
 
+    @Query( "UPDATE sms SET isUnread = :isUnread" )
+    int markAllAsUnread( boolean isUnread );
+
     /** Marks all messages from the given sender as read/unread. */
     @Query( "UPDATE sms SET isUnread = :isUnread WHERE sender = :sender" )
     int markAllBySenderAsUnread( String sender, boolean isUnread );

@@ -6,6 +6,7 @@ import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_CALL_AC
 import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_HIDDEN_NUMBERS;
 import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_UNKNOWN_CALLERS;
 
+import android.net.Uri;
 import android.telecom.Call;
 import android.telecom.CallScreeningService;
 
@@ -28,9 +29,23 @@ import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
-public class BlockerCallScreeningService extends CallScreeningService {
+public class CallScreening extends CallScreeningService {
 
     private static final String TAG = "CallScreening";
+
+    /* Decision */
+
+    private static class Decision {
+        final boolean isBlocked;
+        final String reason;
+
+        public Decision( boolean isBlocked, String reason ) {
+            this.isBlocked = isBlocked;
+            this.reason = reason;
+        }
+    }
+
+    /* CallScreening service */
 
     private BlacklistRepository blacklistRepository;
     private CallLogRepository callLogRepository;
@@ -64,17 +79,9 @@ public class BlockerCallScreeningService extends CallScreeningService {
     }
 
     private Single<Boolean> acceptOrBlockCall( @NonNull BlacklistEntity entity, @NonNull String number ) {
-        final boolean blockBlackList = settings.getBoolean( BLOCK_BLACKLIST_CALLS );
-        final boolean blockUnknown   = settings.getBoolean( BLOCK_UNKNOWN_CALLERS );
-        final boolean blockHidden    = settings.getBoolean( BLOCK_HIDDEN_NUMBERS );
-
-        final boolean shouldBlock =
-            ( blockBlackList && entity.blockCalls ) ||
-            ( blockUnknown && !ContactsUtils.isKnownContact( getApplicationContext(), number )) ||
-            ( blockHidden && StringUtils.isEmpty( number ));
-
-        if( shouldBlock ) {
-            Timber.tag( TAG ).i( "Blocking call from: %s", number );
+        final Decision decision = makeDecision( entity, number );
+        if( decision.isBlocked ) {
+            Timber.tag( TAG ).i( "Blocking call from %s: %s", number, decision.reason );
             return recordBlockedCall( number )
                 .andThen( statsRepository.recordCallEvent( number, true ))
                 .doOnComplete( () -> notificationManager.notifyBlockedCall( number ))
@@ -86,9 +93,24 @@ public class BlockerCallScreeningService extends CallScreeningService {
     }
 
     @NonNull
+    private Decision makeDecision( @NonNull BlacklistEntity entity, @NonNull String number ) {
+        if( settings.getBoolean( BLOCK_BLACKLIST_CALLS ) && entity.blockCalls ) {
+            return new Decision( true, "blacklisted number" );
+        }
+        if( settings.getBoolean( BLOCK_UNKNOWN_CALLERS ) && !ContactsUtils.isKnownContact( getApplicationContext(), number )) {
+            return new Decision( true, "not a contact" );
+        }
+        else if( settings.getBoolean( BLOCK_HIDDEN_NUMBERS ) && StringUtils.isEmpty( number )) {
+            return new Decision( true, "hidden number" );
+        }
+        return new Decision( false, "allowed" );
+    }
+
+    @NonNull
     private static String getPhoneNumber( @NonNull Call.Details callDetails ) {
-        if( callDetails.getHandle() == null ) return StringUtils.EMPTY;
-        return callDetails.getHandle().getSchemeSpecificPart();
+        final Uri uri = callDetails.getHandle();
+        if( uri == null ) return StringUtils.EMPTY;
+        return StringUtils.defaultString( uri.getSchemeSpecificPart() );
     }
 
     private boolean handleError( @NonNull Call.Details callDetails, @NonNull String number, @NonNull Throwable ex ) {

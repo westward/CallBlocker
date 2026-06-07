@@ -8,6 +8,9 @@ import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DE
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -15,11 +18,15 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.TooltipCompat;
+import androidx.core.view.MenuCompat;
+import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.AppConstants;
@@ -37,6 +44,34 @@ import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSmsActionListener {
 
     static final String TAG = "SmsListScreen";
+
+    // ================================================================
+    // region MenuProvider
+
+    private class SmsListMenuProvider implements MenuProvider {
+        @Override
+        public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
+            menuInflater.inflate( R.menu.menu_sms_list, menu );
+            MenuCompat.setGroupDividerEnabled( menu, true );
+        }
+
+        @Override
+        public boolean onMenuItemSelected( @NonNull MenuItem item ) {
+            if( item.getItemId() == R.id.action_mark_read_all ) {
+                new MaterialAlertDialogBuilder( requireContext() )
+                    .setTitle( R.string.sms_list_mark_read_title )
+                    .setMessage( R.string.sms_list_mark_read_confirm )
+                    .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.action_mark_read_all ))
+                    .setNegativeButton( R.string.cancel, null )
+                    .setCancelable( false )
+                    .show();
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // endregion
 
     // ================================================================
     // region BackPressedCallback
@@ -87,6 +122,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
         // Add back press to dismiss selection mode
+        requireActivity().addMenuProvider( new SmsListMenuProvider(), getViewLifecycleOwner() );
         requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
 
         // Capture the base padding set in XML (8 dp) before we start changing it in code.

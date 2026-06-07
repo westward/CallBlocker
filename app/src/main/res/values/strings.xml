@@ -5,12 +5,12 @@
 
     <!-- Top toolbars -->
     <string name="toolbar_menu_settings_title">Settings</string>
-    <string name="toolbar_menu_view_log">View Log</string>
+    <string name="toolbar_menu_view_log">View log</string>
 
     <!-- Navigation -->
     <string name="nav_sms">SMS</string>
     <string name="nav_blacklist">Blacklist</string>
-    <string name="nav_call_log">Call Log</string>
+    <string name="nav_call_log">Call history</string>
     <string name="nav_stats">Stats</string>
 
     <!-- Permissions -->
@@ -115,7 +115,7 @@
     <string name="call_log_delete_number">Delete</string>
 
     <!-- Log screen -->
-    <string name="log_screen_title">App Log</string>
+    <string name="log_screen_title">App log</string>
     <string name="log_clear">Clear log</string>
     <string name="log_share">Share log</string>
     <string name="log_save_to_file">Save to file</string>
@@ -144,9 +144,15 @@
     <string name="list_section_today">Today</string>
     <string name="list_section_yesterday">Yesterday</string>
     <string name="list_section_this_month">This Month</string>
-    <string name="list_section_last_month">Last Month</string>
+    <string name="list_section_prev_month">Previous Month</string>
     <string name="list_section_this_year">This Year</string>
     <string name="list_section_older">Older</string>
+
+    <!-- SMS list screen -->
+    <string name="sms_list_mark_read_title">Mark as read</string>
+    <string name="sms_list_mark_read">Mark as read all</string>
+    <string name="sms_list_mark_read_confirm">Do you really want to mark as read all SMS entries?</string>
+    <string name="sms_list_marked_as_read">SMS marked ar read: %d</string>
 
     <!-- SMS detail screen -->
     <string name="sms_detail_phone_info">Phone number info</string>

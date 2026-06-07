@@ -13,12 +13,11 @@ import android.telephony.SmsMessage;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.Date;
 import java.util.Locale;
 
 import dagger.hilt.android.EntryPointAccessors;
+import io.reactivex.schedulers.Schedulers;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
@@ -28,7 +27,6 @@ import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.utils.ContactsUtils;
-import ua.cv.westward.blocker.utils.RxUtils;
 
 public class SmsReceiver extends BroadcastReceiver {
 
@@ -72,6 +70,11 @@ public class SmsReceiver extends BroadcastReceiver {
         final AppNotificationManager notificationManager = ep.getNotificationManager();
         final Settings settings = ep.getSettings();
 
+        // goAsync() keeps the broadcast result open so abortBroadcast() can be called
+        // from a background thread.  Without this, onReceive() returns before the Rx
+        // chain completes and abortBroadcast() becomes a no-op.
+        final PendingResult pendingResult = goAsync();
+
         blacklistRepository.isNumberBlocked( smsInfo.sender )
             .map( entity -> shouldBlockSms( context, settings, entity ))
             .flatMap( blocked -> smsRepository.insert( new SmsEntity.Builder()
@@ -82,30 +85,32 @@ public class SmsReceiver extends BroadcastReceiver {
                     .build() )
                 .andThen( statsRepository.recordSmsEvent( smsInfo.sender, blocked ))
                 .toSingle( () -> blocked ) )
-            .compose( RxUtils.applySingleSchedulers() )
+            // Run entirely on the IO thread — no observeOn(mainThread).
+            // abortBroadcast() must be called before pendingResult.finish(),
+            // not after posting to the main looper (which would be too late).
+            .subscribeOn( Schedulers.io() )
             .doOnSuccess( blocked -> {
                 if( blocked ) {
                     Timber.tag( TAG ).i( "SMS blocked from: %s", smsInfo.sender );
-                    abortBroadcast();
+                    pendingResult.abortBroadcast();   // abort BEFORE finish()
                 } else {
                     Timber.tag( TAG ).i( "SMS received from: %s", smsInfo.sender );
                     notificationManager.notifyNewSms( smsInfo.sender, smsInfo.body );
                 }
             })
             .ignoreElement()
-            .onErrorComplete(ex -> {
+            .onErrorComplete( ex -> {
                 Timber.tag( TAG ).e( ex, "Failed to process incoming SMS from: %s", smsInfo.sender );
                 return true;
             })
+            .doFinally( pendingResult::finish )   // always release the broadcast record
             .subscribe();
     }
 
-    @NonNull
-    private static String bytesToHex( byte[] bytes ) {
-        if( bytes == null ) return "null";
-        final StringBuilder sb = new StringBuilder( bytes.length * 2 );
-        for( byte b : bytes ) sb.append( String.format( "%02X", b ) );
-        return sb.toString();
+    private static boolean isAlphaSender( String number ) {
+        return number != null
+            && !number.isEmpty()
+            && number.chars().anyMatch(Character::isLetter);
     }
 
     private void logDebugInfo( @NonNull SmsMessage sms, String format ) {
@@ -115,25 +120,22 @@ public class SmsReceiver extends BroadcastReceiver {
                 "  DisplayOriginAddr   : %s\n" +
                 "  OriginatingAddress  : %s\n" +
                 "  Timestamp           : %s\n" +
-                "  EmailFrom           : %s  |  isEmail: %b\n" +
                 "  isReplyPathPresent  : %b  |  MessageClass: %s\n" +
                 "  ProtocolIdentifier  : %d  |  Status: %d\n" +
                 "  StatusOnIcc         : %d  |  IndexOnIcc: %d\n" +
                 "  PseudoSubject       : %s\n" +
                 "  ServiceCenterAddress: %s\n" +
-                "  UserData (hex)      : %s\n" +
                 "  Body                : %s",
             format,
             sms.getDisplayOriginatingAddress(),
             sms.getOriginatingAddress(),
             new java.text.SimpleDateFormat( "yyyy-MM-dd HH:mm:ss", Locale.US )
                 .format( new Date( sms.getTimestampMillis() )),
-            sms.getEmailFrom(), sms.isEmail(),
             sms.isReplyPathPresent(), sms.getMessageClass(),
             sms.getProtocolIdentifier(), sms.getStatus(),
             sms.getStatusOnIcc(), sms.getIndexOnIcc(),
             sms.getPseudoSubject(),
-            sms.getServiceCenterAddress(), bytesToHex( sms.getUserData() ),
+            sms.getServiceCenterAddress(),
             sms.getDisplayMessageBody()
         );
     }
@@ -173,6 +175,6 @@ public class SmsReceiver extends BroadcastReceiver {
         // "Block unknown senders" — number is not on the blacklist and not in contacts
         if( settings.getBoolean( BLOCK_UNKNOWN_SENDERS ) && !ContactsUtils.isKnownContact( context, entity.phoneNumber )) return true;
         // "Block alphanumeric senders" — sender ID contains letters (e.g. "Amazon", "PayPal") instead of a phone number
-        return settings.getBoolean( BLOCK_ALPHA_SENDERS ) && StringUtils.isAlphanumeric( entity.phoneNumber );
+        return settings.getBoolean( BLOCK_ALPHA_SENDERS ) && isAlphaSender( entity.phoneNumber );
     }
 }

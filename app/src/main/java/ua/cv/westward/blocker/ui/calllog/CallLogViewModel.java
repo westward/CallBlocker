@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.calllog;
 
+import android.net.Uri;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -10,6 +12,7 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
@@ -191,7 +194,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private Completable findWithBrowser( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
-            .map( entity -> entity.phoneNumber )
+            .map( entity -> Uri.parse( AppConstants.GOOGLE_SEARCH_URL + Uri.encode( entity.phoneNumber )))
             .doOnSuccess( number -> setState( stateBuilder()
                 .navigateTo( CallLogState.Navigation.FIND_WITH_BROWSER, number )
                 .build() ))

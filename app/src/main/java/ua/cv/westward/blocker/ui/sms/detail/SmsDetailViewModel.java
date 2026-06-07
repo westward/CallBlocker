@@ -192,7 +192,7 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
     private Completable findWithBrowser() {
         return Completable.fromAction( () -> {
             final String number = requireSender();
-            final Uri uri = Uri.parse( "https://www.google.com/search?q=" + Uri.encode( number ));
+            final Uri uri = Uri.parse( AppConstants.GOOGLE_SEARCH_URL + Uri.encode( number ));
             setState( stateBuilder()
                 .navigateTo( SmsDetailState.Navigation.FIND_WITH_BROWSER, uri )
                 .build() );

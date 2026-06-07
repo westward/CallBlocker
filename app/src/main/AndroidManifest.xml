@@ -67,7 +67,7 @@
 
         <!-- CallScreeningService for API 24+ call blocking -->
         <service
-            android:name=".system.BlockerCallScreeningService"
+            android:name=".system.CallScreening"
             android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>

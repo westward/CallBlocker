@@ -15,7 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import io.reactivex.exceptions.CompositeException;
 import timber.log.Timber;
 
-public class Utils {
+public final class Utils {
 
     /**
      * Converts dp (density-independent pixels) to pixels.
