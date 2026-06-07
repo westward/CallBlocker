@@ -68,49 +68,48 @@ public class SmsReceiver extends BroadcastReceiver {
 
         // Obtain repositories via Hilt EntryPoint (BroadcastReceivers cannot use field injection directly)
         final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class );
+        
+        final PendingResult pendingResult = goAsync();
+
+        processSmsInternal( context, ep, smsInfo, pendingResult )
+            .subscribeOn( Schedulers.io() )
+            .doFinally( pendingResult::finish )
+            .onErrorComplete( ex -> {
+                Timber.tag( TAG ).e( ex, "Failed to process incoming SMS from: %s", smsInfo.sender );
+                return true;
+            })
+            .subscribe();
+    }
+
+    private Completable processSmsInternal( Context context, @NonNull ReceiverEntryPoint ep, @NonNull SmsInfo info, PendingResult pendingResult ) {
         final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
         final SmsRepository smsRepository = ep.getSmsRepository();
         final StatsRepository statsRepository = ep.getStatsRepository();
         final AppNotificationManager notificationManager = ep.getNotificationManager();
         final Settings settings = ep.getSettings();
 
-        // goAsync() keeps the broadcast result open so abortBroadcast() can be called
-        // from a background thread.  Without this, onReceive() returns before the Rx
-        // chain completes and abortBroadcast() becomes a no-op.
-        final PendingResult pendingResult = goAsync();
+        return blacklistRepository.isNumberBlocked( info.sender )
+            .flatMapCompletable( entity -> {
+                info.blockIt = shouldBlockSms( context, settings, entity );
+                info.deleteIt = entity.autoDelete;
 
-        blacklistRepository.isNumberBlocked( smsInfo.sender )
-            .map( entity -> {
-                smsInfo.blockIt = shouldBlockSms( context, settings, entity );
-                smsInfo.deleteIt = entity.autoDelete;
-                return smsInfo;
-            })
-            .flatMap( info -> processSms( smsRepository, smsInfo )
-            .andThen( statsRepository.recordSmsEvent( info.sender, info.blockIt ))
-            .toSingle( () -> info ) )
-            // Run entirely on the IO thread — no observeOn(mainThread).
-            // abortBroadcast() must be called before pendingResult.finish(),
-            // not after posting to the main looper (which would be too late).
-            .subscribeOn( Schedulers.io() )
-            .doOnSuccess( info -> {
-                if( info.deleteIt ) {
-                    Timber.tag( TAG ).i( "SMS from: %s auto deleted", smsInfo.sender );
-                    pendingResult.abortBroadcast();   // abort BEFORE finish()
-                } else if( info.blockIt ) {
-                    Timber.tag( TAG ).i( "SMS from: %s blocked", smsInfo.sender );
-                    pendingResult.abortBroadcast();   // abort BEFORE finish()
-                } else {
-                    Timber.tag( TAG ).i( "SMS from: %s received", smsInfo.sender );
-                    notificationManager.notifyNewSms( smsInfo.sender, smsInfo.body );
-                }
-            })
-            .ignoreElement()
-            .onErrorComplete( ex -> {
-                Timber.tag( TAG ).e( ex, "Failed to process incoming SMS from: %s", smsInfo.sender );
-                return true;
-            })
-            .doFinally( pendingResult::finish )   // always release the broadcast record
-            .subscribe();
+                return processSms( smsRepository, info )
+                    .andThen( statsRepository.recordSmsEvent( info.sender, info.blockIt ) )
+                    .doOnComplete( () -> handleSmsResult( info, notificationManager, pendingResult ) );
+            });
+    }
+
+    private void handleSmsResult( @NonNull SmsInfo info, AppNotificationManager notificationManager, PendingResult pendingResult ) {
+        if( info.deleteIt ) {
+            Timber.tag( TAG ).i( "SMS from: %s auto deleted", info.sender );
+            pendingResult.abortBroadcast();
+        } else if( info.blockIt ) {
+            Timber.tag( TAG ).i( "SMS from: %s blocked", info.sender );
+            pendingResult.abortBroadcast();
+        } else {
+            Timber.tag( TAG ).i( "SMS from: %s received", info.sender );
+            notificationManager.notifyNewSms( info.sender, info.body );
+        }
     }
 
     private static boolean isAlphaSender( String number ) {
@@ -119,7 +118,7 @@ public class SmsReceiver extends BroadcastReceiver {
             && number.chars().anyMatch(Character::isLetter);
     }
 
-    private void logDebugInfo( @NonNull SmsMessage sms, String format ) {
+    private static void logDebugInfo( @NonNull SmsMessage sms, String format ) {
         Timber.tag( TAG ).d(
             "=== Incoming SMS ===\n" +
                 "  PDU format          : %s\n" +
@@ -147,7 +146,7 @@ public class SmsReceiver extends BroadcastReceiver {
     }
 
     @Nullable
-    private SmsInfo parseFromIntent( @NonNull Intent intent ) {
+    private static SmsInfo parseFromIntent( @NonNull Intent intent ) {
         final Bundle bundle = intent.getExtras();
         if( bundle == null ) return null;
 
@@ -186,11 +185,12 @@ public class SmsReceiver extends BroadcastReceiver {
     }
 
     private static boolean shouldBlockSms( @NonNull Context context, @NonNull Settings settings, @NonNull BlacklistEntity entity ) {
+        final String number = entity.phoneNumber;
         // Blacklist entry says to block SMS
         if( settings.getBoolean( BLOCK_BLACKLIST_SMS ) && entity.blockSms ) return true;
         // "Block unknown senders" — number is not on the blacklist and not in contacts
-        if( settings.getBoolean( BLOCK_UNKNOWN_SENDERS ) && !ContactsUtils.isKnownContact( context, entity.phoneNumber )) return true;
+        if( settings.getBoolean( BLOCK_UNKNOWN_SENDERS ) && !ContactsUtils.isKnownContact( context, number )) return true;
         // "Block alphanumeric senders" — sender ID contains letters (e.g. "Amazon", "PayPal") instead of a phone number
-        return settings.getBoolean( BLOCK_ALPHA_SENDERS ) && isAlphaSender( entity.phoneNumber );
+        return settings.getBoolean( BLOCK_ALPHA_SENDERS ) && isAlphaSender( number );
     }
 }
