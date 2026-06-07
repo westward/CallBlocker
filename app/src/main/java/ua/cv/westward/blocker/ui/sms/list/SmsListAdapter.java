@@ -2,6 +2,8 @@ package ua.cv.westward.blocker.ui.sms.list;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DIRECT;
+import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DISABLED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
 
@@ -90,16 +92,25 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             // Update content
             binding.dateTime.setText( timeFormatter.formatTimestamp( item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
+
+            // Blacklisted items: show status and block leading swipe (it's already blacklisted)
             if( item.entity.isBlacklisted ) {
                 binding.status.setVisibility( VISIBLE );
                 binding.status.setText( R.string.sms_blacklist );
-            }
-            else if( item.entity.isBlocked ) {
-                binding.status.setVisibility( VISIBLE );
-                binding.status.setText( R.string.sms_blocked );
+                binding.leadingActions.setVisibility( GONE );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
             }
             else {
-                binding.status.setVisibility( GONE );
+                binding.leadingActions.setVisibility( VISIBLE );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DIRECT );
+
+                if( item.entity.isBlocked ) {
+                    binding.status.setVisibility( VISIBLE );
+                    binding.status.setText( R.string.sms_blocked );
+                }
+                else {
+                    binding.status.setVisibility( GONE );
+                }
             }
 
             // Message count badge: show when there are multiple messages from this sender

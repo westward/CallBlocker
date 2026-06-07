@@ -128,6 +128,7 @@
 
     <!-- Leading actions, revealed when the card is swiped right -->
     <com.google.android.material.listitem.ListItemRevealLayout
+        android:id="@+id/leading_actions"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
@@ -146,6 +147,7 @@
 
     <!-- Trailing actions, revealed when the card is swiped left -->
     <com.google.android.material.listitem.ListItemRevealLayout
+        android:id="@+id/trailing_actions"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         app:primaryActionSwipeMode="direct">

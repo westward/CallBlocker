@@ -23,9 +23,6 @@ public interface CallLogDao {
     @Query("SELECT * FROM call_logs ORDER BY timestamp DESC")
     Observable<List<CallLogEntity>> getAllCalls();
 
-    @Query("DELETE FROM call_logs WHERE id = :id")
-    void deleteById( long id );
-
     @Query("DELETE FROM call_logs")
     void deleteAll();
 }
