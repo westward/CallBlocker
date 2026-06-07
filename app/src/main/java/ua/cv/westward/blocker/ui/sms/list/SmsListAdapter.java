@@ -90,7 +90,17 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             // Update content
             binding.dateTime.setText( timeFormatter.formatTimestamp( item.entity.timestamp ));
             binding.smsBody.setText( item.entity.body );
-            binding.status.setVisibility( item.entity.isBlocked ? VISIBLE : GONE );
+            if( item.entity.isBlacklisted ) {
+                binding.status.setVisibility( VISIBLE );
+                binding.status.setText( R.string.sms_blacklist );
+            }
+            else if( item.entity.isBlocked ) {
+                binding.status.setVisibility( VISIBLE );
+                binding.status.setText( R.string.sms_blocked );
+            }
+            else {
+                binding.status.setVisibility( GONE );
+            }
 
             // Message count badge: show when there are multiple messages from this sender
             if( item.entity.totalCount > 1 ) {
