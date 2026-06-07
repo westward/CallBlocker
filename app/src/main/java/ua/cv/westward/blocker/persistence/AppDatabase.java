@@ -8,7 +8,7 @@ import androidx.room.migration.AutoMigrationSpec;
 
 import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.BlockEventEntity;
-import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.model.entity.CallLogRecord;
 import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.model.entity.SmsRecord;
 import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
@@ -18,7 +18,7 @@ import ua.cv.westward.blocker.persistence.dao.LogDao;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
 
 @Database(
-    entities = {SmsRecord.class, CallLogEntity.class, BlacklistEntity.class,
+    entities = {SmsRecord.class, CallLogRecord.class, BlacklistEntity.class,
                 LogEntity.class, BlockEventEntity.class},
     version  = 3,
     autoMigrations = {

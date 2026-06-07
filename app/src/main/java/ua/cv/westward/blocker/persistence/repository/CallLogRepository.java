@@ -8,6 +8,7 @@ import javax.inject.Singleton;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.model.entity.CallLogRecord;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 
 @Singleton
@@ -25,11 +26,11 @@ public class CallLogRepository {
     }
 
     public Completable insertCall( CallLogEntity entry ) {
-        return Completable.fromAction( () -> callDao.insert( entry ));
+        return Completable.fromAction( () -> callDao.insert( CallLogRecord.fromEntity( entry )));
     }
 
     public Completable deleteCall( CallLogEntity entry ) {
-        return Completable.fromAction( () -> callDao.delete( entry ));
+        return Completable.fromAction( () -> callDao.delete( CallLogRecord.fromEntity( entry )));
     }
 
     public Completable deleteAllCalls() {

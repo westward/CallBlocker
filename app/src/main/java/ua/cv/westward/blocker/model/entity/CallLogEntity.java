@@ -1,10 +1,11 @@
 package ua.cv.westward.blocker.model.entity;
 
 import androidx.annotation.NonNull;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
 
-@Entity(tableName = "call_logs")
+/**
+ * POJO representing a call log entry with calculated/aggregated fields.
+ * This class is NOT a Room entity, allowing it to be used for complex query results.
+ */
 public class CallLogEntity {
 
     public static final int TYPE_INCOMING = 0;
@@ -12,7 +13,6 @@ public class CallLogEntity {
     public static final int TYPE_MISSED   = 2;
     public static final int TYPE_BLOCKED  = 3;
 
-    @PrimaryKey(autoGenerate = true)
     public final long    id;
     public final String  phoneNumber;
     public final long    timestamp;
@@ -20,22 +20,29 @@ public class CallLogEntity {
     public final boolean isBlocked;
     public final int     duration;        // in seconds
 
-    public CallLogEntity( long id, String phoneNumber, long timestamp, int callType, boolean isBlocked, int duration ) {
+    // Aggregated fields, not stored in DB, but calculated when fetching.
+    public final boolean isBlacklisted;
+
+    public CallLogEntity( long id, String phoneNumber, long timestamp, int callType,
+                          boolean isBlocked, int duration, boolean isBlacklisted ) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.timestamp = timestamp;
         this.callType = callType;
         this.isBlocked = isBlocked;
         this.duration = duration;
+        this.isBlacklisted = isBlacklisted;
     }
 
     public Builder newBuilder() {
         return new Builder()
+            .id( id )
             .phoneNumber( phoneNumber )
             .timestamp( timestamp )
             .callType( callType )
             .isBlocked( isBlocked )
-            .duration( duration );
+            .duration( duration )
+            .isBlacklisted( isBlacklisted );
     }
 
     @NonNull
@@ -47,16 +54,23 @@ public class CallLogEntity {
     /* Builder */
 
     public static class Builder {
+        private long id = 0;
         private String phoneNumber;
         private long timestamp = System.currentTimeMillis();
         private int callType = TYPE_INCOMING;
         private boolean isBlocked = false;
         private int duration = 0;
+        private boolean isBlacklisted = false;
 
         public Builder() {}
 
         public CallLogEntity build() {
-            return new CallLogEntity( 0, phoneNumber, timestamp, callType, isBlocked, duration );
+            return new CallLogEntity( id, phoneNumber, timestamp, callType, isBlocked, duration, isBlacklisted );
+        }
+
+        public Builder id( long id ) {
+            this.id = id;
+            return this;
         }
 
         public Builder phoneNumber( String phoneNumber ) {
@@ -81,6 +95,11 @@ public class CallLogEntity {
 
         public Builder duration( int duration ) {
             this.duration = duration;
+            return this;
+        }
+
+        public Builder isBlacklisted( boolean isBlacklisted ) {
+            this.isBlacklisted = isBlacklisted;
             return this;
         }
     }

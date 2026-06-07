@@ -2,6 +2,8 @@ package ua.cv.westward.blocker.ui.calllog;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DIRECT;
+import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DISABLED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
 
@@ -95,27 +97,39 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
             // Avatar: load contact photo or fall back to initials
             avatarLoader.load( binding.avatar, displayName, item.getPhotoUriString() );
             // Call type
-            switch( item.entity.callType ) {
-                case CallLogEntity.TYPE_INCOMING:
-                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_callback_24 );
-                    binding.callTypeLabel.setText( R.string.call_type_incoming );
-                    binding.callTypeLabel.setTextColor( colorIncoming );
-                    break;
-                case CallLogEntity.TYPE_OUTGOING:
-                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_forwarded_24 );
-                    binding.callTypeLabel.setText( R.string.call_type_outgoing );
-                    binding.callTypeLabel.setTextColor( colorOutgoing );
-                    break;
-                case CallLogEntity.TYPE_MISSED:
-                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_missed_24 );
-                    binding.callTypeLabel.setText( R.string.call_type_missed );
-                    binding.callTypeLabel.setTextColor( colorMissed );
-                    break;
-                case CallLogEntity.TYPE_BLOCKED:
-                    binding.callTypeIcon.setImageResource( R.drawable.outline_phone_cancel_24 );
-                    binding.callTypeLabel.setText( R.string.call_type_blocked );
-                    binding.callTypeLabel.setTextColor( colorBlocked );
-                    break;
+            if( item.entity.isBlacklisted ) {
+                binding.callTypeIcon.setImageResource( R.drawable.outline_phone_cancel_24 );
+                binding.callTypeLabel.setText( R.string.call_type_blacklist );
+                binding.callTypeLabel.setTextColor( colorBlocked );
+
+                binding.leadingActions.setVisibility( GONE );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
+            } else {
+                binding.leadingActions.setVisibility( VISIBLE );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DIRECT );
+
+                switch( item.entity.callType ) {
+                    case CallLogEntity.TYPE_INCOMING:
+                        binding.callTypeIcon.setImageResource( R.drawable.outline_phone_callback_24 );
+                        binding.callTypeLabel.setText( R.string.call_type_incoming );
+                        binding.callTypeLabel.setTextColor( colorIncoming );
+                        break;
+                    case CallLogEntity.TYPE_OUTGOING:
+                        binding.callTypeIcon.setImageResource( R.drawable.outline_phone_forwarded_24 );
+                        binding.callTypeLabel.setText( R.string.call_type_outgoing );
+                        binding.callTypeLabel.setTextColor( colorOutgoing );
+                        break;
+                    case CallLogEntity.TYPE_MISSED:
+                        binding.callTypeIcon.setImageResource( R.drawable.outline_phone_missed_24 );
+                        binding.callTypeLabel.setText( R.string.call_type_missed );
+                        binding.callTypeLabel.setTextColor( colorMissed );
+                        break;
+                    case CallLogEntity.TYPE_BLOCKED:
+                        binding.callTypeIcon.setImageResource( R.drawable.outline_phone_cancel_24 );
+                        binding.callTypeLabel.setText( R.string.call_type_blocked );
+                        binding.callTypeLabel.setTextColor( colorBlocked );
+                        break;
+                }
             }
         }
 

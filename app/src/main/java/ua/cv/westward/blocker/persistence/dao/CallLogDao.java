@@ -10,17 +10,19 @@ import java.util.List;
 
 import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.model.entity.CallLogRecord;
 
 @Dao
 public interface CallLogDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert( CallLogEntity entry );
+    void insert( CallLogRecord entry );
 
     @Delete
-    void delete( CallLogEntity entry );
+    void delete( CallLogRecord entry );
 
-    @Query("SELECT * FROM call_logs ORDER BY timestamp DESC")
+    @Query( "SELECT *, (SELECT COUNT(*) FROM blacklist WHERE phoneNumber = call_logs.phoneNumber) > 0 AS isBlacklisted " +
+            "FROM call_logs ORDER BY timestamp DESC" )
     Observable<List<CallLogEntity>> getAllCalls();
 
     @Query("DELETE FROM call_logs")

@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- swipe to block: disable if item already blocked
 - Use displayName in notifications instead of the phone number
 
     Wish list

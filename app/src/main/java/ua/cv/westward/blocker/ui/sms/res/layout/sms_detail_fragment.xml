@@ -90,7 +90,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:layout_marginEnd="16dp"
         app:menu="@menu/menu_sms_fab"
         app:collapsedIcon="@drawable/outline_bolt_24"
         app:fabColorCollapsed="?attr/colorPrimary"
