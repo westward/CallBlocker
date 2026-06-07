@@ -20,10 +20,11 @@ import ua.cv.westward.blocker.persistence.dao.SmsDao;
 @Database(
     entities = {SmsRecord.class, CallLogRecord.class, BlacklistEntity.class,
                 LogEntity.class, BlockEventEntity.class},
-    version  = 3,
+    version  = 4,
     autoMigrations = {
         @AutoMigration(from = 1, to = 2),
-        @AutoMigration(from = 2, to = 3, spec = AppDatabase.SmsMigrationSpec.class)
+        @AutoMigration(from = 2, to = 3, spec = AppDatabase.SmsMigrationSpec.class),
+        @AutoMigration(from = 3, to = 4)
     }
 )
 public abstract class AppDatabase extends RoomDatabase {

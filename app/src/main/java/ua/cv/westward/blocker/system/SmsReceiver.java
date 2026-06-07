@@ -13,10 +13,12 @@ import android.telephony.SmsMessage;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 import dagger.hilt.android.EntryPointAccessors;
+import io.reactivex.Completable;
 import io.reactivex.schedulers.Schedulers;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
@@ -39,6 +41,8 @@ public class SmsReceiver extends BroadcastReceiver {
         final String sender;
         final String body;
         final long timestamp;
+        boolean blockIt;
+        boolean deleteIt;
 
         public SmsInfo( String sender, String body, long timestamp ) {
             this.sender = sender;
@@ -76,25 +80,27 @@ public class SmsReceiver extends BroadcastReceiver {
         final PendingResult pendingResult = goAsync();
 
         blacklistRepository.isNumberBlocked( smsInfo.sender )
-            .map( entity -> shouldBlockSms( context, settings, entity ))
-            .flatMap( blocked -> smsRepository.insert( new SmsEntity.Builder()
-                    .sender( smsInfo.sender )
-                    .body( smsInfo.body )
-                    .timestamp( smsInfo.timestamp )
-                    .isBlocked( blocked )
-                    .build() )
-                .andThen( statsRepository.recordSmsEvent( smsInfo.sender, blocked ))
-                .toSingle( () -> blocked ) )
+            .map( entity -> {
+                smsInfo.blockIt = shouldBlockSms( context, settings, entity );
+                smsInfo.deleteIt = entity.autoDelete;
+                return smsInfo;
+            })
+            .flatMap( info -> processSms( smsRepository, smsInfo )
+            .andThen( statsRepository.recordSmsEvent( info.sender, info.blockIt ))
+            .toSingle( () -> info ) )
             // Run entirely on the IO thread — no observeOn(mainThread).
             // abortBroadcast() must be called before pendingResult.finish(),
             // not after posting to the main looper (which would be too late).
             .subscribeOn( Schedulers.io() )
-            .doOnSuccess( blocked -> {
-                if( blocked ) {
-                    Timber.tag( TAG ).i( "SMS blocked from: %s", smsInfo.sender );
+            .doOnSuccess( info -> {
+                if( info.deleteIt ) {
+                    Timber.tag( TAG ).i( "SMS from: %s auto deleted", smsInfo.sender );
+                    pendingResult.abortBroadcast();   // abort BEFORE finish()
+                } else if( info.blockIt ) {
+                    Timber.tag( TAG ).i( "SMS from: %s blocked", smsInfo.sender );
                     pendingResult.abortBroadcast();   // abort BEFORE finish()
                 } else {
-                    Timber.tag( TAG ).i( "SMS received from: %s", smsInfo.sender );
+                    Timber.tag( TAG ).i( "SMS from: %s received", smsInfo.sender );
                     notificationManager.notifyNewSms( smsInfo.sender, smsInfo.body );
                 }
             })
@@ -129,7 +135,7 @@ public class SmsReceiver extends BroadcastReceiver {
             format,
             sms.getDisplayOriginatingAddress(),
             sms.getOriginatingAddress(),
-            new java.text.SimpleDateFormat( "yyyy-MM-dd HH:mm:ss", Locale.US )
+            new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss", Locale.US )
                 .format( new Date( sms.getTimestampMillis() )),
             sms.isReplyPathPresent(), sms.getMessageClass(),
             sms.getProtocolIdentifier(), sms.getStatus(),
@@ -169,7 +175,17 @@ public class SmsReceiver extends BroadcastReceiver {
         return new SmsInfo( sender, body.toString(), timestamp );
     }
 
-    private boolean shouldBlockSms( @NonNull Context context, @NonNull Settings settings, @NonNull BlacklistEntity entity ) {
+    private static Completable processSms( @NonNull SmsRepository smsRepository, @NonNull SmsInfo smsInfo ) {
+        if( smsInfo.deleteIt ) return Completable.complete();
+        return smsRepository.insert( new SmsEntity.Builder()
+            .sender( smsInfo.sender )
+            .body( smsInfo.body )
+            .timestamp( smsInfo.timestamp )
+            .isBlocked( smsInfo.blockIt )
+            .build() );
+    }
+
+    private static boolean shouldBlockSms( @NonNull Context context, @NonNull Settings settings, @NonNull BlacklistEntity entity ) {
         // Blacklist entry says to block SMS
         if( settings.getBoolean( BLOCK_BLACKLIST_SMS ) && entity.blockSms ) return true;
         // "Block unknown senders" — number is not on the blacklist and not in contacts

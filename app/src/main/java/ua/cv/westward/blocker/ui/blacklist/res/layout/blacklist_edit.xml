@@ -54,4 +54,12 @@
         android:text="@string/block_sms"
         android:checked="true" />
 
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/auto_delete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/auto_delete"
+        android:checked="false" />
+
 </LinearLayout>

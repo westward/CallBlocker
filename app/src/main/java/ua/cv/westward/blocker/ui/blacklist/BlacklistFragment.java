@@ -140,9 +140,11 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
             dlgBinding.note.setText( entity.note );
             dlgBinding.blockCalls.setChecked( entity.blockCalls );
             dlgBinding.blockSms.setChecked( entity.blockSms );
+            dlgBinding.autoDelete.setChecked( entity.autoDelete );
         } else {
             dlgBinding.blockCalls.setChecked( true );
             dlgBinding.blockSms.setChecked( true );
+            dlgBinding.autoDelete.setChecked( false );
         }
 
         int titleRes = entity == null ? R.string.add_to_blacklist : R.string.edit_blacklist_entry;
@@ -160,12 +162,14 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                 final String note = Utils.getValue( dlgBinding.note );
                 final boolean blockCalls = dlgBinding.blockCalls.isChecked();
                 final boolean blockSms = dlgBinding.blockSms.isChecked();
+                final boolean autoDelete = dlgBinding.autoDelete.isChecked();
 
                 if( entity == null ) {
                     viewModel.post( R.id.action_add_number, new BlacklistEntity.Builder()
                         .phoneNumber( PhoneUtils.normalizeNumber( number ))
                         .blockCalls( blockCalls )
                         .blockSms( blockSms )
+                        .autoDelete( autoDelete )
                         .note( note )
                         .build() );
                 } else {
@@ -173,6 +177,7 @@ public class BlacklistFragment extends BaseFragment implements BlacklistAdapter.
                         .phoneNumber( PhoneUtils.normalizeNumber( number ))
                         .blockCalls( blockCalls )
                         .blockSms( blockSms )
+                        .autoDelete( autoDelete )
                         .note( note )
                         .build() );
                 }

@@ -55,8 +55,6 @@ public class BlacklistRepository {
             final BlacklistEntity entity = blacklistDao.findByNumber( normalized );
             return ObjectUtils.getIfNull( entity, new BlacklistEntity.Builder()
                 .phoneNumber( normalized )
-                .blockCalls( false )
-                .blockSms( false )
                 .note( "Not a blacklisted number" )
                 .build() );
             });
