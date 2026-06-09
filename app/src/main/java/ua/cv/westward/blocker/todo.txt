@@ -1,5 +1,10 @@
     ToDo list
   -------------------
+- ? Group neighbor call log items ?
+- ? Rename 'Blacklist' to 'Exceptions/Rules/' ?
+- Introduce whitelist, maybe based on the 'blacklist' table
+- Research a possibility to use cursor instead of List or Observable
+- ? Paging in call log ?
 - Use displayName in notifications instead of the phone number
 
     Wish list
@@ -21,7 +26,7 @@
 
 
 
-
+  =========================================================
 
     Online lookup services
   -------------------
