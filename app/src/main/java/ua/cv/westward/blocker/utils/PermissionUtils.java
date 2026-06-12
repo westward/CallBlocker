@@ -1,7 +1,10 @@
 package ua.cv.westward.blocker.utils;
 
 import android.Manifest;
+import android.content.Context;
 import android.os.Build;
+
+import androidx.annotation.NonNull;
 
 public final class PermissionUtils {
 
@@ -36,5 +39,23 @@ public final class PermissionUtils {
                     Manifest.permission.ANSWER_PHONE_CALLS
             };
         }
+    }
+
+    /**
+     * Checks if the Notification Listener Service permission is granted for this app.
+     * Note: This is a system-level "Special Access" permission that requires user manual action.
+     */
+    public static boolean isNotificationListenerEnabled( @NonNull Context context ) {
+        final String pkgName = context.getPackageName();
+        final String flat = android.provider.Settings.Secure.getString(
+            context.getContentResolver(), "enabled_notification_listeners" );
+        if( flat != null ) {
+            final String[] names = flat.split( ":" );
+            for( String name : names ) {
+                final android.content.ComponentName cn = android.content.ComponentName.unflattenFromString( name );
+                if( cn != null && pkgName.equals( cn.getPackageName() )) return true;
+            }
+        }
+        return false;
     }
 }

@@ -98,6 +98,7 @@ public class MainActivity extends AppCompatActivity {
             if( result.getResultCode() == RESULT_OK ) {
                 Toast.makeText( this, R.string.call_screening_enabled, Toast.LENGTH_SHORT ).show();
             }
+            promptNotificationListenerRole();
         }
     );
 
@@ -304,18 +305,38 @@ public class MainActivity extends AppCompatActivity {
     // endregion
 
     // ================================================================
-    // region Call screening role
+    // region Role check
 
     private void promptCallScreeningRole() {
         final RoleManager roleManager = getSystemService( RoleManager.class );
-        if( roleManager == null ) return;
-        if( roleManager.isRoleHeld( RoleManager.ROLE_CALL_SCREENING )) return;
+        if( roleManager == null ) {
+            promptNotificationListenerRole();
+            return;
+        }
+        if( roleManager.isRoleHeld( RoleManager.ROLE_CALL_SCREENING )) {
+            promptNotificationListenerRole();
+            return;
+        }
 
         new MaterialAlertDialogBuilder( this )
             .setTitle( R.string.call_screening_title )
             .setMessage( R.string.call_screening_message )
             .setPositiveButton( R.string.enable, ( d, w ) ->
                 callScreeningRoleLauncher.launch( roleManager.createRequestRoleIntent( RoleManager.ROLE_CALL_SCREENING ))
+            )
+            .setNegativeButton( R.string.skip, ( d, w ) -> promptNotificationListenerRole() )
+            .setCancelable( false )
+            .show();
+    }
+
+    private void promptNotificationListenerRole() {
+        if( PermissionUtils.isNotificationListenerEnabled( this )) return;
+
+        new MaterialAlertDialogBuilder( this )
+            .setTitle( R.string.notification_listener_title )
+            .setMessage( R.string.notification_listener_message )
+            .setPositiveButton( R.string.enable, ( d, w ) ->
+                startActivity( new Intent( "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS" ))
             )
             .setNegativeButton( R.string.skip, null )
             .setCancelable( false )

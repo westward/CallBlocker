@@ -101,13 +101,13 @@ public class SmsReceiver extends BroadcastReceiver {
 
     private void handleSmsResult( @NonNull SmsInfo info, AppNotificationManager notificationManager, PendingResult pendingResult ) {
         if( info.deleteIt ) {
-            Timber.tag( TAG ).i( "SMS from: %s auto deleted", info.sender );
+            Timber.tag( TAG ).i( "SMS from '%s' auto deleted", info.sender );
             pendingResult.abortBroadcast();
         } else if( info.blockIt ) {
-            Timber.tag( TAG ).i( "SMS from: %s blocked", info.sender );
+            Timber.tag( TAG ).i( "SMS from '%s' blocked", info.sender );
             pendingResult.abortBroadcast();
         } else {
-            Timber.tag( TAG ).i( "SMS from: %s received", info.sender );
+            Timber.tag( TAG ).i( "SMS from '%s' received", info.sender );
             notificationManager.notifyNewSms( info.sender, info.body );
         }
     }

@@ -21,6 +21,7 @@ import androidx.core.view.MenuCompat;
 import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -88,7 +89,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         super.onViewCreated( view, savedInstanceState );
 
         // Add MenuProvider for options menu
-        requireActivity().addMenuProvider( new CallLogMenuProvider(), getViewLifecycleOwner());
+        requireActivity().addMenuProvider( new CallLogMenuProvider(), getViewLifecycleOwner(), Lifecycle.State.RESUMED );
 
         // Setup RecyclerView with spacing between items
         binding.callLog.setLayoutManager( new LinearLayoutManager( requireContext() ));

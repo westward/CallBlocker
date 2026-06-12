@@ -1,7 +1,8 @@
     ToDo list
   -------------------
+- Sort blacklist by date or title
 - ? Group neighbor call log items ?
-- ? Rename 'Blacklist' to 'Exceptions/Rules/' ?
+- ? Rename 'Blacklist' to 'Exceptions/Rules' ?
 - Introduce whitelist, maybe based on the 'blacklist' table
 - Research a possibility to use cursor instead of List or Observable
 - ? Paging in call log ?

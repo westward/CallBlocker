@@ -22,6 +22,7 @@ import androidx.core.view.MenuCompat;
 import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -122,7 +123,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
         // Add back press to dismiss selection mode
-        requireActivity().addMenuProvider( new SmsListMenuProvider(), getViewLifecycleOwner() );
+        requireActivity().addMenuProvider( new SmsListMenuProvider(), getViewLifecycleOwner(), Lifecycle.State.RESUMED );
         requireActivity().getOnBackPressedDispatcher().addCallback( getViewLifecycleOwner(), new BackPressedCallback() );
 
         // Capture the base padding set in XML (8 dp) before we start changing it in code.

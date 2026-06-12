@@ -1,0 +1,72 @@
+package ua.cv.westward.blocker.system;
+
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_ALPHA_SENDERS;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_BLACKLIST_SMS;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_UNKNOWN_SENDERS;
+
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+
+import javax.inject.Inject;
+
+import dagger.hilt.android.AndroidEntryPoint;
+import io.reactivex.schedulers.Schedulers;
+import timber.log.Timber;
+import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.utils.ContactsUtils;
+import ua.cv.westward.blocker.utils.Utils;
+
+@AndroidEntryPoint
+public class NotificationListener extends NotificationListenerService {
+
+    private static final String TAG = "NotificationListener";
+
+    @Inject BlacklistRepository blacklistRepository;
+    @Inject Settings settings;
+
+    @Override
+    public void onNotificationPosted(StatusBarNotification sbn) {
+        final String packageName = sbn.getPackageName();
+
+        // Target common SMS apps
+        if (!"com.samsung.android.messaging".equals(packageName) &&
+            !"com.google.android.apps.messaging".equals(packageName) &&
+            !"com.android.messaging".equals(packageName)) {
+            return;
+        }
+
+        // Extract sender from the notification title
+        final String sender = sbn.getNotification().extras.getString("android.title");
+
+        Timber.tag( TAG ).d( "package: %s, sender:%s, info:%s", packageName, sender, sbn.toString() );
+
+        if (sender == null || sender.isEmpty()) return;
+
+        blacklistRepository.isNumberBlocked(sender)
+            .subscribeOn( Schedulers.io() )
+            .doOnSuccess( entity -> {
+                if (shouldDismiss(sender, entity)) {
+                    cancelNotification(sbn.getKey());
+                    Timber.tag(TAG).i("Dismissed SMS notification from: %s", sender);
+                }
+            })
+            .ignoreElement()
+            .onErrorComplete( ex -> {
+                Utils.logError( TAG, "Error checking blacklist for notification", ex );
+                return true;
+            })
+            .subscribe();
+    }
+
+    private boolean shouldDismiss(String sender, ua.cv.westward.blocker.model.entity.BlacklistEntity entity) {
+        // Use the same logic as SmsReceiver
+        if (settings.getBoolean(BLOCK_BLACKLIST_SMS) && entity.blockSms) return true;
+        if (settings.getBoolean(BLOCK_UNKNOWN_SENDERS) && !ContactsUtils.isKnownContact(this, sender)) return true;
+        return settings.getBoolean(BLOCK_ALPHA_SENDERS) && isAlphaSender(sender);
+    }
+
+    private static boolean isAlphaSender(String number) {
+        return number != null && !number.isEmpty() && number.chars().anyMatch(Character::isLetter);
+    }
+}

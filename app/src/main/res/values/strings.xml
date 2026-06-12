@@ -49,6 +49,10 @@
     <string name="skip">Skip</string>
     <string name="call_screening_enabled">Call screening enabled!</string>
 
+    <!-- Notification Listener -->
+    <string name="notification_listener_title">Enable Notification Blocking</string>
+    <string name="notification_listener_message">To block SMS notifications on Android 12+, this app needs \"Notification Access\". This allows us to dismiss notifications from blacklisted senders.\n\nWould you like to enable this?</string>
+
     <!-- Empty states -->
     <string name="no_sms_received">No SMS messages yet</string>
     <string name="no_sms_from_sender">No messages from this sender</string>

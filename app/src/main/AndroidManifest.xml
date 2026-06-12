@@ -75,6 +75,16 @@
             </intent-filter>
         </service>
 
+        <!-- NotificationListenerService to intercept SMS notifications -->
+        <service
+            android:name=".system.NotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- FileProvider (for future export features) -->
         <provider
             android:name="androidx.core.content.FileProvider"

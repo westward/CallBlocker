@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -122,7 +123,7 @@ public class LogFragment extends BaseFragment {
         super.onViewCreated( view, savedInstanceState );
 
         // Register the fragment's menu with the host activity.
-        requireActivity().addMenuProvider( new LogMenuProvider(), getViewLifecycleOwner() );
+        requireActivity().addMenuProvider( new LogMenuProvider(), getViewLifecycleOwner(), Lifecycle.State.RESUMED );
 
         // Setup RecyclerView
         final LinearLayoutManager layoutManager = new LinearLayoutManager( view.getContext() );
