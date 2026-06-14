@@ -11,8 +11,8 @@
         app:popUpTo="@id/nav_graph"
         app:popUpToInclusive="true" />
     <action
-        android:id="@+id/action_to_blacklist"
-        app:destination="@id/nav_blacklist"
+        android:id="@+id/action_to_rules"
+        app:destination="@id/nav_rules"
         app:popUpTo="@id/nav_graph"
         app:popUpToInclusive="true" />
     <action
@@ -40,9 +40,9 @@
         android:name="ua.cv.westward.blocker.ui.sms.detail.SmsDetailFragment" />
 
     <fragment
-        android:id="@+id/nav_blacklist"
-        android:name="ua.cv.westward.blocker.ui.blacklist.BlacklistFragment"
-        android:label="@string/nav_blacklist" />
+        android:id="@+id/nav_rules"
+        android:name="ua.cv.westward.blocker.ui.rules.RulesFragment"
+        android:label="@string/nav_rules" />
 
     <fragment
         android:id="@+id/nav_call_log"

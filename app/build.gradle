@@ -6,7 +6,7 @@ plugins {
 
 // Resource directories configuration for co-located /res folders
 def MAIN_RES_DIRS = [
-        'blacklist',
+        'rules',
         'calllog',
         'component',
         'log',

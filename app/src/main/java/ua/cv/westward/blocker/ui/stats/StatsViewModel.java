@@ -10,7 +10,7 @@ import io.reactivex.Single;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.model.ui.UIEvent;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.RxUtils;
@@ -22,14 +22,14 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
 
     /* StatsViewModel */
 
-    private final StatsRepository     statsRepository;
-    private final BlacklistRepository blacklistRepository;
+    private final StatsRepository statsRepository;
+    private final RuleRepository ruleRepository;
 
     @Inject
     public StatsViewModel( @NonNull StatsRepository statsRepository,
-                           @NonNull BlacklistRepository blacklistRepository ) {
+                           @NonNull RuleRepository ruleRepository ) {
         this.statsRepository     = statsRepository;
-        this.blacklistRepository = blacklistRepository;
+        this.ruleRepository = ruleRepository;
 
         setState( stateBuilder()
             .period( StatsPeriod.TODAY )
@@ -95,7 +95,7 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
 
     private Completable unblockNumber( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( String.class )
-            .flatMapCompletable( number -> blacklistRepository.removeFromBlacklistByNumber( number )
+            .flatMapCompletable( number -> ruleRepository.deleteRuleByNumber( number )
                 .compose( RxUtils.applyCompletableSchedulers() )
                 .doOnComplete( () -> {
                     setState( stateBuilder()

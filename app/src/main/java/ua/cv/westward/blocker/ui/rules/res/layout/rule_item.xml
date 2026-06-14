@@ -20,9 +20,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- Block icon -->
             <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/block_icon"
+                android:id="@+id/rule_icon"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
@@ -30,14 +29,8 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                tools:background="?attr/colorPrimaryContainer"
-                tools:src="@drawable/ic_person" />
+                tools:src="@drawable/outline_block_24" />
 
-            <!--
-                Barrier sits at the START edge of whichever indicator is wider.
-                The indicators themselves do NOT reference this barrier —
-                that would create a circular dependency and collapse all views.
-            -->
             <androidx.constraintlayout.widget.Barrier
                 android:id="@+id/indicators_barrier"
                 android:layout_width="wrap_content"
@@ -45,7 +38,6 @@
                 app:barrierDirection="start"
                 app:constraint_referenced_ids="indicator_sms,indicator_calls" />
 
-            <!-- Number — stretches up to the barrier -->
             <TextView
                 android:id="@+id/phone_number"
                 android:layout_width="0dp"
@@ -53,14 +45,13 @@
                 android:layout_marginStart="10dp"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:fontFamily="sans-serif"
-                app:layout_constraintTop_toTopOf="@id/block_icon"
-                app:layout_constraintStart_toEndOf="@id/block_icon"
+                app:layout_constraintTop_toTopOf="@id/rule_icon"
+                app:layout_constraintStart_toEndOf="@id/rule_icon"
                 app:layout_constraintEnd_toStartOf="@id/indicators_barrier"
                 tools:text="333-22-55"/>
 
-            <!-- Added date — stretches up to the barrier -->
             <TextView
-                android:id="@+id/blocked_at"
+                android:id="@+id/rule_added_at"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
@@ -69,12 +60,10 @@
                 android:fontFamily="sans-serif"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintTop_toBottomOf="@id/phone_number"
-                app:layout_constraintStart_toEndOf="@id/block_icon"
+                app:layout_constraintStart_toEndOf="@id/rule_icon"
                 app:layout_constraintEnd_toStartOf="@id/indicators_barrier"
                 tools:text="June 5, 2024" />
 
-            <!-- Calls indicator — wrap_content, right-aligned. Its natural width
-                 drives the barrier position and sets the reference width for sms. -->
             <TextView
                 android:id="@+id/indicator_calls"
                 android:layout_width="wrap_content"
@@ -90,8 +79,6 @@
                 app:layout_constraintTop_toTopOf="@id/phone_number"
                 app:layout_constraintEnd_toEndOf="parent" />
 
-            <!-- SMS indicator — 0dp: start_toStartOf indicator_calls + same end
-                 = exactly equal width to indicator_calls, no circular dependency. -->
             <TextView
                 android:id="@+id/indicator_sms"
                 android:layout_width="0dp"
@@ -113,14 +100,12 @@
 
     </com.google.android.material.listitem.ListItemCardView>
 
-    <!-- Trailing actions, revealed when the card is swiped left -->
     <com.google.android.material.listitem.ListItemRevealLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         app:primaryActionSwipeMode="direct">
-        <!-- Delete button (swipe right to left) -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/blacklist_delete_btn"
+            android:id="@+id/rule_delete_btn"
             style="?attr/materialIconButtonFilledStyle"
             app:icon="@drawable/outline_delete_24"
             app:backgroundTint="@color/color_blocked"

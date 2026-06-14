@@ -16,10 +16,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.model.entity.BlacklistEntity;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
@@ -38,13 +38,13 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     // region ViewModel
 
     private final SmsRepository smsRepository;
-    private final BlacklistRepository blacklistRepository;
+    private final RuleRepository ruleRepository;
     private final MutableLiveData<List<SmsDisplayItem>> smsLiveData;
 
     @Inject
-    public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull BlacklistRepository blacklistRepository ) {
+    public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull RuleRepository ruleRepository ) {
         this.smsRepository       = smsRepository;
-        this.blacklistRepository = blacklistRepository;
+        this.ruleRepository = ruleRepository;
         this.smsLiveData = new MutableLiveData<>();
 
         final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
@@ -157,7 +157,8 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
             .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             // For each sender, mark all their messages as blocked and add them to the blacklist.
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, true )
-                .flatMapCompletable( count ->  blacklistRepository.addToBlacklist( new BlacklistEntity.Builder()
+                .flatMapCompletable( count ->  ruleRepository.addRule( new RuleEntity.Builder()
+                    .type( RuleEntity.TYPE_BLACKLIST )
                     .phoneNumber( sender )
                     .blockSms( true )
                     .blockCalls( true )
@@ -255,7 +256,7 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
         return Observable.fromIterable( items )
             .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
             .flatMapCompletable( sender -> smsRepository.markAllBySenderAsBlocked( sender, false )
-                .flatMapCompletable( count -> blacklistRepository.removeFromBlacklistByNumber( sender )))
+                .flatMapCompletable( count -> ruleRepository.deleteRuleByNumber( sender )))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 

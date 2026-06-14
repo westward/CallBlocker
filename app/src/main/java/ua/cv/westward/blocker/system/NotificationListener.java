@@ -12,7 +12,8 @@ import javax.inject.Inject;
 import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.schedulers.Schedulers;
 import timber.log.Timber;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -22,7 +23,7 @@ public class NotificationListener extends NotificationListenerService {
 
     private static final String TAG = "NotificationListener";
 
-    @Inject BlacklistRepository blacklistRepository;
+    @Inject RuleRepository ruleRepository;
     @Inject Settings settings;
 
     @Override
@@ -43,25 +44,28 @@ public class NotificationListener extends NotificationListenerService {
 
         if (sender == null || sender.isEmpty()) return;
 
-        blacklistRepository.isNumberBlocked(sender)
+        ruleRepository.findRule(sender)
             .subscribeOn( Schedulers.io() )
-            .doOnSuccess( entity -> {
-                if (shouldDismiss(sender, entity)) {
+            .doOnSuccess( rule -> {
+                if (shouldDismiss(sender, rule)) {
                     cancelNotification(sbn.getKey());
                     Timber.tag(TAG).i("Dismissed SMS notification from: %s", sender);
                 }
             })
             .ignoreElement()
             .onErrorComplete( ex -> {
-                Utils.logError( TAG, "Error checking blacklist for notification", ex );
+                Utils.logError( TAG, "Error checking rules for notification", ex );
                 return true;
             })
             .subscribe();
     }
 
-    private boolean shouldDismiss(String sender, ua.cv.westward.blocker.model.entity.BlacklistEntity entity) {
+    private boolean shouldDismiss(String sender, RuleEntity rule) {
+        // Whitelist always allows
+        if (rule.type == RuleEntity.TYPE_WHITELIST) return false;
+
         // Use the same logic as SmsReceiver
-        if (settings.getBoolean(BLOCK_BLACKLIST_SMS) && entity.blockSms) return true;
+        if (rule.type == RuleEntity.TYPE_BLACKLIST && settings.getBoolean(BLOCK_BLACKLIST_SMS) && rule.blockSms) return true;
         if (settings.getBoolean(BLOCK_UNKNOWN_SENDERS) && !ContactsUtils.isKnownContact(this, sender)) return true;
         return settings.getBoolean(BLOCK_ALPHA_SENDERS) && isAlphaSender(sender);
     }

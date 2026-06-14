@@ -22,9 +22,9 @@ import io.reactivex.Completable;
 import io.reactivex.schedulers.Schedulers;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
-import ua.cv.westward.blocker.model.entity.BlacklistEntity;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
@@ -82,16 +82,16 @@ public class SmsReceiver extends BroadcastReceiver {
     }
 
     private Completable processSmsInternal( Context context, @NonNull ReceiverEntryPoint ep, @NonNull SmsInfo info, PendingResult pendingResult ) {
-        final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
+        final RuleRepository ruleRepository = ep.getRuleRepository();
         final SmsRepository smsRepository = ep.getSmsRepository();
         final StatsRepository statsRepository = ep.getStatsRepository();
         final AppNotificationManager notificationManager = ep.getNotificationManager();
         final Settings settings = ep.getSettings();
 
-        return blacklistRepository.isNumberBlocked( info.sender )
-            .flatMapCompletable( entity -> {
-                info.blockIt = shouldBlockSms( context, settings, entity );
-                info.deleteIt = entity.autoDelete;
+        return ruleRepository.findRule( info.sender )
+            .flatMapCompletable( rule -> {
+                info.blockIt = shouldBlockSms( context, settings, rule );
+                info.deleteIt = rule.autoDelete;
 
                 return processSms( smsRepository, info )
                     .andThen( statsRepository.recordSmsEvent( info.sender, info.blockIt ) )
@@ -184,10 +184,13 @@ public class SmsReceiver extends BroadcastReceiver {
             .build() );
     }
 
-    private static boolean shouldBlockSms( @NonNull Context context, @NonNull Settings settings, @NonNull BlacklistEntity entity ) {
-        final String number = entity.phoneNumber;
+    private static boolean shouldBlockSms( @NonNull Context context, @NonNull Settings settings, @NonNull RuleEntity rule ) {
+        // Whitelist always allows
+        if( rule.type == RuleEntity.TYPE_WHITELIST ) return false;
+
+        final String number = rule.phoneNumber;
         // Blacklist entry says to block SMS
-        if( settings.getBoolean( BLOCK_BLACKLIST_SMS ) && entity.blockSms ) return true;
+        if( rule.type == RuleEntity.TYPE_BLACKLIST && settings.getBoolean( BLOCK_BLACKLIST_SMS ) && rule.blockSms ) return true;
         // "Block unknown senders" — number is not on the blacklist and not in contacts
         if( settings.getBoolean( BLOCK_UNKNOWN_SENDERS ) && !ContactsUtils.isKnownContact( context, number )) return true;
         // "Block alphanumeric senders" — sender ID contains letters (e.g. "Amazon", "PayPal") instead of a phone number

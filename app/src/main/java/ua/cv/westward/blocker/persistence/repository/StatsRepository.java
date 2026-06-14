@@ -15,13 +15,14 @@ import javax.inject.Singleton;
 import io.reactivex.Completable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.BlockEventEntity;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.stats.BarChartEntry;
 import ua.cv.westward.blocker.model.stats.BucketRow;
 import ua.cv.westward.blocker.model.stats.StatsData;
 import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.model.stats.TopOffender;
-import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.BlockEventDao;
+import ua.cv.westward.blocker.persistence.dao.RuleDao;
 
 /**
  * Repository for stats-related data.
@@ -35,12 +36,12 @@ public class StatsRepository {
     private static final int TOP_OFFENDERS_LIMIT = 5;
 
     private final BlockEventDao blockEventDao;
-    private final BlacklistDao  blacklistDao;
+    private final RuleDao       ruleDao;
 
     @Inject
-    public StatsRepository( BlockEventDao blockEventDao, BlacklistDao blacklistDao ) {
+    public StatsRepository( BlockEventDao blockEventDao, RuleDao ruleDao ) {
         this.blockEventDao = blockEventDao;
-        this.blacklistDao  = blacklistDao;
+        this.ruleDao       = ruleDao;
     }
 
     // ---- Recording events ----
@@ -83,7 +84,7 @@ public class StatsRepository {
         final int blockedCalls  = blockEventDao.countBlockedByType( from, to, BlockEventEntity.TYPE_CALL );
         final int passedSms     = blockEventDao.countPassedByType( from, to, BlockEventEntity.TYPE_SMS );
         final int passedCalls   = blockEventDao.countPassedByType( from, to, BlockEventEntity.TYPE_CALL );
-        final int blacklistSize = blacklistDao.count();
+        final int blacklistSize = ruleDao.countByType( RuleEntity.TYPE_BLACKLIST );
 
         final List<BucketRow>     buckets     = fetchBuckets( period, from, to );
         final List<BarChartEntry> chartEntries = buildChartEntries( period, buckets );

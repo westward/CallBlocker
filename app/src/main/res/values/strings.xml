@@ -9,7 +9,7 @@
 
     <!-- Navigation -->
     <string name="nav_sms">SMS</string>
-    <string name="nav_blacklist">Blacklist</string>
+    <string name="nav_rules">Rules</string>
     <string name="nav_call_log">Call history</string>
     <string name="nav_stats">Stats</string>
 
@@ -57,6 +57,7 @@
     <string name="no_sms_received">No SMS messages yet</string>
     <string name="no_sms_from_sender">No messages from this sender</string>
     <string name="no_blacklist_entries">Blacklist is empty.\nTap + to add a number.</string>
+    <string name="no_whitelist_entries">Whitelist is empty.\nTap + to add a number.</string>
     <string name="no_call_logs">No call history yet</string>
 
     <!-- Actions -->
@@ -69,13 +70,17 @@
     <string name="save">Save</string>
     <string name="share">Share</string>
     <string name="undo">Undo</string>
+    <string name="whitelist">Whitelist</string>
+    <string name="blacklist">Blacklist</string>
 
     <!-- Snackbar messages -->
     <string name="blacklist_updated">Blacklist entry updated</string>
+    <string name="rules_updated">Rules updated</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="clipboard_unavailable">Clipboard unavailable</string>
     <string name="error_number_empty">Please enter a phone number</string>
     <string name="number_blocked">%s is blocked</string>
+    <string name="number_whitelisted">%s is whitelisted</string>
     <string name="number_deleted">%s is deleted</string>
     <string name="number_removed">%s removed from blacklist</string>
     <string name="sms_senders_blocked">SMS senders blocked: %d</string>

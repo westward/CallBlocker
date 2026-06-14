@@ -14,11 +14,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -32,14 +32,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     // region ViewModel
 
     private final CallLogRepository callLogRepository;
-    private final BlacklistRepository blacklistRepository;
+    private final RuleRepository ruleRepository;
     private final MutableLiveData<List<CallDisplayItem>> sectionedCalls;
 
     @Inject
     public CallLogViewModel( @NonNull CallLogRepository callLogRepository,
-                             @NonNull BlacklistRepository blacklistRepository ) {
+                             @NonNull RuleRepository ruleRepository ) {
         this.callLogRepository   = callLogRepository;
-        this.blacklistRepository = blacklistRepository;
+        this.ruleRepository = ruleRepository;
 
         // Use RxJava to query contacts asynchronously and build sectioned list
         this.sectionedCalls = new MutableLiveData<>();
@@ -144,8 +144,9 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private Completable blockNumber( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
-            .flatMapSingle( entity -> blacklistRepository.addToBlacklist(
-                    new BlacklistEntity.Builder()
+            .flatMapSingle( entity -> ruleRepository.addRule(
+                    new RuleEntity.Builder()
+                        .type( RuleEntity.TYPE_BLACKLIST )
                         .phoneNumber( entity.phoneNumber )
                         .blockCalls( true )
                         .blockSms( true )
@@ -203,7 +204,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private Completable unblockNumber( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
-            .flatMapCompletable( entity -> blacklistRepository.removeFromBlacklistByNumber( entity.phoneNumber ))
+            .flatMapCompletable( entity -> ruleRepository.deleteRuleByNumber( entity.phoneNumber ))
             .compose( RxUtils.applyCompletableSchedulers() );
     }
 

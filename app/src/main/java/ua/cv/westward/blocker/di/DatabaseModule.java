@@ -16,10 +16,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext;
 import dagger.hilt.components.SingletonComponent;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.persistence.AppDatabase;
-import ua.cv.westward.blocker.persistence.dao.BlacklistDao;
 import ua.cv.westward.blocker.persistence.dao.BlockEventDao;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
 import ua.cv.westward.blocker.persistence.dao.LogDao;
+import ua.cv.westward.blocker.persistence.dao.RuleDao;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
 import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;
@@ -63,8 +63,8 @@ public final class DatabaseModule {
 
     @Provides
     @Singleton
-    public static BlacklistDao provideBlacklistDao( AppDatabase db ) {
-        return db.blacklistDao();
+    public static RuleDao provideRuleDao( AppDatabase db ) {
+        return db.ruleDao();
     }
 
     @Provides

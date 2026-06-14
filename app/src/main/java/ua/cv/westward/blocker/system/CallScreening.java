@@ -19,10 +19,10 @@ import io.reactivex.Completable;
 import io.reactivex.Single;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
-import ua.cv.westward.blocker.model.entity.BlacklistEntity;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.utils.ContactsUtils;
@@ -47,7 +47,7 @@ public class CallScreening extends CallScreeningService {
 
     /* CallScreening service */
 
-    private BlacklistRepository blacklistRepository;
+    private RuleRepository ruleRepository;
     private CallLogRepository callLogRepository;
     private StatsRepository statsRepository;
     private Settings settings;
@@ -58,15 +58,15 @@ public class CallScreening extends CallScreeningService {
         if( callDetails.getCallDirection() == DIRECTION_INCOMING ) {
             // CallScreeningService is not a Hilt component — use EntryPoint accessor
             final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( getApplicationContext(), ReceiverEntryPoint.class );
-            blacklistRepository   = ep.getBlacklistRepository();
+            ruleRepository        = ep.getRuleRepository();
             callLogRepository     = ep.getCallLogRepository();
             statsRepository       = ep.getStatsRepository();
             settings              = ep.getSettings();
             notificationManager   = ep.getNotificationManager();
 
             Single.fromCallable( () -> getPhoneNumber( callDetails ))
-                .flatMapCompletable( number -> blacklistRepository.isNumberBlocked( number )
-                    .flatMap( entity -> acceptOrBlockCall( entity, number ))
+                .flatMapCompletable( number -> ruleRepository.findRule( number )
+                    .flatMap( rule -> acceptOrBlockCall( rule, number ))
                     .compose( RxUtils.applySingleSchedulers() )
                     .doOnSuccess( allowCall -> respond( callDetails, allowCall ))
                     .ignoreElement()
@@ -78,8 +78,8 @@ public class CallScreening extends CallScreeningService {
         }
     }
 
-    private Single<Boolean> acceptOrBlockCall( @NonNull BlacklistEntity entity, @NonNull String number ) {
-        final Decision decision = makeDecision( entity, number );
+    private Single<Boolean> acceptOrBlockCall( @NonNull RuleEntity rule, @NonNull String number ) {
+        final Decision decision = makeDecision( rule, number );
         if( decision.isBlocked ) {
             Timber.tag( TAG ).i( "Blocking call from %s: %s", number, decision.reason );
             return recordBlockedCall( number )
@@ -93,8 +93,13 @@ public class CallScreening extends CallScreeningService {
     }
 
     @NonNull
-    private Decision makeDecision( @NonNull BlacklistEntity entity, @NonNull String number ) {
-        if( settings.getBoolean( BLOCK_BLACKLIST_CALLS ) && entity.blockCalls ) {
+    private Decision makeDecision( @NonNull RuleEntity rule, @NonNull String number ) {
+        // Whitelist always allows
+        if( rule.type == RuleEntity.TYPE_WHITELIST ) {
+            return new Decision( false, "whitelisted" );
+        }
+
+        if( rule.type == RuleEntity.TYPE_BLACKLIST && settings.getBoolean( BLOCK_BLACKLIST_CALLS ) && rule.blockCalls ) {
             return new Decision( true, "blacklisted number" );
         }
         if( settings.getBoolean( BLOCK_UNKNOWN_CALLERS ) && !ContactsUtils.isKnownContact( getApplicationContext(), number )) {

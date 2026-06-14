@@ -12,9 +12,9 @@
         android:title="@string/nav_sms" />
 
     <item
-        android:id="@+id/nav_blacklist"
+        android:id="@+id/nav_rules"
         android:icon="@drawable/outline_block_24"
-        android:title="@string/nav_blacklist" />
+        android:title="@string/nav_rules" />
 
     <item
         android:id="@+id/nav_stats"

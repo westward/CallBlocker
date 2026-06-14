@@ -3,8 +3,8 @@ package ua.cv.westward.blocker.di;
 import dagger.hilt.EntryPoint;
 import dagger.hilt.InstallIn;
 import dagger.hilt.components.SingletonComponent;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
 import ua.cv.westward.blocker.persistence.settings.Settings;
@@ -19,7 +19,7 @@ import ua.cv.westward.blocker.system.AppNotificationManager;
 public interface ReceiverEntryPoint {
     SmsRepository getSmsRepository();
     CallLogRepository getCallLogRepository();
-    BlacklistRepository getBlacklistRepository();
+    RuleRepository getRuleRepository();
     StatsRepository getStatsRepository();
     Settings getSettings();
     AppNotificationManager getNotificationManager();

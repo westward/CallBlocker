@@ -15,8 +15,9 @@ import dagger.hilt.android.EntryPointAccessors;
 import timber.log.Timber;
 import ua.cv.westward.blocker.di.ReceiverEntryPoint;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
-import ua.cv.westward.blocker.persistence.repository.BlacklistRepository;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
+import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -108,12 +109,12 @@ public class CallReceiver extends BroadcastReceiver {
 
     private void logCall( @NonNull Context context, String number, int type, int duration ) {
         final ReceiverEntryPoint ep = EntryPointAccessors.fromApplication( context.getApplicationContext(), ReceiverEntryPoint.class );
-        final BlacklistRepository blacklistRepository = ep.getBlacklistRepository();
+        final RuleRepository ruleRepository = ep.getRuleRepository();
         final CallLogRepository callLogRepository = ep.getCallLogRepository();
 
-        blacklistRepository.isNumberBlocked( number )
-            .flatMapCompletable( entry -> {
-                final boolean blocked = entry != null && entry.blockCalls;
+        ruleRepository.findRule( number )
+            .flatMapCompletable( rule -> {
+                final boolean blocked = rule != null && rule.type == RuleEntity.TYPE_BLACKLIST && rule.blockCalls;
                 final int callType = blocked ? CallLogEntity.TYPE_BLOCKED : type;
                 Timber.tag( TAG ).i( "Logged call: %s, type: %s, duration: %ds, blocked: %b", number, mapCallType(callType), duration, blocked );
                 return callLogRepository.insertCall( new CallLogEntity.Builder()

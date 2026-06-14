@@ -7,7 +7,7 @@
     android:padding="20dp">
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilBlacklistNumber"
+        android:id="@+id/tilRuleNumber"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/phone_number"
@@ -23,7 +23,7 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilBlacklistNote"
+        android:id="@+id/tilRuleNote"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -38,28 +38,37 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/block_calls"
+    <LinearLayout
+        android:id="@+id/blacklist_options"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/block_calls"
-        android:checked="true" />
+        android:orientation="vertical"
+        android:visibility="visible">
 
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/block_sms"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/block_sms"
-        android:checked="true" />
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/block_calls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/block_calls"
+            android:checked="true" />
 
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/auto_delete"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/auto_delete"
-        android:checked="false" />
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/block_sms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/block_sms"
+            android:checked="true" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/auto_delete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/auto_delete"
+            android:checked="false" />
+
+    </LinearLayout>
 
 </LinearLayout>

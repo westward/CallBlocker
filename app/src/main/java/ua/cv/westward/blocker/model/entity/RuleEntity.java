@@ -6,11 +6,16 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "blacklist", indices = {@Index(value = {"phoneNumber"}, unique = true)})
-public class BlacklistEntity {
+@Entity(tableName = "rules", indices = {@Index(value = {"phoneNumber"}, unique = true)})
+public class RuleEntity {
+
+    public static final int TYPE_BLACKLIST = 0;
+    public static final int TYPE_WHITELIST = 1;
 
     @PrimaryKey(autoGenerate = true)
     public final long id;
+    @ColumnInfo(defaultValue = "0")
+    public final int type;
     public final String phoneNumber;
     public final long addedAt;
     public final boolean blockCalls;
@@ -19,8 +24,10 @@ public class BlacklistEntity {
     public final boolean autoDelete;
     public final String note;
 
-    public BlacklistEntity( long id, String phoneNumber, long addedAt, boolean blockCalls, boolean blockSms, boolean autoDelete, String note ) {
+    public RuleEntity( long id, int type, String phoneNumber, long addedAt,
+                       boolean blockCalls, boolean blockSms, boolean autoDelete, String note ) {
         this.id = id;
+        this.type = type;
         this.phoneNumber = phoneNumber;
         this.addedAt = addedAt;
         this.blockCalls = blockCalls;
@@ -31,6 +38,7 @@ public class BlacklistEntity {
 
     public Builder newBuilder() {
         return new Builder()
+            .type( type )
             .phoneNumber( phoneNumber )
             .addedAt( addedAt )
             .blockCalls( blockCalls )
@@ -42,12 +50,13 @@ public class BlacklistEntity {
     @NonNull
     @Override
     public String toString() {
-        return String.format( "BlacklistEntity {%s}", phoneNumber );
+        return String.format( "RuleEntity {%s, type=%d}", phoneNumber, type );
     }
 
     /* Builder */
 
     public static class Builder {
+        private int type = TYPE_BLACKLIST;
         private String phoneNumber;
         private long addedAt = System.currentTimeMillis();
         private boolean blockCalls = false;
@@ -57,8 +66,13 @@ public class BlacklistEntity {
 
         public Builder() {}
 
-        public BlacklistEntity build() {
-            return new BlacklistEntity( 0, phoneNumber, addedAt, blockCalls, blockSms, autoDelete, note );
+        public RuleEntity build() {
+            return new RuleEntity( 0, type, phoneNumber, addedAt, blockCalls, blockSms, autoDelete, note );
+        }
+
+        public Builder type( int type ) {
+            this.type = type;
+            return this;
         }
 
         public Builder phoneNumber( String phoneNumber ) {

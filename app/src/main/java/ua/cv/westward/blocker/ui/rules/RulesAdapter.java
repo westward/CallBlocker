@@ -1,5 +1,6 @@
-package ua.cv.westward.blocker.ui.blacklist;
+package ua.cv.westward.blocker.ui.rules;
 
+import static android.view.View.GONE;
 import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
@@ -22,24 +23,24 @@ import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
 
 import ua.cv.westward.blocker.R;
-import ua.cv.westward.blocker.databinding.BlacklistItemBinding;
-import ua.cv.westward.blocker.model.entity.BlacklistEntity;
+import ua.cv.westward.blocker.databinding.RuleItemBinding;
+import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
 import ua.cv.westward.blocker.utils.DateUtils;
 
-public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdapter.ViewHolder> {
+public class RulesAdapter extends ListAdapter<RuleEntity, RulesAdapter.ViewHolder> {
 
-    public interface OnBlacklistActionListener {
-        void onItemEdit( @NonNull BlacklistEntity entry );
-        void onItemRemove( @NonNull BlacklistEntity entry );
+    public interface OnRuleActionListener {
+        void onRuleEdit( @NonNull RuleEntity rule );
+        void onItemRemove( @NonNull RuleEntity rule );
     }
 
     /* ViewHolder */
 
     public class ViewHolder extends ListItemViewHolder {
-        private final BlacklistItemBinding binding;
+        private final RuleItemBinding binding;
 
-        ViewHolder( @NonNull BlacklistItemBinding binding ) {
+        ViewHolder( @NonNull RuleItemBinding binding ) {
             super( binding.getRoot() );
             this.binding = binding;
             // Click on card to edit
@@ -57,38 +58,45 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdap
             });
         }
 
-        void bind( @NonNull BlacklistEntity entry, int position, int count ) {
+        void bind( @NonNull RuleEntity rule, int position, int count ) {
             super.bind( position, count );
             // Icon
-            final String initials = ContactInitialsDrawable.extractInitials( entry.phoneNumber );
+            final String initials = ContactInitialsDrawable.extractInitials( rule.phoneNumber );
             final ContactInitialsDrawable drawable = new ContactInitialsDrawable( iconTextColor, iconBgColor, initials );
-            binding.blockIcon.setImageDrawable( drawable );
+            binding.ruleIcon.setImageDrawable( drawable );
             // Phone number / sender name
-            binding.phoneNumber.setText( entry.phoneNumber );
+            binding.phoneNumber.setText( rule.phoneNumber );
             // Timestamp
-            final String ts = DateUtils.formatDateTime( entry.addedAt );
-            binding.blockedAt.setText( context.getString( R.string.blacklist_blocked_at, ts ));
-            // Indicators
-            binding.indicatorSms.setVisibility( entry.blockSms ? VISIBLE : INVISIBLE );
-            binding.indicatorCalls.setVisibility( entry.blockCalls ? VISIBLE : INVISIBLE );
+            final String ts = DateUtils.formatDateTime( rule.addedAt );
+            binding.ruleAddedAt.setText( rule.type == RuleEntity.TYPE_BLACKLIST
+                ? context.getString( R.string.blacklist_blocked_at, ts )
+                : ts );
 
+            // Indicators (only for Blacklist)
+            if( rule.type == RuleEntity.TYPE_BLACKLIST ) {
+                binding.indicatorSms.setVisibility( rule.blockSms ? VISIBLE : INVISIBLE );
+                binding.indicatorCalls.setVisibility( rule.blockCalls ? VISIBLE : INVISIBLE );
+            } else {
+                binding.indicatorSms.setVisibility( GONE );
+                binding.indicatorCalls.setVisibility( GONE );
+            }
 
             // Swipe delete button
-            binding.blacklistDeleteBtn.setOnClickListener( v -> listener.onItemRemove( entry ));
+            binding.ruleDeleteBtn.setOnClickListener( v -> listener.onItemRemove( rule ));
         }
 
         private void shortClickListener() {
-            final BlacklistEntity entity = getItem( getBindingAdapterPosition() );
-            listener.onItemEdit( entity );
+            final RuleEntity rule = getItem( getBindingAdapterPosition() );
+            listener.onRuleEdit( rule );
         }
 
         private void swipeStateListener( int newState, int revealGravity ) {
             if( newState == STATE_SWIPE_PRIMARY_ACTION ) {
                 final int position = getBindingAdapterPosition();
                 if( position != RecyclerView.NO_POSITION ) {
-                    final BlacklistEntity entity = getItem( position );
+                    final RuleEntity rule = getItem( position );
                     if( revealGravity == Gravity.END ) {
-                        listener.onItemRemove( entity );
+                        listener.onItemRemove( rule );
                     }
                 }
                 itemView.postDelayed( () -> binding.itemLayout.setSwipeState( STATE_CLOSED, revealGravity ), 500 );
@@ -98,15 +106,16 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdap
 
     /* Adapter */
 
-    private static final DiffUtil.ItemCallback<BlacklistEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
+    private static final DiffUtil.ItemCallback<RuleEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
         @Override
-        public boolean areItemsTheSame( @NonNull BlacklistEntity a, @NonNull BlacklistEntity b ) {
+        public boolean areItemsTheSame( @NonNull RuleEntity a, @NonNull RuleEntity b ) {
             return a.id == b.id;
         }
 
         @Override
-        public boolean areContentsTheSame( @NonNull BlacklistEntity a, @NonNull BlacklistEntity b ) {
+        public boolean areContentsTheSame( @NonNull RuleEntity a, @NonNull RuleEntity b ) {
             return a.phoneNumber.equals( b.phoneNumber )
+                && a.type == b.type
                 && a.blockCalls == b.blockCalls
                 && a.blockSms == b.blockSms
                 && a.addedAt == b.addedAt;
@@ -115,12 +124,12 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdap
 
     private final Context context;
     private final LayoutInflater layoutInflater;
-    private final OnBlacklistActionListener listener;
+    private final OnRuleActionListener listener;
 
     private final int iconTextColor;
     private final int iconBgColor;
 
-    public BlacklistAdapter( @NonNull Context context, OnBlacklistActionListener listener ) {
+    public RulesAdapter( @NonNull Context context, OnRuleActionListener listener ) {
         super( DIFF_CALLBACK );
         this.context = context;
         this.layoutInflater = LayoutInflater.from( context );
@@ -132,7 +141,7 @@ public class BlacklistAdapter extends ListAdapter<BlacklistEntity, BlacklistAdap
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder( @NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder( BlacklistItemBinding.inflate( layoutInflater, parent, false ));
+        return new ViewHolder( RuleItemBinding.inflate( layoutInflater, parent, false ));
     }
 
     @Override
