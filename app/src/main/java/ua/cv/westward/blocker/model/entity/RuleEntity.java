@@ -6,6 +6,8 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import java.util.Locale;
+
 @Entity(tableName = "rules", indices = {@Index(value = {"phoneNumber"}, unique = true)})
 public class RuleEntity {
 
@@ -50,7 +52,7 @@ public class RuleEntity {
     @NonNull
     @Override
     public String toString() {
-        return String.format( "RuleEntity {%s, type=%d}", phoneNumber, type );
+        return String.format( Locale.US, "RuleEntity {%s, type=%d}", phoneNumber, type );
     }
 
     /* Builder */
