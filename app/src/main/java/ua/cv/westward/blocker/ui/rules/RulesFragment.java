@@ -44,9 +44,9 @@ public class RulesFragment extends BaseFragment {
 
         binding.viewPager.setAdapter( new RulesPagerAdapter( this ));
 
-        new TabLayoutMediator( binding.tabs, binding.viewPager, ( tab, position ) -> {
-            tab.setText( position == 0 ? R.string.blacklist : R.string.whitelist );
-        }).attach();
+        new TabLayoutMediator( binding.tabs, binding.viewPager, (tab, position) ->
+            tab.setText( position == 0 ? R.string.blacklist : R.string.whitelist ))
+            .attach();
 
         binding.fab.setOnClickListener( v -> {
             int currentTab = binding.viewPager.getCurrentItem();

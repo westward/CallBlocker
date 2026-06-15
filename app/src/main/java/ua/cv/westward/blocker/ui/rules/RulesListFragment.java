@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.RulesListFragmentBinding;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
@@ -63,6 +64,9 @@ public class RulesListFragment extends Fragment implements RulesAdapter.OnRuleAc
             binding.emptyView.setText( type == RuleEntity.TYPE_BLACKLIST 
                 ? ua.cv.westward.blocker.R.string.no_blacklist_entries 
                 : ua.cv.westward.blocker.R.string.no_whitelist_entries );
+            binding.emptyView.setCompoundDrawablesWithIntrinsicBounds( 0, type == RuleEntity.TYPE_BLACKLIST
+                ? R.drawable.ic_block_empty
+                : R.drawable.ic_call_empty, 0, 0 );
         });
     }
 

@@ -34,6 +34,7 @@ import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
+import ua.cv.westward.blocker.utils.Utils;
 
 @AndroidEntryPoint
 public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCallActionListener {
@@ -106,11 +107,13 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         final int basePadBottom = binding.callLog.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener( binding.callLog, ( v, insets ) -> {
             final Insets nav = insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            // Pad for the bottom navigation bar (approx 80dp) so it can hide on scroll
+            final int extraBottom = nav.bottom + Utils.dpToPx( requireContext(), 80 );
             v.setPadding(
                 basePadLeft   + nav.left,
                 basePadTop,
                 basePadRight  + nav.right,
-                basePadBottom + nav.bottom
+                basePadBottom + extraBottom
             );
             return insets;
         });

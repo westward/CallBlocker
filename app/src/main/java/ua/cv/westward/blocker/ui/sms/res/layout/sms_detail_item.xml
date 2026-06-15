@@ -18,6 +18,7 @@
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
         android:textColor="?attr/colorOnSurface"
+        android:textIsSelectable="true"
         tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam." />
 
 </com.google.android.material.listitem.ListItemCardView>

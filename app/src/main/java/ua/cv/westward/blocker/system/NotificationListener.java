@@ -7,6 +7,8 @@ import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_UNKNOWN
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
+import androidx.annotation.NonNull;
+
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -27,7 +29,7 @@ public class NotificationListener extends NotificationListenerService {
     @Inject Settings settings;
 
     @Override
-    public void onNotificationPosted(StatusBarNotification sbn) {
+    public void onNotificationPosted( @NonNull StatusBarNotification sbn ) {
         final String packageName = sbn.getPackageName();
 
         // Target common SMS apps
@@ -60,7 +62,7 @@ public class NotificationListener extends NotificationListenerService {
             .subscribe();
     }
 
-    private boolean shouldDismiss(String sender, RuleEntity rule) {
+    private boolean shouldDismiss( String sender, @NonNull RuleEntity rule ) {
         // Whitelist always allows
         if (rule.type == RuleEntity.TYPE_WHITELIST) return false;
 
@@ -70,7 +72,7 @@ public class NotificationListener extends NotificationListenerService {
         return settings.getBoolean(BLOCK_ALPHA_SENDERS) && isAlphaSender(sender);
     }
 
-    private static boolean isAlphaSender(String number) {
+    private static boolean isAlphaSender( String number ) {
         return number != null && !number.isEmpty() && number.chars().anyMatch(Character::isLetter);
     }
 }

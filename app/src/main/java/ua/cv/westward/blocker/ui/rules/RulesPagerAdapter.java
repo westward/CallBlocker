@@ -15,7 +15,9 @@ public class RulesPagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment( int position ) {
-        return RulesListFragment.newInstance( position == 0 ? RuleEntity.TYPE_BLACKLIST : RuleEntity.TYPE_WHITELIST );
+        return RulesListFragment.newInstance( position == 0
+            ? RuleEntity.TYPE_BLACKLIST
+            : RuleEntity.TYPE_WHITELIST );
     }
 
     @Override

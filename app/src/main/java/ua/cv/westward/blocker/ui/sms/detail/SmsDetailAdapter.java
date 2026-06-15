@@ -55,6 +55,7 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
             this.binding = binding;
 
             binding.getRoot().setOnClickListener( this::showPopupMenu );
+            binding.smsBody.setOnClickListener( this::showPopupMenu );
         }
 
         void bind( @NonNull SmsDisplayItem.Sms item ) {
@@ -75,7 +76,9 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
             if( !(item instanceof SmsDisplayItem.Sms) ) return;
             final SmsDisplayItem.Sms smsItem = (SmsDisplayItem.Sms) item;
 
-            final PopupMenu popup = new PopupMenu( v.getContext(), v );
+            // Use the root view as anchor to ensure the popup is positioned relative to the whole item
+            final View anchor = binding.getRoot();
+            final PopupMenu popup = new PopupMenu( anchor.getContext(), anchor );
             popup.getMenuInflater().inflate( R.menu.menu_sms_context, popup.getMenu() );
             popup.setOnMenuItemClickListener(menuItem -> {
                 handlePopupAction( menuItem.getItemId(), smsItem );
