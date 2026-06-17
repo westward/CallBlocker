@@ -5,6 +5,7 @@
         android:id="@+id/action_sort"
         android:title="@string/sort_by"
         android:icon="@drawable/outline_sort_24"
+        app:iconTint="?attr/colorOnPrimary"
         android:contentDescription="@string/sort_by"
         app:showAsAction="always">
         <menu>

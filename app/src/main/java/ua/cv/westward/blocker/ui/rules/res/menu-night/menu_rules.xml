@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_sort"
+        android:title="@string/sort_by"
+        android:icon="@drawable/outline_sort_24"
+        app:iconTint="?attr/colorSurfaceInverse"
+        android:contentDescription="@string/sort_by"
+        app:showAsAction="always">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/action_sort_by_date"
+                    android:title="@string/sort_by_date"
+                    android:checked="true" />
+                <item
+                    android:id="@+id/action_sort_by_number"
+                    android:title="@string/sort_by_number" />
+            </group>
+        </menu>
+    </item>
+</menu>
