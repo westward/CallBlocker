@@ -141,6 +141,12 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     }
 
     @NonNull
+    public S getUIStateValue() {
+        final S value = uiState.getValue();
+        return value != null ? value : buildInitialState().build();
+    }
+
+    @NonNull
     protected <T> T getWithContext( @NonNull Function<Context, T> provider ) {
         return contextHelper.getWithContext( provider );
     }

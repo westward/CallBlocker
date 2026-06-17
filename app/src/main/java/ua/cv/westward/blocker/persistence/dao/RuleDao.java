@@ -25,7 +25,10 @@ public interface RuleDao {
     void delete( RuleEntity entry );
 
     @Query("SELECT * FROM rules WHERE type = :type ORDER BY addedAt DESC")
-    LiveData<List<RuleEntity>> getAllByType( int type );
+    LiveData<List<RuleEntity>> getAllByTypeSortByDate( int type );
+
+    @Query("SELECT * FROM rules WHERE type = :type ORDER BY phoneNumber ASC")
+    LiveData<List<RuleEntity>> getAllByTypeSortByNumber( int type );
 
     @Query("SELECT * FROM rules WHERE phoneNumber = :number LIMIT 1")
     RuleEntity findByNumber( String number );

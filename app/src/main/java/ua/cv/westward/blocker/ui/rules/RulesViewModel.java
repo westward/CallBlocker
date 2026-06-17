@@ -1,7 +1,14 @@
 package ua.cv.westward.blocker.ui.rules;
 
+import static ua.cv.westward.blocker.AppConstants.SORT_BY_DATE;
+import static ua.cv.westward.blocker.AppConstants.SORT_BY_NUMBER;
+import static ua.cv.westward.blocker.persistence.settings.Metadata.RULES_SORT_ORDER;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
+
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 
@@ -13,6 +20,7 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.RuleRepository;
+import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.RxUtils;
 
@@ -20,15 +28,18 @@ import ua.cv.westward.blocker.utils.RxUtils;
 public class RulesViewModel extends BaseViewModel<RulesState, RulesState.Builder> {
 
     private final RuleRepository repository;
+    private final Settings settings;
 
     @Inject
-    public RulesViewModel( @NonNull RuleRepository repository ) {
+    public RulesViewModel( @NonNull RuleRepository repository, @NonNull Settings settings ) {
         this.repository = repository;
+        this.settings = settings;
     }
 
     @Override
     protected RulesState.Builder buildInitialState() {
-        return new RulesState.Builder();
+        return new RulesState.Builder()
+            .sortOrder( settings.getString( RULES_SORT_ORDER ) );
     }
 
     @NonNull
@@ -38,7 +49,10 @@ public class RulesViewModel extends BaseViewModel<RulesState, RulesState.Builder
     }
 
     public LiveData<List<RuleEntity>> getRules( int type ) {
-        return repository.getRules( type );
+        final LiveData<String> sortOrder = Transformations.distinctUntilChanged(
+            Transformations.map( getUIState(), state -> state.sortOrder )
+        );
+        return Transformations.switchMap( sortOrder, order -> repository.getRules( type, order ) );
     }
 
     @Override
@@ -76,6 +90,26 @@ public class RulesViewModel extends BaseViewModel<RulesState, RulesState.Builder
             final RuleEntity rule = uiEvent.getPayload( RuleEntity.class );
             return repository.addRule( rule )
                 .compose( RxUtils.applyCompletableSchedulers() );
+        }
+        else if( id == R.id.action_sort_by_date ) {
+            return Completable.fromAction( () -> {
+                if( !StringUtils.equals( SORT_BY_DATE, getUIStateValue().sortOrder )) {
+                    settings.setString( RULES_SORT_ORDER, SORT_BY_DATE );
+                    setState( stateBuilder()
+                        .sortOrder( SORT_BY_DATE )
+                        .build() );
+                }
+            });
+        }
+        else if( id == R.id.action_sort_by_number ) {
+            return Completable.fromAction( () -> {
+               if( !StringUtils.equals( SORT_BY_NUMBER, getUIStateValue().sortOrder )) {
+                   settings.setString( RULES_SORT_ORDER, SORT_BY_NUMBER );
+                   setState( stateBuilder()
+                       .sortOrder( SORT_BY_NUMBER )
+                       .build() );
+               }
+            });
         }
         return Completable.complete();
     }

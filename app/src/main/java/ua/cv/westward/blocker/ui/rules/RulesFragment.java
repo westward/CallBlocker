@@ -1,18 +1,28 @@
 package ua.cv.westward.blocker.ui.rules;
 
+import static ua.cv.westward.blocker.AppConstants.SORT_BY_DATE;
+import static ua.cv.westward.blocker.AppConstants.SORT_BY_NUMBER;
+
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.MarginLayoutParams;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayoutMediator;
+
+import org.apache.commons.lang3.StringUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
@@ -28,8 +38,61 @@ public class RulesFragment extends BaseFragment {
 
     static final String TAG = "Rules";
 
+    // ================================================================
+    // region MenuProvider
+
+    private class RulesMenuProvider implements MenuProvider {
+        private MenuItem sortByDateItem;
+        private MenuItem sortByNumberItem;
+
+        @Override
+        public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
+            menuInflater.inflate( R.menu.menu_rules, menu );
+            sortByDateItem = menu.findItem( R.id.action_sort_by_date );
+            sortByNumberItem = menu.findItem( R.id.action_sort_by_number );
+        }
+
+        @Override
+        public void onPrepareMenu( @NonNull Menu menu ) {
+            final RulesState state = viewModel.getUIState().getValue();
+            if( state == null ) return;
+
+            switch( StringUtils.defaultString( state.sortOrder )) {
+                case SORT_BY_DATE:
+                    sortByDateItem.setChecked( true );
+                    break;
+                case SORT_BY_NUMBER:
+                    sortByNumberItem.setChecked( true );
+                    break;
+                default:
+                    sortByDateItem.setChecked( false );
+                    sortByNumberItem.setChecked( false );
+            }
+        }
+
+        @Override
+        public boolean onMenuItemSelected( @NonNull MenuItem menuItem ) {
+            final int id = menuItem.getItemId();
+            if( id == R.id.action_sort_by_date ) {
+                viewModel.post( R.id.action_sort_by_date );
+                return true;
+            }
+            if( id == R.id.action_sort_by_number ) {
+                viewModel.post( R.id.action_sort_by_number );
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // endregion
+
+    // ================================================================
+    // region Fragment
+
     private RulesFragmentBinding binding;
     private RulesViewModel viewModel;
+    private final RulesMenuProvider menu = new RulesMenuProvider();
 
     @Nullable
     @Override
@@ -41,6 +104,8 @@ public class RulesFragment extends BaseFragment {
     @Override
     public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
         super.onViewCreated( view, savedInstanceState );
+
+        requireActivity().addMenuProvider( menu, getViewLifecycleOwner(), Lifecycle.State.RESUMED );
 
         binding.viewPager.setAdapter( new RulesPagerAdapter( this ));
 
@@ -58,6 +123,8 @@ public class RulesFragment extends BaseFragment {
 
         viewModel = new ViewModelProvider( this ).get( RulesViewModel.class );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            requireActivity().invalidateMenu();
+//            menu.update( state );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
         });
     }
@@ -155,4 +222,6 @@ public class RulesFragment extends BaseFragment {
             .setCancelable( false )
             .show();
     }
+
+    // endregion
 }

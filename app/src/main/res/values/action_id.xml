@@ -16,6 +16,8 @@
     <item name="action_delete_number" type="id"/>
     <item name="action_undelete_number" type="id"/>
     <item name="action_update_number" type="id"/>
+    <item name="action_sort_by_date" type="id"/>
+    <item name="action_sort_by_number" type="id"/>
 
     <!-- Call log -->
     <item name="action_block_phone_number" type="id"/>

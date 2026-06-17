@@ -72,6 +72,9 @@
     <string name="undo">Undo</string>
     <string name="whitelist">Whitelist</string>
     <string name="blacklist">Blacklist</string>
+    <string name="sort_by">Sort by…</string>
+    <string name="sort_by_date">Date added</string>
+    <string name="sort_by_number">Phone number</string>
 
     <!-- Snackbar messages -->
     <string name="blacklist_updated">Blacklist entry updated</string>

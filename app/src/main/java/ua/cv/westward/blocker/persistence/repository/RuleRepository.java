@@ -9,6 +9,7 @@ import javax.inject.Singleton;
 
 import io.reactivex.Completable;
 import io.reactivex.Single;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.persistence.dao.RuleDao;
 import ua.cv.westward.blocker.utils.PhoneUtils;
@@ -23,8 +24,10 @@ public class RuleRepository {
         this.ruleDao = ruleDao;
     }
 
-    public LiveData<List<RuleEntity>> getRules( int type ) {
-        return ruleDao.getAllByType( type );
+    public LiveData<List<RuleEntity>> getRules( int type, String sortOrder ) {
+        return AppConstants.SORT_BY_DATE.equals( sortOrder )
+            ? ruleDao.getAllByTypeSortByDate( type )
+            : ruleDao.getAllByTypeSortByNumber( type );
     }
 
     public Completable addRule( RuleEntity rule ) {

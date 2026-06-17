@@ -25,4 +25,8 @@ public class AppConstants {
     /* Fragments arguments */
     public static final String TAG_SMS_ENTITY = "SmsEntity";
     public static final String TAG_CONTACT_INFO = "ContactInfo";
+
+    /* Sort Order constants */
+    public static final String SORT_BY_DATE = "date";
+    public static final String SORT_BY_NUMBER = "number";
 }

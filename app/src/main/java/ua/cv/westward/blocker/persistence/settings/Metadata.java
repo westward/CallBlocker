@@ -35,7 +35,9 @@ public enum Metadata {
     BLOCK_ALPHA_SENDERS    ( "BLOCK_ALPHA_SENDERS",   Boolean.FALSE ),
     // Notification settings
     NOTIFY_NEW_SMS         ( "NOTIFY_NEW_SMS",        Boolean.TRUE ),
-    NOTIFY_BLOCKED_CALL    ( "NOTIFY_BLOCKED_CALL",   Boolean.TRUE );
+    NOTIFY_BLOCKED_CALL    ( "NOTIFY_BLOCKED_CALL",   Boolean.TRUE ),
+    // Rules sorting
+    RULES_SORT_ORDER       ( "RULES_SORT_ORDER",      AppConstants.SORT_BY_DATE );
 
     public final String key;
     @Settings.Type
