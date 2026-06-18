@@ -2,7 +2,6 @@ package ua.cv.westward.blocker.ui.sms.list;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
-import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DIRECT;
 import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DISABLED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
@@ -134,10 +133,17 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 binding.leadingActions.setVisibility( GONE );
                 binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
             }
+            // Whitelisted items
+            else if( item.entity.isWhitelisted ) {
+                binding.status.setVisibility( VISIBLE );
+                binding.status.setText( R.string.sms_whitelist );
+                binding.leadingActions.setVisibility( GONE );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
+            }
+            // Regular items
             else {
                 binding.leadingActions.setVisibility( VISIBLE );
-                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DIRECT );
-
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
                 if( item.entity.isBlocked ) {
                     binding.status.setVisibility( VISIBLE );
                     binding.status.setText( R.string.sms_blocked );

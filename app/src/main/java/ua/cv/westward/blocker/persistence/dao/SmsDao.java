@@ -31,6 +31,7 @@ public interface SmsDao {
     void deleteAllBySenders( List<String> senders );
 
     @Query( "SELECT *, (SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = sms.sender AND rules.type = 0) > 0 AS isBlacklisted, " +
+            "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = sms.sender AND rules.type = 1) > 0 AS isWhitelisted, " +
             "0 AS totalCount, 0 AS unreadCount " +
             "FROM sms ORDER BY timestamp DESC" )
     LiveData<List<SmsEntity>> getAll();
@@ -43,6 +44,7 @@ public interface SmsDao {
         "SELECT s1.id AS id, s1.sender AS sender, s1.body AS body, s1.timestamp AS timestamp, " +
             "s1.isUnread AS isUnread, s1.isBlocked AS isBlocked, " +
             "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = s1.sender AND rules.type = 0) > 0 AS isBlacklisted, " +
+            "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = s1.sender AND rules.type = 1) > 0 AS isWhitelisted, " +
             "COUNT(*) AS totalCount, " +
             "SUM(CASE WHEN s2.isUnread = 1 THEN 1 ELSE 0 END) AS unreadCount " +
             "FROM sms s1 " +
@@ -54,11 +56,13 @@ public interface SmsDao {
     Observable<List<SmsEntity>> getAllAggregated();
 
     @Query( "SELECT *, (SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = :sender AND rules.type = 0) > 0 AS isBlacklisted, " +
+            "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = :sender AND rules.type = 1) > 0 AS isWhitelisted, " +
             "0 AS totalCount, 0 AS unreadCount " +
             "FROM sms WHERE sender = :sender ORDER BY timestamp DESC" )
     Observable<List<SmsEntity>> getBySender( String sender );
 
     @Query( "SELECT *, (SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = sms.sender AND rules.type = 0) > 0 AS isBlacklisted, " +
+            "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = sms.sender AND rules.type = 1) > 0 AS isWhitelisted, " +
             "0 AS totalCount, 0 AS unreadCount " +
             "FROM sms WHERE sender IN (:senders) ORDER BY timestamp DESC" )
     List<SmsEntity> getBySenders( List<String> senders );

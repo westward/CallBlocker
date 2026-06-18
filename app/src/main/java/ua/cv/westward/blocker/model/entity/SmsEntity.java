@@ -20,12 +20,13 @@ public class SmsEntity implements Parcelable {
 
     // Aggregated fields, not stored in DB, but calculated when fetching summaries.
     public final boolean isBlacklisted;
+    public final boolean isWhitelisted;
     public final int totalCount;
     public final int unreadCount;
 
     public SmsEntity( long id, String sender, String body, long timestamp,
                       boolean isBlocked, boolean isUnread, boolean isBlacklisted,
-                      int totalCount, int unreadCount ) {
+                      boolean isWhitelisted, int totalCount, int unreadCount ) {
         this.id = id;
         this.sender    = sender;
         this.body      = body;
@@ -33,6 +34,7 @@ public class SmsEntity implements Parcelable {
         this.isBlocked = isBlocked;
         this.isUnread = isUnread;
         this.isBlacklisted = isBlacklisted;
+        this.isWhitelisted = isWhitelisted;
         this.totalCount = totalCount;
         this.unreadCount = unreadCount;
     }
@@ -45,6 +47,7 @@ public class SmsEntity implements Parcelable {
         isBlocked = b.isBlocked;
         isUnread = b.isUnread;
         isBlacklisted = b.isBlacklisted;
+        isWhitelisted = b.isWhitelisted;
         totalCount = b.totalCount;
         unreadCount = b.unreadCount;
     }
@@ -84,6 +87,7 @@ public class SmsEntity implements Parcelable {
         isBlocked = in.readByte() != 0;
         isUnread = in.readByte() != 0;
         isBlacklisted = in.readByte() != 0;
+        isWhitelisted = in.readByte() != 0;
         totalCount = in.readInt();
         unreadCount = in.readInt();
     }
@@ -97,6 +101,7 @@ public class SmsEntity implements Parcelable {
         dest.writeByte( (byte) (isBlocked ? 1 : 0) );
         dest.writeByte( (byte) (isUnread ? 1 : 0) );
         dest.writeByte( (byte) (isBlacklisted ? 1 : 0) );
+        dest.writeByte( (byte) (isWhitelisted ? 1 : 0) );
         dest.writeInt( totalCount );
         dest.writeInt( unreadCount );
     }
@@ -131,6 +136,7 @@ public class SmsEntity implements Parcelable {
         private boolean isBlocked = false;
         private boolean isUnread = true;
         private boolean isBlacklisted = false;
+        private boolean isWhitelisted = false;
         private int totalCount = 0;
         private int unreadCount = 0;
 
@@ -144,6 +150,7 @@ public class SmsEntity implements Parcelable {
             this.isBlocked = entity.isBlocked;
             this.isUnread = entity.isUnread;
             this.isBlacklisted = entity.isBlacklisted;
+            this.isWhitelisted = entity.isWhitelisted;
             this.totalCount = entity.totalCount;
             this.unreadCount = entity.unreadCount;
         }
@@ -184,6 +191,11 @@ public class SmsEntity implements Parcelable {
 
         public Builder isBlacklisted( boolean isBlacklisted ) {
             this.isBlacklisted = isBlacklisted;
+            return this;
+        }
+
+        public Builder isWhitelisted( boolean isWhitelisted ) {
+            this.isWhitelisted = isWhitelisted;
             return this;
         }
     }

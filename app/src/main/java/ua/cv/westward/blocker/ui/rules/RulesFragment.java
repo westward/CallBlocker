@@ -16,11 +16,12 @@ import android.view.ViewGroup.MarginLayoutParams;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.android.material.tabs.TabLayout;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -107,14 +108,28 @@ public class RulesFragment extends BaseFragment {
 
         requireActivity().addMenuProvider( menu, getViewLifecycleOwner(), Lifecycle.State.RESUMED );
 
-        binding.viewPager.setAdapter( new RulesPagerAdapter( this ));
+        // Setup Tabs
+        if( binding.tabs.getTabCount() == 0 ) {
+            binding.tabs.addTab( binding.tabs.newTab().setText( R.string.blacklist ) );
+            binding.tabs.addTab( binding.tabs.newTab().setText( R.string.whitelist ) );
+        }
 
-        new TabLayoutMediator( binding.tabs, binding.viewPager, (tab, position) ->
-            tab.setText( position == 0 ? R.string.blacklist : R.string.whitelist ))
-            .attach();
+        binding.tabs.addOnTabSelectedListener( new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected( TabLayout.Tab tab ) {
+                switchFragment( tab.getPosition() );
+            }
+            @Override public void onTabUnselected( TabLayout.Tab tab ) {}
+            @Override public void onTabReselected( TabLayout.Tab tab ) {}
+        });
+
+        // Initialize with correct fragment if none exists
+        if( getChildFragmentManager().findFragmentById( binding.fragmentContainer.getId() ) == null ) {
+            switchFragment( binding.tabs.getSelectedTabPosition() );
+        }
 
         binding.fab.setOnClickListener( v -> {
-            int currentTab = binding.viewPager.getCurrentItem();
+            int currentTab = binding.tabs.getSelectedTabPosition();
             showAddOrEditDialog( currentTab == 0 ? RuleEntity.TYPE_BLACKLIST : RuleEntity.TYPE_WHITELIST );
         });
 
@@ -124,9 +139,22 @@ public class RulesFragment extends BaseFragment {
         viewModel = new ViewModelProvider( this ).get( RulesViewModel.class );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             requireActivity().invalidateMenu();
-//            menu.update( state );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
         });
+    }
+
+    private void switchFragment( int position ) {
+        int type = (position == 0) ? RuleEntity.TYPE_BLACKLIST : RuleEntity.TYPE_WHITELIST;
+        String tag = "rules_list_" + type;
+
+        Fragment fragment = getChildFragmentManager().findFragmentByTag( tag );
+        if( fragment == null ) {
+            fragment = RulesListFragment.newInstance( type );
+        }
+
+        getChildFragmentManager().beginTransaction()
+            .replace( binding.fragmentContainer.getId(), fragment, tag )
+            .commit();
     }
 
     @Override
