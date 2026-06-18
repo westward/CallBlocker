@@ -1,7 +1,6 @@
     ToDo list
   -------------------
 - Linkify url / tel in SMS text
-- Sort blacklist by date or title
 - ? Group neighbor call log items ?
 - Research a possibility to use cursor instead of List or Observable
 - ? Paging in call log ?

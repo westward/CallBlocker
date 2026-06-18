@@ -187,6 +187,11 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     }
 
     @Override
+    public void onItemWhitelist( @NonNull SmsEntity entity ) {
+        viewModel.post( R.id.action_whitelist_sms, new SmsEntitySelection( entity ));
+    }
+
+    @Override
     public void onItemDelete( @NonNull SmsEntity entity ) {
         viewModel.post( R.id.action_delete_sms, new SmsEntitySelection( entity ));
     }

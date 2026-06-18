@@ -40,6 +40,7 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
 
     public interface OnSmsActionListener {
         void onItemBlock( @NonNull SmsEntity entity );
+        void onItemWhitelist( @NonNull SmsEntity entity );
         void onItemDelete( @NonNull SmsEntity entity );
         /** Called when the user taps a group item outside selection mode to open the detail view. */
         void onItemOpen( @NonNull SmsDisplayItem.Sms item );
@@ -81,6 +82,39 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 @Override
                 public <T extends View & RevealableListItem> void onSwipeStateChanged( int newState, @NonNull T listItem, int revealGravity ) {
                     swipeStateListener( newState, revealGravity );
+                }
+            });
+
+            binding.smsBlockBtn.setOnClickListener( v -> {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final SmsDisplayItem displayItem = getItem( position );
+                    if( displayItem instanceof Sms ) {
+                        listener.onItemBlock( ((Sms) displayItem).entity );
+                        binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.START );
+                    }
+                }
+            });
+
+            binding.smsWhitelistBtn.setOnClickListener( v -> {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final SmsDisplayItem displayItem = getItem( position );
+                    if( displayItem instanceof Sms ) {
+                        listener.onItemWhitelist( ((Sms) displayItem).entity );
+                        binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.START );
+                    }
+                }
+            });
+
+            binding.smsDeleteBtn.setOnClickListener( v -> {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final SmsDisplayItem displayItem = getItem( position );
+                    if( displayItem instanceof Sms ) {
+                        listener.onItemDelete( ((Sms) displayItem).entity );
+                        binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
+                    }
                 }
             });
         }

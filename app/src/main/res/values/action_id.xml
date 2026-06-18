@@ -38,6 +38,7 @@
     <item name="action_unblock_number" type="id"/>
     <item name="action_unblock_sms" type="id"/>
     <item name="action_undelete_sms" type="id"/>
+    <item name="action_whitelist_sms" type="id"/>
 
     <!-- Selection -->
     <item name="action_selection_started" type="id"/>

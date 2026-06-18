@@ -70,11 +70,11 @@
     <string name="save">Save</string>
     <string name="share">Share</string>
     <string name="undo">Undo</string>
-    <string name="whitelist">Whitelist</string>
     <string name="blacklist">Blacklist</string>
     <string name="sort_by">Sort by…</string>
     <string name="sort_by_date">Date added</string>
     <string name="sort_by_number">Phone number</string>
+    <string name="whitelist">Whitelist</string>
 
     <!-- Snackbar messages -->
     <string name="blacklist_updated">Blacklist entry updated</string>
@@ -116,6 +116,7 @@
     <string name="block_number">Block number</string>
     <string name="sms_blocked">Blocked</string>
     <string name="sms_blacklist">Blacklist</string>
+    <string name="sms_whitelist">Whitelist</string>
 
     <!-- Call log -->
     <string name="call_log_delete_title">Delete</string>

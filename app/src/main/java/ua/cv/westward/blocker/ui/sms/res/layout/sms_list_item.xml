@@ -132,14 +132,24 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:primaryActionSwipeMode="direct">
+        app:primaryActionSwipeMode="indirect">
+        <!-- Whitelist button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sms_whitelist_btn"
+            style="?attr/materialIconButtonFilledStyle"
+            app:icon="@drawable/ic_check_circle"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="@string/sms_whitelist" />
         <!-- Block button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sms_block_btn"
             style="?attr/materialIconButtonFilledStyle"
             app:icon="@drawable/outline_block_24"
             android:layout_width="58dp"
-            android:layout_height="match_parent"
+            android:layout_height="58dp"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
             android:contentDescription="@string/block_number" />

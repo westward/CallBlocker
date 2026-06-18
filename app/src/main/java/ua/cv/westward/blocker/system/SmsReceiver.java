@@ -125,10 +125,6 @@ public class SmsReceiver extends BroadcastReceiver {
                 "  DisplayOriginAddr   : %s\n" +
                 "  OriginatingAddress  : %s\n" +
                 "  Timestamp           : %s\n" +
-                "  isReplyPathPresent  : %b  |  MessageClass: %s\n" +
-                "  ProtocolIdentifier  : %d  |  Status: %d\n" +
-                "  StatusOnIcc         : %d  |  IndexOnIcc: %d\n" +
-                "  PseudoSubject       : %s\n" +
                 "  ServiceCenterAddress: %s\n" +
                 "  Body                : %s",
             format,
@@ -136,10 +132,6 @@ public class SmsReceiver extends BroadcastReceiver {
             sms.getOriginatingAddress(),
             new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss", Locale.US )
                 .format( new Date( sms.getTimestampMillis() )),
-            sms.isReplyPathPresent(), sms.getMessageClass(),
-            sms.getProtocolIdentifier(), sms.getStatus(),
-            sms.getStatusOnIcc(), sms.getIndexOnIcc(),
-            sms.getPseudoSubject(),
             sms.getServiceCenterAddress(),
             sms.getDisplayMessageBody()
         );

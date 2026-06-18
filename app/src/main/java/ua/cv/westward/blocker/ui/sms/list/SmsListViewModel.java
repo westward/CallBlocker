@@ -139,6 +139,11 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
             return uiEvent.getRxPayload( SmsEntitySelection.class )
                 .flatMapCompletable( selection -> unblock( selection.messages ));
         }
+        // Whitelist all messages from each selected sender
+        else if( id == R.id.action_whitelist_sms ) {
+            return uiEvent.getRxPayload( SmsEntitySelection.class )
+                .flatMapCompletable( selection -> whitelist( selection.messages ));
+        }
         // Undo delete SMS: re-inserts all previously deleted messages
         else if( id == R.id.action_undelete_sms ) {
             return uiEvent.getRxPayload( SmsEntitySelection.class )
@@ -263,6 +268,24 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     private Completable undelete( @NonNull List<SmsEntity> items ) {
         return smsRepository.insert( items )
             .compose( RxUtils.applyCompletableSchedulers() );
+    }
+
+    private Completable whitelist( @NonNull List<SmsEntity> items ) {
+        return Observable.fromIterable( items )
+            .map( entity -> PhoneUtils.normalizeNumber( entity.sender ))
+            // For each sender, add them to the whitelist.
+            .flatMapCompletable( sender -> ruleRepository.addRule( new RuleEntity.Builder()
+                .type( RuleEntity.TYPE_WHITELIST )
+                .phoneNumber( sender )
+                .blockSms( false )
+                .blockCalls( false )
+                .note( "Whitelisted from SMS list" )
+                .build() ))
+            .compose( RxUtils.applyCompletableSchedulers() )
+            .doOnComplete( () -> setState( stateBuilder()
+                .selectionRemove( items )
+                .popupMessage( makePopupMessage( R.string.number_whitelisted, items.get( 0 ).sender ))
+                .build() ));
     }
 
     // endregion
