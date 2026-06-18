@@ -167,7 +167,7 @@
             style="?attr/materialIconButtonFilledStyle"
             app:icon="@drawable/outline_delete_24"
             app:backgroundTint="@color/color_blocked"
-            android:layout_width="58dp"
+            android:layout_width="64dp"
             android:layout_height="match_parent"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
