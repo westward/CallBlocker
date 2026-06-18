@@ -6,8 +6,11 @@ import static org.apache.commons.lang3.StringUtils.capitalize;
 import android.content.Context;
 import android.os.Build;
 import android.text.Editable;
+import android.util.TypedValue;
 import android.widget.EditText;
 
+import androidx.annotation.AttrRes;
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 
 import org.apache.commons.lang3.StringUtils;
@@ -61,5 +64,17 @@ public final class Utils {
             msg = ex.getCause().toString();
         }
         Timber.tag( tag ).e( "%s: (%s) %s", prefix, ex.getClass().getSimpleName(), msg );
+    }
+
+    /**
+     * Resolves a color attribute to a color integer.
+     */
+    @ColorInt
+    public static int resolveColor( @NonNull Context context, @AttrRes int attr ) {
+        final TypedValue typedValue = new TypedValue();
+        if( context.getTheme().resolveAttribute( attr, typedValue, true ) ) {
+            return typedValue.data;
+        }
+        return 0;
     }
 }

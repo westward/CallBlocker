@@ -97,7 +97,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/sms_blocked"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:background="@drawable/sms_status_background"
+                android:background="@drawable/sms_status_blacklist"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
                 app:layout_constraintTop_toTopOf="@+id/sms_body"

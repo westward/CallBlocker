@@ -34,6 +34,7 @@ import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Header;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem.Sms;
+import ua.cv.westward.blocker.utils.Utils;
 
 public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.ViewHolder> {
 
@@ -130,6 +131,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             if( item.entity.isBlacklisted ) {
                 binding.status.setVisibility( VISIBLE );
                 binding.status.setText( R.string.sms_blacklist );
+                binding.status.setBackgroundResource( R.drawable.sms_status_blacklist );
+                binding.status.setTextColor( Utils.resolveColor( itemView.getContext(), com.google.android.material.R.attr.colorOnErrorContainer ));
                 binding.leadingActions.setVisibility( GONE );
                 binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
             }
@@ -137,6 +140,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             else if( item.entity.isWhitelisted ) {
                 binding.status.setVisibility( VISIBLE );
                 binding.status.setText( R.string.sms_whitelist );
+                binding.status.setBackgroundResource( R.drawable.sms_status_whitelist );
+                binding.status.setTextColor( Utils.resolveColor( itemView.getContext(), com.google.android.material.R.attr.colorOnTertiaryContainer ));
                 binding.leadingActions.setVisibility( GONE );
                 binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
             }
@@ -147,6 +152,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 if( item.entity.isBlocked ) {
                     binding.status.setVisibility( VISIBLE );
                     binding.status.setText( R.string.sms_blocked );
+                    binding.status.setBackgroundResource( R.drawable.sms_status_blacklist );
+                    binding.status.setTextColor( Utils.resolveColor( itemView.getContext(), com.google.android.material.R.attr.colorOnErrorContainer ));
                 }
                 else {
                     binding.status.setVisibility( GONE );
@@ -241,6 +248,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 && ia.entity.body.equals( ib.entity.body )
                 && ia.entity.timestamp == ib.entity.timestamp
                 && ia.entity.isBlocked == ib.entity.isBlocked
+                && ia.entity.isBlacklisted == ib.entity.isBlacklisted
+                && ia.entity.isWhitelisted == ib.entity.isWhitelisted
                 && ia.position == ib.position
                 && ia.entity.totalCount == ib.entity.totalCount
                 && ia.entity.unreadCount == ib.entity.unreadCount;
