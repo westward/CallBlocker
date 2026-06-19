@@ -183,9 +183,14 @@ public class SmsReceiver extends BroadcastReceiver {
         final String number = rule.phoneNumber;
         // Blacklist entry says to block SMS
         if( rule.type == RuleEntity.TYPE_BLACKLIST && settings.getBoolean( BLOCK_BLACKLIST_SMS ) && rule.blockSms ) return true;
-        // "Block unknown senders" — number is not on the blacklist and not in contacts
-        if( settings.getBoolean( BLOCK_UNKNOWN_SENDERS ) && !ContactsUtils.isKnownContact( context, number )) return true;
-        // "Block alphanumeric senders" — sender ID contains letters (e.g. "Amazon", "PayPal") instead of a phone number
-        return settings.getBoolean( BLOCK_ALPHA_SENDERS ) && isAlphaSender( number );
+
+        // If it's a known contact (by number or by name), do not dismiss
+        if (ContactsUtils.isKnownContact(context, number)) return false;
+
+        // "Block unknown senders"
+        if (settings.getBoolean(BLOCK_UNKNOWN_SENDERS)) return true;
+
+        // "Block alphanumeric senders"
+        return settings.getBoolean(BLOCK_ALPHA_SENDERS) && isAlphaSender(number);
     }
 }
