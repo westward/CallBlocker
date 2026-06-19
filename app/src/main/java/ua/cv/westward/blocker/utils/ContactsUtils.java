@@ -2,6 +2,7 @@ package ua.cv.westward.blocker.utils;
 
 import static android.Manifest.permission.READ_CONTACTS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+
 import static com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType.EXACT_MATCH;
 import static com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType.NSN_MATCH;
 import static com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType.SHORT_NSN_MATCH;
@@ -15,7 +16,6 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
-import com.google.i18n.phonenumbers.PhoneNumberUtil.MatchType;
 
 import timber.log.Timber;
 
@@ -90,7 +90,7 @@ public final class ContactsUtils {
                 do {
                     final String contactNumber = cursor.getString( 0 );
                     final String contactName = cursor.getString( 1 );
-                    final MatchType matchType = phoneUtil.isNumberMatch( phoneNumber, contactNumber );
+                    final PhoneNumberUtil.MatchType matchType = phoneUtil.isNumberMatch( phoneNumber, contactNumber );
                     if( matchType == EXACT_MATCH || matchType == NSN_MATCH || matchType == SHORT_NSN_MATCH ) {
                         Timber.tag( TAG ).d( "Number '%s' has %s with contact '%s'", phoneNumber, matchType, contactName );
                         return true;
@@ -102,6 +102,27 @@ public final class ContactsUtils {
         }
         return false;
     }
+
+    public static boolean isKnownContact2( Context context, String phoneNumber ) {
+        if( !hasContactsPermission( context )) return false;
+        if( phoneNumber == null || phoneNumber.isEmpty() ) return false;
+
+        final Uri phoneLookupUri = Uri.withAppendedPath(
+            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+            Uri.encode( phoneNumber ) );
+
+        try( Cursor cursor = context.getContentResolver().query(
+            phoneLookupUri,
+            new String[] { ContactsContract.PhoneLookup._ID },
+            null, null, null )) {
+
+            return cursor != null && cursor.moveToFirst();
+        } catch( Exception e ) {
+            Utils.logError( TAG, "Failed to check if number '%s' is a known contact", e, phoneNumber );
+        }
+        return false;
+    }
+
 
     /** Returns {@code true} if READ_CONTACTS permission is currently granted. */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")

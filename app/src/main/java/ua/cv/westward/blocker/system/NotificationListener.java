@@ -41,10 +41,11 @@ public class NotificationListener extends NotificationListenerService {
 
         // Extract sender from the notification title
         final String sender = sbn.getNotification().extras.getString("android.title");
-
-        Timber.tag( TAG ).d( "package: %s, sender:%s, info:%s", packageName, sender, sbn.toString() );
+        //Timber.tag( TAG ).d( "package: %s, sender:%s, info:%s", packageName, sender, sbn.toString() );
 
         if (sender == null || sender.isEmpty()) return;
+
+        Timber.tag( TAG ).d( "Processing notification from package: %s, sender: %s", packageName, sender );
 
         ruleRepository.findRule(sender)
             .subscribeOn( Schedulers.io() )
