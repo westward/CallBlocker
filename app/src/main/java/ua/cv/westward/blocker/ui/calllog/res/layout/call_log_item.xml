@@ -55,7 +55,8 @@
                 android:layout_height="16dp"
                 android:layout_marginStart="16dp"
                 app:layout_constraintStart_toEndOf="@id/avatar"
-                app:layout_constraintBottom_toBottomOf="@id/avatar"
+                app:layout_constraintTop_toTopOf="@id/call_type_label"
+                app:layout_constraintBottom_toBottomOf="@id/call_type_label"
                 tools:src="@drawable/outline_phone_callback_24"
                 tools:ignore="ContentDescription" />
 

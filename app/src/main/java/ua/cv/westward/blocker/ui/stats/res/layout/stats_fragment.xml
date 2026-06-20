@@ -333,12 +333,6 @@
                     android:visibility="gone"
                     tools:visibility="visible" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/top_offenders_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
@@ -374,6 +368,12 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone"
                     tools:visibility="visible" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/top_offenders_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
 
             </LinearLayout>
 

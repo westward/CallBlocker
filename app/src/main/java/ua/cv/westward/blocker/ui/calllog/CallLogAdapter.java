@@ -144,16 +144,14 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
 
                 binding.leadingActions.setVisibility( GONE );
                 binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
-            } else if( item.entity.isWhitelisted ) {
-                binding.callTypeIcon.setImageResource( R.drawable.ic_check_circle );
-                binding.callTypeLabel.setText( R.string.sms_whitelist );
-                binding.callTypeLabel.setTextColor( colorIncoming );
-
-                binding.leadingActions.setVisibility( GONE );
-                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
             } else {
-                binding.leadingActions.setVisibility( VISIBLE );
-                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
+                if( item.entity.isWhitelisted ) {
+                    binding.leadingActions.setVisibility( GONE );
+                    binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
+                } else {
+                    binding.leadingActions.setVisibility( VISIBLE );
+                    binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
+                }
 
                 switch( item.entity.callType ) {
                     case CallLogEntity.TYPE_INCOMING:

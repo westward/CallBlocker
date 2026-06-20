@@ -13,7 +13,6 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,7 +24,9 @@ import com.google.android.material.listitem.RevealableListItem;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.RuleItemBinding;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
-import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable;
+import ua.cv.westward.blocker.ui.component.ContactAvatarLoader;
+import ua.cv.westward.blocker.utils.ContactInfo;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.DateUtils;
 
 public class RulesAdapter extends ListAdapter<RuleEntity, RulesAdapter.ViewHolder> {
@@ -60,25 +61,35 @@ public class RulesAdapter extends ListAdapter<RuleEntity, RulesAdapter.ViewHolde
 
         void bind( @NonNull RuleEntity rule, int position, int count ) {
             super.bind( position, count );
-            // Icon
-            final String initials = ContactInitialsDrawable.extractInitials( rule.phoneNumber );
-            final ContactInitialsDrawable drawable = new ContactInitialsDrawable( iconTextColor, iconBgColor, initials );
-            binding.ruleIcon.setImageDrawable( drawable );
+
+            final ContactInfo info = ContactsUtils.getContactInfo( context, rule.phoneNumber );
+            final String displayName = (info != null && info.displayName != null) ? info.displayName : rule.phoneNumber;
+
+            // Icon / Avatar
+            avatarLoader.load( binding.ruleIcon, displayName, (info != null) ? info.photoUri : null );
+
             // Phone number / sender name
-            binding.phoneNumber.setText( rule.phoneNumber );
+            binding.phoneNumber.setText( displayName );
             // Timestamp
             final String ts = DateUtils.formatDateTime( rule.addedAt );
             binding.ruleAddedAt.setText( rule.type == RuleEntity.TYPE_BLACKLIST
                 ? context.getString( R.string.blacklist_blocked_at, ts )
                 : ts );
 
-            // Indicators (only for Blacklist)
+            // Indicator (only for Blacklist)
             if( rule.type == RuleEntity.TYPE_BLACKLIST ) {
-                binding.indicatorSms.setVisibility( rule.blockSms ? VISIBLE : INVISIBLE );
-                binding.indicatorCalls.setVisibility( rule.blockCalls ? VISIBLE : INVISIBLE );
+                binding.indicatorStatus.setVisibility( VISIBLE );
+                if( rule.blockSms && rule.blockCalls ) {
+                    binding.indicatorStatus.setText( R.string.blacklist_all );
+                } else if( rule.blockSms ) {
+                    binding.indicatorStatus.setText( R.string.blacklist_sms );
+                } else if( rule.blockCalls ) {
+                    binding.indicatorStatus.setText( R.string.blacklist_calls );
+                } else {
+                    binding.indicatorStatus.setVisibility( INVISIBLE );
+                }
             } else {
-                binding.indicatorSms.setVisibility( GONE );
-                binding.indicatorCalls.setVisibility( GONE );
+                binding.indicatorStatus.setVisibility( GONE );
             }
 
             // Swipe delete button
@@ -125,17 +136,14 @@ public class RulesAdapter extends ListAdapter<RuleEntity, RulesAdapter.ViewHolde
     private final Context context;
     private final LayoutInflater layoutInflater;
     private final OnRuleActionListener listener;
-
-    private final int iconTextColor;
-    private final int iconBgColor;
+    private final ContactAvatarLoader avatarLoader;
 
     public RulesAdapter( @NonNull Context context, OnRuleActionListener listener ) {
         super( DIFF_CALLBACK );
         this.context = context;
         this.layoutInflater = LayoutInflater.from( context );
         this.listener = listener;
-        this.iconTextColor = ContextCompat.getColor( context, R.color.contact_initials );
-        this.iconBgColor = ContextCompat.getColor( context, R.color.contact_background );
+        this.avatarLoader = new ContactAvatarLoader( context );
     }
 
     @NonNull

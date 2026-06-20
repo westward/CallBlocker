@@ -14,6 +14,8 @@ import java.util.List;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.TopOffenderItemBinding;
 import ua.cv.westward.blocker.model.stats.TopOffender;
+import ua.cv.westward.blocker.utils.ContactInfo;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 
 /**
  * RecyclerView adapter for the Top Offenders list on the Stats screen.
@@ -39,9 +41,12 @@ public class TopOffenderAdapter extends RecyclerView.Adapter<TopOffenderAdapter.
         }
 
         void bind( @NonNull TopOffender item, int position ) {
+            final ContactInfo info = ContactsUtils.getContactInfo( context, item.phoneNumber );
+            final String displayName = (info != null && info.displayName != null) ? info.displayName : item.phoneNumber;
+
             binding.offenderRank.setText( String.valueOf( position + 1 ));
-            binding.offenderNumber.setText( item.phoneNumber );
-            binding.offenderCount.setText( context.getString( R.string.stats_times_blocked, item.blockedCount ));
+            binding.offenderNumber.setText( displayName );
+            binding.offenderCount.setText( context.getString( R.string.stats_times_blocked, (int) item.blockedCount ));
             binding.unblockBtn.setOnClickListener( v -> listener.onUnblock( item.phoneNumber ));
         }
     }
