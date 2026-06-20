@@ -22,9 +22,10 @@ public class CallLogEntity {
 
     // Aggregated fields, not stored in DB, but calculated when fetching.
     public final boolean isBlacklisted;
+    public final boolean isWhitelisted;
 
     public CallLogEntity( long id, String phoneNumber, long timestamp, int callType,
-                          boolean isBlocked, int duration, boolean isBlacklisted ) {
+                          boolean isBlocked, int duration, boolean isBlacklisted, boolean isWhitelisted ) {
         this.id = id;
         this.phoneNumber = phoneNumber;
         this.timestamp = timestamp;
@@ -32,6 +33,7 @@ public class CallLogEntity {
         this.isBlocked = isBlocked;
         this.duration = duration;
         this.isBlacklisted = isBlacklisted;
+        this.isWhitelisted = isWhitelisted;
     }
 
     public Builder newBuilder() {
@@ -42,7 +44,8 @@ public class CallLogEntity {
             .callType( callType )
             .isBlocked( isBlocked )
             .duration( duration )
-            .isBlacklisted( isBlacklisted );
+            .isBlacklisted( isBlacklisted )
+            .isWhitelisted( isWhitelisted );
     }
 
     @NonNull
@@ -61,11 +64,12 @@ public class CallLogEntity {
         private boolean isBlocked = false;
         private int duration = 0;
         private boolean isBlacklisted = false;
+        private boolean isWhitelisted = false;
 
         public Builder() {}
 
         public CallLogEntity build() {
-            return new CallLogEntity( id, phoneNumber, timestamp, callType, isBlocked, duration, isBlacklisted );
+            return new CallLogEntity( id, phoneNumber, timestamp, callType, isBlocked, duration, isBlacklisted, isWhitelisted );
         }
 
         public Builder id( long id ) {
@@ -100,6 +104,11 @@ public class CallLogEntity {
 
         public Builder isBlacklisted( boolean isBlacklisted ) {
             this.isBlacklisted = isBlacklisted;
+            return this;
+        }
+
+        public Builder isWhitelisted( boolean isWhitelisted ) {
+            this.isWhitelisted = isWhitelisted;
             return this;
         }
     }

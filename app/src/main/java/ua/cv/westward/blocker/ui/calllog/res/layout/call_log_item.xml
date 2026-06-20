@@ -82,6 +82,19 @@
                 app:layout_constraintTop_toBottomOf="@id/call_number"
                 tools:text="04:50" />
 
+            <!-- Sequence count -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/call_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold"
+                app:layout_constraintStart_toEndOf="@id/call_duration"
+                app:layout_constraintTop_toTopOf="@id/call_duration"
+                tools:text="(3)" />
+
             <!-- Header/time -->
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/call_date_time"
@@ -108,7 +121,17 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:primaryActionSwipeMode="direct">
+        app:primaryActionSwipeMode="disabled">
+        <!-- Whitelist button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/call_whitelist_btn"
+            style="?attr/materialIconButtonFilledStyle"
+            app:icon="@drawable/ic_check_circle"
+            android:layout_width="58dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="@string/sms_whitelist" />
         <!-- Block button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/call_block_btn"

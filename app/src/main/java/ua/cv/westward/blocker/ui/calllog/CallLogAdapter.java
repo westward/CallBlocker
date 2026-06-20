@@ -2,7 +2,6 @@ package ua.cv.westward.blocker.ui.calllog;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
-import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DIRECT;
 import static com.google.android.material.listitem.RevealableListItem.PRIMARY_ACTION_SWIPE_DISABLED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_CLOSED;
 import static com.google.android.material.listitem.SwipeableListItem.STATE_SWIPE_PRIMARY_ACTION;
@@ -26,6 +25,7 @@ import com.google.android.material.listitem.RevealableListItem;
 
 import org.apache.commons.lang3.Strings;
 
+import java.util.Locale;
 import java.util.Objects;
 
 import ua.cv.westward.blocker.R;
@@ -79,6 +79,39 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                     swipeStateListener( newState, revealGravity );
                 }
             });
+
+            binding.callBlockBtn.setOnClickListener( v -> {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final CallDisplayItem item = getItem( position );
+                    if( item instanceof CallDisplayItem.Call ) {
+                        listener.onItemAction( R.id.action_block_number, ((CallDisplayItem.Call) item).entity );
+                        binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.START );
+                    }
+                }
+            });
+
+            binding.callWhitelistBtn.setOnClickListener( v -> {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final CallDisplayItem item = getItem( position );
+                    if( item instanceof CallDisplayItem.Call ) {
+                        listener.onItemAction( R.id.action_whitelist_number, ((CallDisplayItem.Call) item).entity );
+                        binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.START );
+                    }
+                }
+            });
+
+            binding.callDeleteBtn.setOnClickListener( v -> {
+                final int position = getBindingAdapterPosition();
+                if( position != RecyclerView.NO_POSITION ) {
+                    final CallDisplayItem item = getItem( position );
+                    if( item instanceof CallDisplayItem.Call ) {
+                        listener.onItemAction( R.id.action_delete_number, ((CallDisplayItem.Call) item).entity );
+                        binding.itemLayout.setSwipeState( STATE_CLOSED, Gravity.END );
+                    }
+                }
+            });
         }
 
         void bind( @NonNull CallDisplayItem.Call item ) {
@@ -90,6 +123,13 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
                 binding.callDuration.setText( DateUtils.formatDuration( item.entity.duration ));
             } else {
                 binding.callDuration.setVisibility( GONE );
+            }
+            // Sequence count (consecutive calls from the same number)
+            if( item.sequenceCount > 1 ) {
+                binding.callCount.setVisibility( VISIBLE );
+                binding.callCount.setText( String.format( Locale.US, "(%d)", item.sequenceCount ));
+            } else {
+                binding.callCount.setVisibility( GONE );
             }
             // Prefer displayName from ContactInfo if available, otherwise use phone number
             final String displayName = item.getDisplayName();
@@ -104,9 +144,16 @@ public class CallLogAdapter extends ListAdapter<CallDisplayItem, RecyclerView.Vi
 
                 binding.leadingActions.setVisibility( GONE );
                 binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
+            } else if( item.entity.isWhitelisted ) {
+                binding.callTypeIcon.setImageResource( R.drawable.ic_check_circle );
+                binding.callTypeLabel.setText( R.string.sms_whitelist );
+                binding.callTypeLabel.setTextColor( colorIncoming );
+
+                binding.leadingActions.setVisibility( GONE );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
             } else {
                 binding.leadingActions.setVisibility( VISIBLE );
-                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DIRECT );
+                binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
 
                 switch( item.entity.callType ) {
                     case CallLogEntity.TYPE_INCOMING:

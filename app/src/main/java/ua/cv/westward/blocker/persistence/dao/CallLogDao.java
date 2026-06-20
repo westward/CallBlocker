@@ -21,7 +21,9 @@ public interface CallLogDao {
     @Delete
     void delete( CallLogRecord entry );
 
-    @Query( "SELECT *, (SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = call_logs.phoneNumber AND rules.type = 0) > 0 AS isBlacklisted " +
+    @Query( "SELECT *, " +
+            "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = call_logs.phoneNumber AND rules.type = 0) > 0 AS isBlacklisted, " +
+            "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = call_logs.phoneNumber AND rules.type = 1) > 0 AS isWhitelisted " +
             "FROM call_logs ORDER BY timestamp DESC" )
     Observable<List<CallLogEntity>> getAllCalls();
 

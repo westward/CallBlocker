@@ -54,13 +54,16 @@ public abstract class CallDisplayItem {
         public final int   indexInSection;
         // Total number of items in this day-section. Not stored in DB.
         public final int   sectionCount;
+        // Number of consecutive calls from the same caller. Not stored in DB.
+        public final int   sequenceCount;
 
 
-        public Call( @NonNull CallLogEntity entity, @Nullable ContactInfo contactInfo, int index, int count ) {
+        public Call( @NonNull CallLogEntity entity, @Nullable ContactInfo contactInfo, int index, int count, int sequenceCount ) {
             this.entity = entity;
             this.contactInfo = contactInfo;
             this.indexInSection = index;
             this.sectionCount = count;
+            this.sequenceCount = sequenceCount;
         }
 
         @Override

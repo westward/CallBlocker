@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
@@ -63,7 +64,7 @@ public class CallLogItemsTransformer {
         yesterday.add( Calendar.DAY_OF_YEAR, -1 );
 
         final List<CallDisplayItem> result = new ArrayList<>();
-        final List<CallLogEntity> accumulator = new ArrayList<>();
+        final List<CallGroup> accumulator = new ArrayList<>();
         int sectionIndex = -1;
 
         for( CallLogEntity item : calls ) {
@@ -75,7 +76,15 @@ public class CallLogItemsTransformer {
                 accumulator.clear();
                 sectionIndex = section;
             }
-            accumulator.add( item );
+
+            if( !accumulator.isEmpty() ) {
+                final CallGroup lastGroup = accumulator.get( accumulator.size() - 1 );
+                if( Objects.equals( item.phoneNumber, lastGroup.entity.phoneNumber )) {
+                    lastGroup.count++;
+                    continue;
+                }
+            }
+            accumulator.add( new CallGroup( item ));
         }
         appendGroupSection( result, sectionIndex, accumulator );    // Append the last accumulated section
         return result;
@@ -91,14 +100,20 @@ public class CallLogItemsTransformer {
      */
     private void appendGroupSection( @NonNull List<CallDisplayItem> result,
                                      int sectionIndex,
-                                     @NonNull List<CallLogEntity> items ) {
+                                     @NonNull List<CallGroup> items ) {
         final int size = items.size();
         result.add( new CallDisplayItem.Header( sectionTitles[sectionIndex] ));
         for( int i = 0; i < size; i++ ) {
-            final CallLogEntity entity = items.get( i );
-            final ContactInfo info = ContactsUtils.getContactInfo( context, entity.phoneNumber );
-            result.add( new CallDisplayItem.Call( entity, info, i, size ));
+            final CallGroup group = items.get( i );
+            final ContactInfo info = ContactsUtils.getContactInfo( context, group.entity.phoneNumber );
+            result.add( new CallDisplayItem.Call( group.entity, info, i, size, group.count ));
         }
+    }
+
+    private static class CallGroup {
+        final CallLogEntity entity;
+        int count = 1;
+        CallGroup( @NonNull CallLogEntity entity ) { this.entity = entity; }
     }
 
     /**

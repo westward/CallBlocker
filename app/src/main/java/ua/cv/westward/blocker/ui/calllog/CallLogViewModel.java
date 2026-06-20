@@ -97,6 +97,9 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         else if( id == R.id.action_block_number ) {
             return blockNumber( uiEvent );
         }
+        else if( id == R.id.action_whitelist_number ) {
+            return whitelistNumber( uiEvent );
+        }
         // Delete all call log entries.
         else if( id == R.id.action_delete_all_calls ) {
             return callLogRepository.deleteAllCalls()
@@ -156,6 +159,26 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             .compose( RxUtils.applySingleSchedulers() )
             .doOnSuccess( entity -> setState( stateBuilder()
                 .popupMessage( makePopupMessage( R.string.number_blocked, entity.phoneNumber )
+                    .setActionText( getString( R.string.undo ))
+                    .setActionCallback( () -> post( R.id.action_unblock_number, entity )))
+                .build() ))
+            .ignoreElement();
+    }
+
+    private Completable whitelistNumber( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( CallLogEntity.class )
+            .flatMapSingle( entity -> ruleRepository.addRule(
+                    new RuleEntity.Builder()
+                        .type( RuleEntity.TYPE_WHITELIST )
+                        .phoneNumber( entity.phoneNumber )
+                        .blockCalls( false )
+                        .blockSms( false )
+                        .note( "Whitelisted from call log" )
+                        .build() )
+                .toSingle( () -> entity ))
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( entity -> setState( stateBuilder()
+                .popupMessage( makePopupMessage( R.string.number_whitelisted, entity.phoneNumber )
                     .setActionText( getString( R.string.undo ))
                     .setActionCallback( () -> post( R.id.action_unblock_number, entity )))
                 .build() ))
