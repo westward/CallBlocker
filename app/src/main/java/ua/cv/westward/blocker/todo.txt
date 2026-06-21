@@ -1,14 +1,12 @@
     ToDo list
   -------------------
 - Linkify url / tel in SMS text
-- ? Group neighbor call log items ?
 - Research a possibility to use cursor instead of List or Observable
 - ? Paging in call log ?
 - Use displayName in notifications instead of the phone number
 
     Wish list
   -------------------
-- Auto delete option for blacklist items
 - Add Crashlytics (if it's free)
 - Sms list: Filter All - Blocked - Allowed
 - Formatted sender number (with country code, etc.)
