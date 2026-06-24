@@ -9,7 +9,6 @@ import androidx.room.Query;
 
 import java.util.List;
 
-import io.reactivex.Flowable;
 import io.reactivex.Observable;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.entity.SmsRecord;
@@ -68,7 +67,10 @@ public interface SmsDao {
     List<SmsEntity> getBySenders( List<String> senders );
 
     @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1" )
-    Flowable<Integer> getUnreadCount();
+    Observable<Integer> getUnreadCount();
+
+    @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1 AND isBlocked = 1" )
+    Observable<Integer> getUnreadBlockedCount();
 
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
     int markAllBySenderAsBlocked( String sender, boolean isBlocked );

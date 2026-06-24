@@ -12,6 +12,8 @@ import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.StatsRepository;
+import ua.cv.westward.blocker.persistence.settings.Metadata;
+import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
 import ua.cv.westward.blocker.utils.RxUtils;
 
@@ -24,23 +26,30 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
 
     private final StatsRepository statsRepository;
     private final RuleRepository ruleRepository;
+    private final Settings settings;
 
     @Inject
     public StatsViewModel( @NonNull StatsRepository statsRepository,
-                           @NonNull RuleRepository ruleRepository ) {
+                           @NonNull RuleRepository ruleRepository,
+                           @NonNull Settings settings ) {
         this.statsRepository     = statsRepository;
         this.ruleRepository = ruleRepository;
-
-        setState( stateBuilder()
-            .period( StatsPeriod.TODAY )
-            .build() );
+        this.settings = settings;
 
         post( R.id.action_stats_reload );
     }
 
     @Override
     protected StatsState.Builder buildInitialState() {
-        return new StatsState.Builder();
+        StatsPeriod period;
+        try {
+            period = StatsPeriod.valueOf( settings.getString( Metadata.STATS_PERIOD ));
+        } catch ( Exception e ) {
+            period = StatsPeriod.TODAY;
+        }
+
+        return new StatsState.Builder()
+            .period( period );
     }
 
     @NonNull
@@ -86,10 +95,13 @@ public class StatsViewModel extends BaseViewModel<StatsState, StatsState.Builder
 
     private Completable selectPeriod( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( StatsPeriod.class )
-            .doOnSuccess( period -> setState( stateBuilder()
-                .period( period )
-                .isLoading( true )
-                .build() ) )
+            .doOnSuccess( period -> {
+                settings.setString( Metadata.STATS_PERIOD, period.name() );
+                setState( stateBuilder()
+                    .period( period )
+                    .isLoading( true )
+                    .build() );
+            } )
             .flatMapCompletable( this::loadStatsForPeriod );
     }
 

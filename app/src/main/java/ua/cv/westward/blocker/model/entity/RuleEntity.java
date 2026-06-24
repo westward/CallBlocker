@@ -40,6 +40,7 @@ public class RuleEntity {
 
     public Builder newBuilder() {
         return new Builder()
+            .id( id )
             .type( type )
             .phoneNumber( phoneNumber )
             .addedAt( addedAt )
@@ -58,6 +59,7 @@ public class RuleEntity {
     /* Builder */
 
     public static class Builder {
+        private long id = 0;
         private int type = TYPE_BLACKLIST;
         private String phoneNumber;
         private long addedAt = System.currentTimeMillis();
@@ -69,7 +71,12 @@ public class RuleEntity {
         public Builder() {}
 
         public RuleEntity build() {
-            return new RuleEntity( 0, type, phoneNumber, addedAt, blockCalls, blockSms, autoDelete, note );
+            return new RuleEntity( id, type, phoneNumber, addedAt, blockCalls, blockSms, autoDelete, note );
+        }
+
+        public Builder id( long id ) {
+            this.id = id;
+            return this;
         }
 
         public Builder type( int type ) {

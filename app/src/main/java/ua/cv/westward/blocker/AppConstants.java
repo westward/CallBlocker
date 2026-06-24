@@ -19,7 +19,7 @@ public class AppConstants {
 
     /* Defaults */
     public static final String DEFAULT_COUNTRY_CODE = "UA";             // Ukraine country code by default
-    public static final int    DEFAULT_MARK_SMS_AS_READ = 3;            // Seconds
+    public static final int    DEFAULT_MARK_SMS_AS_READ = 2;            // Seconds
     public static final String DEFAULT_BLOCK_CALL_ACTION = "reject";    // Call blocking action (ignore/reject)
 
     /* Fragments arguments */

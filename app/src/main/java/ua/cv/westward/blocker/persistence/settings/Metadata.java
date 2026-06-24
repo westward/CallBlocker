@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.LogLevel;
+import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 
 /**************************************************************************
@@ -36,6 +37,8 @@ public enum Metadata {
     // Notification settings
     NOTIFY_NEW_SMS         ( "NOTIFY_NEW_SMS",        Boolean.TRUE ),
     NOTIFY_BLOCKED_CALL    ( "NOTIFY_BLOCKED_CALL",   Boolean.TRUE ),
+    // Stats period
+    STATS_PERIOD           ( "STATS_PERIOD",          StatsPeriod.TODAY.name() ),
     // Rules sorting
     RULES_SORT_ORDER       ( "RULES_SORT_ORDER",      AppConstants.SORT_BY_DATE );
 

@@ -23,9 +23,12 @@ import javax.inject.Singleton;
 
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import ua.cv.westward.blocker.R;
+import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.main.MainActivity;
+import ua.cv.westward.blocker.utils.RxUtils;
+import ua.cv.westward.blocker.utils.Utils;
 
 /**
  * Centralised notification manager for the two app-level notification types:
@@ -43,13 +46,17 @@ import ua.cv.westward.blocker.ui.main.MainActivity;
 @Singleton
 public class AppNotificationManager {
 
+    private static final String TAG = "Notifications";
+    
     // ── Channel IDs ──────────────────────────────────────────────────────────────────────
     public static final String CHANNEL_NEW_SMS      = "channel_new_sms";
     public static final String CHANNEL_BLOCKED_CALL = "channel_blocked_call";
+    public static final String CHANNEL_BLOCKED_SMS  = "channel_blocked_sms";
 
     // ── Notification IDs (fixed so we update instead of stacking) ────────────────────────
-    private static final int NOTIF_ID_SMS  = 1;
-    private static final int NOTIF_ID_CALL = 2;
+    private static final int NOTIF_ID_SMS         = 1;
+    private static final int NOTIF_ID_CALL        = 2;
+    private static final int NOTIF_ID_BLOCKED_SMS = 3;
 
     /** Maximum number of inbox lines retained in the summary. */
     private static final int MAX_LINES = 5;
@@ -57,19 +64,36 @@ public class AppNotificationManager {
     // ── State ─────────────────────────────────────────────────────────────────────────────
     private final Context context;
     private final Settings settings;
+    private final SmsRepository smsRepository;
 
     /** Recent lines shown in the SMS InboxStyle notification. Lives for the process lifetime. */
     private final Deque<String> smsLines  = new ArrayDeque<>();
-    /** Recent lines shown in the Blocked-Call InboxStyle notification. */
+    /** Recent lines shown in the blocked call InboxStyle notification. */
     private final Deque<String> callLines = new ArrayDeque<>();
 
     // ── Constructor ───────────────────────────────────────────────────────────────────────
 
     @Inject
     public AppNotificationManager( @ApplicationContext @NonNull Context context,
-                                   @NonNull Settings settings ) {
+                                   @NonNull Settings settings,
+                                   @NonNull SmsRepository smsRepository ) {
         this.context  = context;
         this.settings = settings;
+        this.smsRepository = smsRepository;
+
+        observeBlockedSmsCount();
+    }
+
+    private void observeBlockedSmsCount() {
+        smsRepository.getUnreadBlockedCount()
+            .compose( RxUtils.applySchedulers() )
+            .doOnNext( this::notifyBlockedSms )
+            .ignoreElements()
+            .onErrorComplete( ex -> {
+                Utils.logError( TAG, "Error observing blocked SMS count", ex );
+                return true;    
+            })
+            .subscribe();
     }
 
     // ── Public API ────────────────────────────────────────────────────────────────────────
@@ -97,6 +121,14 @@ public class AppNotificationManager {
         );
         callChannel.setDescription( context.getString( R.string.notif_channel_calls_desc ) );
         nm.createNotificationChannel( callChannel );
+
+        final NotificationChannel blockedSmsChannel = new NotificationChannel(
+            CHANNEL_BLOCKED_SMS,
+            context.getString( R.string.notif_channel_blocked_sms_name ),
+            NotificationManager.IMPORTANCE_LOW
+        );
+        blockedSmsChannel.setDescription( context.getString( R.string.notif_channel_blocked_sms_desc ) );
+        nm.createNotificationChannel( blockedSmsChannel );
     }
 
     /**
@@ -163,6 +195,35 @@ public class AppNotificationManager {
         postNotification( NOTIF_ID_CALL, notif );
     }
 
+    /**
+     * Post or update the "Blocked SMS" notification.
+     * <p>
+     * No-op if {@code POST_NOTIFICATIONS} permission is not granted (API 33+).
+     *
+     * @param count Total number of unread and blocked messages.
+     */
+    public void notifyBlockedSms( int count ) {
+        if( count <= 0 ) {
+            cancelNotification( NOTIF_ID_BLOCKED_SMS );
+            return;
+        }
+        if( lacksNotificationPermission() ) return;
+
+        final String text = context.getResources().getQuantityString(
+            R.plurals.notif_blocked_sms_summary, count, count );
+
+        final Notification notif = new NotificationCompat.Builder( context, CHANNEL_BLOCKED_SMS )
+            .setSmallIcon( R.drawable.outline_sms_24 )
+            .setContentTitle( context.getString( R.string.notif_blocked_sms_title ) )
+            .setContentText( text )
+            .setNumber( count )
+            .setContentIntent( buildTapIntent( R.id.nav_sms_list ) )
+            .setAutoCancel( true )
+            .build();
+
+        postNotification( NOTIF_ID_BLOCKED_SMS, notif );
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────────────────
 
     @NonNull
@@ -188,6 +249,11 @@ public class AppNotificationManager {
         NotificationManagerCompat.from( context ).notify( id, notification );
     }
 
+    @SuppressWarnings("SameParameterValue")
+    private void cancelNotification( int id ) {
+        NotificationManagerCompat.from( context ).cancel( id );
+    }
+
     private boolean lacksNotificationPermission() {
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ) {
             return ContextCompat.checkSelfPermission(
@@ -202,8 +268,3 @@ public class AppNotificationManager {
         deque.addLast( line );
     }
 }
-
-
-
-
-

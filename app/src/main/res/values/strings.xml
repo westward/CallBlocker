@@ -213,10 +213,13 @@
     <string name="notif_channel_sms_desc">Notifications for new unblocked incoming SMS messages</string>
     <string name="notif_channel_calls_name">Blocked Calls</string>
     <string name="notif_channel_calls_desc">Notifications for blocked incoming calls</string>
+    <string name="notif_channel_blocked_sms_name">Blocked SMS</string>
+    <string name="notif_channel_blocked_sms_desc">Silent notifications for blocked incoming SMS messages</string>
 
     <!-- Notification titles -->
     <string name="notif_new_sms_title">New SMS</string>
     <string name="notif_blocked_call_title">Blocked Call</string>
+    <string name="notif_blocked_sms_title">Blocked SMS</string>
 
     <!-- Notification InboxStyle summary lines -->
     <plurals name="notif_sms_summary">
@@ -226,6 +229,10 @@
     <plurals name="notif_calls_summary">
         <item quantity="one">%d blocked call</item>
         <item quantity="other">%d blocked calls</item>
+    </plurals>
+    <plurals name="notif_blocked_sms_summary">
+        <item quantity="one">Blocked %d message</item>
+        <item quantity="other">Blocked %d messages</item>
     </plurals>
 
     <!-- About screen -->

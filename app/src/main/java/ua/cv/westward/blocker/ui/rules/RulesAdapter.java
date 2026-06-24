@@ -21,6 +21,8 @@ import com.google.android.material.listitem.ListItemCardView;
 import com.google.android.material.listitem.ListItemViewHolder;
 import com.google.android.material.listitem.RevealableListItem;
 
+import java.util.Objects;
+
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.RuleItemBinding;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
@@ -125,11 +127,13 @@ public class RulesAdapter extends ListAdapter<RuleEntity, RulesAdapter.ViewHolde
 
         @Override
         public boolean areContentsTheSame( @NonNull RuleEntity a, @NonNull RuleEntity b ) {
-            return a.phoneNumber.equals( b.phoneNumber )
-                && a.type == b.type
+            return a.type == b.type
+                && a.phoneNumber.equals( b.phoneNumber )
+                && a.addedAt == b.addedAt
                 && a.blockCalls == b.blockCalls
                 && a.blockSms == b.blockSms
-                && a.addedAt == b.addedAt;
+                && a.autoDelete == b.autoDelete
+                && Objects.equals( a.note, b.note );
         }
     };
 

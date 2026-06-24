@@ -9,7 +9,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import io.reactivex.Completable;
-import io.reactivex.Flowable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
@@ -60,8 +59,12 @@ public class SmsRepository {
         return Single.fromCallable( () -> smsDao.getBySenders( senders ));
     }
 
-    public Flowable<Integer> getUnreadCount() {
+    public Observable<Integer> getUnreadCount() {
         return smsDao.getUnreadCount();
+    }
+
+    public Observable<Integer> getUnreadBlockedCount() {
+        return smsDao.getUnreadBlockedCount();
     }
 
     public Single<Integer> markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {

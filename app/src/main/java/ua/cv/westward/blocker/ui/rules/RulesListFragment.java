@@ -83,6 +83,6 @@ public class RulesListFragment extends Fragment implements RulesAdapter.OnRuleAc
 
     @Override
     public void onItemRemove( @NonNull RuleEntity rule ) {
-        viewModel.post( ua.cv.westward.blocker.R.id.action_delete_number, rule );
+        viewModel.post( R.id.action_delete_number, rule );
     }
 }
