@@ -5,7 +5,6 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -14,6 +13,8 @@ import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.ContactsUtils;
+import ua.cv.westward.blocker.utils.TimeRanges;
+import ua.cv.westward.blocker.utils.TimeSection;
 
 /**
  * Helper class to transform a flat list of {@link CallLogEntity} items into a list
@@ -25,21 +26,13 @@ import ua.cv.westward.blocker.utils.ContactsUtils;
  */
 public class CallLogItemsTransformer {
 
-    // ----------------------------------------------------------------
-    //  Section indices — must match sectionTitles order below
-    private static final int SECTION_TODAY      = 0;
-    private static final int SECTION_YESTERDAY  = 1;
-    private static final int SECTION_THIS_MONTH = 2;
-    private static final int SECTION_LAST_MONTH = 3;
-    private static final int SECTION_THIS_YEAR  = 4;
-    private static final int SECTION_OLDER      = 5;
-
     private final Context context;
-    // Section header titles, in the index order of the sections defined above
+    // Section header titles, indexed by TimeSection.ordinal()
     private final String[] sectionTitles;
 
     public CallLogItemsTransformer( @NonNull Context context ) {
         this.context = context;
+        // Indexed by TimeSection.ordinal() — keep in the enum's declaration order
         sectionTitles = new String[] {
             context.getString( R.string.list_section_today ),
             context.getString( R.string.list_section_yesterday ),
@@ -59,22 +52,20 @@ public class CallLogItemsTransformer {
     public List<CallDisplayItem> fromCallList( @NonNull List<CallLogEntity> calls ) {
         if( calls.isEmpty() ) return Collections.emptyList();
 
-        final Calendar now = Calendar.getInstance();
-        final Calendar yesterday = (Calendar) now.clone();
-        yesterday.add( Calendar.DAY_OF_YEAR, -1 );
+        final TimeRanges.Boundaries bounds = new TimeRanges.Boundaries( System.currentTimeMillis() );
 
         final List<CallDisplayItem> result = new ArrayList<>();
         final List<CallGroup> accumulator = new ArrayList<>();
-        int sectionIndex = -1;
+        TimeSection section = null;
 
         for( CallLogEntity item : calls ) {
-            final int section = getSectionIndex( now, yesterday, item.timestamp );
-            if( sectionIndex == -1 )
-                sectionIndex = section;                             // First item, just start accumulating
-            if( section != sectionIndex ) {                         // New section
-                appendGroupSection( result, sectionIndex, accumulator );
+            final TimeSection itemSection = TimeRanges.sectionOf( bounds, item.timestamp );
+            if( section == null )
+                section = itemSection;                              // First item, just start accumulating
+            if( itemSection != section ) {                          // New section
+                appendGroupSection( result, section, accumulator );
                 accumulator.clear();
-                sectionIndex = section;
+                section = itemSection;
             }
 
             if( !accumulator.isEmpty() ) {
@@ -86,7 +77,7 @@ public class CallLogItemsTransformer {
             }
             accumulator.add( new CallGroup( item ));
         }
-        appendGroupSection( result, sectionIndex, accumulator );    // Append the last accumulated section
+        appendGroupSection( result, section, accumulator );          // Append the last accumulated section
         return result;
     }
 
@@ -99,10 +90,10 @@ public class CallLogItemsTransformer {
      * within the section (for proper Material 3 segmented-corner styling).
      */
     private void appendGroupSection( @NonNull List<CallDisplayItem> result,
-                                     int sectionIndex,
+                                     @NonNull TimeSection section,
                                      @NonNull List<CallGroup> items ) {
         final int size = items.size();
-        result.add( new CallDisplayItem.Header( sectionTitles[sectionIndex] ));
+        result.add( new CallDisplayItem.Header( sectionTitles[section.ordinal()] ));
         for( int i = 0; i < size; i++ ) {
             final CallGroup group = items.get( i );
             final ContactInfo info = ContactsUtils.getContactInfo( context, group.entity.phoneNumber );
@@ -116,43 +107,5 @@ public class CallLogItemsTransformer {
         CallGroup( @NonNull CallLogEntity entity ) { this.entity = entity; }
     }
 
-    /**
-     * Returns the section index for the given timestamp relative to {@code now} and {@code yesterday}.
-     */
-    private int getSectionIndex( @NonNull Calendar now, @NonNull Calendar yesterday, long timestamp ) {
-        final Calendar ts = Calendar.getInstance();
-        ts.setTimeInMillis( timestamp );
-
-        final int tsYear  = ts.get( Calendar.YEAR );
-        final int nowYear = now.get( Calendar.YEAR );
-
-        if( tsYear == nowYear
-            && ts.get( Calendar.DAY_OF_YEAR ) == now.get( Calendar.DAY_OF_YEAR )) {
-            return SECTION_TODAY;
-        }
-        if( tsYear == yesterday.get( Calendar.YEAR )
-            && ts.get( Calendar.DAY_OF_YEAR ) == yesterday.get( Calendar.DAY_OF_YEAR )) {
-            return SECTION_YESTERDAY;
-        }
-        if( tsYear == nowYear && ts.get( Calendar.MONTH ) == now.get( Calendar.MONTH )) {
-            return SECTION_THIS_MONTH;
-        }
-        // Calculate last month and year without allocating a new Calendar
-        int lastMonth     = now.get( Calendar.MONTH ) - 1;
-        int lastMonthYear = nowYear;
-        // If current month is January (0), lastMonth becomes DECEMBER (11) and year decreases
-        if( lastMonth < 0 ) {
-            lastMonth = Calendar.DECEMBER;
-            lastMonthYear--;
-        }
-        //noinspection MagicConstant
-        if( tsYear == lastMonthYear && ts.get( Calendar.MONTH ) == lastMonth ) {
-            return SECTION_LAST_MONTH;
-        }
-        if( tsYear == nowYear ) {
-            return SECTION_THIS_YEAR;
-        }
-        return SECTION_OLDER;
-    }
 }
 

@@ -6,12 +6,16 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
+import io.reactivex.Single;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
@@ -100,10 +104,13 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         else if( id == R.id.action_whitelist_number ) {
             return whitelistNumber( uiEvent );
         }
-        // Delete all call log entries.
-        else if( id == R.id.action_delete_all_calls ) {
-            return callLogRepository.deleteAllCalls()
-                .compose( RxUtils.applyCompletableSchedulers() );
+        // Ask which range of call log entries to delete.
+        else if( id == R.id.action_delete_calls_prompt ) {
+            return promptDeleteRange();
+        }
+        // Delete the call log entries in the chosen range.
+        else if( id == R.id.action_delete_calls_range ) {
+            return deleteRange( uiEvent );
         }
         // Call back
         else if( id == R.id.action_call_back ) {
@@ -203,6 +210,23 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             .ignoreElement();
     }
 
+    private Single<DeleteOption> countFor( @NonNull DeleteRange range, long now ) {
+        final long cutoff = range.cutoff( now );
+        return callLogRepository.countCallsOlderThan( cutoff )
+            .map( count -> new DeleteOption( range, cutoff, count ));
+    }
+
+    private Completable deleteRange( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( DeleteOption.class )
+            .flatMapSingle( option -> callLogRepository.deleteCallsOlderThan( option.cutoff )
+                .toSingle( () -> option ))
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( option -> setState( stateBuilder()
+                .popupMessage( makePluralMessage( R.plurals.call_log_deleted, option.count, option.count ))
+                .build() ))
+            .ignoreElement();
+    }
+
     private Completable deleteNumber( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
             .flatMapSingle( entity -> callLogRepository.deleteCall( entity )
@@ -222,6 +246,51 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             .doOnSuccess( number -> setState( stateBuilder()
                 .navigateTo( CallLogState.Navigation.FIND_WITH_BROWSER, number )
                 .build() ))
+            .ignoreElement();
+    }
+
+    /**
+     * Counts each delete range against a single {@code now}, then hands the surviving
+     * options to the UI.
+     * <p>
+     * The ranges are not always nested: in January "older than previous month" reaches
+     * further back than "older than this year", and in February the two coincide. Sorting
+     * by cutoff and dropping duplicates keeps the dialog ordered least-destructive-first
+     * and free of identical rows in every month.
+     */
+    private Completable promptDeleteRange() {
+        final long now = System.currentTimeMillis();
+        return Single.zip(
+                countFor( DeleteRange.ALL, now ),
+                countFor( DeleteRange.BEFORE_PREV_MONTH, now ),
+                countFor( DeleteRange.BEFORE_THIS_YEAR, now ),
+                ( all, prevMonth, thisYear ) -> {
+                    final List<DeleteOption> candidates =
+                        new ArrayList<>( Arrays.asList( thisYear, prevMonth, all ));
+                    candidates.sort( Comparator.comparingLong( option -> option.cutoff ));
+
+                    final ArrayList<DeleteOption> options = new ArrayList<>();
+                    long previousCutoff = Long.MIN_VALUE;
+                    for( DeleteOption option : candidates ) {
+                        if( option.count == 0 ) continue;                // nothing in this range
+                        if( option.cutoff == previousCutoff ) continue;  // same range under another name
+                        options.add( option );
+                        previousCutoff = option.cutoff;
+                    }
+                    return options;
+                })
+            .compose( RxUtils.applySingleSchedulers() )
+            .doOnSuccess( options -> {
+                if( options.isEmpty() ) {
+                    setState( stateBuilder()
+                        .popupMessage( makePopupMessage( R.string.call_log_delete_nothing ))
+                        .build() );
+                } else {
+                    setState( stateBuilder()
+                        .navigateTo( CallLogState.Navigation.CONFIRM_DELETE, options )
+                        .build() );
+                }
+            })
             .ignoreElement();
     }
 

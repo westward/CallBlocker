@@ -5,8 +5,8 @@
     <group android:id="@+id/group_call_log_actions">
 
         <item
-            android:id="@+id/action_delete_all"
-            android:title="@string/call_log_delete_all"
+            android:id="@+id/action_delete_calls"
+            android:title="@string/call_log_delete_menu"
             android:icon="@drawable/outline_delete_24"
             android:orderInCategory="1"
             app:showAsAction="never" />

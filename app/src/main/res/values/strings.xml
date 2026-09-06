@@ -121,8 +121,19 @@
 
     <!-- Call log -->
     <string name="call_log_delete_title">Delete</string>
-    <string name="call_log_delete_all">Delete all</string>
-    <string name="call_log_delete_all_confirm">Do you really want to delete all call log entries?</string>
+    <string name="call_log_delete_menu">Delete…</string>
+    <string name="call_log_delete_range_all">All calls</string>
+    <string name="call_log_delete_range_before_prev_month">Older than previous month</string>
+    <string name="call_log_delete_range_before_this_year">Older than this year</string>
+    <string name="call_log_delete_nothing">No calls to delete</string>
+    <plurals name="call_log_delete_range_count">
+        <item quantity="one">%d call</item>
+        <item quantity="other">%d calls</item>
+    </plurals>
+    <plurals name="call_log_deleted">
+        <item quantity="one">%d call deleted</item>
+        <item quantity="other">%d calls deleted</item>
+    </plurals>
     <string name="call_log_call_back">Call back</string>
     <string name="call_log_copy_number">Copy number</string>
     <string name="call_log_add_to_contacts">Add to contacts</string>

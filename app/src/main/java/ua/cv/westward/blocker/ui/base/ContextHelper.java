@@ -5,6 +5,7 @@ import android.content.res.Resources;
 import android.content.res.TypedArray;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.PluralsRes;
 import androidx.annotation.StringRes;
 
 import java.util.Collections;
@@ -50,6 +51,11 @@ public class ContextHelper {
     @NonNull
     public String getString( @StringRes int resId, Object... formatArgs ) {
         return context.getString( resId, formatArgs );
+    }
+
+    @NonNull
+    public String getQuantityString( @PluralsRes int resId, int quantity, Object... formatArgs ) {
+        return context.getResources().getQuantityString( resId, quantity, formatArgs );
     }
 
     @NonNull

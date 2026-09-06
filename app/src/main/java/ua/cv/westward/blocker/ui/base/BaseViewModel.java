@@ -3,6 +3,7 @@ package ua.cv.westward.blocker.ui.base;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.PluralsRes;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -53,7 +54,6 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     @Override
     protected void onCleared() {
         compositeDisposable.clear();
-        super.onCleared();
     }
 
     /**
@@ -193,6 +193,18 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
     @NonNull
     protected PopupMessage makePopupMessage( @StringRes int msgId, Object... formatArgs ) {
         return new PopupMessage( contextHelper.getString( msgId, formatArgs ));
+    }
+
+    /**
+     * Creates a PopupMessage from a plurals resource, selecting the form for {@code quantity}.
+     * @param msgId The plurals resource ID for the message text.
+     * @param quantity The count used to pick the plural form.
+     * @param formatArgs The arguments to format the resolved string with.
+     * @return The created PopupMessage with default styling.
+     */
+    @NonNull
+    protected PopupMessage makePluralMessage( @PluralsRes int msgId, int quantity, Object... formatArgs ) {
+        return new PopupMessage( contextHelper.getQuantityString( msgId, quantity, formatArgs ));
     }
 
     /**

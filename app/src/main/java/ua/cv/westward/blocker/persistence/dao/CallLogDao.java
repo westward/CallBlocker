@@ -9,6 +9,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import io.reactivex.Observable;
+import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.model.entity.CallLogRecord;
 
@@ -27,6 +28,9 @@ public interface CallLogDao {
             "FROM call_logs ORDER BY timestamp DESC" )
     Observable<List<CallLogEntity>> getAllCalls();
 
-    @Query("DELETE FROM call_logs")
-    void deleteAll();
+    @Query("SELECT COUNT(*) FROM call_logs WHERE timestamp < :cutoff")
+    Single<Integer> countOlderThan( long cutoff );
+
+    @Query("DELETE FROM call_logs WHERE timestamp < :cutoff")
+    void deleteOlderThan( long cutoff );
 }

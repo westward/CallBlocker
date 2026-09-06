@@ -1,12 +1,17 @@
 package ua.cv.westward.blocker.ui.calllog;
 
+import static android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static com.google.android.material.R.attr.colorOnSurfaceVariant;
 
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -26,6 +31,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
@@ -53,14 +60,8 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
 
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
-            if( item.getItemId() == R.id.action_delete_all ) {
-                new MaterialAlertDialogBuilder( requireContext() )
-                    .setTitle( R.string.call_log_delete_title )
-                    .setMessage( R.string.call_log_delete_all_confirm )
-                    .setPositiveButton( R.string.delete, ( d, w ) -> viewModel.post( R.id.action_delete_all_calls ))
-                    .setNegativeButton( R.string.cancel, null )
-                    .setCancelable( false )
-                    .show();
+            if( item.getItemId() == R.id.action_delete_calls ) {
+                viewModel.post( R.id.action_delete_calls_prompt );
                 return true;
             }
             return false;
@@ -152,6 +153,13 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
                 safeStartActivity( Intent.createChooser( intent, getString( R.string.sms_detail_find_number )));
             });
         }
+        // Choose which range of calls to delete
+        else if( target.where() == CallLogState.Navigation.CONFIRM_DELETE ) {
+            target.payload().ifPresent( payload -> {
+                //noinspection unchecked
+                showDeleteRangeDialog( (List<DeleteOption>) payload );
+            });
+        }
         // Copy SMS content to clipboard
         else if( target.where() == CallLogState.Navigation.COPY_NUMBER ) {
             target.payload().ifPresent( payload -> copyToClipboard( (String) payload ));
@@ -177,6 +185,47 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
                 safeStartActivity( intent );
             });
         }
+    }
+
+    /**
+     * Builds a two-line label for one delete option: the range name, then its call count
+     * as smaller secondary text. A single spanned string keeps the plain
+     * {@code setSingleChoiceItems} adapter, whose CheckedTextView rows render it directly —
+     * the count never has to share a line with a range name long enough to wrap.
+     */
+    @NonNull
+    private CharSequence makeDeleteRangeLabel( @NonNull DeleteOption option ) {
+        final String title = getString( option.range.labelRes );
+        final String count = getResources().getQuantityString(
+            R.plurals.call_log_delete_range_count, option.count, option.count );
+
+        final SpannableString label = new SpannableString( title + "\n" + count );
+        final int from = title.length() + 1;
+        final int to   = label.length();
+        label.setSpan( new RelativeSizeSpan( 0.85f ), from, to, SPAN_EXCLUSIVE_EXCLUSIVE );
+        label.setSpan( new ForegroundColorSpan( Utils.resolveColor( requireContext(), colorOnSurfaceVariant )),
+                       from, to, SPAN_EXCLUSIVE_EXCLUSIVE );
+        return label;
+    }
+
+    /**
+     * Shows the delete-range chooser. Options arrive already filtered and ordered
+     * least-destructive-first, so index 0 is the safe default selection.
+     */
+    private void showDeleteRangeDialog( @NonNull List<DeleteOption> options ) {
+        final CharSequence[] labels = new CharSequence[ options.size() ];
+        for( int i = 0; i < options.size(); i++ ) {
+            labels[i] = makeDeleteRangeLabel( options.get( i ));
+        }
+        final int[] selected = { 0 };
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.call_log_delete_title )
+            .setSingleChoiceItems( labels, selected[0], ( d, which ) -> selected[0] = which )
+            .setPositiveButton( R.string.delete, ( d, w ) ->
+                viewModel.post( R.id.action_delete_calls_range, options.get( selected[0] )))
+            .setNegativeButton( R.string.cancel, null )
+            .setCancelable( false )
+            .show();
     }
 
     // endregion
