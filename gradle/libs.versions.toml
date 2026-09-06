@@ -8,13 +8,13 @@ targetSdk               = "36"
 
 # Google, AndroidX
 activity                = "1.13.0"
-appcompat               = "1.7.1"
-constraintlayout        = "2.2.1"
-fragment                = "1.8.9"
-hilt                    = "2.59.2"
-lifecycle               = "2.10.0"
+appcompat               = "1.8.0"
+constraintlayout        = "2.2.2"
+fragment                = "1.9.0"
+hilt                    = "2.60.1"
+lifecycle               = "2.11.0"
 material                = "1.14.0"
-navigation              = "2.9.8"
+navigation              = "2.10.0"
 preference              = "1.2.1"
 recyclerview            = "1.4.0"
 room                    = "2.8.4"
@@ -31,9 +31,9 @@ timber                  = "4.7.1"
 commons-lang3           = "3.20.0"
 
 # Phone number parsing and formatting
-libphonenumber          = "9.0.30"
-libphonenumber-carrier  = "2.30"
-libphonenumber-geocoder = "3.30"
+libphonenumber          = "9.0.38"
+libphonenumber-carrier  = "2.38"
+libphonenumber-geocoder = "3.38"
 
 # Image loading
 glide                   = "4.16.0"
