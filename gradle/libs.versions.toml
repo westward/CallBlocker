@@ -38,6 +38,9 @@ libphonenumber-geocoder = "3.30"
 # Image loading
 glide                   = "4.16.0"
 
+# Testing
+junit                   = "4.13.2"
+
 
 [libraries]
 # AndroidX Core UI
@@ -77,6 +80,9 @@ libphonenumber-carrier        = { group = "com.googlecode.libphonenumber", name 
 libphonenumber-geocoder       = { group = "com.googlecode.libphonenumber", name = "geocoder",                 version.ref = "libphonenumber-geocoder" }
 # Image loading
 glide                         = { group = "com.github.bumptech.glide",     name = "glide",                    version.ref = "glide"            }
+
+# Testing
+junit                         = { group = "junit",                         name = "junit",                    version.ref = "junit"            }
 
 [plugins]
 android-application  = { id = "com.android.application",          version.ref = "agp"  }

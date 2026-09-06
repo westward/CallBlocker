@@ -117,4 +117,7 @@ dependencies {
 
     // Image loading
     implementation libs.glide
+
+    // Testing
+    testImplementation libs.junit
 }
