@@ -11,6 +11,7 @@ import javax.inject.Singleton;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
+import ua.cv.westward.blocker.model.entity.BlockedSender;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.entity.SmsRecord;
 import ua.cv.westward.blocker.persistence.dao.SmsDao;
@@ -63,8 +64,9 @@ public class SmsRepository {
         return smsDao.getUnreadCount();
     }
 
-    public Observable<Integer> getUnreadBlockedCount() {
-        return smsDao.getUnreadBlockedCount();
+    /** Senders with unread, blocked messages, newest sender first. */
+    public Observable<List<BlockedSender>> getUnreadBlockedSenders() {
+        return smsDao.getUnreadBlockedSenders();
     }
 
     public Single<Integer> markAllBySenderAsBlocked( @NonNull String sender, boolean isBlocked ) {

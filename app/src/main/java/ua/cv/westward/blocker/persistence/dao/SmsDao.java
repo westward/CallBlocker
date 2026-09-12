@@ -10,6 +10,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import io.reactivex.Observable;
+import ua.cv.westward.blocker.model.entity.BlockedSender;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
 import ua.cv.westward.blocker.model.entity.SmsRecord;
 
@@ -69,8 +70,14 @@ public interface SmsDao {
     @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1" )
     Observable<Integer> getUnreadCount();
 
-    @Query( "SELECT COUNT(*) FROM sms WHERE isUnread = 1 AND isBlocked = 1" )
-    Observable<Integer> getUnreadBlockedCount();
+    /**
+     * Returns one row per sender that has unread, blocked messages, newest sender first.
+     * Drives the "Blocked SMS" notification.
+     */
+    @Query( "SELECT sender AS sender, COUNT(*) AS count, MAX(timestamp) AS lastTimestamp " +
+            "FROM sms WHERE isUnread = 1 AND isBlocked = 1 " +
+            "GROUP BY sender ORDER BY lastTimestamp DESC" )
+    Observable<List<BlockedSender>> getUnreadBlockedSenders();
 
     @Query( "UPDATE sms SET isBlocked = :isBlocked WHERE sender = :sender" )
     int markAllBySenderAsBlocked( String sender, boolean isBlocked );
