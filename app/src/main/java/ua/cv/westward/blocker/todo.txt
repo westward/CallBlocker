@@ -1,8 +1,5 @@
     ToDo list
   -------------------
-- Linkify url / tel in SMS text
-- Research a possibility to use cursor instead of List or Observable
-- ? Paging in call log ?
 - Use displayName in notifications instead of the phone number
 
     Wish list
@@ -40,7 +37,6 @@ Free / community-driven
 
 SpamCalls.net, WhoCalledMe, 800notes — community-reported spam numbers, no official API but scrapeable
 Truecaller API — exists but is heavily restricted, not available for third-party apps without a partnership agreement
-
 
     Truecaller deep link
   -------------------

@@ -53,6 +53,9 @@
 
     </LinearLayout>
 
+    <!-- splitMotionEvents=false: each card's body has its own GestureDetector (see
+         SmsDetailAdapter.attachBodyTouchHandler), so with split touch on, two fingers on
+         two cards would open two popup menus at once. Only one child gets a touch stream. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/sms_list"
         android:layout_width="0dp"
@@ -61,6 +64,7 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
         android:clipToPadding="false"
+        android:splitMotionEvents="false"
         app:layout_constraintTop_toBottomOf="@+id/chip_container"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

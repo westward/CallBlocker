@@ -193,6 +193,11 @@
     <string name="sms_detail_fab_find_number">Find number</string>
     <string name="sms_detail_fab_block_number">Block sender</string>
     <string name="sms_detail_fab_unblock_number">Unblock sender</string>
+    <string name="sms_detail_open_link_title">Open link?</string>
+    <string name="sms_detail_open_link_open">Open</string>
+    <string name="sms_detail_link_warn_credentials">This link opens %s, not the address shown before the @ sign.</string>
+    <string name="sms_detail_link_warn_idn">This address uses characters that can imitate a familiar name.</string>
+    <string name="sms_detail_link_warn_shortener">Shortened link — the real destination is hidden.</string>
 
     <!-- Stats screen -->
     <string name="stats_period_today">Today</string>

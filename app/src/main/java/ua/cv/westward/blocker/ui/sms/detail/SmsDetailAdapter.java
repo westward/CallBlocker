@@ -1,13 +1,24 @@
 package ua.cv.westward.blocker.ui.sms.detail;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ClickableSpan;
+import android.text.style.URLSpan;
+import android.text.util.Linkify;
 import android.util.TypedValue;
+import android.view.GestureDetector;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StyleRes;
 import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -28,6 +39,31 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
         void onShare( @NonNull SmsEntity entity );
 
         void onDelete( @NonNull SmsEntity entity );
+
+        void onOpenLink( @NonNull String url );
+    }
+
+    /* ---- SmsLinkSpan ---- */
+
+    /**
+     * Replaces the {@link URLSpan} that {@link Linkify} inserts. A URLSpan fires ACTION_VIEW
+     * straight from its onClick, which would let an accessibility service open a link
+     * without the confirmation dialog. Routing both the touch path and the accessibility
+     * path through this span keeps the dialog unskippable.
+     */
+    static class SmsLinkSpan extends ClickableSpan {
+        private final String url;
+        private final OnSmsActionListener listener;
+
+        SmsLinkSpan( @NonNull String url, @Nullable OnSmsActionListener listener ) {
+            this.url = url;
+            this.listener = listener;
+        }
+
+        @Override
+        public void onClick( @NonNull View widget ) {
+            if( listener != null ) listener.onOpenLink( url );
+        }
     }
 
     /* ---- HeaderViewHolder ---- */
@@ -54,12 +90,82 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
             super( binding.getRoot() );
             this.binding = binding;
 
+            // Taps on the card padding, outside the text. The root is not focusable, so a
+            // plain click listener works here.
             binding.getRoot().setOnClickListener( this::showPopupMenu );
-            binding.smsBody.setOnClickListener( this::showPopupMenu );
+            attachBodyTouchHandler();
+        }
+
+        /**
+         * Taps on the message text itself.
+         * <p>
+         * {@code sms_body} is {@code textIsSelectable}, hence focusableInTouchMode, and
+         * {@link View#onTouchEvent} swallows the click on whichever gesture takes focus —
+         * so an OnClickListener here would only fire on the second tap, and again after
+         * every switch to another card. A GestureDetector sees the raw touch stream and is
+         * not subject to that.
+         */
+        @SuppressLint("ClickableViewAccessibility")   // the listener returns false: the
+        // TextView's own touch handling, and with it accessibility, is left intact
+        private void attachBodyTouchHandler() {
+            final GestureDetector detector = new GestureDetector(
+                binding.smsBody.getContext(),
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDown( @NonNull MotionEvent e ) {
+                        return true;   // without this onSingleTapUp is never delivered
+                    }
+
+                    @Override
+                    public boolean onSingleTapUp( @NonNull MotionEvent e ) {
+                        onBodyTap( e );
+                        return true;
+                    }
+                });
+
+            binding.smsBody.setOnTouchListener(( v, event ) -> {
+                detector.onTouchEvent( event );
+                return false;   // keep focus, long-press and the selection handles working
+            });
+        }
+
+        private void onBodyTap( @NonNull MotionEvent e ) {
+            // While text is selected, a tap should dismiss the selection, not open a menu.
+            if( binding.smsBody.hasSelection() ) return;
+
+            final SmsLinkSpan span = findLinkAt( binding.smsBody, e );
+            if( span != null ) {
+                span.onClick( binding.smsBody );
+            } else {
+                showPopupMenu( binding.getRoot() );
+            }
+        }
+
+        /**
+         * Returns the body with web URLs marked as {@link SmsLinkSpan}s.
+         * <p>
+         * Uses the {@link android.text.Spannable} overload deliberately:
+         * {@code Linkify.addLinks(TextView, int)} installs a LinkMovementMethod, which
+         * fights textIsSelectable and would open links directly, bypassing the
+         * confirmation dialog.
+         */
+        @NonNull
+        private CharSequence linkify( @NonNull String body ) {
+            final SpannableString text = new SpannableString( body );
+            if( !Linkify.addLinks( text, Linkify.WEB_URLS )) return text;
+
+            for( URLSpan span : text.getSpans( 0, text.length(), URLSpan.class )) {
+                final int start = text.getSpanStart( span );
+                final int end = text.getSpanEnd( span );
+                final int flags = text.getSpanFlags( span );
+                text.removeSpan( span );
+                text.setSpan( new SmsLinkSpan( span.getURL(), actionListener ), start, end, flags );
+            }
+            return text;
         }
 
         void bind( @NonNull SmsDisplayItem.Sms item ) {
-            binding.smsBody.setText( item.entity.body );
+            binding.smsBody.setText( linkify( item.entity.body ));
             // Use cached text appearance resource ID based on unread status
             @StyleRes int textAppearanceResId = item.entity.isUnread
                 ? textAppearanceEmphasized
@@ -169,6 +275,29 @@ public class SmsDetailAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.V
         else if( actionId == R.id.menu_delete ) {
             actionListener.onDelete( item.entity );
         }
+    }
+
+    /**
+     * Returns the link span under the touch point, or null when the tap missed every link.
+     */
+    @Nullable
+    static SmsLinkSpan findLinkAt( @NonNull TextView tv, @NonNull MotionEvent e ) {
+        if( !(tv.getText() instanceof Spanned) ) return null;
+        final Layout layout = tv.getLayout();
+        if( layout == null ) return null;
+
+        final float x = e.getX() - tv.getTotalPaddingLeft() + tv.getScrollX();
+        final float y = e.getY() - tv.getTotalPaddingTop() + tv.getScrollY();
+
+        final int line = layout.getLineForVertical( (int) y );
+        // getOffsetForHorizontal() clamps to the line, so without this bounds check a tap in
+        // the blank space right of a line that ends in a link would open that link.
+        if( x < layout.getLineLeft( line ) || x > layout.getLineRight( line )) return null;
+
+        final int offset = layout.getOffsetForHorizontal( line, x );
+        final SmsLinkSpan[] spans = ((Spanned) tv.getText())
+            .getSpans( offset, offset, SmsLinkSpan.class );
+        return spans.length > 0 ? spans[0] : null;
     }
 
     /**
