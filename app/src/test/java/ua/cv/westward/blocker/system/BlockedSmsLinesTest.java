@@ -77,6 +77,24 @@ public class BlockedSmsLinesTest {
         assertEquals( "Ivan Petrenko, +380509999999", result.collapsedText() );
     }
 
+    /* ---- Null/empty resolved name ---- */
+
+    @Test
+    public void nullResolvedName_isSkippedButStillCounted() {
+        final List<BlockedSender> senders = Arrays.asList(
+            sender( "+380501111111", 2, 300L ),
+            sender( "+380509999999", 3, 200L ));
+
+        // The first sender resolves to null (e.g. a malformed contact row); the second is normal.
+        final Function<String, String> resolver = number ->
+            "+380501111111".equals( number ) ? null : number;
+
+        final BlockedSmsLines result = BlockedSmsLines.build( senders, resolver, MAX );
+
+        assertEquals( Collections.singletonList( "+380509999999" ), result.lines );
+        assertEquals( 5, result.totalCount );   // both senders' messages are still counted
+    }
+
     /* ---- Cap ---- */
 
     @Test

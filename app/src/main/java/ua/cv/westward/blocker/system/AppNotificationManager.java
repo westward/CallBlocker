@@ -75,6 +75,17 @@ public class AppNotificationManager {
     /** Recent lines shown in the blocked call InboxStyle notification. */
     private final Deque<String> callLines = new ArrayDeque<>();
 
+    /**
+     * Total blocked calls this process has seen, independent of {@link #callLines}'s
+     * {@code MAX_LINES} cap, so the summary and badge keep counting past the displayed lines.
+     */
+    private int blockedCallCount = 0;
+    /**
+     * Total new SMS this process has seen, independent of {@link #smsLines}'s
+     * {@code MAX_LINES} cap, so the summary and badge keep counting past the displayed lines.
+     */
+    private int newSmsCount = 0;
+
     // ── Constructor ───────────────────────────────────────────────────────────────────────
 
     @Inject
@@ -94,6 +105,10 @@ public class AppNotificationManager {
             // Contacts-provider query, and NotificationManagerCompat.notify() is thread-safe.
             .subscribeOn( Schedulers.io() )
             .observeOn( Schedulers.io() )
+            // The sms table is written on every allowed message and every read-marking, not
+            // just when the blocked set changes; skip re-posting a notification the user may
+            // have already dismissed when the emission is identical to the last one.
+            .distinctUntilChanged()
             .doOnNext( this::notifyBlockedSms )
             .ignoreElements()
             .onErrorComplete( ex -> {
@@ -144,26 +159,28 @@ public class AppNotificationManager {
      * No-op if {@link Metadata#NOTIFY_NEW_SMS} is {@code false} or
      * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).
      *
-     * @param sender Originating phone number / address.
+     * @param sender Originating phone number / address; resolved to a contact name for display.
      * @param body   SMS body text.
      */
     public void notifyNewSms( @NonNull String sender, @NonNull String body ) {
         if( !settings.getBoolean( Metadata.NOTIFY_NEW_SMS ) ) return;
         if( lacksNotificationPermission() ) return;
 
-        final String line = sender + ": " + body;
+        final String displayName = ContactsUtils.getDisplayName( context, sender );
+        final String line = displayName + ": " + body;
         addLine( smsLines, line );
+        newSmsCount++;
 
         final NotificationCompat.InboxStyle style = buildInboxStyle(
             smsLines, context.getResources().getQuantityString(
-                R.plurals.notif_sms_summary, smsLines.size(), smsLines.size() ) );
+                R.plurals.notif_sms_summary, newSmsCount, newSmsCount ) );
 
         final Notification notif = new NotificationCompat.Builder( context, CHANNEL_NEW_SMS )
             .setSmallIcon( R.drawable.outline_sms_24 )
             .setContentTitle( context.getString( R.string.notif_new_sms_title ) )
             .setContentText( line )
             .setStyle( style )
-            .setNumber( smsLines.size() )
+            .setNumber( newSmsCount )
             .setContentIntent( buildTapIntent( R.id.nav_sms_list ) )
             .setAutoCancel( true )
             .build();
@@ -185,17 +202,18 @@ public class AppNotificationManager {
 
         final String displayName = ContactsUtils.getDisplayName( context, number );
         addLine( callLines, displayName );
+        blockedCallCount++;
 
         final NotificationCompat.InboxStyle style = buildInboxStyle(
             callLines, context.getResources().getQuantityString(
-                R.plurals.notif_calls_summary, callLines.size(), callLines.size() ) );
+                R.plurals.notif_calls_summary, blockedCallCount, blockedCallCount ) );
 
         final Notification notif = new NotificationCompat.Builder( context, CHANNEL_BLOCKED_CALL )
             .setSmallIcon( R.drawable.outline_block_24 )
             .setContentTitle( context.getString( R.string.notif_blocked_call_title ) )
             .setContentText( displayName )
             .setStyle( style )
-            .setNumber( callLines.size() )
+            .setNumber( blockedCallCount )
             .setContentIntent( buildTapIntent( R.id.nav_call_log ) )
             .setAutoCancel( true )
             .build();
@@ -214,6 +232,18 @@ public class AppNotificationManager {
      * @param senders Senders with unread, blocked messages, newest first.
      */
     public void notifyBlockedSms( @NonNull List<BlockedSender> senders ) {
+        // This is invoked from a doOnNext in observeBlockedSenders(); an uncaught throw here
+        // would terminate that Completable and, with no resubscription, silently end blocked-SMS
+        // notifications for the rest of the process's life. Contain the failure to this one
+        // update instead: log it and let the next emission try again.
+        try {
+            notifyBlockedSmsOrThrow( senders );
+        } catch( RuntimeException ex ) {
+            Utils.logError( TAG, "Error building blocked SMS notification", ex );
+        }
+    }
+
+    private void notifyBlockedSmsOrThrow( @NonNull List<BlockedSender> senders ) {
         if( senders.isEmpty() ) {
             cancelNotification( NOTIF_ID_BLOCKED_SMS );
             return;

@@ -1,6 +1,5 @@
     ToDo list
   -------------------
-- Use displayName in notifications instead of the phone number
 
     Wish list
   -------------------

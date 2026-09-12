@@ -46,8 +46,10 @@ public final class BlockedSmsLines {
 
         for( BlockedSender sender : senders ) {
             total += sender.count;
+            final String name = nameResolver.apply( sender.sender );
+            if( name == null || name.isEmpty() ) continue;
             if( names.size() < maxLines ) {
-                names.add( nameResolver.apply( sender.sender ));
+                names.add( name );
             }
         }
         return new BlockedSmsLines( new ArrayList<>( names ), total );
