@@ -60,5 +60,11 @@
     <item name="action_toggle_block_sms"     type="id" />
     <item name="action_toggle_block_unknown" type="id" />
 
+    <!-- List filters -->
+    <item name="action_filter" type="id"/>
+    <item name="action_filter_all" type="id"/>
+    <item name="action_filter_allowed" type="id"/>
+    <item name="action_filter_blocked" type="id"/>
+
 </resources>
 

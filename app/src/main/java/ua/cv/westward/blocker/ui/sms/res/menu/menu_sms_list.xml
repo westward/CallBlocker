@@ -5,6 +5,28 @@
     <group android:id="@+id/group_sms_list_actions">
 
         <item
+            android:id="@id/action_filter"
+            android:title="@string/filter_title"
+            android:contentDescription="@string/filter_title"
+            android:orderInCategory="0"
+            app:showAsAction="ifRoom">
+            <menu>
+                <group android:checkableBehavior="single">
+                    <item
+                        android:id="@id/action_filter_all"
+                        android:title="@string/filter_all"
+                        android:checked="true" />
+                    <item
+                        android:id="@id/action_filter_allowed"
+                        android:title="@string/filter_allowed" />
+                    <item
+                        android:id="@id/action_filter_blocked"
+                        android:title="@string/filter_blocked" />
+                </group>
+            </menu>
+        </item>
+
+        <item
             android:id="@+id/action_mark_read_all"
             android:title="@string/sms_list_mark_read"
             android:icon="@drawable/outline_delete_24"

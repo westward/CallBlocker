@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.ui.ListFilter;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
 
@@ -27,11 +28,13 @@ public class SmsListState extends ViewModelState {
     // Used in UI to determine which items are selected, so usage of Set vs. List is preferable.
     @NonNull public final Set<SmsEntity> selectedItems;
     @NonNull public final NavTrigger<Navigation> navigation;
+    @NonNull public final ListFilter filter;
 
     protected SmsListState( @NonNull Builder builder ) {
         super( builder );
         selectedItems = Set.copyOf( builder.selectedItems );
         navigation = builder.navigation;
+        filter = builder.filter;
     }
 
     /**
@@ -53,6 +56,7 @@ public class SmsListState extends ViewModelState {
 
         private final Set<SmsEntity> selectedItems;
         private final NavTrigger<Navigation> navigation;
+        private ListFilter filter = ListFilter.ALL;
 
         public Builder() {
             selectedItems = new HashSet<>();
@@ -63,6 +67,7 @@ public class SmsListState extends ViewModelState {
             super( state );
             selectedItems = new HashSet<>( state.selectedItems );
             navigation = new NavTrigger<>( state.navigation );
+            this.filter = state.filter;
         }
 
         @NonNull
@@ -73,6 +78,12 @@ public class SmsListState extends ViewModelState {
 
         Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
             navigation.setTarget( where, payload );
+            return this;
+        }
+
+        @NonNull
+        public Builder filter( @NonNull ListFilter value ) {
+            this.filter = value;
             return this;
         }
 

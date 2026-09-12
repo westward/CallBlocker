@@ -35,7 +35,9 @@ import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.SmsListFragmentBinding;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.ui.ListFilter;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
+import ua.cv.westward.blocker.ui.base.ListFilterMenu;
 import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainViewModel;
@@ -52,14 +54,32 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     // region MenuProvider
 
     private class SmsListMenuProvider implements MenuProvider {
+
+        private MenuItem filterItem;
+
         @Override
         public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
             menuInflater.inflate( R.menu.menu_sms_list, menu );
             MenuCompat.setGroupDividerEnabled( menu, true );
+            filterItem = menu.findItem( R.id.action_filter );
+        }
+
+        @Override
+        public void onPrepareMenu( @NonNull Menu menu ) {
+            final SmsListState state = viewModel.getUIState().getValue();
+            if( state == null || filterItem == null ) return;
+
+            ListFilterMenu.applyIcon( requireContext(), filterItem, state.filter );
+            final MenuItem checked = menu.findItem( ListFilterMenu.menuItemIdOf( state.filter ));
+            if( checked != null ) checked.setChecked( true );
         }
 
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
+            if( ListFilterMenu.fromMenuItemId( item.getItemId() ) != null ) {
+                viewModel.post( item.getItemId() );
+                return true;
+            }
             if( item.getItemId() == R.id.action_mark_read_all ) {
                 new MaterialAlertDialogBuilder( requireContext() )
                     .setTitle( R.string.sms_list_mark_read_title )
@@ -108,6 +128,8 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
     private MainViewModel mainViewModel;
     private SmsListViewModel viewModel;
     private SmsListAdapter adapter;
+    /** The filter the toolbar was last built for; the menu is rebuilt only when it changes. */
+    @Nullable private ListFilter lastFilter;
 
     /** System insets (status bar, nav bar, display cutouts). */
     private Insets systemInsets = Insets.NONE;
@@ -151,11 +173,20 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         // Connect to ViewModels, observe SMS list and screen state
         mainViewModel = new ViewModelProvider( requireActivity() ).get( MainViewModel.class );
         viewModel = new ViewModelProvider( this ).get( SmsListViewModel.class );
-        viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), list -> {
-            adapter.submitList( list );
-            binding.emptyView.setVisibility( list.isEmpty() ? VISIBLE : GONE );
+        viewModel.getSmsLiveData().observe( getViewLifecycleOwner(), filtered -> {
+            adapter.submitList( filtered.items );
+            binding.emptyView.setVisibility( filtered.items.isEmpty() ? VISIBLE : GONE );
+            binding.emptyView.setText( filtered.emptyDueToFilter
+                ? R.string.sms_list_empty_filtered
+                : R.string.no_sms_received );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            // Only the filter affects this toolbar, and rebuilding it allocates and tints
+            // a Drawable, so leave the menu alone while the filter is unchanged.
+            if( state.filter != lastFilter ) {
+                lastFilter = state.filter;
+                requireActivity().invalidateMenu();
+            }
             adapter.setSelectionState( state.selectedItems );
             updateSelectionToolbar( state.isSelectionMode() );
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
@@ -174,6 +205,8 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         super.onDestroyView();
         binding = null;
         mainViewModel = null;
+        // The next view gets a fresh menu, so the filter must be re-applied to it.
+        lastFilter = null;
     }
 
     // endregion

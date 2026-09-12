@@ -38,7 +38,9 @@ import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.CallLogFragmentBinding;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
+import ua.cv.westward.blocker.model.ui.ListFilter;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
+import ua.cv.westward.blocker.ui.base.ListFilterMenu;
 import ua.cv.westward.blocker.ui.base.NavTarget;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.utils.Utils;
@@ -52,14 +54,32 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     // region MenuProvider
 
     private class CallLogMenuProvider implements MenuProvider {
+
+        private MenuItem filterItem;
+
         @Override
         public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
             menuInflater.inflate( R.menu.menu_call_log, menu );
             MenuCompat.setGroupDividerEnabled( menu, true );
+            filterItem = menu.findItem( R.id.action_filter );
+        }
+
+        @Override
+        public void onPrepareMenu( @NonNull Menu menu ) {
+            final CallLogState state = viewModel.getUIState().getValue();
+            if( state == null || filterItem == null ) return;
+
+            ListFilterMenu.applyIcon( requireContext(), filterItem, state.filter );
+            final MenuItem checked = menu.findItem( ListFilterMenu.menuItemIdOf( state.filter ));
+            if( checked != null ) checked.setChecked( true );
         }
 
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
+            if( ListFilterMenu.fromMenuItemId( item.getItemId() ) != null ) {
+                viewModel.post( item.getItemId() );
+                return true;
+            }
             if( item.getItemId() == R.id.action_delete_calls ) {
                 viewModel.post( R.id.action_delete_calls_prompt );
                 return true;
@@ -76,6 +96,8 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     private CallLogFragmentBinding binding;
     private CallLogViewModel viewModel;
     private CallLogAdapter adapter;
+    /** The filter the toolbar was last built for; the menu is rebuilt only when it changes. */
+    @Nullable private ListFilter lastFilter;
 
     /* Fragment lifecycle */
 
@@ -121,11 +143,20 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
 
         // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
-        viewModel.getSectionedCalls().observe( getViewLifecycleOwner(), items -> {
-            adapter.submitList( items );
-            binding.emptyView.setVisibility( (items == null || items.isEmpty()) ? VISIBLE : GONE );
+        viewModel.getSectionedCalls().observe( getViewLifecycleOwner(), filtered -> {
+            adapter.submitList( filtered.items );
+            binding.emptyView.setVisibility( filtered.items.isEmpty() ? VISIBLE : GONE );
+            binding.emptyView.setText( filtered.emptyDueToFilter
+                ? R.string.call_log_empty_filtered
+                : R.string.no_call_logs );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
+            // Only the filter affects this toolbar, and rebuilding it allocates and tints
+            // a Drawable, so leave the menu alone while the filter is unchanged.
+            if( state.filter != lastFilter ) {
+                lastFilter = state.filter;
+                requireActivity().invalidateMenu();
+            }
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
             state.navigation.getTarget().ifPresent( this::dispatchNavigation );
         });
@@ -135,6 +166,8 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        // The next view gets a fresh menu, so the filter must be re-applied to it.
+        lastFilter = null;
     }
 
     /* CallLogAdapter.OnCallActionListener */

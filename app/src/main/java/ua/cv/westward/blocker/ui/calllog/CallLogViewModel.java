@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.calllog;
 
+import static ua.cv.westward.blocker.persistence.settings.Metadata.CALL_LOG_FILTER;
+
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -10,20 +12,30 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
+import io.reactivex.Observable;
 import io.reactivex.Single;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
+import io.reactivex.subjects.BehaviorSubject;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
+import ua.cv.westward.blocker.model.ui.ListFilter;
+import ua.cv.westward.blocker.model.ui.ListFilters;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.CallLogRepository;
 import ua.cv.westward.blocker.persistence.repository.RuleRepository;
+import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
+import ua.cv.westward.blocker.ui.base.FilteredList;
+import ua.cv.westward.blocker.ui.base.ListFilterMenu;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -32,41 +44,62 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
 
     private static final String TAG = CallLogFragment.TAG;
 
+    /** How long to wait before resubscribing after the list stream fails. */
+    private static final long RETRY_DELAY_MS = 5_000L;
+
     // ================================================================
     // region ViewModel
 
     private final CallLogRepository callLogRepository;
     private final RuleRepository ruleRepository;
-    private final MutableLiveData<List<CallDisplayItem>> sectionedCalls;
+    private final Settings settings;
+    private final MutableLiveData<FilteredList<CallDisplayItem>> sectionedCalls;
+    private final BehaviorSubject<ListFilter> filterSubject;
 
     @Inject
     public CallLogViewModel( @NonNull CallLogRepository callLogRepository,
-                             @NonNull RuleRepository ruleRepository ) {
-        this.callLogRepository   = callLogRepository;
+                             @NonNull RuleRepository ruleRepository,
+                             @NonNull Settings settings ) {
+        this.callLogRepository = callLogRepository;
         this.ruleRepository = ruleRepository;
-
+        this.settings = settings;
         // Use RxJava to query contacts asynchronously and build sectioned list
         this.sectionedCalls = new MutableLiveData<>();
+        this.filterSubject = BehaviorSubject.createDefault( ListFilter.fromName( settings.getString( CALL_LOG_FILTER )));
+
         final CallLogItemsTransformer transformer = getWithContext( CallLogItemsTransformer::new );
-        addSubscription( callLogRepository.getAllCalls()
-            .map( transformer::fromCallList )
-            .compose( RxUtils.applySchedulers() )
+        addSubscription( Observable.combineLatest(
+                callLogRepository.getAllCalls(),
+                filterSubject,
+                CallLogViewModel::applyFilter )
+            // The filter subject is pushed from the main thread, so combineLatest would emit
+            // there too. observeOn( io ) moves the transformer — which hits the Contacts
+            // provider per row — off the main thread; subscribeOn only moves subscription.
+            .subscribeOn( Schedulers.io() )
+            .observeOn( Schedulers.io() )
+            .map( filtered -> new FilteredList<>(
+                transformer.fromCallList( filtered.items ), filtered.emptyDueToFilter ))
+            .observeOn( AndroidSchedulers.mainThread() )
             .doOnNext( sectionedCalls::setValue )
-            .ignoreElements()
-            .onErrorComplete( ex -> {
+            // Runs on the main thread: observeOn delivers onError on its worker as well.
+            .doOnError( ex -> {
                 Utils.logError( getTag(), "Failed to build sectioned call list", ex );
+                sectionedCalls.setValue( FilteredList.empty() );
                 setState( stateBuilder()
                     .popupMessage( makeErrorMessage( R.string.call_log_load_error ))
                     .build() );
-                return true; // Prevent error from crashing the stream
             })
+            // Resubscribe instead of completing: a completed stream would leave the filter
+            // control changing the toolbar icon while the list could never change again.
+            .retryWhen( errors -> errors.delay( RETRY_DELAY_MS, TimeUnit.MILLISECONDS ))
             .subscribe() );
     }
 
     @NonNull
     @Override
     protected CallLogState.Builder buildInitialState() {
-        return new CallLogState.Builder();
+        return new CallLogState.Builder()
+            .filter( ListFilter.fromName( settings.getString( CALL_LOG_FILTER )));
     }
 
     @NonNull
@@ -79,9 +112,10 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
      * Returns a live list interleaved with {@link CallDisplayItem.Header} items that
      * divide calls into day-sections. Each {@link CallDisplayItem.Call} carries
      * a pre-computed {@code indexInSection} and {@code sectionCount} for use by the adapter.
+     * The emitted value also says whether an empty list is empty because of the filter.
      */
     @NonNull
-    public LiveData<List<CallDisplayItem>> getSectionedCalls() {
+    public LiveData<FilteredList<CallDisplayItem>> getSectionedCalls() {
         return sectionedCalls;
     }
 
@@ -93,6 +127,10 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     @Override
     protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
+        final ListFilter picked = ListFilterMenu.fromMenuItemId( id );
+        if( picked != null ) {
+            return selectFilter( picked );
+        }
         // Delete a call log entry.
         if( id == R.id.action_delete_number ) {
             return deleteNumber( uiEvent );
@@ -142,6 +180,27 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     // ================================================================
     // region Business logic
 
+
+    @NonNull
+    private static FilteredList<CallLogEntity> applyFilter( @NonNull List<CallLogEntity> calls,
+                                                            @NonNull ListFilter filter ) {
+        if( filter == ListFilter.ALL ) return new FilteredList<>( calls, false );
+        final List<CallLogEntity> result = new ArrayList<>();
+        for( CallLogEntity call : calls ) {
+            if( ListFilters.matchesCall( call.callType == CallLogEntity.TYPE_BLOCKED, filter )) {
+                result.add( call );
+            }
+        }
+        return new FilteredList<>( result, !calls.isEmpty() && result.isEmpty() );
+    }
+
+    private Completable selectFilter( @NonNull ListFilter filter ) {
+        return Completable.fromAction( () -> {
+            settings.setString( CALL_LOG_FILTER, filter.name() );
+            setState( stateBuilder().filter( filter ).build() );
+            filterSubject.onNext( filter );
+        });
+    }
 
     private Completable addContact( @NonNull UIEvent uiEvent ) {
         return uiEvent.getRxPayload( CallLogEntity.class )
