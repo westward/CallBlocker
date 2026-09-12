@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.ContactsContract;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
@@ -49,6 +50,20 @@ public final class ContactsUtils {
     @Nullable
     public static ContactInfo getContactInfo( Context context, @Nullable String phoneNumber ) {
         return ContactsIndex.lookup( context, phoneNumber );
+    }
+
+    /**
+     * Returns the contact's display name for {@code phoneNumber}, falling back to the number
+     * itself when there is no matching contact or READ_CONTACTS is not granted. Never null,
+     * so callers can use the result as display text without a null branch.
+     * <p>
+     * Backed by {@link ContactsIndex}, so this is a hash-map lookup. Prefer a background
+     * thread for the first call, which builds the index.
+     */
+    @NonNull
+    public static String getDisplayName( Context context, @NonNull String phoneNumber ) {
+        final ContactInfo info = getContactInfo( context, phoneNumber );
+        return (info != null && info.displayName != null) ? info.displayName : phoneNumber;
     }
 
     /**

@@ -27,6 +27,7 @@ import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.main.MainActivity;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.RxUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
@@ -170,13 +171,14 @@ public class AppNotificationManager {
      *  No-op if {@link Metadata#NOTIFY_BLOCKED_CALL} is {@code false} or
      * {@code POST_NOTIFICATIONS} permission is not granted (API 33+).
      *
-     * @param number Phone number of the blocked caller.
+     * @param number Phone number of the blocked caller; resolved to a contact name for display.
      */
     public void notifyBlockedCall( @NonNull String number ) {
         if( !settings.getBoolean( Metadata.NOTIFY_BLOCKED_CALL ) ) return;
         if( lacksNotificationPermission() ) return;
 
-        addLine( callLines, number );
+        final String displayName = ContactsUtils.getDisplayName( context, number );
+        addLine( callLines, displayName );
 
         final NotificationCompat.InboxStyle style = buildInboxStyle(
             callLines, context.getResources().getQuantityString(
@@ -185,7 +187,7 @@ public class AppNotificationManager {
         final Notification notif = new NotificationCompat.Builder( context, CHANNEL_BLOCKED_CALL )
             .setSmallIcon( R.drawable.outline_block_24 )
             .setContentTitle( context.getString( R.string.notif_blocked_call_title ) )
-            .setContentText( number )
+            .setContentText( displayName )
             .setStyle( style )
             .setNumber( callLines.size() )
             .setContentIntent( buildTapIntent( R.id.nav_call_log ) )
