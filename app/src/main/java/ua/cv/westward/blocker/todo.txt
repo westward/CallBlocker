@@ -4,7 +4,6 @@
     Wish list
   -------------------
 - Add Crashlytics (if it's free)
-- Sms list: Filter All - Blocked - Allowed
 - Formatted sender number (with country code, etc.)
 
     Maybe list
