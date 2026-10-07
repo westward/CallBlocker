@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.ContactsContract;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
@@ -41,37 +42,28 @@ public final class ContactsUtils {
      * contact associated with the given phone number, or {@code null} if the contact does not exist
      * or READ_CONTACTS permission is not granted.
      * <p>
-     * Uses the indexed {@link ContactsContract.PhoneLookup} URI to find the contact quickly.
+     * Backed by {@link ContactsIndex}, so this is a hash-map lookup rather than a query into
+     * the Contacts provider. That matters because this method is called once per row while
+     * building list screens — a per-number {@code PhoneLookup} query costs ~13.5ms, which a
+     * few hundred rows turn into seconds.
      */
     @Nullable
     public static ContactInfo getContactInfo( Context context, @Nullable String phoneNumber ) {
-        if( !hasContactsPermission( context ) ) return null;
-        if( phoneNumber == null || phoneNumber.isEmpty() ) return null;
+        return ContactsIndex.lookup( context, phoneNumber );
+    }
 
-        final Uri phoneLookupUri = Uri.withAppendedPath(
-            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-            Uri.encode( phoneNumber ) );
-
-        try( Cursor cursor = context.getContentResolver().query(
-                phoneLookupUri,
-                new String[]{
-                    ContactsContract.PhoneLookup.DISPLAY_NAME_PRIMARY,
-                    ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
-                },
-                null, null, null )) {
-
-            if( cursor != null && cursor.moveToFirst() ) {
-                final String displayName = cursor.getString( 0 );
-                final String photoUriString = cursor.getString( 1 );
-                final Uri photoUri = (photoUriString != null && !photoUriString.isEmpty())
-                        ? Uri.parse( photoUriString )
-                        : null;
-                return new ContactInfo( displayName, photoUri );
-            }
-        } catch( Exception ex ) {
-            Utils.logError( TAG, "Failed to query contact information for number: " + phoneNumber, ex );
-        }
-        return null;
+    /**
+     * Returns the contact's display name for {@code phoneNumber}, falling back to the number
+     * itself when there is no matching contact or READ_CONTACTS is not granted. Never null,
+     * so callers can use the result as display text without a null branch.
+     * <p>
+     * Backed by {@link ContactsIndex}, so this is a hash-map lookup. Prefer a background
+     * thread for the first call, which builds the index.
+     */
+    @NonNull
+    public static String getDisplayName( Context context, @NonNull String phoneNumber ) {
+        final ContactInfo info = getContactInfo( context, phoneNumber );
+        return (info != null && info.displayName != null) ? info.displayName : phoneNumber;
     }
 
     /**

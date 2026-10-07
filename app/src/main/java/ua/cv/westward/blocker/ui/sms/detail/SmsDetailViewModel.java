@@ -2,6 +2,7 @@ package ua.cv.westward.blocker.ui.sms.detail;
 
 import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_COUNTRY_CODE;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.COPY_SMS;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.OPEN_LINK;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.SHARE_SMS;
 
 import android.net.Uri;
@@ -107,6 +108,10 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         else if( id == R.id.action_share_sms ) {
             return share( uiEvent );
         }
+        // Open a web link found in the SMS body
+        else if( id == R.id.action_open_link ) {
+            return openLink( uiEvent );
+        }
         // Delete SMS
         else if( id == R.id.action_delete_sms ) {
             return delete( uiEvent );
@@ -208,6 +213,15 @@ public class SmsDetailViewModel extends BaseViewModel<SmsDetailState, SmsDetailS
         return Completable.timer( AppConstants.DEFAULT_MARK_SMS_AS_READ, TimeUnit.SECONDS )
             .andThen( smsRepository.markAllBySenderAsUnread( requireSender(), false ))
             .compose( RxUtils.applySingleSchedulers() )
+            .ignoreElement();
+    }
+
+    private Completable openLink( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( String.class )
+            .compose( RxUtils.applyMaybeSchedulers() )
+            .doOnSuccess( url -> setState( stateBuilder()
+                .navigateTo( OPEN_LINK, url )
+                .build() ))
             .ignoreElement();
     }
 

@@ -2,20 +2,23 @@ package ua.cv.westward.blocker.ui.calllog;
 
 import androidx.annotation.NonNull;
 
+import ua.cv.westward.blocker.model.ui.ListFilter;
 import ua.cv.westward.blocker.ui.base.NavTrigger;
 import ua.cv.westward.blocker.ui.base.ViewModelState;
 
 public class CallLogState extends ViewModelState {
 
-    public enum Navigation {ADD_CONTACT, CALL_BACK, COPY_NUMBER, FIND_WITH_BROWSER}
+    public enum Navigation {ADD_CONTACT, CALL_BACK, CONFIRM_DELETE, COPY_NUMBER, FIND_WITH_BROWSER}
 
      /* CallLogState */
 
     @NonNull public final NavTrigger<Navigation> navigation;
+    @NonNull public final ListFilter filter;
 
     protected CallLogState( @NonNull Builder builder ) {
         super( builder );
         navigation = builder.navigation;
+        filter = builder.filter;
     }
 
     @Override
@@ -28,6 +31,7 @@ public class CallLogState extends ViewModelState {
     public static class Builder extends ViewModelState.Builder<Builder, CallLogState> {
 
         private final NavTrigger<Navigation> navigation;
+        private ListFilter filter = ListFilter.ALL;
 
         public Builder() {
             navigation = new NavTrigger<>();
@@ -36,6 +40,7 @@ public class CallLogState extends ViewModelState {
         protected Builder( @NonNull CallLogState state ) {
             super( state );
             navigation = new NavTrigger<>( state.navigation );
+            this.filter = state.filter;
         }
 
         @NonNull
@@ -46,6 +51,12 @@ public class CallLogState extends ViewModelState {
 
         Builder navigateTo( @NonNull Navigation where, @NonNull Object payload ) {
             navigation.setTarget( where, payload );
+            return this;
+        }
+
+        @NonNull
+        public Builder filter( @NonNull ListFilter value ) {
+            this.filter = value;
             return this;
         }
     }

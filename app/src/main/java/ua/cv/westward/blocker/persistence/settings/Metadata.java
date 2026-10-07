@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.model.entity.LogLevel;
 import ua.cv.westward.blocker.model.stats.StatsPeriod;
+import ua.cv.westward.blocker.model.ui.ListFilter;
 import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 
 /**************************************************************************
@@ -40,7 +41,10 @@ public enum Metadata {
     // Stats period
     STATS_PERIOD           ( "STATS_PERIOD",          StatsPeriod.TODAY.name() ),
     // Rules sorting
-    RULES_SORT_ORDER       ( "RULES_SORT_ORDER",      AppConstants.SORT_BY_DATE );
+    RULES_SORT_ORDER       ( "RULES_SORT_ORDER",      AppConstants.SORT_BY_DATE ),
+    // List filters, independent per screen
+    CALL_LOG_FILTER        ( "CALL_LOG_FILTER",       ListFilter.ALL.name() ),
+    SMS_LIST_FILTER        ( "SMS_LIST_FILTER",       ListFilter.ALL.name() );
 
     public final String key;
     @Settings.Type

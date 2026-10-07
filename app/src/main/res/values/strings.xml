@@ -121,8 +121,19 @@
 
     <!-- Call log -->
     <string name="call_log_delete_title">Delete</string>
-    <string name="call_log_delete_all">Delete all</string>
-    <string name="call_log_delete_all_confirm">Do you really want to delete all call log entries?</string>
+    <string name="call_log_delete_menu">Delete…</string>
+    <string name="call_log_delete_range_all">All calls</string>
+    <string name="call_log_delete_range_before_prev_month">Older than previous month</string>
+    <string name="call_log_delete_range_before_this_year">Older than this year</string>
+    <string name="call_log_delete_nothing">No calls to delete</string>
+    <plurals name="call_log_delete_range_count">
+        <item quantity="one">%d call</item>
+        <item quantity="other">%d calls</item>
+    </plurals>
+    <plurals name="call_log_deleted">
+        <item quantity="one">%d call deleted</item>
+        <item quantity="other">%d calls deleted</item>
+    </plurals>
     <string name="call_log_call_back">Call back</string>
     <string name="call_log_copy_number">Copy number</string>
     <string name="call_log_add_to_contacts">Add to contacts</string>
@@ -182,6 +193,11 @@
     <string name="sms_detail_fab_find_number">Find number</string>
     <string name="sms_detail_fab_block_number">Block sender</string>
     <string name="sms_detail_fab_unblock_number">Unblock sender</string>
+    <string name="sms_detail_open_link_title">Open link?</string>
+    <string name="sms_detail_open_link_open">Open</string>
+    <string name="sms_detail_link_warn_credentials">This link opens %s, not the address shown before the @ sign.</string>
+    <string name="sms_detail_link_warn_idn">This address uses characters that can imitate a familiar name.</string>
+    <string name="sms_detail_link_warn_shortener">Shortened link — the real destination is hidden.</string>
 
     <!-- Stats screen -->
     <string name="stats_period_today">Today</string>
@@ -281,5 +297,13 @@
     <string name="dedication_fluff">Fluff</string>
     <string name="dedication_message">To Rika, Ginger, and Fluff — my three fluffy pets who filled every day with warmth, curiosity, and tiny thumping paws.\n\nThis app was built to protect my peace,\nbut you are the ones who brought it.</string>
     <string name="dedication_signature">— Vladimir Kuts</string>
+
+    <!-- List filters -->
+    <string name="filter_title">Show</string>
+    <string name="filter_all">All</string>
+    <string name="filter_allowed">Allowed</string>
+    <string name="filter_blocked">Blocked</string>
+    <string name="call_log_empty_filtered">No calls match this filter</string>
+    <string name="sms_list_empty_filtered">No messages match this filter</string>
 
 </resources>

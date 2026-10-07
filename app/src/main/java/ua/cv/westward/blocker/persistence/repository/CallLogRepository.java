@@ -7,6 +7,7 @@ import javax.inject.Singleton;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
+import io.reactivex.Single;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.model.entity.CallLogRecord;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
@@ -33,8 +34,12 @@ public class CallLogRepository {
         return Completable.fromAction( () -> callDao.delete( CallLogRecord.fromEntity( entry )));
     }
 
-    public Completable deleteAllCalls() {
-        return Completable.fromAction( callDao::deleteAll );
+    public Single<Integer> countCallsOlderThan( long cutoff ) {
+        return callDao.countOlderThan( cutoff );
+    }
+
+    public Completable deleteCallsOlderThan( long cutoff ) {
+        return Completable.fromAction( () -> callDao.deleteOlderThan( cutoff ));
     }
 }
 

@@ -4,11 +4,17 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.COPY_SMS;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.FIND_WITH_BROWSER;
+import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.OPEN_LINK;
 import static ua.cv.westward.blocker.ui.sms.detail.SmsDetailState.Navigation.SHARE_SMS;
 
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,8 +28,13 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -37,6 +48,7 @@ import ua.cv.westward.blocker.ui.main.MainActivity;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.utils.ContactInfo;
 import ua.cv.westward.blocker.utils.PhoneNumberInfo;
+import ua.cv.westward.blocker.utils.UrlSafety;
 
 @AndroidEntryPoint
 public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.OnSmsActionListener {
@@ -154,6 +166,11 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         viewModel.post( R.id.action_delete_sms, entity );
     }
 
+    @Override
+    public void onOpenLink( @NonNull String url ) {
+        viewModel.post( R.id.action_open_link, url );
+    }
+
     // endregion
 
     // ================================================================
@@ -181,6 +198,76 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
                 safeStartActivity( Intent.createChooser( intent, "Share SMS via" ));
             });
         }
+        // Open a web link from the SMS body, behind a confirmation dialog
+        else if( target.where() == OPEN_LINK ) {
+            target.payload().ifPresent( payload -> showOpenLinkDialog( (String) payload ));
+        }
+    }
+
+    private void showOpenLinkDialog( @NonNull String url ) {
+        new MaterialAlertDialogBuilder( requireContext() )
+            .setTitle( R.string.sms_detail_open_link_title )
+            .setMessage( buildLinkMessage( url ))
+            .setPositiveButton( R.string.sms_detail_open_link_open, ( d, w ) -> openInBrowser( url ))
+            .setNegativeButton( R.string.cancel, null )
+            .show();
+    }
+
+    /**
+     * The URL with its host emphasised, followed by any safety warnings.
+     * <p>
+     * A plain string reads as "paypal" at a glance in both
+     * {@code https://paypal.com.secure-login.tk/verify} and
+     * {@code https://evil.tk/paypal.com/login}. Emphasising the host alone defeats that.
+     */
+    @NonNull
+    private CharSequence buildLinkMessage( @NonNull String url ) {
+        final UrlSafety.Result result = UrlSafety.inspect( url );
+        final View view = requireView();
+
+        final int dim = MaterialColors.getColor( view, com.google.android.material.R.attr.colorOnSurfaceVariant );
+        final int strong = MaterialColors.getColor( view, com.google.android.material.R.attr.colorOnSurface );
+        final int error = MaterialColors.getColor( view, androidx.appcompat.R.attr.colorError );
+
+        final SpannableStringBuilder sb = new SpannableStringBuilder( result.displayUrl );
+        sb.setSpan( new ForegroundColorSpan( dim ), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        if( result.hostEnd > result.hostStart ) {
+            sb.setSpan( new ForegroundColorSpan( strong ), result.hostStart, result.hostEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+            sb.setSpan( new StyleSpan( Typeface.BOLD ), result.hostStart, result.hostEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        }
+
+        // Warnings inform, they never block: a check that refused to open a link would push
+        // people back to copy-paste, which is worse.
+        for( String warning : warningTexts( result )) {
+            final int start = sb.length();
+            sb.append( "\n\n" ).append( warning );
+            sb.setSpan( new ForegroundColorSpan( error ), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        }
+        return sb;
+    }
+
+    @NonNull
+    private List<String> warningTexts( @NonNull UrlSafety.Result result ) {
+        final List<String> texts = new ArrayList<>();
+        if( result.warnings.contains( UrlSafety.Warning.EMBEDDED_CREDENTIALS )) {
+            texts.add( getString( R.string.sms_detail_link_warn_credentials, result.host ));
+        }
+        if( result.warnings.contains( UrlSafety.Warning.NON_ASCII_HOST )) {
+            texts.add( getString( R.string.sms_detail_link_warn_idn ));
+        }
+        if( result.warnings.contains( UrlSafety.Warning.SHORTENER )) {
+            texts.add( getString( R.string.sms_detail_link_warn_shortener ));
+        }
+        return texts;
+    }
+
+    private void openInBrowser( @NonNull String url ) {
+        // No chooser: the user's default browser, as designed. No <queries> entry is needed
+        // because startActivity() does not require package visibility — only resolveActivity()
+        // would — and safeStartActivity() already handles ActivityNotFoundException.
+        final Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( url ));
+        intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
+        safeStartActivity( intent );
     }
 
     private void updateTopAppBar( @NonNull String displayName, @Nullable ContactInfo contactInfo ) {

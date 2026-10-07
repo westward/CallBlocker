@@ -149,7 +149,10 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
             else {
                 binding.leadingActions.setVisibility( VISIBLE );
                 binding.leadingActions.setPrimaryActionSwipeMode( PRIMARY_ACTION_SWIPE_DISABLED );
-                if( item.entity.isBlocked ) {
+                // Sender-level, not message-level: the row represents every message from this
+                // sender, so the chip must agree with the Blocked filter. entity.isBlocked
+                // describes only the latest message, which made an Allowed row wear a Blocked chip.
+                if( item.entity.blockedCount > 0 ) {
                     binding.status.setVisibility( VISIBLE );
                     binding.status.setText( R.string.sms_blocked );
                     binding.status.setBackgroundResource( R.drawable.sms_status_blacklist );
@@ -252,7 +255,8 @@ public class SmsListAdapter extends ListAdapter<SmsDisplayItem, RecyclerView.Vie
                 && ia.entity.isWhitelisted == ib.entity.isWhitelisted
                 && ia.position == ib.position
                 && ia.entity.totalCount == ib.entity.totalCount
-                && ia.entity.unreadCount == ib.entity.unreadCount;
+                && ia.entity.unreadCount == ib.entity.unreadCount
+                && ia.entity.blockedCount == ib.entity.blockedCount;
         }
     };
 

@@ -34,7 +34,7 @@ android {
         compileSdk libs.versions.compileSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
         versionCode 1
-        versionName "1.9"
+        versionName "1.11"
 
         javaCompileOptions {
             annotationProcessorOptions {
@@ -117,4 +117,7 @@ dependencies {
 
     // Image loading
     implementation libs.glide
+
+    // Testing
+    testImplementation libs.junit
 }

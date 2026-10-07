@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.sms.list;
 
+import static ua.cv.westward.blocker.persistence.settings.Metadata.SMS_LIST_FILTER;
 import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHARE_SMS;
 import static ua.cv.westward.blocker.ui.sms.list.SmsListState.Navigation.SHOW_DETAIL;
 
@@ -9,19 +10,28 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
+import io.reactivex.subjects.BehaviorSubject;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.entity.SmsEntity;
+import ua.cv.westward.blocker.model.ui.ListFilter;
+import ua.cv.westward.blocker.model.ui.ListFilters;
 import ua.cv.westward.blocker.model.ui.UIEvent;
 import ua.cv.westward.blocker.persistence.repository.RuleRepository;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
+import ua.cv.westward.blocker.persistence.settings.Settings;
 import ua.cv.westward.blocker.ui.base.BaseViewModel;
+import ua.cv.westward.blocker.ui.base.FilteredList;
+import ua.cv.westward.blocker.ui.base.ListFilterMenu;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
 import ua.cv.westward.blocker.ui.sms.SmsFormatter;
@@ -34,42 +44,60 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
 
     private static final String TAG = SmsListFragment.TAG;
 
+    /** How long to wait before resubscribing after the list stream fails. */
+    private static final long RETRY_DELAY_MS = 5_000L;
+
     // ================================================================
     // region ViewModel
 
     private final SmsRepository smsRepository;
     private final RuleRepository ruleRepository;
-    private final MutableLiveData<List<SmsDisplayItem>> smsLiveData;
+    private final Settings settings;
+    private final MutableLiveData<FilteredList<SmsDisplayItem>> smsLiveData;
+    private final BehaviorSubject<ListFilter> filterSubject;
 
     @Inject
-    public SmsListViewModel( @NonNull SmsRepository smsRepository, @NonNull RuleRepository ruleRepository ) {
-        this.smsRepository       = smsRepository;
+    public SmsListViewModel( @NonNull SmsRepository smsRepository,
+                             @NonNull RuleRepository ruleRepository,
+                             @NonNull Settings settings ) {
+        this.smsRepository = smsRepository;
         this.ruleRepository = ruleRepository;
+        this.settings = settings;
         this.smsLiveData = new MutableLiveData<>();
+        this.filterSubject = BehaviorSubject.createDefault( ListFilter.fromName( settings.getString( SMS_LIST_FILTER )));
 
         final SmsItemsTransformer transformer = getWithContext( SmsItemsTransformer::new );
-        addSubscription( smsRepository.getAllAggregated()
-            .map( transformer::fromSmsList )
-            .compose( RxUtils.applySchedulers() )
+        addSubscription( Observable.combineLatest(
+                smsRepository.getAllAggregated(),
+                filterSubject,
+                SmsListViewModel::applyFilter )
+            // The filter subject is pushed from the main thread, so combineLatest would emit
+            // there too. observeOn( io ) moves the transformer — which hits the Contacts
+            // provider per row — off the main thread; subscribeOn only moves subscription.
+            .subscribeOn( Schedulers.io() )
+            .observeOn( Schedulers.io() )
+            .map( filtered -> new FilteredList<>( transformer.fromSmsList( filtered.items ), filtered.emptyDueToFilter ))
+            .observeOn( AndroidSchedulers.mainThread() )
             .doOnNext( smsLiveData::setValue )
-            .ignoreElements()
-            .onErrorComplete( ex -> {
-                // Log the error and show an empty list if the DB query fails for any reason.
-                // This is a fallback to prevent the entire screen from breaking; the error will be visible in logs and can be fixed later.
+            // Runs on the main thread: observeOn delivers onError on its worker as well.
+            .doOnError( ex -> {
                 Utils.logError( getTag(), "Failed to load SMS messages", ex );
-                smsLiveData.postValue( new ArrayList<>() );
+                smsLiveData.setValue( FilteredList.empty() );
                 setState( stateBuilder()
                     .popupMessage( makeErrorMessage( R.string.sms_load_error ))
                     .build() );
-                return true;
             })
+            // Resubscribe instead of completing: a completed stream would leave the filter
+            // control changing the toolbar icon while the list could never change again.
+            .retryWhen( errors -> errors.delay( RETRY_DELAY_MS, TimeUnit.MILLISECONDS ))
             .subscribe() );
     }
 
     @NonNull
     @Override
     protected SmsListState.Builder buildInitialState() {
-        return new SmsListState.Builder();
+        return new SmsListState.Builder()
+            .filter( ListFilter.fromName( settings.getString( SMS_LIST_FILTER )));
     }
 
     @NonNull
@@ -78,8 +106,12 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
         return TAG;
     }
 
+    /**
+     * Returns a live list of one item per sender. The emitted value also says whether an
+     * empty list is empty because of the filter.
+     */
     @NonNull
-    public LiveData<List<SmsDisplayItem>> getSmsLiveData() {
+    public LiveData<FilteredList<SmsDisplayItem>> getSmsLiveData() {
         return smsLiveData;
     }
 
@@ -91,6 +123,10 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
     @Override
     protected Completable handleUIEvent( @NonNull UIEvent uiEvent ) {
         final int id = uiEvent.getId();
+        final ListFilter picked = ListFilterMenu.fromMenuItemId( id );
+        if( picked != null ) {
+            return selectFilter( picked );
+        }
         // Delete all messages from each selected sender
         if( id == R.id.action_delete_sms ) {
             return uiEvent.getRxPayload( SmsEntitySelection.class )
@@ -156,6 +192,32 @@ public class SmsListViewModel extends BaseViewModel<SmsListState, SmsListState.B
 
     // ================================================================
     // region Business logic
+
+    @NonNull
+    private static FilteredList<SmsEntity> applyFilter( @NonNull List<SmsEntity> senders, @NonNull ListFilter filter ) {
+        if( filter == ListFilter.ALL ) return new FilteredList<>( senders, false );
+        final List<SmsEntity> result = new ArrayList<>();
+        for( SmsEntity sender : senders ) {
+            if( ListFilters.matchesSender( sender.isWhitelisted, sender.isBlacklisted,
+                                           sender.blockedCount, filter )) {
+                result.add( sender );
+            }
+        }
+        return new FilteredList<>( result, !senders.isEmpty() && result.isEmpty() );
+    }
+
+    private Completable selectFilter( @NonNull ListFilter filter ) {
+        return Completable.fromAction( () -> {
+            settings.setString( SMS_LIST_FILTER, filter.name() );
+            // The new filter can hide a selected sender, which would leave the docked toolbar
+            // open and its actions aimed at a row the user can no longer see.
+            setState( stateBuilder()
+                .filter( filter )
+                .selectionClear()
+                .build() );
+            filterSubject.onNext( filter );
+        });
+    }
 
     private Completable block( @NonNull List<SmsEntity> items ) {
         return Observable.fromIterable( items )
