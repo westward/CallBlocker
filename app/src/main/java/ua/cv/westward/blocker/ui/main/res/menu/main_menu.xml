@@ -8,20 +8,23 @@
             android:icon="@drawable/outline_settings_24"
             android:title="@string/toolbar_menu_settings_title"
             android:orderInCategory="100"
-            app:iconTint="?attr/colorOnPrimary"
+            app:iconTint="?attr/colorOnSurfaceVariant"
             app:showAsAction="never" />
 
         <item
             android:id="@+id/action_view_log"
+            android:icon="@drawable/outline_description_24"
             android:title="@string/toolbar_menu_view_log"
             android:orderInCategory="101"
+            app:iconTint="?attr/colorOnSurfaceVariant"
             app:showAsAction="never" />
 
         <item
             android:id="@+id/action_about"
+            android:icon="@drawable/outline_info_24"
             android:title="@string/about_screen_title"
             android:orderInCategory="200"
+            app:iconTint="?attr/colorOnSurfaceVariant"
             app:showAsAction="never" />
     </group>
 </menu>
-

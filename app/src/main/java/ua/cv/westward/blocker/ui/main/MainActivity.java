@@ -6,6 +6,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_SELECTED_SCREEN;
 
+import android.annotation.SuppressLint;
 import android.app.role.RoleManager;
 import android.content.Intent;
 import android.net.Uri;
@@ -20,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuCompat;
 import androidx.core.view.WindowCompat;
@@ -197,7 +199,14 @@ public class MainActivity extends AppCompatActivity {
     // region Options menu
 
     @Override
+    @SuppressLint( "RestrictedApi" )
     public boolean onCreateOptionsMenu( Menu menu ) {
+        // Show icons in the overflow popup too, as current Google apps do. Fragment
+        // MenuProviders inflate into this same menu, so this covers every screen. There is
+        // no public API for this; MenuBuilder is the AppCompat toolbar's menu.
+        if( menu instanceof MenuBuilder ) {
+            ((MenuBuilder) menu).setOptionalIconsVisible( true );
+        }
         // Only show activity menu if not in a full-screen fragment
         // Don't show activity menu for non-top level fragments
         if( !isCurrentScreenTopLevel() ) {

@@ -31,6 +31,7 @@
             android:title="@string/call_log_delete_menu"
             android:icon="@drawable/outline_delete_24"
             android:orderInCategory="1"
+            app:iconTint="?attr/colorOnSurfaceVariant"
             app:showAsAction="never" />
     </group>
 </menu>
