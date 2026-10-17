@@ -42,10 +42,13 @@ public abstract class BaseViewModel<S extends ViewModelState, B extends ViewMode
         .fromApplication( BlockerApplication.getInstance(), BaseViewModelEntryPoint.class )
         .contextHelper();
     private final Set<Integer> suppressedUIEvents = contextHelper.getSuppressedUIEvents();
+    private final Set<Integer> repeatableUIEvents = contextHelper.getRepeatableUIEvents();
 
     public BaseViewModel() {
         addSubscription( getUIEvents()
-            .distinctUntilChanged()
+            // Drop an event identical to the previous one, unless its action is repeatable.
+            .distinctUntilChanged( ( previous, current ) ->
+                previous.equals( current ) && !repeatableUIEvents.contains( current.getId() ))
             .concatMapCompletable( uiEvent -> handleUIEvent( uiEvent )
                 .onErrorComplete( ex -> handleUIError( uiEvent, ex )))
             .subscribe() );

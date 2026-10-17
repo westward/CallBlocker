@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 
+import androidx.annotation.ArrayRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.PluralsRes;
 import androidx.annotation.StringRes;
@@ -27,11 +28,13 @@ public class ContextHelper {
 
     private final Context context;
     private final Set<Integer> suppressedUIEvents;
+    private final Set<Integer> repeatableUIEvents;
 
     @Inject
     public ContextHelper( @ApplicationContext Context context ) {
         this.context = context;
-        this.suppressedUIEvents = makeSuppressedUIEvents();
+        this.suppressedUIEvents = makeActionSet( R.array.no_log_actions );
+        this.repeatableUIEvents = makeActionSet( R.array.repeatable_actions );
     }
 
     @NonNull
@@ -63,6 +66,12 @@ public class ContextHelper {
         return suppressedUIEvents;
     }
 
+    /** UI events that are handled even when an identical event was posted just before. */
+    @NonNull
+    public Set<Integer> getRepeatableUIEvents() {
+        return repeatableUIEvents;
+    }
+
     @NonNull
     public <T> T getWithContext( @NonNull Function<Context, T> provider ) {
         return provider.apply( context );
@@ -71,8 +80,8 @@ public class ContextHelper {
     /* Internal */
 
     @NonNull
-    private Set<Integer> makeSuppressedUIEvents() {
-        try( TypedArray ta = context.getResources().obtainTypedArray( R.array.no_log_actions )) {
+    private Set<Integer> makeActionSet( @ArrayRes int arrayRes ) {
+        try( TypedArray ta = context.getResources().obtainTypedArray( arrayRes )) {
             final Set<Integer> set = new HashSet<>();
             for( int i = 0; i < ta.length(); i++ ) {
                 int id = ta.getResourceId( i, 0 );

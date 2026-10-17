@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.calllog;
 
+import static ua.cv.westward.blocker.persistence.settings.Metadata.BLOCK_UNKNOWN_CALLERS;
 import static ua.cv.westward.blocker.persistence.settings.Metadata.CALL_LOG_FILTER;
 
 import android.net.Uri;
@@ -99,7 +100,8 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
     @Override
     protected CallLogState.Builder buildInitialState() {
         return new CallLogState.Builder()
-            .filter( ListFilter.fromName( settings.getString( CALL_LOG_FILTER )));
+            .filter( ListFilter.fromName( settings.getString( CALL_LOG_FILTER )))
+            .blockUnknownCallers( settings.getBoolean( BLOCK_UNKNOWN_CALLERS ));
     }
 
     @NonNull
@@ -132,7 +134,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             return selectFilter( picked );
         }
         // Delete a call log entry.
-        if( id == R.id.action_delete_number ) {
+        else if( id == R.id.action_delete_number ) {
             return deleteNumber( uiEvent );
         }
         // Quick block: adds the caller to the blacklist blocking both calls and SMS.
@@ -171,6 +173,14 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
         }
         else if( id == R.id.action_undelete_number ) {
             return undeleteNumber( uiEvent );
+        }
+        // Re-read the "block all except contacts" setting; it may have changed in Settings.
+        else if( id == R.id.action_reload_block_unknown ) {
+            return reloadBlockUnknown();
+        }
+        // Toolbar shortcut for the "block all except contacts" setting.
+        else if( id == R.id.action_toggle_block_unknown ) {
+            return setBlockUnknown( uiEvent );
         }
         return Completable.complete();
     }
@@ -349,6 +359,34 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
                         .navigateTo( CallLogState.Navigation.CONFIRM_DELETE, options )
                         .build() );
                 }
+            })
+            .ignoreElement();
+    }
+
+    private Completable reloadBlockUnknown() {
+        return Completable.fromAction( () -> setState( stateBuilder()
+            .blockUnknownCallers( settings.getBoolean( BLOCK_UNKNOWN_CALLERS ))
+            .build() ));
+    }
+
+    /**
+     * Stores the value the event carries rather than flipping the current one, so the
+     * fragment can ask for READ_CONTACTS before turning it on, and undo posts the opposite.
+     * Both actions are listed in {@code repeatable_actions}: the setting can also change in
+     * Settings, so a repeat of the last posted value is not a duplicate.
+     */
+    private Completable setBlockUnknown( @NonNull UIEvent uiEvent ) {
+        return uiEvent.getRxPayload( Boolean.class )
+            .doOnSuccess( enabled -> {
+                settings.setBoolean( BLOCK_UNKNOWN_CALLERS, enabled );
+                setState( stateBuilder()
+                    .blockUnknownCallers( enabled )
+                    .popupMessage( makePopupMessage( enabled
+                            ? R.string.call_log_block_unknown_on
+                            : R.string.call_log_block_unknown_off )
+                        .setActionText( getString( R.string.undo ))
+                        .setActionCallback( () -> post( R.id.action_toggle_block_unknown, !enabled )))
+                    .build() );
             })
             .ignoreElement();
     }

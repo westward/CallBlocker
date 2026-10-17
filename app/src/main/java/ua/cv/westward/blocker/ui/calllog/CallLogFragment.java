@@ -5,6 +5,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static com.google.android.material.R.attr.colorOnSurfaceVariant;
 
+import android.Manifest;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,8 +20,11 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.MenuCompat;
 import androidx.core.view.MenuProvider;
@@ -33,6 +37,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
+import java.util.Objects;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.R;
@@ -42,7 +47,9 @@ import ua.cv.westward.blocker.model.ui.ListFilter;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.ListFilterMenu;
 import ua.cv.westward.blocker.ui.base.NavTarget;
+import ua.cv.westward.blocker.ui.base.ToolbarIcons;
 import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.Utils;
 
 @AndroidEntryPoint
@@ -55,19 +62,33 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
 
     private class CallLogMenuProvider implements MenuProvider {
 
+        private MenuItem blockUnknownItem;
         private MenuItem filterItem;
 
         @Override
         public void onCreateMenu( @NonNull Menu menu, @NonNull MenuInflater menuInflater ) {
             menuInflater.inflate( R.menu.menu_call_log, menu );
             MenuCompat.setGroupDividerEnabled( menu, true );
+            blockUnknownItem = menu.findItem( R.id.action_toggle_block_unknown );
             filterItem = menu.findItem( R.id.action_filter );
         }
 
         @Override
         public void onPrepareMenu( @NonNull Menu menu ) {
             final CallLogState state = viewModel.getUIState().getValue();
-            if( state == null || filterItem == null ) return;
+            if( state == null || filterItem == null || blockUnknownItem == null ) return;
+
+            // Off is the state to notice: non-contacts get through. A different shape and a
+            // red tint make it readable at a glance; the title doubles as the long-press hint.
+            if( state.blockUnknownCallers ) {
+                ToolbarIcons.apply( requireContext(), blockUnknownItem, R.drawable.outline_shield_person_24 );
+                blockUnknownItem.setTitle( R.string.call_log_block_unknown_state_on );
+            } else {
+                ToolbarIcons.apply( requireContext(), blockUnknownItem, R.drawable.outline_remove_moderator_24,
+                    ContextCompat.getColor( requireContext(), R.color.toolbar_icon_alert ));
+                blockUnknownItem.setTitle( R.string.call_log_block_unknown_state_off );
+            }
+            blockUnknownItem.setChecked( state.blockUnknownCallers );
 
             ListFilterMenu.applyIcon( requireContext(), filterItem, state.filter );
             final MenuItem checked = menu.findItem( ListFilterMenu.menuItemIdOf( state.filter ));
@@ -76,6 +97,10 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
 
         @Override
         public boolean onMenuItemSelected( @NonNull MenuItem item ) {
+            if( item.getItemId() == R.id.action_toggle_block_unknown ) {
+                toggleBlockUnknownCallers();
+                return true;
+            }
             if( ListFilterMenu.fromMenuItemId( item.getItemId() ) != null ) {
                 viewModel.post( item.getItemId() );
                 return true;
@@ -98,6 +123,21 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
     private CallLogAdapter adapter;
     /** The filter the toolbar was last built for; the menu is rebuilt only when it changes. */
     @Nullable private ListFilter lastFilter;
+    /** The block-unknown state the toolbar was last built for, as with {@link #lastFilter}. */
+    @Nullable private Boolean lastBlockUnknown;
+
+    /**
+     * Blocking non-contacts needs READ_CONTACTS: without it every caller looks unknown.
+     * The setting is turned on only once the permission is granted, as in Settings.
+     */
+    private final ActivityResultLauncher<String> contactsPermissionLauncher =
+        registerForActivityResult( new ActivityResultContracts.RequestPermission(), granted -> {
+            if( granted ) {
+                viewModel.post( R.id.action_toggle_block_unknown, true );
+            } else {
+                showSnackbar( R.string.stats_contacts_permission_denied, R.color.snackbar_error );
+            }
+        });
 
     /* Fragment lifecycle */
 
@@ -143,6 +183,8 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
 
         // Connect to ViewModel, observe sectioned list and screen state
         viewModel = new ViewModelProvider( this ).get( CallLogViewModel.class );
+        // The view is recreated on return from Settings, where the setting may have changed.
+        viewModel.post( R.id.action_reload_block_unknown );
         viewModel.getSectionedCalls().observe( getViewLifecycleOwner(), filtered -> {
             adapter.submitList( filtered.items );
             binding.emptyView.setVisibility( filtered.items.isEmpty() ? VISIBLE : GONE );
@@ -151,10 +193,12 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
                 : R.string.no_call_logs );
         });
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
-            // Only the filter affects this toolbar, and rebuilding it allocates and tints
-            // a Drawable, so leave the menu alone while the filter is unchanged.
-            if( state.filter != lastFilter ) {
+            // Only the filter and the block-unknown toggle affect this toolbar, and
+            // rebuilding it allocates and tints Drawables, so leave the menu alone while
+            // neither has changed.
+            if( state.filter != lastFilter || !Objects.equals( state.blockUnknownCallers, lastBlockUnknown )) {
                 lastFilter = state.filter;
+                lastBlockUnknown = state.blockUnknownCallers;
                 requireActivity().invalidateMenu();
             }
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
@@ -168,6 +212,7 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
         binding = null;
         // The next view gets a fresh menu, so the filter must be re-applied to it.
         lastFilter = null;
+        lastBlockUnknown = null;
     }
 
     /* CallLogAdapter.OnCallActionListener */
@@ -259,6 +304,16 @@ public class CallLogFragment extends BaseFragment implements CallLogAdapter.OnCa
             .setNegativeButton( R.string.cancel, null )
             .setCancelable( false )
             .show();
+    }
+
+    @SuppressWarnings( "java:S3398" )
+    private void toggleBlockUnknownCallers() {
+        final boolean enable = !viewModel.getUIStateValue().blockUnknownCallers;
+        if( enable && !ContactsUtils.hasContactsPermission( requireContext() )) {
+            contactsPermissionLauncher.launch( Manifest.permission.READ_CONTACTS );
+        } else {
+            viewModel.post( R.id.action_toggle_block_unknown, enable );
+        }
     }
 
     // endregion
