@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night badge fill: the dark error container (#93000A) is saturated enough to dominate a
+     list of badges, so it is laid over the card at half strength. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorErrorContainer" android:alpha="0.5" />
+</selector>
