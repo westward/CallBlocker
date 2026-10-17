@@ -12,10 +12,14 @@
             <group android:checkableBehavior="single">
                 <item
                     android:id="@+id/action_sort_by_date"
+                    android:icon="@drawable/outline_calendar_today_24"
+                    app:iconTint="?attr/colorOnSurfaceVariant"
                     android:title="@string/sort_by_date"
                     android:checked="true" />
                 <item
                     android:id="@+id/action_sort_by_number"
+                    android:icon="@drawable/outline_dialpad_24"
+                    app:iconTint="?attr/colorOnSurfaceVariant"
                     android:title="@string/sort_by_number" />
             </group>
         </menu>

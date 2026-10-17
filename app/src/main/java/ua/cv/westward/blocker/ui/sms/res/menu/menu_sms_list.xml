@@ -14,13 +14,19 @@
                 <group android:checkableBehavior="single">
                     <item
                         android:id="@id/action_filter_all"
+                        android:icon="@drawable/outline_filter_list_24"
+                        app:iconTint="?attr/colorOnSurfaceVariant"
                         android:title="@string/filter_all"
                         android:checked="true" />
                     <item
                         android:id="@id/action_filter_allowed"
+                        android:icon="@drawable/outline_check_circle_24"
+                        app:iconTint="?attr/colorOnSurfaceVariant"
                         android:title="@string/filter_allowed" />
                     <item
                         android:id="@id/action_filter_blocked"
+                        android:icon="@drawable/outline_block_24"
+                        app:iconTint="?attr/colorOnSurfaceVariant"
                         android:title="@string/filter_blocked" />
                 </group>
             </menu>
