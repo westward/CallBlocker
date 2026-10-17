@@ -2,6 +2,14 @@
 <resources>
     <!-- Brand -->
 
+    <!-- Call type indicator colors (night theme): the day tones drop to about 2:1 on the
+         dark cards; these lighter tones keep 4.5:1 or better. Also tints the swipe delete
+         button, whose dark onPrimary icon reads better on the lighter red. -->
+    <color name="color_incoming">#81C995</color>
+    <color name="color_outgoing">#8AB4F8</color>
+    <color name="color_missed">#FF8A80</color>
+    <color name="color_blocked">#F28B82</color>
+
     <!-- The near-black window background makes the Settings text and switches glare at
          night; use the list screens' surfaceContainerHigh instead. -->
     <color name="settings_background">@color/md_theme_surfaceContainerHigh</color>
