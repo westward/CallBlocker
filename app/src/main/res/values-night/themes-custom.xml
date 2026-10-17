@@ -2,7 +2,6 @@
 <resources>
     <!-- Night half of Base.AppTheme.Custom; shared items live in values/themes-custom.xml. -->
     <style name="Base.AppTheme.Custom" parent="AppTheme">
-        <item name="colorStatusBarProtection">@android:color/transparent</item>
         <!-- Below API 35 the system paints the status bar with this color, which the theme
              defaults to colorPrimary (light blue at night). Transparent lets the dark app bar,
              which draws behind the status bar, show through — as API 35+ always does. -->

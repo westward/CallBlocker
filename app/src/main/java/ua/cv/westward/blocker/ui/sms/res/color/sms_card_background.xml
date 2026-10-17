@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The segmented list item selector with the resting color raised to colorSurfaceBright, as
+     the Call history and Rules cards use: plain colorSurface is near-black at night. The
+     checked state keeps the Material selection color for multi-select. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checkable="true" android:state_checked="true"
+        android:color="?attr/colorSecondaryContainer" />
+    <item android:color="?attr/colorSurfaceBright" />
+</selector>

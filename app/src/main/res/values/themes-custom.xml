@@ -3,9 +3,7 @@
     <!-- Items that differ between day and night. values-night overrides this style only:
          a qualified style replaces its whole definition, so redefining AppTheme.Custom there
          would silently drop the shared items below. -->
-    <style name="Base.AppTheme.Custom" parent="AppTheme">
-        <item name="colorStatusBarProtection">?attr/colorPrimary</item>
-    </style>
+    <style name="Base.AppTheme.Custom" parent="AppTheme" />
 
     <!-- Items shared by day and night. -->
     <style name="AppTheme.Custom" parent="Base.AppTheme.Custom">
