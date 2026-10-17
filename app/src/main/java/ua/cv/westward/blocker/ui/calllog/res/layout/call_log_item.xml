@@ -128,6 +128,8 @@
             android:id="@+id/call_whitelist_btn"
             style="?attr/materialIconButtonFilledStyle"
             app:icon="@drawable/ic_check_circle"
+            app:backgroundTint="?attr/colorTertiary"
+            app:iconTint="?attr/colorOnTertiary"
             android:layout_width="58dp"
             android:layout_height="match_parent"
             android:layout_marginStart="2dp"
