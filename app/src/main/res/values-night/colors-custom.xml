@@ -3,8 +3,7 @@
     <!-- Brand -->
 
     <!-- Call type indicator colors (night theme): the day tones drop to about 2:1 on the
-         dark cards; these lighter tones keep 4.5:1 or better. Also tints the swipe delete
-         button, whose dark onPrimary icon reads better on the lighter red. -->
+         dark cards; these lighter tones keep 4.5:1 or better. -->
     <color name="color_incoming">#81C995</color>
     <color name="color_outgoing">#8AB4F8</color>
     <color name="color_missed">#FF8A80</color>
