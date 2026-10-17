@@ -4,6 +4,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <group android:id="@+id/group_call_log_actions">
 
+        <!-- Shortcut to the "Block all except device contacts" setting. The icon and title are
+             set from code to show whether it is on; with no contentDescription, the title is
+             both the long-press hint and the spoken label. -->
+        <item
+            android:id="@id/action_toggle_block_unknown"
+            android:title="@string/pref_block_calls_except_contacts"
+            android:checkable="true"
+            android:orderInCategory="0"
+            app:showAsAction="always" />
+
         <item
             android:id="@id/action_filter"
             android:title="@string/filter_title"

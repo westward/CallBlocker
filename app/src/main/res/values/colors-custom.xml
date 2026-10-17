@@ -15,6 +15,10 @@
     <!-- Avatar / icon backgrounds -->
     <color name="color_blocked_bg">#FDECEA</color>
 
+    <!-- Toolbar icon for a protection that is off. Error tone 80: the light red keeps 3:1
+         contrast on the blue day toolbar, where a saturated red would not. -->
+    <color name="toolbar_icon_alert">#FFB4AB</color>
+
     <color name="transparent">#00000000</color>
     <color name="white">#FFFFFF</color>
 

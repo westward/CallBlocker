@@ -1,26 +1,20 @@
 package ua.cv.westward.blocker.ui.base;
 
 import android.content.Context;
-import android.content.res.Configuration;
-import android.graphics.drawable.Drawable;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.content.res.AppCompatResources;
 
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.ui.ListFilter;
-import ua.cv.westward.blocker.utils.Utils;
 
 /**
  * Wiring between the toolbar filter menu and {@link ListFilter}, shared by the Call log and
  * SMS list screens.
  * <p>
  * The icon reflects the active filter, so a persisted filter is visible the moment a screen
- * opens rather than silently hiding rows. Because the icon must be set from code, the tint is
- * applied here too — which is why these menus need no {@code menu-night} duplicate, unlike
- * {@code menu_rules.xml}.
+ * opens rather than silently hiding rows. It is set from code through {@link ToolbarIcons}.
  */
 public final class ListFilterMenu {
 
@@ -49,18 +43,7 @@ public final class ListFilterMenu {
 
     /** Sets the toolbar icon for the active filter, tinted for the current day/night theme. */
     public static void applyIcon( @NonNull Context context, @NonNull MenuItem filterItem, @NonNull ListFilter filter ) {
-        final Drawable icon = AppCompatResources.getDrawable( context, iconResOf( filter ));
-        if( icon == null ) return;
-
-        // Same day/night choice the duplicated menu-night files make with app:iconTint.
-        final boolean night = (context.getResources().getConfiguration().uiMode
-            & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        final int attr = night
-            ? com.google.android.material.R.attr.colorSurfaceInverse
-            : com.google.android.material.R.attr.colorOnPrimary;
-
-        icon.mutate().setTint( Utils.resolveColor( context, attr ));
-        filterItem.setIcon( icon );
+        ToolbarIcons.apply( context, filterItem, iconResOf( filter ));
     }
 
     private static int iconResOf( @NonNull ListFilter filter ) {

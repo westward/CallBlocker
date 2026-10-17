@@ -14,11 +14,14 @@ public class CallLogState extends ViewModelState {
 
     @NonNull public final NavTrigger<Navigation> navigation;
     @NonNull public final ListFilter filter;
+    /** The "Block all except device contacts" setting, shown as a toolbar toggle. */
+    public final boolean blockUnknownCallers;
 
     protected CallLogState( @NonNull Builder builder ) {
         super( builder );
         navigation = builder.navigation;
         filter = builder.filter;
+        blockUnknownCallers = builder.blockUnknownCallers;
     }
 
     @Override
@@ -32,6 +35,7 @@ public class CallLogState extends ViewModelState {
 
         private final NavTrigger<Navigation> navigation;
         private ListFilter filter = ListFilter.ALL;
+        private boolean blockUnknownCallers = false;
 
         public Builder() {
             navigation = new NavTrigger<>();
@@ -41,6 +45,7 @@ public class CallLogState extends ViewModelState {
             super( state );
             navigation = new NavTrigger<>( state.navigation );
             this.filter = state.filter;
+            this.blockUnknownCallers = state.blockUnknownCallers;
         }
 
         @NonNull
@@ -57,6 +62,12 @@ public class CallLogState extends ViewModelState {
         @NonNull
         public Builder filter( @NonNull ListFilter value ) {
             this.filter = value;
+            return this;
+        }
+
+        @NonNull
+        public Builder blockUnknownCallers( boolean value ) {
+            this.blockUnknownCallers = value;
             return this;
         }
     }

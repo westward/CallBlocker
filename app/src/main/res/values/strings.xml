@@ -304,6 +304,10 @@
     <string name="filter_allowed">Allowed</string>
     <string name="filter_blocked">Blocked</string>
     <string name="call_log_empty_filtered">No calls match this filter</string>
+    <string name="call_log_block_unknown_on">Blocking all calls except device contacts</string>
+    <string name="call_log_block_unknown_off">Calls from non-contacts are no longer blocked</string>
+    <string name="call_log_block_unknown_state_on">Calls from non-contacts: blocked</string>
+    <string name="call_log_block_unknown_state_off">Calls from non-contacts: allowed</string>
     <string name="sms_list_empty_filtered">No messages match this filter</string>
 
 </resources>

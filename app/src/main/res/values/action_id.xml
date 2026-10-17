@@ -27,6 +27,7 @@
     <item name="action_call_back" type="id" />
     <item name="action_copy_number" type="id" />
     <item name="action_add_contact" type="id" />
+    <item name="action_toggle_block_unknown" type="id" />
 
     <!-- SMS -->
     <item name="action_block_sms" type="id"/>
@@ -58,7 +59,6 @@
     <item name="action_stats_unblock_number" type="id" />
     <item name="action_toggle_block_calls"   type="id" />
     <item name="action_toggle_block_sms"     type="id" />
-    <item name="action_toggle_block_unknown" type="id" />
 
     <!-- List filters -->
     <item name="action_filter" type="id"/>
