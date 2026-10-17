@@ -8,6 +8,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -50,6 +51,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setCountryCodeDialogHint();
         setupContactsPermissionSwitch( Metadata.BLOCK_UNKNOWN_CALLERS.key );
         setupContactsPermissionSwitch( Metadata.BLOCK_UNKNOWN_SENDERS.key );
+    }
+
+    @Override
+    public void onViewCreated( @NonNull View view, @Nullable Bundle savedInstanceState ) {
+        super.onViewCreated( view, savedInstanceState );
+        view.setBackgroundColor( ContextCompat.getColor( requireContext(), R.color.settings_background ));
     }
 
     /**

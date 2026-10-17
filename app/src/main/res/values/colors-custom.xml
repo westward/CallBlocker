@@ -19,6 +19,9 @@
          contrast on the blue day toolbar, where a saturated red would not. -->
     <color name="toolbar_icon_alert">#FFB4AB</color>
 
+    <!-- Settings screen background: the plain window background by day; see values-night. -->
+    <color name="settings_background">@color/md_theme_background</color>
+
     <color name="transparent">#00000000</color>
     <color name="white">#FFFFFF</color>
 
