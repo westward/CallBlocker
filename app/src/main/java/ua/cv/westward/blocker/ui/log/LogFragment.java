@@ -16,22 +16,15 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
-import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.LogFragmentBinding;
-import ua.cv.westward.blocker.model.entity.LogEntity;
 import ua.cv.westward.blocker.model.entity.LogLevel;
 import ua.cv.westward.blocker.ui.base.BaseFragment;
 import ua.cv.westward.blocker.ui.base.NavTarget;
@@ -100,7 +93,6 @@ public class LogFragment extends BaseFragment {
 
     private LogFragmentBinding binding;
     private LogViewModel viewModel;
-    private LogAdapter adapter;
 
     /** SAF launcher – lets the user choose a file path for saving the log. */
     private final ActivityResultLauncher<String> createDocumentLauncher = registerForActivityResult(
@@ -125,39 +117,17 @@ public class LogFragment extends BaseFragment {
         // Register the fragment's menu with the host activity.
         requireActivity().addMenuProvider( new LogMenuProvider(), getViewLifecycleOwner(), Lifecycle.State.RESUMED );
 
-        // Setup RecyclerView
-        final LinearLayoutManager layoutManager = new LinearLayoutManager( view.getContext() );
-        final DividerItemDecoration itemDecoration = new DividerItemDecoration( view.getContext(), layoutManager.getOrientation() );
-        binding.logRecycler.setLayoutManager( layoutManager );
-        binding.logRecycler.addItemDecoration(itemDecoration);
-        adapter = new LogAdapter( view.getContext() );
-        binding.logRecycler.setAdapter( adapter );
-
-        // Apply system-bar insets so items aren't clipped by the navigation bar in any orientation.
-        // Base paddings from XML (top: 4dp, bottom: 8dp) are captured as floor values.
-        final int basePadT = binding.logRecycler.getPaddingTop();
-        final int basePadB = binding.logRecycler.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener( binding.logRecycler, ( v, insets ) -> {
-            final androidx.core.graphics.Insets nav =
-                insets.getInsets( WindowInsetsCompat.Type.systemBars() );
-            v.setPadding(
-                nav.left,
-                basePadT,
-                nav.right,
-                basePadB + nav.bottom
-            );
-            return insets;
-        });
-
         // Connect ViewModel
         viewModel = new ViewModelProvider( this ).get( LogViewModel.class );
-        viewModel.getLog().observe( getViewLifecycleOwner(), this::onLogUpdated );
         viewModel.getUIState().observe( getViewLifecycleOwner(), state -> {
             // Invalidate menu when state changes so autoscroll checkmark stays in sync.
             requireActivity().invalidateOptionsMenu();
             state.messageTrigger.getMessage().ifPresent( this::showSnackbar );
             state.navigation.getTarget().ifPresent( this::dispatchNavigation );
         });
+
+        // Connect Composable view
+        LogListKt.bindLogList( binding.composeView, viewModel.getLog(), viewModel.getUIState() );
     }
 
     @Override
@@ -191,33 +161,11 @@ public class LogFragment extends BaseFragment {
     }
 
     /**
-     * Updates the log list in the UI when the log data changes.
-     * Also handles auto-scrolling to the newest entry if enabled.
-     */
-    private void onLogUpdated( @Nullable List<LogEntity> entries ) {
-        adapter.submitList( entries );
-
-        final boolean empty = entries == null || entries.isEmpty();
-        binding.emptyView.setVisibility( empty ? View.VISIBLE : View.GONE );
-
-        // Auto-scroll to the newest (bottom) entry when enabled.
-        if( !empty ) {
-            final LogState state = viewModel.getUIState().getValue();
-            if( state != null && state.autoScroll ) {
-                binding.logRecycler.post( () -> {
-                    if( binding != null ) {
-                        binding.logRecycler.scrollToPosition( adapter.getItemCount() - 1 );
-                    }
-                });
-            }
-        }
-    }
-
-    /**
      * Shows a dialog for selecting the log auto-cleanup time.
      * When the user selects an option, the selected value is posted to the ViewModel
      * to be saved in the app settings.
      */
+    @SuppressWarnings( "java:S3398" )   // shut up sonar: it belongs to fragment, not menu
     private void showCleanupDialog() {
         final String[] labels = {
             getString( R.string.log_cleanup_3h ),
@@ -252,6 +200,7 @@ public class LogFragment extends BaseFragment {
      * When the user selects an option, the selected value is posted to the ViewModel
      * to be saved in the app settings.
      */
+    @SuppressWarnings( "java:S3398" )   // shut up sonar: it belongs to fragment, not menu
     private void showLogLevelDialog() {
         final String[] labels = {
             getString( R.string.log_level_debug ),
@@ -278,6 +227,7 @@ public class LogFragment extends BaseFragment {
      * The actual saving of the log content to the selected file is handled by the ViewModel
      * when it receives the resulting URI from the SAF launcher.
      */
+    @SuppressWarnings( "java:S3398" )   // shut up sonar: it belongs to fragment, not menu
     private void showSaveLogFileChooser() {
         final String fileName = "sms_call_blocker_log.txt";
         createDocumentLauncher.launch( fileName );
