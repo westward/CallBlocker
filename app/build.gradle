@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.kotlin.compose)
 }
 
 // Resource directories configuration for co-located /res folders
@@ -58,6 +59,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
     sourceSets {
         main {
@@ -79,6 +81,14 @@ dependencies {
     implementation libs.androidx.fragment
     implementation libs.androidx.preference
     implementation libs.androidx.recyclerview
+
+    // Compose (log list inside the Java Fragment via ComposeView)
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.material3
+    implementation libs.compose.ui.tooling.preview
+    implementation libs.compose.runtime.livedata
+    debugImplementation libs.compose.ui.tooling
 
     // Lifecycle — ViewModel + LiveData
     implementation libs.androidx.lifecycle.viewmodel

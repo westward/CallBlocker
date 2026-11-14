@@ -6,8 +6,12 @@ minSdk                  = "29"
 compileSdk              = "37"
 targetSdk               = "36"
 
+# Kotlin
+kotlin                  = "2.2.20"
+
 # Google, AndroidX
 activity                = "1.13.0"
+compose-bom             = "2026.03.01"
 appcompat               = "1.8.0"
 constraintlayout        = "2.2.2"
 fragment                = "1.9.0"
@@ -51,6 +55,13 @@ androidx-fragment             = { group = "androidx.fragment",             name 
 androidx-preference           = { group = "androidx.preference",           name = "preference",               version.ref = "preference"       }
 androidx-recyclerview         = { group = "androidx.recyclerview",         name = "recyclerview",             version.ref = "recyclerview"     }
 material                      = { group = "com.google.android.material",   name = "material",                 version.ref = "material"         }
+# Compose (versions come from the BOM)
+compose-bom                   = { group = "androidx.compose",              name = "compose-bom",              version.ref = "compose-bom"      }
+compose-ui                    = { group = "androidx.compose.ui",           name = "ui" }
+compose-ui-tooling            = { group = "androidx.compose.ui",           name = "ui-tooling" }
+compose-ui-tooling-preview    = { group = "androidx.compose.ui",           name = "ui-tooling-preview" }
+compose-material3             = { group = "androidx.compose.material3",    name = "material3" }
+compose-runtime-livedata      = { group = "androidx.compose.runtime",      name = "runtime-livedata" }
 # Lifecycle
 androidx-lifecycle-viewmodel  = { group = "androidx.lifecycle",            name = "lifecycle-viewmodel",      version.ref = "lifecycle"        }
 androidx-lifecycle-livedata   = { group = "androidx.lifecycle",            name = "lifecycle-livedata",       version.ref = "lifecycle"        }
@@ -85,5 +96,6 @@ glide                         = { group = "com.github.bumptech.glide",     name 
 junit                         = { group = "junit",                         name = "junit",                    version.ref = "junit"            }
 
 [plugins]
-android-application  = { id = "com.android.application",          version.ref = "agp"  }
-hilt-android         = { id = "com.google.dagger.hilt.android",   version.ref = "hilt" }
+android-application           = { id = "com.android.application",               version.ref = "agp"  }
+kotlin-compose                = { id = "org.jetbrains.kotlin.plugin.compose",   version.ref = "kotlin" }
+hilt-android                  = { id = "com.google.dagger.hilt.android",        version.ref = "hilt" }
