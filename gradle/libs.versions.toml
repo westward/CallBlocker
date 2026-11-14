@@ -1,9 +1,9 @@
 [versions]
 # Build tools
-agp                     = "9.4.1"
+agp                     = "9.5.1"
 # SDK
 minSdk                  = "29"
-compileSdk              = "36"
+compileSdk              = "37"
 targetSdk               = "36"
 
 # Google, AndroidX
