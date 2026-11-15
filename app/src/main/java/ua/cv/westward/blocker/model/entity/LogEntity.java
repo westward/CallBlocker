@@ -1,10 +1,14 @@
 package ua.cv.westward.blocker.model.entity;
 
+import androidx.compose.runtime.Immutable;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import java.util.Objects;
+
 @Entity(tableName = "log")
+@Immutable
 public class LogEntity {
 
     @PrimaryKey(autoGenerate = true)
@@ -29,5 +33,21 @@ public class LogEntity {
         this.priority = priority;
         this.tag = tag;
         this.message = message;
+    }
+
+    @Override
+    public boolean equals( Object o ) {
+        if( o == null || getClass() != o.getClass() ) return false;
+        LogEntity logEntity = (LogEntity) o;
+        return id == logEntity.id &&
+            timestamp == logEntity.timestamp &&
+            priority == logEntity.priority &&
+            Objects.equals( tag, logEntity.tag ) &&
+            Objects.equals( message, logEntity.message );
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash( id, timestamp, priority, tag, message );
     }
 }
