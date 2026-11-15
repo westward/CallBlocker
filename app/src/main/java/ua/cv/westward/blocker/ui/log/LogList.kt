@@ -29,29 +29,39 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LiveData
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.entity.LogEntity
+import ua.cv.westward.blocker.ui.compose.AppTheme
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 fun bindLogList(view: ComposeView, log: LiveData<List<LogEntity>>, state: LiveData<LogState>) {
     view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
     view.setContent {
-        MaterialTheme(
-            colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-        ) {
+        AppTheme {
             val entries by log.observeAsState(emptyList())
             val autoScroll = state.observeAsState().value?.autoScroll ?: false
             LogList(entries, autoScroll)
         }
     }
 }
+
+private val dateFormatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
+private val fontFamily = FontFamily(Font(DeviceFontFamilyName("sans-serif-condensed")))
 
 @Composable
 private fun LogList(entries: List<LogEntity>, autoScroll: Boolean, modifier: Modifier = Modifier) {
@@ -92,17 +102,26 @@ private fun LogItems(entries: List<LogEntity>, autoScroll: Boolean, modifier: Mo
 
 @Composable
 private fun LogItem(data: LogEntity, modifier: Modifier = Modifier) {
+    val color = levelColor(data.priority)
+    val textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = fontFamily)
     Column(
-        modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        modifier = modifier
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .drawBehind { drawRect(color, size = Size(4.dp.toPx(), size.height)) }
+            .padding(start = 10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = data.timestamp.toString(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-            Text(text = data.tag, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = formatTime(data.timestamp),
+                color = MaterialTheme.colorScheme.primary,
+                style = textStyle
+            )
+            Text(text = data.tag, style = textStyle)
         }
-        Text(text = data.message, ) //color = data.level.color()
+        Text(text = data.message, style = textStyle)
     }
 }
 
@@ -123,6 +142,24 @@ private fun EmptyView() {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+/* Helpers */
+
+private fun formatTime(timestamp: Long): String =
+    if (timestamp > 0) dateFormatter.format(timestamp) else ""
+
+@Composable
+private fun levelColor(priority: Int): Color {
+    return colorResource(
+        when (priority) {
+            Log.DEBUG -> R.color.log_level_debug
+            Log.WARN -> R.color.log_level_warn
+            Log.ERROR -> R.color.log_level_error
+            Log.ASSERT -> R.color.log_level_panic
+            else -> R.color.log_level_info
+        }
+    )
 }
 
 /* Preview */
