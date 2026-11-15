@@ -24,6 +24,6 @@ fun AppTheme(content: @Composable () -> Unit) {
         error = colorResource(R.color.md_theme_error),
     )
     MaterialTheme(colorScheme = colors) {
-        CompositionLocalProvider(LocalContentColor provides colors.onSurface, content = content)
+        CompositionLocalProvider(LocalContentColor.provides(colors.onSurface), content = content)
     }
 }
