@@ -8,6 +8,8 @@ targetSdk               = "36"
 
 # Kotlin
 kotlin                  = "2.2.20"
+ksp                     = "2.3.13"
+kotlinx-coroutines      = "1.11.0"
 
 # Google, AndroidX
 activity                = "1.13.0"
@@ -76,6 +78,8 @@ androidx-rx-room              = { group = "androidx.room",                 name 
 # Hilt
 hilt-android                  = { group = "com.google.dagger",             name = "hilt-android",             version.ref = "hilt"             }
 hilt-compiler                 = { group = "com.google.dagger",             name = "hilt-compiler",            version.ref = "hilt"             }
+# Coroutines
+kotlinx-coroutines-rx2        = { group = "org.jetbrains.kotlinx",         name = "kotlinx-coroutines-rx2",   version.ref = "kotlinx-coroutines" }
 # RxJava
 rx-java                       = { group = "io.reactivex.rxjava2",          name = "rxjava",                   version.ref = "rx-java"          }
 rx-android                    = { group = "io.reactivex.rxjava2",          name = "rxandroid",                version.ref = "rx-android"       }
@@ -99,3 +103,4 @@ junit                         = { group = "junit",                         name 
 android-application           = { id = "com.android.application",               version.ref = "agp"  }
 kotlin-compose                = { id = "org.jetbrains.kotlin.plugin.compose",   version.ref = "kotlin" }
 hilt-android                  = { id = "com.google.dagger.hilt.android",        version.ref = "hilt" }
+ksp                           = { id = "com.google.devtools.ksp",               version.ref = "ksp"  }

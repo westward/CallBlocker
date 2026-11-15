@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 // Resource directories configuration for co-located /res folders
@@ -106,7 +107,10 @@ dependencies {
 
     // Hilt
     implementation libs.hilt.android
-    annotationProcessor libs.hilt.compiler
+    ksp libs.hilt.compiler
+
+    // Coroutines (await() for RxJava2 Single/Completable)
+    implementation libs.kotlinx.coroutines.rx2
 
     // RxJava
     implementation libs.rx.java
