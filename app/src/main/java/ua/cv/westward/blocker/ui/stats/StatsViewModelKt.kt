@@ -42,7 +42,7 @@ class StatsViewModelKt @Inject constructor(
     }
 
     fun onAction(action: StatsAction) {
-        // fill buffer means that handle() gets stuck
+        // full buffer means that handle() gets stuck
         actions.trySend(action)
             .onFailure { cause -> Timber.w(cause, "Action dropped: %s", action) }
     }
