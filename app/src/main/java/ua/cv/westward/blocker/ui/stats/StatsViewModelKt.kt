@@ -16,6 +16,7 @@ import kotlinx.coroutines.rx2.await
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import ua.cv.westward.blocker.model.stats.StatsPeriod
+import ua.cv.westward.blocker.persistence.repository.RuleRepository
 import ua.cv.westward.blocker.persistence.repository.StatsRepository
 import ua.cv.westward.blocker.persistence.settings.Metadata
 import ua.cv.westward.blocker.persistence.settings.Settings
@@ -26,6 +27,7 @@ import javax.inject.Inject
 @HiltViewModel
 class StatsViewModelKt @Inject constructor(
     private val statsRepository: StatsRepository,
+    private val ruleRepository: RuleRepository,
     private val settings: Settings
 ): ViewModel() {
 
@@ -53,6 +55,7 @@ class StatsViewModelKt @Inject constructor(
         when (action) {
             is StatsAction.SelectPeriod -> loadStats(period = action.period, persist = true)
             is StatsAction.Reload -> reload()
+            is StatsAction.UnblockNumber -> unblockNumber(action.number)
         }
     }
 
@@ -74,6 +77,19 @@ class StatsViewModelKt @Inject constructor(
 
     private suspend fun reload() {
         loadStats(period = _state.value.period,  persist = false)
+    }
+
+    private suspend fun unblockNumber(number: String) {
+        val period = _state.value.period
+        withContext(Dispatchers.IO) {
+            suspendRunCatching {
+                ruleRepository.deleteRuleByNumber(number)
+                    .andThen(statsRepository.loadStats(period))
+                    .await()
+            }
+        }
+            .onSuccess { data -> _state.update { it.copy(period = period, statsData = data) } }
+            .onFailure { ex -> Utils.logError(TAG, "Failed to unblock number", ex) }
     }
 
     companion object {
