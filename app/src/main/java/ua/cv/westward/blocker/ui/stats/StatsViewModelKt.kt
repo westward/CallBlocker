@@ -44,7 +44,13 @@ class StatsViewModelKt @Inject constructor(
 
     init {
         viewModelScope.launch {
-            actions.receiveAsFlow().collect { action -> handle(action) }
+            actions.receiveAsFlow().collect { action ->
+                suspendRunCatching { handle(action) }
+                    .onFailure { ex ->
+                        Utils.logError(TAG, "$action handler failure", ex)
+                        showMessage(R.string.ui_event_failed)
+                    }
+            }
         }
         onAction(StatsAction.Reload)
     }
@@ -71,19 +77,14 @@ class StatsViewModelKt @Inject constructor(
     }
 
     private suspend fun loadStats(period: StatsPeriod, persist: Boolean) {
-        withContext(Dispatchers.IO) {
-            suspendRunCatching { statsRepository.loadStats(period).await() }
-        }
-            .onSuccess { data ->
-                if (persist) settings.setString(Metadata.STATS_PERIOD, period.name)
-                _state.update { it.copy(period = period, statsData = data) }
-            }
-            .onFailure { ex ->
-                Utils.logError(TAG, "Failed to load statistics", ex)
-                showMessage(R.string.ui_event_failed)
-            }
+        val stats = withContext(Dispatchers.IO) { statsRepository.loadStats(period).await() }
+        if (persist) settings.setString(Metadata.STATS_PERIOD, period.name)
+        _state.update { it.copy(period = period, statsData = stats) }
     }
 
+    /**
+     * Reloads statistics from database
+     */
     private suspend fun reload() {
         loadStats(period = _state.value.period,  persist = false)
     }
@@ -93,21 +94,13 @@ class StatsViewModelKt @Inject constructor(
      */
     private suspend fun unblockNumber(number: String) {
         val period = _state.value.period
-        withContext(Dispatchers.IO) {
-            suspendRunCatching {
-                ruleRepository.deleteRuleByNumber(number)
-                    .andThen(statsRepository.loadStats(period))
-                    .await()
-            }
+        val stats = withContext(Dispatchers.IO) {
+            ruleRepository.deleteRuleByNumber(number)
+                .andThen(statsRepository.loadStats(period))
+                .await()
         }
-            .onSuccess { data ->
-                _state.update { it.copy(period = period, statsData = data) }
-                showMessage(R.string.number_removed, number)
-            }
-            .onFailure { ex ->
-                Utils.logError(TAG, "Failed to unblock number", ex)
-                showMessage(R.string.ui_event_failed)
-            }
+        _state.update { it.copy(period = period, statsData = stats) }
+        showMessage(R.string.number_removed, number)
     }
 
     private fun showMessage(@StringRes resId: Int, vararg args: Any) {
