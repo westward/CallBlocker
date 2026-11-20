@@ -22,7 +22,8 @@ import ua.cv.westward.blocker.persistence.repository.RuleRepository
 import ua.cv.westward.blocker.persistence.repository.StatsRepository
 import ua.cv.westward.blocker.persistence.settings.Metadata
 import ua.cv.westward.blocker.persistence.settings.Settings
-import ua.cv.westward.blocker.ui.mvi.UiText
+import ua.cv.westward.blocker.ui.mvi.UiMessage
+import ua.cv.westward.blocker.ui.mvi.UiMessage.Kind
 import ua.cv.westward.blocker.utils.Utils
 import ua.cv.westward.blocker.utils.suspendRunCatching
 import javax.inject.Inject
@@ -39,7 +40,7 @@ class StatsViewModelKt @Inject constructor(
 
     private val actions = Channel<StatsAction>(Channel.BUFFERED)
 
-    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    private val _messages = Channel<UiMessage<StatsAction>>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     init {
@@ -48,7 +49,7 @@ class StatsViewModelKt @Inject constructor(
                 suspendRunCatching { handle(action) }
                     .onFailure { ex ->
                         Utils.logError(TAG, "$action handler failure", ex)
-                        showMessage(R.string.ui_event_failed)
+                        showMessage(Kind.ERROR, R.string.ui_event_failed)
                     }
             }
         }
@@ -100,11 +101,11 @@ class StatsViewModelKt @Inject constructor(
                 .await()
         }
         _state.update { it.copy(period = period, statsData = stats) }
-        showMessage(R.string.number_removed, number)
+        showMessage(Kind.INFO,R.string.number_removed, number)
     }
 
-    private fun showMessage(@StringRes resId: Int, vararg args: Any) {
-        _messages.trySend(UiText(resId = resId, args = args))
+    private fun showMessage(kind: Kind, @StringRes resId: Int, vararg args: Any) {
+        _messages.trySend(UiMessage(kind, resId, *args))
     }
 
     companion object {
