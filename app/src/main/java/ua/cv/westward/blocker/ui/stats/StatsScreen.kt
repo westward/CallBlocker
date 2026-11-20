@@ -3,7 +3,10 @@ package ua.cv.westward.blocker.ui.stats
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -61,6 +64,7 @@ private fun StatsFilter(
 @Composable
 private fun StatsCards1(data: StatsData?) {
     Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StatsCard(
@@ -70,7 +74,7 @@ private fun StatsCards1(data: StatsData?) {
                 stringResource(R.string.stats_sms_calls_split,it.blockedSms, it.blockedCalls)
             } ?: "",
             color = MaterialTheme.colorScheme.errorContainer,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
         StatsCard(
             title = stringResource(R.string.stats_hero_passed_title),
@@ -79,7 +83,7 @@ private fun StatsCards1(data: StatsData?) {
                 stringResource(R.string.stats_sms_calls_split,it.passedSms, it.passedCalls)
             } ?: "",
             color = MaterialTheme.colorScheme.tertiaryContainer,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
     }
 }
@@ -87,6 +91,7 @@ private fun StatsCards1(data: StatsData?) {
 @Composable
 private fun StatsCards2(data: StatsData?) {
     Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StatsCard(
@@ -96,14 +101,14 @@ private fun StatsCards2(data: StatsData?) {
                 stringResource(R.string.stats_block_rate_sub,it.blockedTotal + it.passedTotal)
             } ?: "",
             color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
         StatsCard(
             title = stringResource(R.string.stats_hero_blacklist_title),
             value = data?.blacklistSize?.toString() ?: "-",
             subValue = stringResource(R.string.stats_blacklist_sub),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
     }
 }
@@ -136,8 +141,10 @@ private fun StatsPeriod.label(): String {
 
 /* Preview */
 
+private val previewPeriod = StatsPeriod.WEEK
+
 private val previewStats = StatsData(
-    StatsPeriod.WEEK,
+    previewPeriod,
     42, 118,     // blockedTotal, passedTotal
     30, 12,      // blockedSms, blockedCalls
     95, 23,      // passedSms, passedCalls
@@ -154,6 +161,6 @@ private val previewStats = StatsData(
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun PreviewStats() {
-    val state = StatsUiState(period = StatsPeriod.MONTH, statsData = previewStats)
+    val state = StatsUiState(period = previewPeriod, statsData = previewStats)
     AppTheme{ StatsScreen(state) {} }
 }
