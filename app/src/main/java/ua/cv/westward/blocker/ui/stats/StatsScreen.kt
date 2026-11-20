@@ -1,31 +1,42 @@
 package ua.cv.westward.blocker.ui.stats
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.stats.BarChartEntry
 import ua.cv.westward.blocker.model.stats.StatsData
 import ua.cv.westward.blocker.model.stats.StatsPeriod
 import ua.cv.westward.blocker.model.stats.TopOffender
+import ua.cv.westward.blocker.ui.component.BlockStatsBarChart
 import ua.cv.westward.blocker.ui.compose.AppTheme
 
 @Composable
@@ -39,6 +50,7 @@ fun StatsScreen(state: StatsUiState, onAction: (StatsAction) -> Unit) {
         StatsFilter(state, onAction)
         StatsCards1(state.statsData)
         StatsCards2(state.statsData)
+        StatsChart(state.statsData?.chartEntries.orEmpty())
     }
 }
 
@@ -130,6 +142,63 @@ private fun StatsCard(title: String, value: String, subValue: String, color: Col
 }
 
 @Composable
+private fun StatsChart(entries: List<BarChartEntry>) {
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            ChartLegend()
+            if (entries.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.stats_chart_no_data),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            } else {
+                AndroidView(
+                    factory = { context -> BlockStatsBarChart(context) },
+                    update = { chart -> chart.setEntries(entries) },
+                    modifier = Modifier.fillMaxWidth().height(140.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ChartLegend() {
+    Row(
+        modifier = Modifier.align(Alignment.End).padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .background(MaterialTheme.colorScheme.errorContainer)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = stringResource(R.string.stats_legend_blocked),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .background(MaterialTheme.colorScheme.tertiaryContainer)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = stringResource(R.string.stats_legend_passed),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}
+
+/* Helpers */
+
+@Composable
 private fun StatsPeriod.label(): String {
     return stringResource( when (this) {
         StatsPeriod.TODAY -> R.string.stats_period_today
@@ -143,7 +212,7 @@ private fun StatsPeriod.label(): String {
 
 private val previewPeriod = StatsPeriod.WEEK
 
-private val previewStats = StatsData(
+private val previewStatsWeek = StatsData(
     previewPeriod,
     42, 118,     // blockedTotal, passedTotal
     30, 12,      // blockedSms, blockedCalls
@@ -161,6 +230,13 @@ private val previewStats = StatsData(
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun PreviewStats() {
-    val state = StatsUiState(period = previewPeriod, statsData = previewStats)
+    val state = StatsUiState(period = previewPeriod, statsData = previewStatsWeek)
+    AppTheme{ StatsScreen(state) {} }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun PreviewStatsEmpty() {
+    val state = StatsUiState(period = previewPeriod, statsData = null)
     AppTheme{ StatsScreen(state) {} }
 }
