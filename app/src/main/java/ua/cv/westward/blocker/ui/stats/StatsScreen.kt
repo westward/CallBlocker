@@ -1,8 +1,10 @@
 package ua.cv.westward.blocker.ui.stats
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -15,61 +17,94 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import ua.cv.westward.blocker.R
+import ua.cv.westward.blocker.model.stats.BarChartEntry
+import ua.cv.westward.blocker.model.stats.StatsData
 import ua.cv.westward.blocker.model.stats.StatsPeriod
+import ua.cv.westward.blocker.model.stats.TopOffender
 import ua.cv.westward.blocker.ui.compose.AppTheme
 
 @Composable
 fun StatsScreen(state: StatsUiState, onAction: (StatsAction) -> Unit) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState())
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding( horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // filter chips
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState())
-        ) {
-            StatsPeriod.entries.forEach { period ->
-                FilterChip(
-                    selected = period == state.period,
-                    onClick = { onAction(StatsAction.SelectPeriod(period)) },
-                    label = { Text(period.label()) }
-                )
-            }
-        }
-        // 4 cards 2x2
-        Row(
-        ) {
-            StatsCard(
-                title = stringResource(R.string.stats_hero_blocked_title),
-                value = "",
-                subValue = "",
-                color = MaterialTheme.colorScheme.errorContainer,
-                modifier = Modifier.weight(1f)
-            )
-            StatsCard(
-                title = stringResource(R.string.stats_hero_passed_title),
-                value = "",
-                subValue = "",
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                modifier = Modifier.weight(1f)
+        StatsFilter(state, onAction)
+        StatsCards1(state.statsData)
+        StatsCards2(state.statsData)
+    }
+}
+
+@Composable
+private fun StatsFilter(
+    state: StatsUiState,
+    onAction: (StatsAction) -> Unit
+) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        StatsPeriod.entries.forEach { period ->
+            FilterChip(
+                selected = period == state.period,
+                onClick = { onAction(StatsAction.SelectPeriod(period)) },
+                label = { Text(period.label()) }
             )
         }
-        Row() {
-            StatsCard(
-                title = stringResource(R.string.stats_hero_block_rate_title),
-                value = "",
-                subValue = "",
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.weight(1f)
-            )
-            StatsCard(
-                title = stringResource(R.string.stats_hero_blacklist_title),
-                value = "",
-                subValue = "",
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.weight(1f)
-            )
-        }
+    }
+}
+
+@Composable
+private fun StatsCards1(data: StatsData?) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        StatsCard(
+            title = stringResource(R.string.stats_hero_blocked_title),
+            value = data?.blockedTotal?.toString() ?: "-",
+            subValue = data?.let {
+                stringResource(R.string.stats_sms_calls_split,it.blockedSms, it.blockedCalls)
+            } ?: "",
+            color = MaterialTheme.colorScheme.errorContainer,
+            modifier = Modifier.weight(1f)
+        )
+        StatsCard(
+            title = stringResource(R.string.stats_hero_passed_title),
+            value = data?.passedTotal?.toString() ?: "-",
+            subValue = data?.let {
+                stringResource(R.string.stats_sms_calls_split,it.passedSms, it.passedCalls)
+            } ?: "",
+            color = MaterialTheme.colorScheme.tertiaryContainer,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun StatsCards2(data: StatsData?) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        StatsCard(
+            title = stringResource(R.string.stats_hero_block_rate_title),
+            value = data?.let { it.blockRatePercent().toString() + "%" } ?: "-",
+            subValue = data?.let {
+                stringResource(R.string.stats_block_rate_sub,it.blockedTotal + it.passedTotal)
+            } ?: "",
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.weight(1f)
+        )
+        StatsCard(
+            title = stringResource(R.string.stats_hero_blacklist_title),
+            value = data?.blacklistSize?.toString() ?: "-",
+            subValue = stringResource(R.string.stats_blacklist_sub),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -80,11 +115,11 @@ private fun StatsCard(title: String, value: String, subValue: String, color: Col
         colors = CardDefaults.cardColors(color)
     ) {
         Column(
-
+            modifier = Modifier.padding(12.dp)
         ) {
-            Text(text = title)
-            Text(text = value)
-            Text(text = subValue)
+            Text(text = title, style = MaterialTheme.typography.labelMedium)
+            Text(text = value, style = MaterialTheme.typography.headlineMedium)
+            Text(text = subValue, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -101,9 +136,24 @@ private fun StatsPeriod.label(): String {
 
 /* Preview */
 
+private val previewStats = StatsData(
+    StatsPeriod.WEEK,
+    42, 118,     // blockedTotal, passedTotal
+    30, 12,      // blockedSms, blockedCalls
+    95, 23,      // passedSms, passedCalls
+    17,          // blacklistSize
+    listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        .mapIndexed { i, day -> BarChartEntry(day, (i * 3) % 10, 10 + i * 2) },
+    listOf(
+        TopOffender("+380501234567", 12),
+        TopOffender("+380671112233", 7),
+        TopOffender("+380930001122", 3),
+    )
+)
+
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun PreviewStats() {
-    val state = StatsUiState(period = StatsPeriod.MONTH)
+    val state = StatsUiState(period = StatsPeriod.MONTH, statsData = previewStats)
     AppTheme{ StatsScreen(state) {} }
 }
