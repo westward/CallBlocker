@@ -1,13 +1,11 @@
 package ua.cv.westward.blocker.ui.mvi
 
+import android.content.Context
 import androidx.annotation.StringRes
 
 /**
  * Text a ViewModel can produce without holding a `Context`: either already-resolved text, or a
  * string resource to be resolved by the View.
- *
- * Resolve it with the module's `resolve()` extension — that half is platform-specific and is the one
- * piece of this type that differs between the two modules.
  */
 sealed interface UiText {
 
@@ -26,6 +24,17 @@ sealed interface UiText {
      * `IllegalFormatException` at the View, not here. Unavoidable with `getString`.
      */
     data class Resource(@param:StringRes val resId: Int, val args: List<Any> = emptyList()): UiText
+
+    /**
+     * Converts UiText into plain string.
+     * [context] is required to resolve string by id from app resources.
+     */
+    fun asString(context: Context): String {
+        return when (this) {
+            is Raw -> value
+            is Resource -> context.getString(resId, *args.toTypedArray())
+        }
+    }
 
     /**
      * Reads at the call site like a constructor — `UiText("Sensor failure")` or
