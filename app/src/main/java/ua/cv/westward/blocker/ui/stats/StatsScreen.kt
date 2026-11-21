@@ -48,8 +48,8 @@ fun StatsScreen(state: StatsUiState, onAction: (StatsAction) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StatsFilter(state, onAction)
-        StatsCards1(state.statsData)
-        StatsCards2(state.statsData)
+        CardsRow1(state.statsData)
+        CardsRow2(state.statsData)
         StatsChart(state.statsData?.chartEntries.orEmpty())
     }
 }
@@ -74,7 +74,7 @@ private fun StatsFilter(
 }
 
 @Composable
-private fun StatsCards1(data: StatsData?) {
+private fun CardsRow1(data: StatsData?) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -101,7 +101,7 @@ private fun StatsCards1(data: StatsData?) {
 }
 
 @Composable
-private fun StatsCards2(data: StatsData?) {
+private fun CardsRow2(data: StatsData?) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -144,8 +144,7 @@ private fun StatsCard(title: String, value: String, subValue: String, color: Col
 @Composable
 private fun StatsChart(entries: List<BarChartEntry>) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            ChartLegend()
+        Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
             if (entries.isEmpty()) {
                 Text(
                     text = stringResource(R.string.stats_chart_no_data),
@@ -154,6 +153,7 @@ private fun StatsChart(entries: List<BarChartEntry>) {
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             } else {
+                ChartLegend()
                 AndroidView(
                     factory = { context -> BlockStatsBarChart(context) },
                     update = { chart -> chart.setEntries(entries) },
