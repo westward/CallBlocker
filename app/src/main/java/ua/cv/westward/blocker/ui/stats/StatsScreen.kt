@@ -194,11 +194,6 @@ private fun TopOffenders(entries: List<TopOffender>, onAction: (StatsAction) -> 
         Column(modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp)) {
-            Text(
-                text = stringResource(R.string.stats_top_offenders_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             if (entries.isEmpty()) {
                 Text(
                     text = stringResource(R.string.stats_top_offenders_empty),
@@ -207,6 +202,11 @@ private fun TopOffenders(entries: List<TopOffender>, onAction: (StatsAction) -> 
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             } else {
+                Text(
+                    text = stringResource(R.string.stats_top_offenders_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 entries.forEachIndexed { index, offender ->
                     TopOffenderItem(index, offender, onAction)
                 }
