@@ -16,7 +16,6 @@ def MAIN_RES_DIRS = [
         'main',
         'settings',
         'sms',
-        'stats',
         'about',
 ]
 
@@ -92,9 +91,10 @@ dependencies {
     debugImplementation libs.compose.ui.tooling
 
     // Lifecycle — ViewModel + LiveData
-    implementation libs.androidx.lifecycle.viewmodel
-    implementation libs.androidx.lifecycle.livedata
-    implementation libs.androidx.lifecycle.runtime
+    implementation libs.lifecycle.viewmodel
+    implementation libs.lifecycle.livedata
+    implementation libs.lifecycle.runtime
+    implementation libs.lifecycle.runtime.compose
 
     // Navigation
     implementation libs.androidx.navigation.fragment
