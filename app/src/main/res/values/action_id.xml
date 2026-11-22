@@ -62,13 +62,6 @@
     <!-- Log actions -->
     <item name="action_log_cleanup_hours" type="id" />
 
-    <!-- Stats actions -->
-    <item name="action_stats_select_period"  type="id" />
-    <item name="action_stats_reload"         type="id" />
-    <item name="action_stats_unblock_number" type="id" />
-    <item name="action_toggle_block_calls"   type="id" />
-    <item name="action_toggle_block_sms"     type="id" />
-
     <!-- List filters -->
     <item name="action_filter" type="id"/>
     <item name="action_filter_all" type="id"/>

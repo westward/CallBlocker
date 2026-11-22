@@ -29,7 +29,7 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
 import javax.inject.Inject
 
 @HiltViewModel
-class StatsViewModelKt @Inject constructor(
+class StatsViewModel @Inject constructor(
     private val statsRepository: StatsRepository,
     private val ruleRepository: RuleRepository,
     private val settings: Settings
@@ -109,6 +109,6 @@ class StatsViewModelKt @Inject constructor(
     }
 
     companion object {
-        private const val TAG = "StatsViewModelKt"
+        private const val TAG = "StatsViewModel"
     }
 }

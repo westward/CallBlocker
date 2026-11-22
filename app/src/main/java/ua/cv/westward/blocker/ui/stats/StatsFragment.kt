@@ -24,7 +24,7 @@ import ua.cv.westward.blocker.ui.mvi.UiMessage
 @AndroidEntryPoint
 class StatsFragment: BaseFragment() {
 
-    private val viewModel: StatsViewModelKt by viewModels()
+    private val viewModel: StatsViewModel by viewModels()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return ComposeView(requireContext()).apply {
