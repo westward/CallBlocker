@@ -124,7 +124,7 @@ private fun CardsRow2(data: StatsData?) {
     ) {
         StatsCard(
             title = stringResource(R.string.stats_hero_block_rate_title),
-            value = data?.let { it.blockRatePercent().toString() + "%" } ?: "-",
+            value = data?.let { it.blockRatePercent.toString() + "%" } ?: "-",
             subValue = data?.let {
                 stringResource(R.string.stats_block_rate_sub,it.blockedTotal + it.passedTotal)
             } ?: "",
@@ -233,7 +233,7 @@ private fun TopOffenderItem(index: Int, offender: TopOffender, onAction: (StatsA
             .weight(1f)
             .padding(start = 4.dp)) {
             Text(
-                text = offender.phoneNumber,
+                text = offender.phoneNumber ?: "",
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -249,7 +249,12 @@ private fun TopOffenderItem(index: Int, offender: TopOffender, onAction: (StatsA
             state = rememberTooltipState()
         ) {
             FilledTonalIconButton(
-                onClick = { onAction(StatsAction.UnblockNumber(offender.phoneNumber)) },
+                onClick = {
+                    offender.phoneNumber?.let { number ->
+                        onAction(StatsAction.UnblockNumber(number))
+                    }
+                },
+                enabled = offender.phoneNumber != null,
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Icon(

@@ -101,7 +101,7 @@ public class BlockStatsBarChart extends View {
         // Max count across all entries (to scale bar heights)
         int maxVal = 1;
         for( BarChartEntry e : entries ) {
-            maxVal = Math.max( maxVal, e.blocked + e.passed );
+            maxVal = Math.max( maxVal, e.getBlocked() + e.getPassed() );
         }
 
         final float cornerRadius = Utils.dpToPx( getContext(), 2 );
@@ -111,8 +111,8 @@ public class BlockStatsBarChart extends View {
             final float         left   = groupGap + i * ( groupWidth + groupGap );
 
             // ---- Blocked bar (left of pair) ----
-            final float blockedFrac   = entry.blocked / (float) maxVal;
-            final float blockedBarH   = Math.max( entry.blocked > 0 ? minBarHeight : 0,
+            final float blockedFrac   = entry.getBlocked() / (float) maxVal;
+            final float blockedBarH   = Math.max( entry.getBlocked() > 0 ? minBarHeight : 0,
                                                    blockedFrac * chartHeight );
             rect.set( left,
                       chartHeight - blockedBarH,
@@ -121,8 +121,8 @@ public class BlockStatsBarChart extends View {
             canvas.drawRoundRect( rect, cornerRadius, cornerRadius, blockedPaint );
 
             // ---- Passed bar (right of pair) ----
-            final float passedFrac    = entry.passed / (float) maxVal;
-            final float passedBarH    = Math.max( entry.passed > 0 ? minBarHeight : 0,
+            final float passedFrac    = entry.getPassed() / (float) maxVal;
+            final float passedBarH    = Math.max( entry.getPassed() > 0 ? minBarHeight : 0,
                                                    passedFrac * chartHeight );
             final float passedLeft    = left + barWidth + pairGap;
             rect.set( passedLeft,
@@ -132,7 +132,7 @@ public class BlockStatsBarChart extends View {
             canvas.drawRoundRect( rect, cornerRadius, cornerRadius, passedPaint );
 
             // ---- Label ----
-            canvas.drawText( entry.label,
+            canvas.drawText( entry.getLabel(),
                              left + groupWidth / 2f,
                              chartHeight + labelHeight * 0.8f,
                              labelPaint );
