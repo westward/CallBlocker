@@ -62,6 +62,7 @@ public class BaseFragment extends Fragment {
             if( message.getActionText() != null && message.getActionCallback() != null ) {
                 snackbar.setAction( message.getActionText(), v -> message.getActionCallback().run() );
             }
+            snackbar.setAnchorView( R.id.bottom_nav );
             snackbar.show();
         }
     }
@@ -73,6 +74,7 @@ public class BaseFragment extends Fragment {
             if( color != 0 ) {
                 snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), color ));
             }
+            snackbar.setAnchorView( R.id.bottom_nav );
             snackbar.show();
         }
     }
@@ -82,6 +84,7 @@ public class BaseFragment extends Fragment {
         if( rootView != null ) {
             Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT )
                 .setBackgroundTint( ContextCompat.getColor( requireActivity(), color ))
+                .setAnchorView( R.id.bottom_nav )
                 .show();
         }
     }
@@ -90,7 +93,9 @@ public class BaseFragment extends Fragment {
     protected void showSnackbar( @NonNull String message ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT ).show();
+            Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT )
+                .setAnchorView( R.id.bottom_nav )
+                .show();
         }
     }
 }
