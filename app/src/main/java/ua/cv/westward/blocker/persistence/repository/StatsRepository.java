@@ -87,11 +87,12 @@ public class StatsRepository {
         final List<TopOffender> result = new ArrayList<>(rows.size());
         for( TopOffenderRow row: rows ) {
             final String number = row.getPhoneNumber();
-            final String name = StringUtils.isBlank( number )
-                ? context.getString( R.string.stats_hidden_number)
-                : ContactsUtils.getDisplayName( context, number);
             final int count = row.getBlockedCount();
-            result.add( new TopOffender( number, name, count ));
+            if( StringUtils.isBlank( number )) {
+                result.add( new TopOffender( null, context.getString( R.string.stats_hidden_number), count ));
+            } else {
+                result.add( new TopOffender( number, ContactsUtils.getDisplayName( context, number), count ));
+            }
         }
         return result;
     }
