@@ -233,7 +233,7 @@ private fun TopOffenderItem(index: Int, offender: TopOffender, onAction: (StatsA
             .weight(1f)
             .padding(start = 4.dp)) {
             Text(
-                text = offender.phoneNumber ?: "",
+                text = offender.displayName,
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -325,9 +325,9 @@ private val previewStatsWeek = StatsData(
     listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         .mapIndexed { i, day -> BarChartEntry(day, (i * 3) % 10, 10 + i * 2) },
     listOf(
-        TopOffender("+380501234567", 12),
-        TopOffender("+380671112233", 7),
-        TopOffender("+380930001122", 3),
+        TopOffender("+380501234567", "1234567", 12),
+        TopOffender("+380671112233", "John Week", 7),
+        TopOffender("+380930001122", "+380930001122", 3),
     )
 )
 

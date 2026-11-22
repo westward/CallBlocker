@@ -9,7 +9,7 @@ import java.util.List;
 
 import ua.cv.westward.blocker.model.entity.BlockEventEntity;
 import ua.cv.westward.blocker.model.stats.BucketRow;
-import ua.cv.westward.blocker.model.stats.TopOffender;
+import ua.cv.westward.blocker.model.stats.TopOffenderRow;
 
 /**
  * DAO for the block_events table.
@@ -76,6 +76,6 @@ public interface BlockEventDao {
     @Query( "SELECT phoneNumber, COUNT(*) AS blockedCount " +
             "FROM block_events WHERE timestamp >= :from AND timestamp < :to AND wasBlocked = 1 " +
             "GROUP BY phoneNumber ORDER BY blockedCount DESC LIMIT :limit" )
-    List<TopOffender> getTopOffenders( long from, long to, int limit );
+    List<TopOffenderRow> getTopOffenders( long from, long to, int limit );
 }
 

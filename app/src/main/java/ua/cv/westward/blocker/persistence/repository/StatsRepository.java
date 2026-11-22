@@ -1,6 +1,10 @@
 package ua.cv.westward.blocker.persistence.repository;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
+
+import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -12,8 +16,10 @@ import java.util.Locale;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.Completable;
 import io.reactivex.Single;
+import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlockEventEntity;
 import ua.cv.westward.blocker.model.entity.RuleEntity;
 import ua.cv.westward.blocker.model.stats.BarChartEntry;
@@ -21,8 +27,10 @@ import ua.cv.westward.blocker.model.stats.BucketRow;
 import ua.cv.westward.blocker.model.stats.StatsData;
 import ua.cv.westward.blocker.model.stats.StatsPeriod;
 import ua.cv.westward.blocker.model.stats.TopOffender;
+import ua.cv.westward.blocker.model.stats.TopOffenderRow;
 import ua.cv.westward.blocker.persistence.dao.BlockEventDao;
 import ua.cv.westward.blocker.persistence.dao.RuleDao;
+import ua.cv.westward.blocker.utils.ContactsUtils;
 
 /**
  * Repository for stats-related data.
@@ -35,11 +43,13 @@ public class StatsRepository {
 
     private static final int TOP_OFFENDERS_LIMIT = 5;
 
+    private final Context context;
     private final BlockEventDao blockEventDao;
     private final RuleDao       ruleDao;
 
     @Inject
-    public StatsRepository( BlockEventDao blockEventDao, RuleDao ruleDao ) {
+    public StatsRepository( @ApplicationContext Context context, BlockEventDao blockEventDao, RuleDao ruleDao ) {
+        this.context = context;
         this.blockEventDao = blockEventDao;
         this.ruleDao       = ruleDao;
     }
@@ -73,6 +83,20 @@ public class StatsRepository {
     // ---- Internal ----
 
     @NonNull
+    private List<TopOffender> buildTopOffenders( @NonNull List<TopOffenderRow> rows ) {
+        final List<TopOffender> result = new ArrayList<>(rows.size());
+        for( TopOffenderRow row: rows ) {
+            final String number = row.getPhoneNumber();
+            final String name = StringUtils.isBlank( number )
+                ? context.getString( R.string.stats_hidden_number)
+                : ContactsUtils.getDisplayName( context, number);
+            final int count = row.getBlockedCount();
+            result.add( new TopOffender( number, name, count ));
+        }
+        return result;
+    }
+
+    @NonNull
     private StatsData buildStatsData( StatsPeriod period ) {
         final long[] range = periodRange( period );
         final long from = range[0];
@@ -86,16 +110,16 @@ public class StatsRepository {
         final int passedCalls   = blockEventDao.countPassedByType( from, to, BlockEventEntity.TYPE_CALL );
         final int blacklistSize = ruleDao.countByType( RuleEntity.TYPE_BLACKLIST );
 
-        final List<BucketRow>     buckets     = fetchBuckets( period, from, to );
-        final List<BarChartEntry> chartEntries = buildChartEntries( period, buckets );
-        final List<TopOffender>   topOffenders = blockEventDao.getTopOffenders( from, to, TOP_OFFENDERS_LIMIT );
+        final List<BucketRow> buckets = fetchBuckets( period, from, to );
+        final List<TopOffenderRow> offenders = blockEventDao.getTopOffenders( from, to, TOP_OFFENDERS_LIMIT );
 
         return new StatsData( period,
                               blockedTotal, passedTotal,
                               blockedSms, blockedCalls,
                               passedSms, passedCalls,
                               blacklistSize,
-                              chartEntries, topOffenders );
+                              buildChartEntries( period, buckets ),
+                              buildTopOffenders( offenders ));
     }
 
     /** Returns [fromMillis, toMillis) for the given period. */
