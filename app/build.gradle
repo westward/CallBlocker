@@ -19,6 +19,11 @@ def MAIN_RES_DIRS = [
         'about',
 ]
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.generateKotlin", "false")
+}
+
 android {
     namespace = 'ua.cv.westward.blocker'
     signingConfigs {
@@ -36,12 +41,6 @@ android {
         targetSdk libs.versions.targetSdk.get().toInteger()
         versionCode 1
         versionName "1.12"
-
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
-            }
-        }
     }
     buildTypes {
         debug {
@@ -103,7 +102,7 @@ dependencies {
     // Room
     implementation libs.androidx.room.runtime
     implementation libs.androidx.rx.room
-    annotationProcessor libs.androidx.room.compiler
+    ksp libs.androidx.room.compiler
 
     // Hilt
     implementation libs.hilt.android
