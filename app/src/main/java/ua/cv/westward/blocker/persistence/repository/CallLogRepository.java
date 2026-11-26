@@ -8,6 +8,7 @@ import javax.inject.Singleton;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.Single;
+import kotlinx.coroutines.flow.Flow;
 import ua.cv.westward.blocker.model.entity.CallLogEntity;
 import ua.cv.westward.blocker.model.entity.CallLogRecord;
 import ua.cv.westward.blocker.persistence.dao.CallLogDao;
@@ -41,5 +42,7 @@ public class CallLogRepository {
     public Completable deleteCallsOlderThan( long cutoff ) {
         return Completable.fromAction( () -> callDao.deleteOlderThan( cutoff ));
     }
+
+    public Flow<List<CallLogEntity>> allCalls() { return callDao.allCalls(); }
 }
 

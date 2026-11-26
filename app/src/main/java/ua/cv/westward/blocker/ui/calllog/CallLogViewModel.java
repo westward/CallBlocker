@@ -79,7 +79,7 @@ public class CallLogViewModel extends BaseViewModel<CallLogState, CallLogState.B
             .subscribeOn( Schedulers.io() )
             .observeOn( Schedulers.io() )
             .map( filtered -> new FilteredList<>(
-                transformer.fromCallList( filtered.items ), filtered.emptyDueToFilter ))
+                transformer.fromCallList( filtered.items, ListFilter.ALL ), filtered.emptyDueToFilter ))
             .observeOn( AndroidSchedulers.mainThread() )
             .doOnNext( sectionedCalls::setValue )
             // Runs on the main thread: observeOn delivers onError on its worker as well.

@@ -3,6 +3,9 @@ package ua.cv.westward.blocker.ui.calllog
 import android.content.Context
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.entity.CallLogEntity
+import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_BLOCKED
+import ua.cv.westward.blocker.model.ui.ListFilter
+import ua.cv.westward.blocker.model.ui.ListFilters
 import ua.cv.westward.blocker.utils.ContactsUtils
 import ua.cv.westward.blocker.utils.TimeRanges
 import ua.cv.westward.blocker.utils.TimeSection
@@ -37,7 +40,7 @@ class CallLogItemsTransformer(private val context: Context) {
      * with section headers.
      * The input list is expected to be sorted by timestamp descending (most recent first).
      */
-    fun fromCallList(calls: List<CallLogEntity>): List<CallDisplayItem> {
+    fun fromCallList(calls: List<CallLogEntity>, filter: ListFilter): List<CallDisplayItem> {
         if (calls.isEmpty()) return emptyList()
 
         val bounds = TimeRanges.Boundaries(System.currentTimeMillis())
@@ -46,6 +49,8 @@ class CallLogItemsTransformer(private val context: Context) {
         var section: TimeSection? = null
 
         for (item in calls) {
+            if (!ListFilters.matchesCall(item.callType == TYPE_BLOCKED, filter)) continue
+
             val itemSection = TimeRanges.sectionOf(bounds, item.timestamp)
             if (section == null) {
                 section = itemSection
@@ -65,7 +70,9 @@ class CallLogItemsTransformer(private val context: Context) {
             }
             accumulator.add(CallGroup(item))
         }
-        appendGroupSection(result, section!!, accumulator)
+
+        if (section == null) return emptyList()
+        appendGroupSection(result, section, accumulator)
         return result
     }
 
