@@ -1,8 +1,14 @@
 package ua.cv.westward.blocker.ui.calllog
 
+import android.net.Uri
+
 import ua.cv.westward.blocker.model.ui.ListFilter
 
 sealed interface CallLogAction {
+    data class AddContact(val number: String?): CallLogAction
+    data class CallBack(val number: String?): CallLogAction
+    data class CopyNumber(val number: String?): CallLogAction
+    data class FindInBrowser(val number: String?): CallLogAction
     data object Reload : CallLogAction
     data class SelectFilter(val filter: ListFilter): CallLogAction
 }
@@ -18,3 +24,10 @@ data class CallLogUiState(
     val data: CallLogData,
     val blockUnknownCallers: Boolean
 )
+
+sealed interface CallLogNavigation {
+    data class AddContact(val number: String): CallLogNavigation
+    data class CallBack(val number: String): CallLogNavigation
+    data class CopyNumber(val number: String): CallLogNavigation
+    data class FindInBrowser(val uri: Uri): CallLogNavigation
+}
