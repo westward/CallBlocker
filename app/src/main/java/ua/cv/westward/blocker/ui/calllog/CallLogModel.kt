@@ -15,7 +15,9 @@ sealed interface CallLogAction {
     data class  DeleteCalls(val option: DeleteOption): CallLogAction
     data class  FindInBrowser(val number: String?): CallLogAction
     data object Reload : CallLogAction
+    data object ReloadBlockUnknown: CallLogAction
     data class  SelectFilter(val filter: ListFilter): CallLogAction
+    data class  SetBlockUnknown(val enabled: Boolean): CallLogAction
     data class  Unblock(val number: String?): CallLogAction
     data class  Undelete(val call: CallLogEntity): CallLogAction
     data class  Whitelist(val number: String?): CallLogAction

@@ -120,11 +120,13 @@ class CallLogViewModelKt @Inject constructor(
             is CallLogAction.Delete -> deleteNumber(action.call)
             is CallLogAction.DeleteCallsAsk -> confirmDeleteRange()
             is CallLogAction.DeleteCalls -> deleteRange(action.option)
-            is CallLogAction.Reload -> Unit  // handled by the calls flow
             is CallLogAction.FindInBrowser -> navigate(action.number) { number ->
                 FindInBrowser((AppConstants.GOOGLE_SEARCH_URL + Uri.encode(number)).toUri())
             }
+            is CallLogAction.Reload -> Unit  // handled by the calls flow
+            is CallLogAction.ReloadBlockUnknown -> reloadBlockUnknown()
             is CallLogAction.SelectFilter -> selectFilter(action.filter)
+            is CallLogAction.SetBlockUnknown -> setBlockUnknown(action.enabled)
             is CallLogAction.Unblock -> unblockNumber(action.number)
             is CallLogAction.Undelete -> undeleteNumber(action.call)
             is CallLogAction.Whitelist -> whitelistNumber(action.number)
@@ -162,9 +164,9 @@ class CallLogViewModelKt @Inject constructor(
     }
 
     /**
-     * Counts each delete range against a single {@code now}, then hands the surviving
+     * Counts each delete range against a single `now`, then hands the surviving
      * options to the UI.
-     * <p>
+     *
      * The ranges are not always nested: in January "older than previous month" reaches
      * further back than "older than this year", and in February the two coincide. Sorting
      * by cutoff and dropping duplicates keeps the dialog ordered least-destructive-first
@@ -198,9 +200,8 @@ class CallLogViewModelKt @Inject constructor(
 
     private suspend fun countFor(range: DeleteRange, now: Long): DeleteOption {
         val cutoff = range.cutoff(now)
-        return callLogRepository.countCallsOlderThan(cutoff)
-            .map { count -> DeleteOption(range, cutoff, count) }
-            .await()
+        val count = callLogRepository.countCallsOlderThan(cutoff).await()
+        return DeleteOption(range, cutoff, count)
     }
 
     private suspend fun deleteRange(option: DeleteOption) {
@@ -233,9 +234,25 @@ class CallLogViewModelKt @Inject constructor(
         _navigation.trySend(block(number))
     }
 
+    private fun reloadBlockUnknown() {
+        _state.update { it.copy(blockUnknownCallers = settings.getBoolean(Metadata.BLOCK_UNKNOWN_CALLERS)) }
+    }
+
     private fun selectFilter(filter: ListFilter) {
         settings.setString(Metadata.CALL_LOG_FILTER, filter.name)
         _state.update { it.copy(filter = filter) }
+    }
+
+    private fun setBlockUnknown(enabled: Boolean) {
+        settings.setBoolean(Metadata.BLOCK_UNKNOWN_CALLERS, enabled)
+        _state.update { it.copy(blockUnknownCallers = enabled) }
+        showMessage(UiMessage(Kind.INFO,
+            UiText(if (enabled) R.string.call_log_block_unknown_on else R.string.call_log_block_unknown_off),
+            UiMessage.Button(
+                UiText(R.string.undo),
+                CallLogAction.SetBlockUnknown(!enabled)
+            )
+        ))
     }
 
     private fun showMessage(kind: Kind, @StringRes resId: Int, vararg args: Any) {
@@ -254,7 +271,7 @@ class CallLogViewModelKt @Inject constructor(
                 hiddenByFilter = calls.isNotEmpty() && sectioned.isEmpty()
             )
         }
-        .catch { ex ->
+        .catch { ex ->  //NOSONAR
             Utils.logError(TAG, "Failed to build sectioned call list", ex)
             showMessage(Kind.ERROR, R.string.call_log_load_error)
             emit(CallLogData(loadFailed = true))
