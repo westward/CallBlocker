@@ -57,7 +57,7 @@ class CallLogViewModelKt @Inject constructor(
     private val _messages = Channel<UiMessage<CallLogAction>>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
-    // VM- > UI: Navigation flow
+    // VM -> UI: Navigation flow
     private val _navigation = Channel<CallLogNavigation>(Channel.BUFFERED)
     val navigation = _navigation.receiveAsFlow()
 
@@ -107,7 +107,9 @@ class CallLogViewModelKt @Inject constructor(
             is CallLogAction.CallBack -> navigate(action.number,CallLogNavigation::CallBack)
             is CallLogAction.CopyNumber -> navigate(action.number, CallLogNavigation::CopyNumber)
             is CallLogAction.Reload -> Unit  // handled by the calls flow
-            is CallLogAction.FindInBrowser -> findInBrowser(action.number)
+            is CallLogAction.FindInBrowser -> navigate(action.number) { number ->
+                CallLogNavigation.FindInBrowser((AppConstants.GOOGLE_SEARCH_URL + Uri.encode(number)).toUri())
+            }
             is CallLogAction.SelectFilter -> selectFilter(action.filter)
         }
     }
@@ -118,15 +120,6 @@ class CallLogViewModelKt @Inject constructor(
             data = CallLogData(),
             blockUnknownCallers = settings.getBoolean(Metadata.BLOCK_UNKNOWN_CALLERS)
         )
-    }
-
-    private fun findInBrowser(number: String?) {
-        if (number.isNullOrBlank()) {
-            showMessage(Kind.INFO, R.string.action_number_hidden)
-            return
-        }
-        val uri = (AppConstants.GOOGLE_SEARCH_URL + Uri.encode(number)).toUri()
-        _navigation.trySend(CallLogNavigation.FindInBrowser(uri))
     }
 
     private fun navigate(number: String?, nav: (String) -> CallLogNavigation) {
