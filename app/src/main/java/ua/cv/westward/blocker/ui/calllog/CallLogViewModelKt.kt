@@ -9,15 +9,17 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.onFailure
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,7 +52,7 @@ class CallLogViewModelKt @Inject constructor(
     private val _messages = Channel<UiMessage<CallLogAction>>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
     // UI actions flow
-    private val actions = Channel<CallLogAction>(Channel.BUFFERED)
+    private val actions = MutableSharedFlow<CallLogAction>(extraBufferCapacity = 32)
 
     private val filterFlow = _state.map { it.filter }.distinctUntilChanged()
     private val transformer = CallLogItemsTransformer(context)
@@ -58,7 +60,7 @@ class CallLogViewModelKt @Inject constructor(
     init {
         // UI Events flow
         viewModelScope.launch {
-            actions.receiveAsFlow().collect { action ->
+            actions.collect { action ->
                 suspendRunCatching { handle(action) }
                     .onFailure { ex ->
                         Utils.logError(TAG, "$action handler failure", ex)
@@ -68,7 +70,10 @@ class CallLogViewModelKt @Inject constructor(
         }
         // Calls flow
         viewModelScope.launch {
-            filterFlow
+            merge(
+                filterFlow,
+                actions.filterIsInstance<CallLogAction.Reload>().map { _state.value.filter }
+            )
                 .flatMapLatest { filter ->
                     callLogRepository.allCalls()
                         .map { calls ->
@@ -92,8 +97,9 @@ class CallLogViewModelKt @Inject constructor(
     }
 
     fun onAction(action: CallLogAction) {
-        actions.trySend(action)
-            .onFailure { cause -> Timber.w(cause, "Action dropped: %s", action) }
+        if (!actions.tryEmit(action)) {
+            Timber.w("Action dropped: %s", action)
+        }
         //todo make Utils.logWarn or extend function with +1 arg of error level
     }
 
@@ -101,7 +107,7 @@ class CallLogViewModelKt @Inject constructor(
 
     private suspend fun handle(action: CallLogAction) {
         when (action) {
-            is CallLogAction.Reload -> {}       //todo
+            is CallLogAction.Reload -> {}   //handled by the calls flow
             is CallLogAction.SelectFilter -> selectFilter(action.filter)
         }
     }
