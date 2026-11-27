@@ -1,16 +1,22 @@
 package ua.cv.westward.blocker.ui.calllog
 
 import android.net.Uri
+import ua.cv.westward.blocker.model.entity.CallLogEntity
 
 import ua.cv.westward.blocker.model.ui.ListFilter
 
 sealed interface CallLogAction {
-    data class AddContact(val number: String?): CallLogAction
-    data class CallBack(val number: String?): CallLogAction
-    data class CopyNumber(val number: String?): CallLogAction
-    data class FindInBrowser(val number: String?): CallLogAction
+    data class  AddContact(val number: String?): CallLogAction
+    data class  Block(val number: String?): CallLogAction
+    data class  CallBack(val number: String?): CallLogAction
+    data class  CopyNumber(val number: String?): CallLogAction
+    data class  Delete(val call: CallLogEntity): CallLogAction
+    data class  FindInBrowser(val number: String?): CallLogAction
     data object Reload : CallLogAction
-    data class SelectFilter(val filter: ListFilter): CallLogAction
+    data class  SelectFilter(val filter: ListFilter): CallLogAction
+    data class  Unblock(val number: String?): CallLogAction
+    data class  Undelete(val call: CallLogEntity): CallLogAction
+    data class  Whitelist(val number: String?): CallLogAction
 }
 
 data class CallLogData(
