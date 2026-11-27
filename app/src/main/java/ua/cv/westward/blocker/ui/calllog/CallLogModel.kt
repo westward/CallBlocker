@@ -11,6 +11,8 @@ sealed interface CallLogAction {
     data class  CallBack(val number: String?): CallLogAction
     data class  CopyNumber(val number: String?): CallLogAction
     data class  Delete(val call: CallLogEntity): CallLogAction
+    data object DeleteCallsAsk: CallLogAction
+    data class  DeleteCalls(val option: DeleteOption): CallLogAction
     data class  FindInBrowser(val number: String?): CallLogAction
     data object Reload : CallLogAction
     data class  SelectFilter(val filter: ListFilter): CallLogAction
@@ -34,6 +36,7 @@ data class CallLogUiState(
 sealed interface CallLogNavigation {
     data class AddContact(val number: String): CallLogNavigation
     data class CallBack(val number: String): CallLogNavigation
+    data class ConfirmDelete(val options: List<DeleteOption>): CallLogNavigation
     data class CopyNumber(val number: String): CallLogNavigation
     data class FindInBrowser(val uri: Uri): CallLogNavigation
 }

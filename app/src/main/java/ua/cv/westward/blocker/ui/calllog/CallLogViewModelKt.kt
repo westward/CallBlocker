@@ -118,6 +118,8 @@ class CallLogViewModelKt @Inject constructor(
             is CallLogAction.CallBack -> navigate(action.number,CallLogNavigation::CallBack)
             is CallLogAction.CopyNumber -> navigate(action.number, CallLogNavigation::CopyNumber)
             is CallLogAction.Delete -> deleteNumber(action.call)
+            is CallLogAction.DeleteCallsAsk -> confirmDeleteRange()
+            is CallLogAction.DeleteCalls -> deleteRange(action.option)
             is CallLogAction.Reload -> Unit  // handled by the calls flow
             is CallLogAction.FindInBrowser -> navigate(action.number) { number ->
                 FindInBrowser((AppConstants.GOOGLE_SEARCH_URL + Uri.encode(number)).toUri())
@@ -150,12 +152,63 @@ class CallLogViewModelKt @Inject constructor(
                     .build()
             ).await()
         }
-        showMessage( UiMessage(Kind.INFO,
+        showMessage(UiMessage(Kind.INFO,
             UiText(R.string.number_blocked, number),
             UiMessage.Button(
                 UiText(R.string.undo),
                 CallLogAction.Unblock(number)
             )
+        ))
+    }
+
+    /**
+     * Counts each delete range against a single {@code now}, then hands the surviving
+     * options to the UI.
+     * <p>
+     * The ranges are not always nested: in January "older than previous month" reaches
+     * further back than "older than this year", and in February the two coincide. Sorting
+     * by cutoff and dropping duplicates keeps the dialog ordered least-destructive-first
+     * and free of identical rows in every month.
+     */
+    private suspend fun confirmDeleteRange() {
+        val now = System.currentTimeMillis()
+        val options: List<DeleteOption> = withContext(ioDispatcher) {
+            val all = countFor(DeleteRange.ALL, now)
+            val prevMonth = countFor(DeleteRange.BEFORE_PREV_MONTH, now)
+            val thisYear = countFor(DeleteRange.BEFORE_THIS_YEAR, now)
+            val candidates = listOf(thisYear, prevMonth, all ).sortedBy { it.cutoff }
+
+            val result = mutableListOf<DeleteOption>()
+            var previousCutoff = Long.MIN_VALUE
+            for(option in candidates) {
+                if (option.count == 0) continue
+                if (option.cutoff == previousCutoff) continue
+                result.add(option)
+                previousCutoff = option.cutoff
+            }
+            result
+        }
+
+        if (options.isEmpty()) {
+            showMessage(Kind.INFO,R.string.call_log_delete_nothing)
+        } else {
+            _navigation.trySend(CallLogNavigation.ConfirmDelete(options))
+        }
+    }
+
+    private suspend fun countFor(range: DeleteRange, now: Long): DeleteOption {
+        val cutoff = range.cutoff(now)
+        return callLogRepository.countCallsOlderThan(cutoff)
+            .map { count -> DeleteOption(range, cutoff, count) }
+            .await()
+    }
+
+    private suspend fun deleteRange(option: DeleteOption) {
+        withContext(ioDispatcher) {
+            callLogRepository.deleteCallsOlderThan(option.cutoff).await()
+        }
+        showMessage(UiMessage(Kind.INFO,
+            UiText.Plural(R.plurals.call_log_deleted, option.count)
         ))
     }
 
@@ -172,12 +225,12 @@ class CallLogViewModelKt @Inject constructor(
         ))
     }
 
-    private fun navigate(number: String?, nav: (String) -> CallLogNavigation) {
+    private fun navigate(number: String?, block: (String) -> CallLogNavigation) {
         if (number.isNullOrBlank()) {
             showMessage(Kind.INFO, R.string.action_number_hidden)
             return
         }
-        _navigation.trySend(nav(number))
+        _navigation.trySend(block(number))
     }
 
     private fun selectFilter(filter: ListFilter) {

@@ -1,6 +1,7 @@
 package ua.cv.westward.blocker.ui.mvi
 
 import android.content.Context
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 
 /**
@@ -25,6 +26,8 @@ sealed interface UiText {
      */
     data class Resource(@param:StringRes val resId: Int, val args: List<Any> = emptyList()): UiText
 
+    data class Plural(@param:PluralsRes val resId: Int, val count: Int): UiText
+
     /**
      * Converts UiText into plain string.
      * [context] is required to resolve string by id from app resources.
@@ -33,6 +36,7 @@ sealed interface UiText {
         return when (this) {
             is Raw -> value
             is Resource -> context.getString(resId, *args.toTypedArray())
+            is Plural -> context.resources.getQuantityString(resId, count, count)
         }
     }
 
