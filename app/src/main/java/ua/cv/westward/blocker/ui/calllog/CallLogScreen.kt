@@ -3,12 +3,26 @@ package ua.cv.westward.blocker.ui.calllog
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +56,57 @@ private data class CallTypeUi(
 private val timeFormatter = TimeFormatter()
 
 @Composable
+private fun CallList(items: List<CallDisplayItem>, modifier: Modifier = Modifier) {
+    val listState = rememberLazyListState()
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        state = listState,
+        contentPadding = WindowInsets.systemBars
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            .add(WindowInsets(left = 8.dp, right = 8.dp, bottom = 8.dp + 80.dp))
+            .asPaddingValues(),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        for (item: CallDisplayItem in items) {
+            when (item) {
+                is CallDisplayItem.Header -> stickyHeader(key = "header_${item.label}") {
+                    SectionHeader(item.label)
+                }
+                is CallDisplayItem.Call -> item(key = item.entity.id) {
+                    val top = if (item.indexInSection == 0) 16.dp else 4.dp
+                    val bottom = if (item.indexInSection == item.sectionCount-1) 16.dp else 4.dp
+                    Card(
+                        shape = RoundedCornerShape(
+                            topStart = top, topEnd = top,
+                            bottomStart = bottom, bottomEnd = bottom
+                        ),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+                    ) {
+                        CallRow(item, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(label: String) {
+    Text(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+@Composable
 private fun CallRow(item: CallDisplayItem.Call, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
@@ -61,7 +126,7 @@ private fun CallRow(item: CallDisplayItem.Call, modifier: Modifier = Modifier) {
                 )
                 Text(
                     text = timeFormatter.formatTimestamp( item.entity.timestamp ),
-                    modifier = Modifier.widthIn(max = 140.dp),
+                    modifier = Modifier.padding(start = 16.dp).widthIn(max = 140.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
@@ -150,6 +215,39 @@ private fun callType(entity: CallLogEntity): CallTypeUi? {
         )
         else -> null
     }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun PreviewCallList() {
+    val now = System.currentTimeMillis()
+    val day = 24 * 60 * 60 * 1000L
+
+    val items = listOf(
+        CallDisplayItem.Header("Сегодня"),
+        CallDisplayItem.Call(
+            CallLogEntity(1, "0991234567", now, TYPE_INCOMING,
+                false, 90, false, false),
+            null, 0, 3, 1
+        ),
+        CallDisplayItem.Call(
+            CallLogEntity(2, "0501112233", now - 3_600_000, TYPE_MISSED,
+                false, 0, false, false),
+            null, 1, 3, 2
+        ),
+        CallDisplayItem.Call(
+            CallLogEntity(3, "0677654321", now - 7_200_000, TYPE_OUTGOING,
+                false, 245, false, false),
+            null, 2, 3, 1
+        ),
+        CallDisplayItem.Header("Вчера"),
+        CallDisplayItem.Call(
+            CallLogEntity(4, "0441234567", now - day, TYPE_INCOMING,
+                false, 0, true, false),
+            null, 0, 1, 1
+        )
+    )
+    AppTheme { CallList(items) }
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 64)
