@@ -273,7 +273,6 @@ class CallLogViewModelKt @Inject constructor(
         }
         .catch { ex ->  //NOSONAR
             Utils.logError(TAG, "Failed to build sectioned call list", ex)
-            showMessage(Kind.ERROR, R.string.call_log_load_error)
             emit(CallLogData(loadFailed = true))
         }
 

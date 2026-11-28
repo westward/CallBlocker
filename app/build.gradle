@@ -136,6 +136,7 @@ dependencies {
 
     // Image loading
     implementation libs.glide
+    implementation libs.coil.compose
 
     // Testing
     testImplementation libs.junit

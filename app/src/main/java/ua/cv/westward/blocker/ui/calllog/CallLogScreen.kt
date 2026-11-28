@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.calllog
 
+import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -20,16 +21,20 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,12 +42,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.entity.CallLogEntity
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_BLOCKED
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_INCOMING
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_MISSED
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_OUTGOING
+import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable
 import ua.cv.westward.blocker.ui.compose.AppTheme
 import ua.cv.westward.blocker.ui.sms.list.TimeFormatter
 import ua.cv.westward.blocker.utils.DateUtils
@@ -54,6 +61,19 @@ private data class CallTypeUi(
 )
 
 private val timeFormatter = TimeFormatter()
+
+@Composable
+private fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
+    if (data.items.isEmpty()) {
+        if (data.loadFailed) {
+            ErrorView(onAction, modifier = modifier)
+        } else {
+            EmptyView(data.hiddenByFilter, modifier = modifier)
+        }
+    } else {
+        CallList(data.items, modifier = modifier)
+    }
+}
 
 @Composable
 private fun CallList(items: List<CallDisplayItem>, modifier: Modifier = Modifier) {
@@ -112,7 +132,7 @@ private fun CallRow(item: CallDisplayItem.Call, modifier: Modifier = Modifier) {
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Avatar()
+        Avatar(item.displayName, item.photoUriString)
         Column(
             modifier = Modifier.weight(1f)
         ) {
@@ -175,12 +195,66 @@ private fun CallRow(item: CallDisplayItem.Call, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Avatar() {
+private fun Avatar(name: String, photoUri: Uri?) {
     Box(
         modifier = Modifier
             .size(40.dp)
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clip(CircleShape)
+            .background(colorResource(R.color.contact_background)),
+        contentAlignment = Alignment.Center
     ) {
+        Text(
+            text = ContactInitialsDrawable.extractInitials(name),
+            color = colorResource(R.color.contact_initials)
+        )
+        AsyncImage(
+            model = photoUri,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize()
+        )
+    }
+}
+
+@Composable
+private fun EmptyView(hiddenByFilter: Boolean, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_call_empty),
+            contentDescription = null,
+            modifier = Modifier.size(64.dp),
+            tint = Color.Unspecified
+        )
+        Text(
+            text = stringResource(if (hiddenByFilter) R.string.call_log_empty_filtered else R.string.no_call_logs),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ErrorView(onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(R.string.call_log_load_error),
+            modifier = Modifier.padding(bottom = 16.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        TextButton(
+            onClick = { onAction(CallLogAction.Reload) },
+        ) {
+            Text(text = stringResource(R.string.reload))
+        }
     }
 }
 
@@ -217,12 +291,11 @@ private fun callType(entity: CallLogEntity): CallTypeUi? {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 640)
+@Preview(showBackground = true, widthDp = 360, heightDp = 400)
 @Composable
 private fun PreviewCallList() {
     val now = System.currentTimeMillis()
     val day = 24 * 60 * 60 * 1000L
-
     val items = listOf(
         CallDisplayItem.Header("Сегодня"),
         CallDisplayItem.Call(
@@ -247,25 +320,27 @@ private fun PreviewCallList() {
             null, 0, 1, 1
         )
     )
-    AppTheme { CallList(items) }
+    val data = CallLogData(items, hiddenByFilter = false, loadFailed = false)
+    AppTheme { CallLogContent(data, {}) }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 64)
+@Preview(showBackground = true, widthDp = 360, heightDp = 200)
 @Composable
-private fun PreviewCallRow() {
-    val now = System.currentTimeMillis()
-    val entity = CallLogEntity(1,"0991234567", now, TYPE_INCOMING,
-        false, 90, false,false)
-    val item = CallDisplayItem.Call(entity, null, 0, 1, 3)
-    AppTheme { CallRow(item) }
+private fun PreviewEmptyList() {
+    val data = CallLogData(listOf(), hiddenByFilter = false, loadFailed = false)
+    AppTheme { CallLogContent(data, {}) }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 64)
+@Preview(showBackground = true, widthDp = 360, heightDp = 200)
 @Composable
-private fun PreviewBlacklistRow() {
-    val now = System.currentTimeMillis()
-    val entity = CallLogEntity(1,"0991234567", now+100000, TYPE_INCOMING,
-        false, 0, true,false)
-    val item = CallDisplayItem.Call(entity, null, 0, 1, 3)
-    AppTheme { CallRow(item) }
+private fun PreviewFilteredList() {
+    val data = CallLogData(listOf(), hiddenByFilter = true, loadFailed = false)
+    AppTheme { CallLogContent(data, {}) }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 200)
+@Composable
+private fun PreviewError() {
+    val data = CallLogData(listOf(), hiddenByFilter = false, loadFailed = true)
+    AppTheme { CallLogContent(data, {}) }
 }

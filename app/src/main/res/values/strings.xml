@@ -66,6 +66,7 @@
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="mark_as_read">Read</string>
+    <string name="reload">Reload</string>
     <string name="remove">Remove</string>
     <string name="save">Save</string>
     <string name="share">Share</string>
