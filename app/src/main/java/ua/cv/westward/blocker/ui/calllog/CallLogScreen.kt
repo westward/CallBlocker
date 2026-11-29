@@ -75,6 +75,12 @@ private data class CallTypeUi(
     val color: Color
 )
 
+private data class MenuEntry(
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+    val action: CallLogAction
+)
+
 private val timeFormatter = TimeFormatter()
 
 @Composable
@@ -138,16 +144,18 @@ private fun CallCard(item: CallDisplayItem.Call, shape: Shape, onAction: (CallLo
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val number = item.entity.phoneNumber
             val menu = listOf(
-                R.string.call_log_call_back to CallLogAction.CallBack(number),
-                R.string.call_log_copy_number to CallLogAction.CopyNumber(number),
-                R.string.call_log_add_to_contacts to CallLogAction.AddContact(number),
-                R.string.call_log_find_number to CallLogAction.FindInBrowser(number),
-                R.string.call_log_block_number to CallLogAction.Block(number),
-                R.string.call_log_delete_number to CallLogAction.Delete(item.entity)
+                MenuEntry(R.string.call_log_call_back, R.drawable.outline_call_24, CallLogAction.CallBack(number)),
+                MenuEntry(R.string.call_log_copy_number, R.drawable.outline_content_copy_24, CallLogAction.CopyNumber(number)),
+                MenuEntry(R.string.call_log_add_to_contacts, R.drawable.outline_person_add_24, CallLogAction.AddContact(number)),
+                MenuEntry(R.string.call_log_find_number, R.drawable.outline_person_search_24, CallLogAction.FindInBrowser(number)),
+                MenuEntry(R.string.call_log_block_number, R.drawable.outline_block_24, CallLogAction.Block(number)),
+                MenuEntry(R.string.call_log_whitelist_number, R.drawable.outline_check_circle_24, CallLogAction.Whitelist(number)),
+                MenuEntry(R.string.call_log_delete_number, R.drawable.outline_delete_24, CallLogAction.Delete(item.entity))
             )
-            for ((label, action) in menu) {
+            for ((label, icon, action) in menu) {
                 DropdownMenuItem(
                     text = { Text(stringResource(label)) },
+                    leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
                     onClick = {
                         expanded = false
                         onAction(action)
