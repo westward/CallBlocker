@@ -115,6 +115,56 @@ fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit, modifie
 }
 
 @Composable
+fun DeleteRangeDialog(
+    options: List<DeleteOption>,
+    onConfirm: (DeleteOption) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var selected by remember { mutableIntStateOf(0) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        title = { Text(stringResource(R.string.call_log_delete_title)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                options.forEachIndexed { index, option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.small)
+                            .selectable(
+                                selected = index == selected,
+                                onClick = { selected = index },
+                                role = Role.RadioButton
+                            )
+                            .padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = index == selected, onClick = null)
+                        Column(Modifier.padding(start = 16.dp)) {
+                            Text(stringResource(option.range.labelRes))
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.call_log_delete_range_count, option.count, option.count
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(options[selected]) }) { Text(stringResource(R.string.delete)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+@Composable
 private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
     LazyColumn(
@@ -402,56 +452,6 @@ private fun ErrorView(onAction: (CallLogAction) -> Unit, modifier: Modifier = Mo
             Text(text = stringResource(R.string.reload))
         }
     }
-}
-
-@Composable
-private fun DeleteRangeDialog(
-    options: List<DeleteOption>,
-    onConfirm: (DeleteOption) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var selected by remember { mutableIntStateOf(0) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.call_log_delete_title)) },
-        text = {
-            Column(Modifier.selectableGroup()) {
-                options.forEachIndexed { index, option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small)
-                            .selectable(
-                                selected = index == selected,
-                                onClick = { selected = index },
-                                role = Role.RadioButton
-                            )
-                            .padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = index == selected, onClick = null)
-                        Column(Modifier.padding(start = 16.dp)) {
-                            Text(stringResource(option.range.labelRes))
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.call_log_delete_range_count, option.count, option.count
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(options[selected]) }) { Text(stringResource(R.string.delete)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        }
-    )
 }
 
 @Composable
