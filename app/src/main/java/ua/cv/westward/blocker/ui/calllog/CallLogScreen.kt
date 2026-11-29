@@ -21,15 +21,23 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,11 +45,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.entity.CallLogEntity
@@ -259,6 +270,56 @@ private fun ErrorView(onAction: (CallLogAction) -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
+private fun DeleteRangeDialog(
+    options: List<DeleteOption>,
+    onConfirm: (DeleteOption) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var selected by remember { mutableIntStateOf(0) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        title = { Text(stringResource(R.string.call_log_delete_title)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                options.forEachIndexed { index, option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.small)
+                            .selectable(
+                                selected = index == selected,
+                                onClick = { selected = index },
+                                role = Role.RadioButton
+                            )
+                            .padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = index == selected, onClick = null)
+                        Column(Modifier.padding(start = 16.dp)) {
+                            Text(stringResource(option.range.labelRes))
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.call_log_delete_range_count, option.count, option.count
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(options[selected]) }) { Text(stringResource(R.string.delete)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+@Composable
 private fun callType(entity: CallLogEntity): CallTypeUi? {
     if (entity.isBlacklisted) return CallTypeUi(
         R.drawable.outline_phone_cancel_24,
@@ -343,4 +404,15 @@ private fun PreviewFilteredList() {
 private fun PreviewError() {
     val data = CallLogData(listOf(), hiddenByFilter = false, loadFailed = true)
     AppTheme { CallLogContent(data, {}) }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 400)
+@Composable
+private fun PreviewDialog() {
+    val options = listOf(
+        DeleteOption(DeleteRange.ALL, 1, 3),
+        DeleteOption(DeleteRange.BEFORE_PREV_MONTH, 2, 3),
+        DeleteOption(DeleteRange.BEFORE_THIS_YEAR, 1, 2)
+    )
+    AppTheme { DeleteRangeDialog(options, {}, {}) }
 }
