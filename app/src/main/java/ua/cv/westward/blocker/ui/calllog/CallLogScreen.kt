@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -116,7 +117,6 @@ private fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit,
 @Composable
 private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -155,35 +155,7 @@ private fun CallCard(item: CallDisplayItem.Call, shape: Shape, onAction: (CallLo
         val scope = rememberCoroutineScope()
         SwipeToDismissBox(
             state = swipeState,
-            backgroundContent = {
-                val toEnd = swipeState.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-                val bg = if (toEnd) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                val fg = if (toEnd) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
-                val icon = if (toEnd) R.drawable.outline_block_24 else R.drawable.outline_delete_24
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 4.dp)
-                        .drawBehind {
-                            val w = (abs(swipeState.requireOffset()) - 4.dp.toPx()).coerceAtLeast(0f)
-                            val x = if (toEnd) 0f else size.width - w
-                            drawRoundRect(
-                                color = bg,
-                                topLeft = Offset(x, 0f),
-                                size = Size(w, size.height),
-                                cornerRadius = CornerRadius(size.height / 2)
-                            )
-                        }
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = if (toEnd) Alignment.CenterStart else Alignment.CenterEnd
-                ) {
-                    Icon(
-                        painter = painterResource(icon),
-                        contentDescription = null,
-                        tint = fg
-                    )
-                }
-            },
+            backgroundContent = { SwipeBackground(swipeState) },
             onDismiss = { direction ->
                 when (direction) {
                     SwipeToDismissBoxValue.StartToEnd -> onAction(Block(item.entity.phoneNumber))
@@ -356,6 +328,37 @@ private fun CallCardMenu(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun SwipeBackground(swipeState: SwipeToDismissBoxState) {
+    val toEnd = swipeState.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+    val bg = if (toEnd) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val fg = if (toEnd) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
+    val icon = if (toEnd) R.drawable.outline_block_24 else R.drawable.outline_delete_24
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(vertical = 4.dp)
+            .drawBehind {
+                val w = (abs(swipeState.requireOffset()) - 4.dp.toPx()).coerceAtLeast(0f)
+                val x = if (toEnd) 0f else size.width - w
+                drawRoundRect(
+                    color = bg,
+                    topLeft = Offset(x, 0f),
+                    size = Size(w, size.height),
+                    cornerRadius = CornerRadius(size.height / 2)
+                )
+            }
+            .padding(horizontal = 24.dp),
+        contentAlignment = if (toEnd) Alignment.CenterStart else Alignment.CenterEnd
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = fg
+        )
     }
 }
 
