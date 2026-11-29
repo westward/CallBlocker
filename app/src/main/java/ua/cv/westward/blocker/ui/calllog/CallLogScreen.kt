@@ -33,17 +33,25 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -58,16 +66,25 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.entity.CallLogEntity
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_BLOCKED
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_INCOMING
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_MISSED
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_OUTGOING
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.AddContact
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.Block
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.CallBack
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.CopyNumber
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.Delete
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.FindInBrowser
+import ua.cv.westward.blocker.ui.calllog.CallLogAction.Whitelist
 import ua.cv.westward.blocker.ui.component.ContactInitialsDrawable
 import ua.cv.westward.blocker.ui.compose.AppTheme
 import ua.cv.westward.blocker.ui.sms.list.TimeFormatter
 import ua.cv.westward.blocker.utils.DateUtils
+import kotlin.math.abs
 
 private data class CallTypeUi(
     @DrawableRes val icon: Int,
@@ -134,35 +151,57 @@ private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> 
 private fun CallCard(item: CallDisplayItem.Call, shape: Shape, onAction: (CallLogAction) -> Unit ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        Card(
-            onClick = { expanded = true },
-            shape = shape,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+        val swipeState = rememberSwipeToDismissBoxState()
+        val scope = rememberCoroutineScope()
+        SwipeToDismissBox(
+            state = swipeState,
+            backgroundContent = {
+                val toEnd = swipeState.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+                val bg = if (toEnd) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                val fg = if (toEnd) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
+                val icon = if (toEnd) R.drawable.outline_block_24 else R.drawable.outline_delete_24
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(vertical = 4.dp)
+                        .drawBehind {
+                            val w = (abs(swipeState.requireOffset()) - 4.dp.toPx()).coerceAtLeast(0f)
+                            val x = if (toEnd) 0f else size.width - w
+                            drawRoundRect(
+                                color = bg,
+                                topLeft = Offset(x, 0f),
+                                size = Size(w, size.height),
+                                cornerRadius = CornerRadius(size.height / 2)
+                            )
+                        }
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = if (toEnd) Alignment.CenterStart else Alignment.CenterEnd
+                ) {
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        tint = fg
+                    )
+                }
+            },
+            onDismiss = { direction ->
+                when (direction) {
+                    SwipeToDismissBoxValue.StartToEnd -> onAction(Block(item.entity.phoneNumber))
+                    SwipeToDismissBoxValue.EndToStart -> onAction(Delete(item.entity))
+                    SwipeToDismissBoxValue.Settled -> Unit
+                }
+                scope.launch { swipeState.reset() }
+            }
         ) {
-            CallRow(item, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            val number = item.entity.phoneNumber
-            val menu = listOf(
-                MenuEntry(R.string.call_log_call_back, R.drawable.outline_call_24, CallLogAction.CallBack(number)),
-                MenuEntry(R.string.call_log_copy_number, R.drawable.outline_content_copy_24, CallLogAction.CopyNumber(number)),
-                MenuEntry(R.string.call_log_add_to_contacts, R.drawable.outline_person_add_24, CallLogAction.AddContact(number)),
-                MenuEntry(R.string.call_log_find_number, R.drawable.outline_person_search_24, CallLogAction.FindInBrowser(number)),
-                MenuEntry(R.string.call_log_block_number, R.drawable.outline_block_24, CallLogAction.Block(number)),
-                MenuEntry(R.string.call_log_whitelist_number, R.drawable.outline_check_circle_24, CallLogAction.Whitelist(number)),
-                MenuEntry(R.string.call_log_delete_number, R.drawable.outline_delete_24, CallLogAction.Delete(item.entity))
-            )
-            for ((label, icon, action) in menu) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        onAction(action)
-                    }
-                )
+            Card(
+                onClick = { expanded = true },
+                shape = shape,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+            ) {
+                CallRow(item, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
             }
         }
+        CallCardMenu(expanded = expanded, item = item, onDismiss = {expanded = false}, onAction = onAction)
     }
 }
 
@@ -266,6 +305,57 @@ private fun Avatar(name: String, photoUri: Uri?) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize()
         )
+    }
+}
+
+@Composable
+private fun CallCardMenu(
+    expanded: Boolean,
+    item: CallDisplayItem.Call,
+    onDismiss: () -> Unit,
+    onAction: (CallLogAction) -> Unit
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        val number = item.entity.phoneNumber
+        val menu = listOf(
+            MenuEntry(R.string.call_log_call_back, R.drawable.outline_call_24, CallBack(number)),
+            MenuEntry(
+                R.string.call_log_copy_number,
+                R.drawable.outline_content_copy_24,
+                CopyNumber(number)
+            ),
+            MenuEntry(
+                R.string.call_log_add_to_contacts,
+                R.drawable.outline_person_add_24,
+                AddContact(number)
+            ),
+            MenuEntry(
+                R.string.call_log_find_number,
+                R.drawable.outline_person_search_24,
+                FindInBrowser(number)
+            ),
+            MenuEntry(R.string.call_log_block_number, R.drawable.outline_block_24, Block(number)),
+            MenuEntry(
+                R.string.call_log_whitelist_number,
+                R.drawable.outline_check_circle_24,
+                Whitelist(number)
+            ),
+            MenuEntry(
+                R.string.call_log_delete_number,
+                R.drawable.outline_delete_24,
+                Delete(item.entity)
+            )
+        )
+        for ((label, icon, action) in menu) {
+            DropdownMenuItem(
+                text = { Text(stringResource(label)) },
+                leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+                onClick = {
+                    onDismiss()
+                    onAction(action)
+                }
+            )
+        }
     }
 }
 
