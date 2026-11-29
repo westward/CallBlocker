@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -36,12 +38,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -82,12 +86,12 @@ private fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit,
             EmptyView(data.hiddenByFilter, modifier = modifier)
         }
     } else {
-        CallList(data.items, modifier = modifier)
+        CallList(data.items, onAction, modifier = modifier)
     }
 }
 
 @Composable
-private fun CallList(items: List<CallDisplayItem>, modifier: Modifier = Modifier) {
+private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
 
     LazyColumn(
@@ -109,16 +113,46 @@ private fun CallList(items: List<CallDisplayItem>, modifier: Modifier = Modifier
                 is CallDisplayItem.Call -> item(key = item.entity.id) {
                     val top = if (item.indexInSection == 0) 16.dp else 4.dp
                     val bottom = if (item.indexInSection == item.sectionCount-1) 16.dp else 4.dp
-                    Card(
-                        shape = RoundedCornerShape(
-                            topStart = top, topEnd = top,
-                            bottomStart = bottom, bottomEnd = bottom
-                        ),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
-                    ) {
-                        CallRow(item, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
-                    }
+                    val shape = RoundedCornerShape(
+                        topStart = top, topEnd = top,
+                        bottomStart = bottom, bottomEnd = bottom
+                    )
+                    CallCard(item, shape, onAction)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallCard(item: CallDisplayItem.Call, shape: Shape, onAction: (CallLogAction) -> Unit ) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Card(
+            onClick = { expanded = true },
+            shape = shape,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+        ) {
+            CallRow(item, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            val number = item.entity.phoneNumber
+            val menu = listOf(
+                R.string.call_log_call_back to CallLogAction.CallBack(number),
+                R.string.call_log_copy_number to CallLogAction.CopyNumber(number),
+                R.string.call_log_add_to_contacts to CallLogAction.AddContact(number),
+                R.string.call_log_find_number to CallLogAction.FindInBrowser(number),
+                R.string.call_log_block_number to CallLogAction.Block(number),
+                R.string.call_log_delete_number to CallLogAction.Delete(item.entity)
+            )
+            for ((label, action) in menu) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    onClick = {
+                        expanded = false
+                        onAction(action)
+                    }
+                )
             }
         }
     }
