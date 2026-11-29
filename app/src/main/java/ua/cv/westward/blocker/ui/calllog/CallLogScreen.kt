@@ -102,7 +102,7 @@ private data class MenuEntry(
 private val timeFormatter = TimeFormatter()
 
 @Composable
-private fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
+fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
     if (data.items.isEmpty()) {
         if (data.loadFailed) {
             ErrorView(onAction, modifier = modifier)
