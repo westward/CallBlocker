@@ -247,11 +247,8 @@ class CallLogViewModelKt @Inject constructor(
         settings.setBoolean(Metadata.BLOCK_UNKNOWN_CALLERS, enabled)
         _state.update { it.copy(blockUnknownCallers = enabled) }
         showMessage(UiMessage(Kind.INFO,
-            UiText(if (enabled) R.string.call_log_block_unknown_on else R.string.call_log_block_unknown_off),
-            UiMessage.Button(
-                UiText(R.string.undo),
-                CallLogAction.SetBlockUnknown(!enabled)
-            )
+            UiText(if (enabled) R.string.call_log_block_unknown_on
+            else R.string.call_log_block_unknown_off)
         ))
     }
 

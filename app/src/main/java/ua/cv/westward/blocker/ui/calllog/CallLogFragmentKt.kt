@@ -1,36 +1,117 @@
 package ua.cv.westward.blocker.ui.calllog
 
+import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.ContactsContract
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.MenuCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.ui.PopupMessage
 import ua.cv.westward.blocker.ui.base.BaseFragment
+import ua.cv.westward.blocker.ui.base.ListFilterMenu
+import ua.cv.westward.blocker.ui.base.ToolbarIcons
 import ua.cv.westward.blocker.ui.compose.AppTheme
 import ua.cv.westward.blocker.ui.mvi.UiMessage
+import ua.cv.westward.blocker.utils.ContactsUtils
 
 @AndroidEntryPoint
 class CallLogFragmentKt : BaseFragment() {
 
+    /* MenuProvider */
+
+    private inner class CallLogMenuProvider : MenuProvider {
+
+        private var blockUnknownItem: MenuItem? = null
+        private var filterItem: MenuItem? = null
+
+        override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+            menuInflater.inflate(R.menu.menu_call_log, menu);
+            MenuCompat.setGroupDividerEnabled(menu, true)
+            blockUnknownItem = menu.findItem(R.id.action_toggle_block_unknown)
+            filterItem = menu.findItem(R.id.action_filter)
+        }
+
+        override fun onPrepareMenu(menu: Menu) {
+            val filterItem = filterItem ?: return
+            val blockUnknownItem = blockUnknownItem ?: return
+            val state = viewModel.uiState.value
+
+            // Off is the state to notice: non-contacts get through. A different shape and a
+            // red tint make it readable at a glance; the title doubles as the long-press hint.
+            if (state.blockUnknownCallers) {
+                ToolbarIcons.apply(requireContext(), blockUnknownItem, R.drawable.outline_shield_person_24)
+                blockUnknownItem.setTitle(R.string.call_log_block_unknown_state_on)
+            } else {
+                ToolbarIcons.apply( requireContext(), blockUnknownItem, R.drawable.outline_remove_moderator_24,
+                    ContextCompat.getColor( requireContext(), R.color.toolbar_icon_alert ));
+                blockUnknownItem.setTitle( R.string.call_log_block_unknown_state_off );
+            }
+            blockUnknownItem.isChecked = state.blockUnknownCallers
+
+            ListFilterMenu.applyIcon( requireContext(), filterItem, state.filter )
+            menu.findItem( ListFilterMenu.menuItemIdOf( state.filter ))?.isChecked = true
+        }
+
+        override fun onMenuItemSelected(item: MenuItem): Boolean {
+            val filter = ListFilterMenu.fromMenuItemId(item.itemId)
+            return when {
+                item.itemId == R.id.action_toggle_block_unknown -> {
+                    toggleBlockUnknownCallers()
+                    true
+                }
+                filter != null -> {
+                    viewModel.onAction(CallLogAction.SelectFilter(filter))
+                    true
+                }
+                item.itemId == R.id.action_delete_calls -> {
+                    viewModel.onAction(CallLogAction.DeleteCallsAsk)
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    /* Fragment */
+
     private val viewModel: CallLogViewModelKt by viewModels()
     private var deleteOptions by mutableStateOf<List<DeleteOption>?>(null)
+
+    // Blocking non-contacts needs READ_CONTACTS: without it every caller looks unknown.
+    // The setting is turned on only once the permission is granted, as in Settings.
+    private val contactsPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                viewModel.onAction(CallLogAction.SetBlockUnknown(true))
+            } else {
+                showSnackbar(R.string.stats_contacts_permission_denied, R.color.snackbar_error)
+            }
+        }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return ComposeView(requireContext()).apply {
@@ -57,10 +138,19 @@ class CallLogFragmentKt : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        requireActivity().addMenuProvider(CallLogMenuProvider(), viewLifecycleOwner, Lifecycle.State.RESUMED)
+        // The view is recreated on return from Settings, where the setting may have changed.
+        viewModel.onAction(CallLogAction.ReloadBlockUnknown)
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.messages.collect { showMessage(it) } }
                 launch { viewModel.navigation.collect { navigate(it) } }
+                launch { viewModel.uiState
+                    .map { it.filter to it.blockUnknownCallers }
+                    .distinctUntilChanged()
+                    .collect { requireActivity().invalidateMenu() }
+                }
             }
         }
     }
@@ -109,6 +199,15 @@ class CallLogFragmentKt : BaseFragment() {
             }
         }
         showSnackbar(popup)
+    }
+
+    private fun toggleBlockUnknownCallers() {
+        val enable = !viewModel.uiState.value.blockUnknownCallers
+        if (enable && !ContactsUtils.hasContactsPermission(requireContext())) {
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        } else {
+            viewModel.onAction(CallLogAction.SetBlockUnknown(enable))
+        }
     }
 
     companion object {
