@@ -50,7 +50,7 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 
 @HiltViewModel
-class CallLogViewModelKt @Inject constructor(
+class CallLogViewModel @Inject constructor(
     @ApplicationContext
     private val context: Context,
     private val callLogRepository: CallLogRepository,

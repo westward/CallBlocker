@@ -40,7 +40,7 @@ import ua.cv.westward.blocker.ui.mvi.UiMessage
 import ua.cv.westward.blocker.utils.ContactsUtils
 
 @AndroidEntryPoint
-class CallLogFragmentKt : BaseFragment() {
+class CallLogFragment : BaseFragment() {
 
     /* MenuProvider */
 
@@ -50,7 +50,7 @@ class CallLogFragmentKt : BaseFragment() {
         private var filterItem: MenuItem? = null
 
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            menuInflater.inflate(R.menu.menu_call_log, menu);
+            menuInflater.inflate(R.menu.menu_call_log, menu)
             MenuCompat.setGroupDividerEnabled(menu, true)
             blockUnknownItem = menu.findItem(R.id.action_toggle_block_unknown)
             filterItem = menu.findItem(R.id.action_filter)
@@ -68,8 +68,8 @@ class CallLogFragmentKt : BaseFragment() {
                 blockUnknownItem.setTitle(R.string.call_log_block_unknown_state_on)
             } else {
                 ToolbarIcons.apply( requireContext(), blockUnknownItem, R.drawable.outline_remove_moderator_24,
-                    ContextCompat.getColor( requireContext(), R.color.toolbar_icon_alert ));
-                blockUnknownItem.setTitle( R.string.call_log_block_unknown_state_off );
+                    ContextCompat.getColor( requireContext(), R.color.toolbar_icon_alert ))
+                blockUnknownItem.setTitle( R.string.call_log_block_unknown_state_off )
             }
             blockUnknownItem.isChecked = state.blockUnknownCallers
 
@@ -99,7 +99,7 @@ class CallLogFragmentKt : BaseFragment() {
 
     /* Fragment */
 
-    private val viewModel: CallLogViewModelKt by viewModels()
+    private val viewModel: CallLogViewModel by viewModels()
     private var deleteOptions by mutableStateOf<List<DeleteOption>?>(null)
 
     // Blocking non-contacts needs READ_CONTACTS: without it every caller looks unknown.
