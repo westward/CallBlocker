@@ -21,19 +21,36 @@ class CallLogContentTest {
 
     @Test
     fun menuDeleteSendsDeleteAction() {
-        val entity = CallLogEntity(1, "0991234567", System.currentTimeMillis(),
-            TYPE_INCOMING, false, 90, false, false)
-        val data = CallLogData(listOf(
-            CallDisplayItem.Header("Today"),
-            CallDisplayItem.Call(entity, null, 0, 1, 1)
-        ))
         val actions = mutableListOf<CallLogAction>()
 
-        compose.setContent { AppTheme { CallLogContent(data, onAction = { actions += it }) } }
+        compose.setContent { AppTheme { CallLogContent(SINGLE_CALL_DATA, onAction = { actions += it }) } }
 
         compose.onNodeWithText("0991234567").performClick()
         compose.onNodeWithText(context.getString(R.string.call_log_delete_number)).performClick()
 
-        assertEquals(listOf(CallLogAction.Delete(entity)), actions)
+        assertEquals(listOf(CallLogAction.Delete(ENTITY)), actions)
+    }
+
+    @Test
+    fun buttonReloadSendsReloadAction() {
+        val actions = mutableListOf<CallLogAction>()
+
+        compose.setContent { AppTheme { CallLogContent(LOAD_FAILED_DATA, onAction = { actions += it }) } }
+
+        compose.onNodeWithText(context.getString(R.string.reload)).performClick()
+
+        assertEquals(listOf(CallLogAction.Reload), actions)
+    }
+
+    companion object {
+        private val ENTITY = CallLogEntity(1, "0991234567", System.currentTimeMillis(),
+            TYPE_INCOMING, false, 90, false, false)
+
+        private val SINGLE_CALL_DATA = CallLogData(listOf(
+            CallDisplayItem.Header("Today"),
+            CallDisplayItem.Call(ENTITY, null, 0, 1, 1)
+        ))
+
+        private val LOAD_FAILED_DATA = CallLogData(items = listOf(), loadFailed = true)
     }
 }
