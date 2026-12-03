@@ -34,11 +34,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -201,8 +201,13 @@ private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> 
 private fun CallCard(item: CallDisplayItem.Call, shape: Shape, onAction: (CallLogAction) -> Unit ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        val swipeState = rememberSwipeToDismissBoxState()
         val scope = rememberCoroutineScope()
+        // Not rememberSwipeToDismissBoxState(): it is saveable, so LazyColumn restores the dismissed
+        // position when Undo brings the row back under the same key, and onDismiss fires again.
+        val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+        val swipeState = remember {
+            SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold)
+        }
         SwipeToDismissBox(
             state = swipeState,
             backgroundContent = { SwipeBackground(swipeState) },
