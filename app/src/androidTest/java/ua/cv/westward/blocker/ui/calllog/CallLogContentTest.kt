@@ -1,4 +1,4 @@
-package ua.cv.westward.blocker.ui.callog
+package ua.cv.westward.blocker.ui.calllog
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -10,10 +10,6 @@ import org.junit.Test
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.model.entity.CallLogEntity
 import ua.cv.westward.blocker.model.entity.CallLogEntity.TYPE_INCOMING
-import ua.cv.westward.blocker.ui.calllog.CallDisplayItem
-import ua.cv.westward.blocker.ui.calllog.CallLogAction
-import ua.cv.westward.blocker.ui.calllog.CallLogContent
-import ua.cv.westward.blocker.ui.calllog.CallLogData
 import ua.cv.westward.blocker.ui.compose.AppTheme
 
 class CallLogContentTest {
