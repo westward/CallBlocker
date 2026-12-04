@@ -17,8 +17,11 @@ interface CallLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entry: CallLogRecord)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(entries: List<CallLogRecord>)
+
     @Delete
-    fun delete(entry: CallLogRecord)
+    fun delete(entries: List<CallLogRecord>)
 
     @Query( "SELECT *, " +
             "(SELECT COUNT(*) FROM rules WHERE rules.phoneNumber = call_logs.phoneNumber AND rules.type = 0) > 0 AS isBlacklisted, " +

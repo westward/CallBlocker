@@ -1,5 +1,8 @@
 package ua.cv.westward.blocker.persistence.repository;
 
+import androidx.annotation.NonNull;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -31,8 +34,12 @@ public class CallLogRepository {
         return Completable.fromAction( () -> callDao.insert( CallLogRecord.fromEntity( entry )));
     }
 
-    public Completable deleteCall( CallLogEntity entry ) {
-        return Completable.fromAction( () -> callDao.delete( CallLogRecord.fromEntity( entry )));
+    public Completable insertCalls( List<CallLogEntity> entries ) {
+        return Completable.fromAction( () -> callDao.insert( toRecords( entries )));
+    }
+
+    public Completable deleteCalls( List<CallLogEntity> entries ) {
+        return Completable.fromAction( () -> callDao.delete( toRecords( entries )));
     }
 
     public Single<Integer> countCallsOlderThan( long cutoff ) {
@@ -44,5 +51,14 @@ public class CallLogRepository {
     }
 
     public Flow<List<CallLogEntity>> allCalls() { return callDao.allCalls(); }
+
+    @NonNull
+    private static List<CallLogRecord> toRecords( @NonNull List<CallLogEntity> entries ) {
+        List<CallLogRecord> records = new ArrayList<>( entries.size() );
+        for( CallLogEntity entry : entries ) {
+            records.add( CallLogRecord.fromEntity( entry ));
+        }
+        return records;
+    }
 }
 

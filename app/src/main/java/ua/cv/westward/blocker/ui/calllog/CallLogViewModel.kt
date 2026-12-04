@@ -117,7 +117,7 @@ class CallLogViewModel @Inject constructor(
             is CallLogAction.Block -> blockNumber(action.number)
             is CallLogAction.CallBack -> navigate(action.number,CallLogNavigation::CallBack)
             is CallLogAction.CopyNumber -> navigate(action.number, CallLogNavigation::CopyNumber)
-            is CallLogAction.Delete -> deleteNumber(action.call)
+            is CallLogAction.Delete -> deleteNumber(action.calls)
             is CallLogAction.DeleteCallsAsk -> confirmDeleteRange()
             is CallLogAction.DeleteCalls -> deleteRange(action.option)
             is CallLogAction.FindInBrowser -> navigate(action.number) { number ->
@@ -128,7 +128,7 @@ class CallLogViewModel @Inject constructor(
             is CallLogAction.SelectFilter -> selectFilter(action.filter)
             is CallLogAction.SetBlockUnknown -> setBlockUnknown(action.enabled)
             is CallLogAction.Unblock -> unblockNumber(action.number)
-            is CallLogAction.Undelete -> undeleteNumber(action.call)
+            is CallLogAction.Undelete -> undeleteNumber(action.calls)
             is CallLogAction.Whitelist -> whitelistNumber(action.number)
         }
     }
@@ -213,15 +213,16 @@ class CallLogViewModel @Inject constructor(
         ))
     }
 
-    private suspend fun deleteNumber(call: CallLogEntity) {
+    private suspend fun deleteNumber(calls: List<CallLogEntity>) {
         withContext(ioDispatcher) {
-            callLogRepository.deleteCall(call).await()
+            callLogRepository.deleteCalls(calls).await()
         }
+        val number = calls.first().phoneNumber ?: context.getString(R.string.stats_hidden_number)
         showMessage(UiMessage(Kind.INFO,
-            UiText(R.string.number_deleted, call.phoneNumber ?: context.getString(R.string.stats_hidden_number)),
+            UiText(R.string.number_deleted, number),
             UiMessage.Button(
                 UiText(R.string.undo),
-                CallLogAction.Undelete(call)
+                CallLogAction.Undelete(calls)
             )
         ))
     }
@@ -280,9 +281,9 @@ class CallLogViewModel @Inject constructor(
         }
     }
 
-    private suspend fun undeleteNumber(call: CallLogEntity) {
+    private suspend fun undeleteNumber(calls: List<CallLogEntity>) {
         withContext(ioDispatcher) {
-            callLogRepository.insertCall(call).await()
+            callLogRepository.insertCalls(calls).await()
         }
     }
 

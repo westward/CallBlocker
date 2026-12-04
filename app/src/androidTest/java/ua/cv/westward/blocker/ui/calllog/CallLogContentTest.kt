@@ -28,7 +28,7 @@ class CallLogContentTest {
         compose.onNodeWithText("0991234567").performClick()
         compose.onNodeWithText(context.getString(R.string.call_log_delete_number)).performClick()
 
-        assertEquals(listOf(CallLogAction.Delete(ENTITY)), actions)
+        assertEquals(listOf(CallLogAction.Delete(listOf(ENTITY))), actions)
     }
 
     @Test

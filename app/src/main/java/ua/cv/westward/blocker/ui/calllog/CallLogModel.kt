@@ -10,7 +10,7 @@ sealed interface CallLogAction {
     data class  Block(val number: String?): CallLogAction
     data class  CallBack(val number: String?): CallLogAction
     data class  CopyNumber(val number: String?): CallLogAction
-    data class  Delete(val call: CallLogEntity): CallLogAction
+    data class  Delete(val calls: List<CallLogEntity>): CallLogAction
     data object DeleteCallsAsk: CallLogAction
     data class  DeleteCalls(val option: DeleteOption): CallLogAction
     data class  FindInBrowser(val number: String?): CallLogAction
@@ -19,7 +19,7 @@ sealed interface CallLogAction {
     data class  SelectFilter(val filter: ListFilter): CallLogAction
     data class  SetBlockUnknown(val enabled: Boolean): CallLogAction
     data class  Unblock(val number: String?): CallLogAction
-    data class  Undelete(val call: CallLogEntity): CallLogAction
+    data class  Undelete(val calls: List<CallLogEntity>): CallLogAction
     data class  Whitelist(val number: String?): CallLogAction
 }
 

@@ -215,7 +215,7 @@ private fun CallCard(item: CallDisplayItem.Call, shape: Shape, onAction: (CallLo
             onDismiss = { direction ->
                 when (direction) {
                     SwipeToDismissBoxValue.StartToEnd -> onAction(Block(item.entity.phoneNumber))
-                    SwipeToDismissBoxValue.EndToStart -> onAction(Delete(item.entity))
+                    SwipeToDismissBoxValue.EndToStart -> onAction(Delete(item.calls))
                     SwipeToDismissBoxValue.Settled -> Unit
                 }
                 scope.launch { swipeState.reset() }
@@ -371,7 +371,7 @@ private fun CallCardMenu(
             MenuEntry(
                 R.string.call_log_delete_number,
                 R.drawable.outline_delete_24,
-                Delete(item.entity)
+                Delete(item.calls)
             )
         )
         for ((label, icon, action) in menu) {
