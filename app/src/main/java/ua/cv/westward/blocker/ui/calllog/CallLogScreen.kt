@@ -180,8 +180,8 @@ private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> 
     ) {
         for (item: CallDisplayItem in items) {
             when (item) {
-                is CallDisplayItem.Header -> stickyHeader(key = "header_${item.label}") {
-                    SectionHeader(item.label)
+                is CallDisplayItem.Header -> stickyHeader(key = "header_${item.dateLabel}") {
+                    SectionHeader(item.dateLabel)
                 }
                 is CallDisplayItem.Call -> item(key = item.entity.id) {
                     val top = if (item.indexInSection == 0) 16.dp else 4.dp
@@ -251,7 +251,7 @@ private fun CallRow(item: CallDisplayItem.Call, modifier: Modifier = Modifier) {
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Avatar(item.displayName, item.photoUriString)
+        Avatar(item.displayName, item.photoUri)
         Column(
             modifier = Modifier.weight(1f)
         ) {
