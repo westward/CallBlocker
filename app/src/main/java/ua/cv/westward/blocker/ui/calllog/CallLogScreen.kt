@@ -86,6 +86,7 @@ import ua.cv.westward.blocker.ui.compose.AppTheme
 import ua.cv.westward.blocker.ui.sms.list.TimeFormatter
 import ua.cv.westward.blocker.utils.DateUtils
 import kotlin.math.abs
+import kotlin.random.Random
 
 private data class CallTypeUi(
     @DrawableRes val icon: Int,
@@ -492,33 +493,50 @@ private fun callType(entity: CallLogEntity): CallTypeUi? {
     }
 }
 
+/* Preview */
+
+private fun callEntityOf(
+    id: Long,
+    phone: String,
+    type: Int = TYPE_INCOMING,
+    duration: Int = 0
+): CallLogEntity {
+    return CallLogEntity(
+        id,
+        phone,
+        System.currentTimeMillis() -Random.nextLong(3_000_000, 7_000_001),
+        type,
+        false,
+        duration,
+        false,
+        false
+    )
+}
+
 @Preview(showBackground = true, widthDp = 360, heightDp = 400)
 @Composable
 private fun PreviewCallList() {
-    val now = System.currentTimeMillis()
-    val day = 24 * 60 * 60 * 1000L
     val items = listOf(
         CallDisplayItem.Header("Сегодня"),
         CallDisplayItem.Call(
-            CallLogEntity(1, "0991234567", now, TYPE_INCOMING,
-                false, 90, false, false),
-            null, 0, 3, 1
+            listOf(callEntityOf(1, "0503332200", TYPE_BLOCKED, 90)),
+            null, 0, 3
         ),
         CallDisplayItem.Call(
-            CallLogEntity(2, "0501112233", now - 3_600_000, TYPE_MISSED,
-                false, 0, false, false),
-            null, 1, 3, 2
+            listOf(
+                callEntityOf(2, "0501112233", TYPE_MISSED),
+                callEntityOf(5, "0501112233", TYPE_MISSED),
+            ),
+            null, 1, 3
         ),
         CallDisplayItem.Call(
-            CallLogEntity(3, "0677654321", now - 7_200_000, TYPE_OUTGOING,
-                false, 245, false, false),
-            null, 2, 3, 1
+            listOf(callEntityOf(3, "0677654321", TYPE_OUTGOING, 245)),
+            null, 2, 3
         ),
         CallDisplayItem.Header("Вчера"),
         CallDisplayItem.Call(
-            CallLogEntity(4, "0441234567", now - day, TYPE_INCOMING,
-                false, 0, true, false),
-            null, 0, 1, 1
+            listOf(callEntityOf(4, "0441234567")),
+            null, 0, 1
         )
     )
     val data = CallLogData(items, hiddenByFilter = false, loadFailed = false)

@@ -48,7 +48,7 @@ class CallLogContentTest {
 
         private val SINGLE_CALL_DATA = CallLogData(listOf(
             CallDisplayItem.Header("Today"),
-            CallDisplayItem.Call(ENTITY, null, 0, 1, 1)
+            CallDisplayItem.Call(listOf(ENTITY), null, 0, 1)
         ))
 
         private val LOAD_FAILED_DATA = CallLogData(items = listOf(), loadFailed = true)

@@ -21,6 +21,15 @@ import ua.cv.westward.blocker.utils.TimeSection
  */
 class CallLogItemsTransformer(private val context: Context) {
 
+    /* CallGroup */
+
+    private class CallGroup(first: CallLogEntity) {
+        val calls = mutableListOf(first)
+        val entity: CallLogEntity get() = calls.first()
+    }
+
+    /* Transformer */
+
     // Section header titles, indexed by TimeSection.ordinal
     private val sectionTitles = TimeSection.entries.map { it.title() }
 
@@ -64,7 +73,7 @@ class CallLogItemsTransformer(private val context: Context) {
             if (accumulator.isNotEmpty()) {
                 val lastGroup = accumulator.last()
                 if (item.phoneNumber == lastGroup.entity.phoneNumber) {
-                    lastGroup.count += 1
+                    lastGroup.calls += item
                     continue
                 }
             }
@@ -89,9 +98,7 @@ class CallLogItemsTransformer(private val context: Context) {
         result.add(CallDisplayItem.Header(sectionTitles[section.ordinal]))
         items.forEachIndexed { index, group ->
             val info = ContactsUtils.getContactInfo(context, group.entity.phoneNumber)
-            result.add(CallDisplayItem.Call(group.entity, info, index, items.size, group.count))
+            result.add(CallDisplayItem.Call(group.calls, info, index, items.size))
         }
     }
-
-    private class CallGroup(val entity: CallLogEntity, var count: Int = 1)
 }

@@ -9,15 +9,22 @@ sealed interface CallDisplayItem {
     data class Header(val dateLabel: String) : CallDisplayItem
 
     data class Call(
-        val entity: CallLogEntity,
+        /** Consecutive calls from the same caller, most recent first; never empty. */
+        val calls: List<CallLogEntity>,
         val contactInfo: ContactInfo?,
         /** Position of this item within its day-section (0-based). */
         val indexInSection: Int,
         /** Total number of items in this day-section. */
         val sectionCount: Int,
+    ) : CallDisplayItem {
+
+        /** The most recent call of the group; the row shows it. */
+        val entity: CallLogEntity
+            get() = calls.first()
+
         /** Number of consecutive calls from the same caller. */
         val sequenceCount: Int
-    ) : CallDisplayItem {
+            get() = calls.size
 
         val displayName: String
             get() = contactInfo?.displayName ?: entity.phoneNumber.orEmpty()
