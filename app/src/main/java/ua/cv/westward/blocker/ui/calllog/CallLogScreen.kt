@@ -86,7 +86,6 @@ import ua.cv.westward.blocker.ui.compose.AppTheme
 import ua.cv.westward.blocker.ui.sms.list.TimeFormatter
 import ua.cv.westward.blocker.utils.DateUtils
 import kotlin.math.abs
-import kotlin.random.Random
 
 private data class CallTypeUi(
     @DrawableRes val icon: Int,
@@ -494,24 +493,6 @@ private fun callType(entity: CallLogEntity): CallTypeUi? {
 }
 
 /* Preview */
-
-private fun callEntityOf(
-    id: Long,
-    phone: String,
-    type: Int = TYPE_INCOMING,
-    duration: Int = 0
-): CallLogEntity {
-    return CallLogEntity(
-        id,
-        phone,
-        System.currentTimeMillis() -Random.nextLong(3_000_000, 7_000_001),
-        type,
-        false,
-        duration,
-        false,
-        false
-    )
-}
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 400)
 @Composable
