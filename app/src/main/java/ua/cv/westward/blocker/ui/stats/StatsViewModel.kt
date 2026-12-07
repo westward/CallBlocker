@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.onFailure
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +17,7 @@ import kotlinx.coroutines.rx2.await
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import ua.cv.westward.blocker.R
+import ua.cv.westward.blocker.di.IoDispatcher
 import ua.cv.westward.blocker.model.stats.StatsPeriod
 import ua.cv.westward.blocker.persistence.repository.RuleRepository
 import ua.cv.westward.blocker.persistence.repository.StatsRepository
@@ -32,7 +33,9 @@ import javax.inject.Inject
 class StatsViewModel @Inject constructor(
     private val statsRepository: StatsRepository,
     private val ruleRepository: RuleRepository,
-    private val settings: Settings
+    private val settings: Settings,
+    @IoDispatcher
+    private val ioDispatcher: CoroutineDispatcher
 ): ViewModel() {
 
     private val _state = MutableStateFlow(initialState())
@@ -78,7 +81,7 @@ class StatsViewModel @Inject constructor(
     }
 
     private suspend fun loadStats(period: StatsPeriod, persist: Boolean) {
-        val stats = withContext(Dispatchers.IO) { statsRepository.loadStats(period).await() }
+        val stats = withContext(ioDispatcher) { statsRepository.loadStats(period).await() }
         if (persist) settings.setString(Metadata.STATS_PERIOD, period.name)
         _state.update { it.copy(period = period, statsData = stats) }
     }
@@ -95,7 +98,7 @@ class StatsViewModel @Inject constructor(
      */
     private suspend fun unblockNumber(number: String) {
         val period = _state.value.period
-        val stats = withContext(Dispatchers.IO) {
+        val stats = withContext(ioDispatcher) {
             ruleRepository.deleteRuleByNumber(number)
                 .andThen(statsRepository.loadStats(period))
                 .await()
