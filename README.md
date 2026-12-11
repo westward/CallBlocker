@@ -83,7 +83,7 @@ While building the UI, I was learning in parallel how to use the just-released, 
 because I wanted to learn it on my pet project and then transfer the knowledge to projects at work.
 
 Now AI is used in this project to work through the migration to Kotlin + Compose and gain that experience,
-and to sketch, implement and review small improvements and bug fixes.
+and to sketch, implement and review improvements and bug fixes.
 
 ## License
 
