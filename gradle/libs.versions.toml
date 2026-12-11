@@ -48,7 +48,7 @@ coil                    = "3.4.0"
 # Testing
 junit                   = "4.13.2"
 androidxTestRunner      = "1.7.0"
-
+mockk                   = "1.14.11"
 
 [libraries]
 # AndroidX Core UI
@@ -105,6 +105,8 @@ junit                         = { group = "junit",                         name 
 compose-ui-test-junit4        = { group = "androidx.compose.ui",           name = "ui-test-junit4"                                               }
 compose-ui-test-manifest      = { group = "androidx.compose.ui",           name = "ui-test-manifest"                                             }
 androidx-test-runner          = { group = "androidx.test",                 name = "runner",                   version.ref = "androidxTestRunner" }
+kotlinx-coroutines-test       = { group = "org.jetbrains.kotlinx",         name = "kotlinx-coroutines-test",  version.ref = "kotlinx-coroutines" }
+mockk                         = { group = "io.mockk",                      name = "mockk",                    version.ref = "mockk"              }
 
 [plugins]
 android-application           = { id = "com.android.application",               version.ref = "agp"  }
