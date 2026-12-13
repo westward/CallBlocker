@@ -10,13 +10,12 @@ import kotlinx.coroutines.flow.collectLatest
  */
 interface Lane {
     val capacity: Int
-    suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit)
+    suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit) =
+        actions.collect { handle(it) }
 
     /** One by one, in order, nothing is lost (like Rx concatMap). */
     object Serial : Lane {
         override val capacity = Channel.BUFFERED
-        override suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit) =
-            actions.collect { handle(it) }
     }
 
     /** A new action cancels the one in progress (like Rx switchMap). */
@@ -24,5 +23,10 @@ interface Lane {
         override val capacity = Channel.BUFFERED
         override suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit) =
             actions.collectLatest { handle(it) }
+    }
+
+    /** Handle only if idle, drop action otherwise (like exhaustMap). */
+    object Drop : Lane {
+        override val capacity = Channel.RENDEZVOUS
     }
 }

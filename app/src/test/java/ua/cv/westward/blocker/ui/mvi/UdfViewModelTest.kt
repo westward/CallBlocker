@@ -38,6 +38,18 @@ class UdfViewModelTest {
 
         assertEquals(listOf("B"), vm.handled)
     }
+
+    @Test
+    fun dropIgnoresWhileBusy() = runTest(dispatcher) {
+        val vm = TestViewModel(Lane.Drop)
+        vm.onAction("A")
+        vm.onAction("B")
+        advanceUntilIdle()
+        vm.onAction("C")
+        advanceUntilIdle()
+
+        assertEquals(listOf("A","C"), vm.handled)
+    }
 }
 
 private class TestViewModel(private val lane: Lane) : UdfViewModel<Int, String, Nothing>(0) {
