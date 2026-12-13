@@ -2,6 +2,7 @@ package ua.cv.westward.blocker.ui.mvi
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Strategy of how the actions of one lane are passed to the handler.
@@ -16,5 +17,12 @@ interface Lane {
         override val capacity = Channel.BUFFERED
         override suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit) =
             actions.collect { handle(it) }
+    }
+
+    /** A new action cancels the one in progress (like Rx switchMap). */
+    object Latest : Lane {
+        override val capacity = Channel.BUFFERED
+        override suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit) =
+            actions.collectLatest { handle(it) }
     }
 }
