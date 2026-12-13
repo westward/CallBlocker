@@ -67,16 +67,16 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     protected open fun laneFor(action: A): Lane = Lane.Serial
 
     // UNDISPATCHED runs the collector immediately, up to its first suspension (waiting on the channel).
-    // Otherwise the trySend right after laneChannel() loses the very first action on a RENDEZVOUS channel.
+    // Otherwise, a trySend right after laneChannel() loses the very first action on a RENDEZVOUS channel.
     private fun laneChannel(lane: Lane): Channel<A> = lanes.getOrPut(lane) {
-        Channel<A>(lane.capacity).also { channel ->
-            viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                lane.run(channel.receiveAsFlow()) { action ->
-                    suspendRunCatching { handle(action) }
-                        .onFailure { error -> onActionError(action, error) }
-                }
+        val channel = Channel<A>(lane.capacity)
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            lane.run(channel.receiveAsFlow()) { action ->
+                suspendRunCatching { handle(action) }
+                    .onFailure { error -> onActionError(action, error) }
             }
         }
+        channel
     }
 
     @Suppress("kotlin:S6313") // protected, called only by the base inside viewModelScope
