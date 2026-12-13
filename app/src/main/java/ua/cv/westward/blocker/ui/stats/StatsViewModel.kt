@@ -24,8 +24,7 @@ class StatsViewModel @Inject constructor(
     private val ioDispatcher: CoroutineDispatcher
 ): UdfViewModel<StatsUiState, StatsAction, Nothing>(initialState(settings)) {
 
-    override val logTag: String
-        get() = "StatsViewModel"
+    override val logTag: String get() = "StatsViewModel"
 
     init {
         onAction(StatsAction.Reload)

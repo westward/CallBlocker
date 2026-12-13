@@ -90,6 +90,7 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
     protected fun showMessage(kind: Kind, @StringRes resId: Int, vararg args: Any) =
         showMessage(UiMessage(kind, resId, *args))
 
+    // 5. Initialization
     init {
         viewModelScope.launch {
             serial.receiveAsFlow().collect { action ->
@@ -99,7 +100,7 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
         }
     }
 
-    // 5. Utility
+    // 6. Utility
     protected fun logError(message: String, error: Throwable? = null) =
         Timber.tag(logTag).e(if (error == null) message else "$message, ${error.brief}")
 
