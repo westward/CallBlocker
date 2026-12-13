@@ -1,0 +1,20 @@
+package ua.cv.westward.blocker.ui.mvi
+
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Strategy of how the actions of one lane are passed to the handler.
+ * [capacity] configures the lane's channel, [run] collects it.
+ */
+interface Lane {
+    val capacity: Int
+    suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit)
+
+    /** One by one, in order, nothing is lost (like Rx concatMap). */
+    object Serial : Lane {
+        override val capacity = Channel.BUFFERED
+        override suspend fun <A> run(actions: Flow<A>, handle: suspend (A) -> Unit) =
+            actions.collect { handle(it) }
+    }
+}

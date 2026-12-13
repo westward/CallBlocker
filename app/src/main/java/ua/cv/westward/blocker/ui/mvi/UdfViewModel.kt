@@ -43,7 +43,8 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
  * @param S screen state, normally an immutable data class.
  * @param A UI actions (events).
  * @param N navigation destinations, `Nothing` if the screen does not navigate.
- */abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel()  {
+ */
+abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel()  {
 
     protected open val logTag: String = javaClass.simpleName
 
@@ -53,12 +54,26 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
     protected val currentState: S get() = _uiState.value
     protected fun updateState(reducer: S.() -> S) = _uiState.update { it.reducer() }
 
-    // 2. Actions: View -> VM, Serial lane
-    private val serial = Channel<A>(Channel.BUFFERED)
+    // 2. Actions: View -> VM, through lanes
+    private val lanes = mutableMapOf<Lane, Channel<A>>()
 
     fun onAction(action: A) {
-        serial.trySend(action)
+        laneChannel(laneFor(action))
+            .trySend(action)
             .onFailure { cause -> logWarn("$action action dropped", cause) }
+    }
+
+    protected open fun laneFor(action: A): Lane = Lane.Serial
+
+    private fun laneChannel(lane: Lane): Channel<A> = lanes.getOrPut(lane) {
+        Channel<A>(lane.capacity).also { channel ->
+            viewModelScope.launch {
+                lane.run(channel.receiveAsFlow()) { action ->
+                    suspendRunCatching { handle(action) }
+                        .onFailure { error -> onActionError(action, error) }
+                }
+            }
+        }
     }
 
     @Suppress("kotlin:S6313") // protected, called only by the base inside viewModelScope
@@ -90,17 +105,7 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
     protected fun showMessage(kind: Kind, @StringRes resId: Int, vararg args: Any) =
         showMessage(UiMessage(kind, resId, *args))
 
-    // 5. Initialization
-    init {
-        viewModelScope.launch {
-            serial.receiveAsFlow().collect { action ->
-                suspendRunCatching { handle(action) }
-                    .onFailure { error -> onActionError(action, error) }
-            }
-        }
-    }
-
-    // 6. Utility
+    // 5. Utility
     protected fun logError(message: String, error: Throwable? = null) =
         Timber.tag(logTag).e(if (error == null) message else "$message, ${error.brief}")
 
