@@ -26,7 +26,7 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
  * Flows:
  * 1. State, VM -> View: [uiState], changed only through [updateState].
  * 2. Actions, View -> VM: [onAction] queues an action, [handle] processes it.
- *    Actions are handled one by one, in order (serial lane).
+ *    Actions are handled according to the [Lane] strategies, defined per-action.
  * 3. Navigation, VM -> View: [navigation], one-off, sent by [navigate].
  * 4. Messages, VM -> View: [messages], one-off snackbars, sent by [showMessage].
  *
@@ -71,7 +71,7 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     private fun laneChannel(lane: Lane): Channel<A> = lanes.getOrPut(lane) {
         val channel = Channel<A>(lane.capacity)
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            lane.run(channel.receiveAsFlow()) { action ->
+            lane.consume(channel.receiveAsFlow()) { action ->
                 suspendRunCatching { handle(action) }
                     .onFailure { error -> onActionError(action, error) }
             }

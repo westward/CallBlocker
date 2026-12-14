@@ -32,6 +32,7 @@ class UdfViewModelTest {
     @Test
     fun latestCancelsPrevious() = runTest(dispatcher) {
         val vm = TestViewModel(Lane.Latest)
+
         vm.onAction("A")
         vm.onAction("B")
         advanceUntilIdle()
@@ -42,9 +43,28 @@ class UdfViewModelTest {
     @Test
     fun dropIgnoresWhileBusy() = runTest(dispatcher) {
         val vm = TestViewModel(Lane.Drop)
+
         vm.onAction("A")
         vm.onAction("B")
         advanceUntilIdle()
+        vm.onAction("C")
+        advanceUntilIdle()
+
+        assertEquals(listOf("A","C"), vm.handled)
+    }
+
+    @Test
+    fun throttleDropsWithinWindow() = runTest(dispatcher) {
+        val vm = TestViewModel(Lane.Throttle(300.milliseconds, testScheduler.timeSource))
+
+        vm.onAction("A")
+        testScheduler.advanceTimeBy(100.milliseconds)
+        advanceUntilIdle()
+
+        vm.onAction("B")
+        testScheduler.advanceTimeBy(300.milliseconds)
+        advanceUntilIdle()
+
         vm.onAction("C")
         advanceUntilIdle()
 
