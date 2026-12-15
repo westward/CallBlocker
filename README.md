@@ -10,6 +10,14 @@ A blocker of unwanted incoming calls and SMS. For anyone who is tired of daily f
 - A simple check of an unknown caller's number;
 - 100% standalone: no accounts anywhere, none of your personal data is sent or shared.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/call_log.png" width="30%" alt="Call history" />
+  <img src="docs/screenshots/stats.png" width="30%" alt="Stats" />
+  <img src="docs/screenshots/event_log.png" width="30%" alt="App log" />
+</p>
+
 ## Why this project
 
 We all get unwanted, annoying phone calls. Every day SMS with 'unique offers' or 'last day sale' keep falling on us.
