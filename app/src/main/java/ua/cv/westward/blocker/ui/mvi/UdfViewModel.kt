@@ -34,12 +34,21 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
  * (logs it and shows a generic error message by default) and the next action is handled.
  * Dropped actions, navigation and messages are logged.
  *
+ * The lane is chosen per action by [laneFor] (default [Lane.Serial]):
+ *  - [Lane.Serial]: one by one, in order, nothing is lost;
+ *  - [Lane.Latest]: a new action cancels the one in progress;
+ *  - [Lane.Drop]: dropped while the handler is busy (double taps on slow actions);
+ *  - [Lane.Throttle]: dropped within a time window (double taps on fast actions).
+ * A screen can add its own [Lane]. Each lane has its own channel and collector,
+ * created on the first action of that lane.
+ *
  * Concurrency: everything runs on the main thread, so there are no thread races.
- * But coroutines interleave at every suspension point. Order is guaranteed
- * only within one lane, so:
+ * But coroutines interleave at every suspension point, and each lane runs on its own:
+ * order is guaranteed only within one lane. E.g. a [Lane.Latest] search may update
+ * the state between two steps of a [Lane.Serial] action. So:
  * - actions that write the same part of the state must go through the same lane;
- * - inside [updateState] write only the fields the action owns, and do not carry values
- *   read before a suspension point across it (they may be stale by then).
+ * - inside [updateState] write only the fields the action owns, and do not carry state
+ *   values read before a suspension point across it (they may be stale by then).
  *
  * @param S screen state, normally an immutable data class.
  * @param A UI actions (events).
@@ -64,6 +73,24 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
             .onFailure { cause -> logWarn("$action action dropped", cause) }
     }
 
+    /**
+     * Chooses the lane for an action, [Lane.Serial] by default. Custom, screen-specific example:
+     * ```
+     * private object Debounce : Lane {            // screen's own lane
+     *     override val capacity = Channel.BUFFERED
+     *     override suspend fun <A> consume(actions: Flow<A>, handle: suspend (A) -> Unit) =
+     *         actions.debounce(300.milliseconds).collect { handle(it) }
+     * }
+     *
+     * override fun laneFor(action: MyAction): Lane = when (action) {
+     *     is MyAction.Search -> Debounce
+     *     is MyAction.Open -> Lane.Throttle(500.milliseconds)
+     *     else -> super.laneFor(action)
+     * }
+     * ```
+     * Warning: A lane is a key of the lane registry: use an `object`, a `data class` or one stored instance,
+     * not a new instance of a plain class on every call.
+     */
     protected open fun laneFor(action: A): Lane = Lane.Serial
 
     // UNDISPATCHED runs the collector immediately, up to its first suspension (waiting on the channel).
