@@ -3,6 +3,7 @@ package ua.cv.westward.blocker.ui.mvi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import timber.log.Timber
 import kotlin.time.Duration
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -45,6 +46,8 @@ interface Lane {
                 if (lastAccepted.elapsedNow() >= window) {
                     lastAccepted = timeSource.markNow()
                     handle(action)
+                } else {
+                    Timber.tag("Throttle").w("$action action dropped")
                 }
             }
         }
