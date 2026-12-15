@@ -55,7 +55,8 @@ class CallLogViewModel @Inject constructor(
     private val filterFlow = uiState.map { it.filter }.distinctUntilChanged()
     private val transformer = CallLogItemsTransformer(context)
     // Internal trigger: re-subscribes to Room, i.e. reloads the data
-    private val reloadTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    // no buffer: emit() suspends until the calls flow takes the signal
+    private val reloadTrigger = MutableSharedFlow<Unit>()
 
     init {
         // Calls flow.
@@ -85,7 +86,7 @@ class CallLogViewModel @Inject constructor(
             is CallLogAction.FindInBrowser -> navigate(action.number) { number ->
                 FindInBrowser((AppConstants.GOOGLE_SEARCH_URL + Uri.encode(number)).toUri())
             }
-            is CallLogAction.Reload -> reloadTrigger.tryEmit(Unit)
+            is CallLogAction.Reload -> reloadTrigger.emit(Unit)
             is CallLogAction.ReloadBlockUnknown -> reloadBlockUnknown()
             is CallLogAction.SelectFilter -> selectFilter(action.filter)
             is CallLogAction.SetBlockUnknown -> setBlockUnknown(action.enabled)
