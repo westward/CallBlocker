@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker.ui.base;
 
+import static android.view.View.VISIBLE;
+
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -62,7 +64,7 @@ public class BaseFragment extends Fragment {
             if( message.getActionText() != null && message.getActionCallback() != null ) {
                 snackbar.setAction( message.getActionText(), v -> message.getActionCallback().run() );
             }
-            snackbar.setAnchorView( R.id.bottom_nav );
+            anchorAboveBottomNav( snackbar );
             snackbar.show();
         }
     }
@@ -74,7 +76,7 @@ public class BaseFragment extends Fragment {
             if( color != 0 ) {
                 snackbar.setBackgroundTint( ContextCompat.getColor( requireActivity(), color ));
             }
-            snackbar.setAnchorView( R.id.bottom_nav );
+            anchorAboveBottomNav( snackbar );
             snackbar.show();
         }
     }
@@ -82,20 +84,17 @@ public class BaseFragment extends Fragment {
     protected void showSnackbar( String msg, @ColorRes int color ) {
         final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
         if( rootView != null ) {
-            Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT )
-                .setBackgroundTint( ContextCompat.getColor( requireActivity(), color ))
-                .setAnchorView( R.id.bottom_nav )
-                .show();
+            final Snackbar snackbar = Snackbar.make( rootView, msg, Snackbar.LENGTH_SHORT )
+                .setBackgroundTint( ContextCompat.getColor( requireActivity(), color ) );
+            anchorAboveBottomNav( snackbar );
+            snackbar.show();
         }
     }
 
-    @Deprecated
-    protected void showSnackbar( @NonNull String message ) {
-        final View rootView = requireActivity().findViewById( R.id.root_coordinator_layout );
-        if( rootView != null ) {
-            Snackbar.make( rootView, message, Snackbar.LENGTH_SHORT )
-                .setAnchorView( R.id.bottom_nav )
-                .show();
+    private void anchorAboveBottomNav( @NonNull Snackbar snackbar ) {
+        final View bottomNav = requireActivity().findViewById( R.id.bottom_nav );
+        if( bottomNav != null && bottomNav.getVisibility() == VISIBLE ) {
+            snackbar.setAnchorView( bottomNav );
         }
     }
 }
