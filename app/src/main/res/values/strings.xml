@@ -223,7 +223,10 @@
 
     <string name="stats_top_offenders_title">Top blocked senders</string>
     <string name="stats_top_offenders_empty">No blocked senders yet</string>
-    <string name="stats_times_blocked">%1$d times blocked</string>
+    <plurals name="stats_times_blocked">
+        <item quantity="one">%d time blocked</item>
+        <item quantity="other">%d times blocked</item>
+    </plurals>
     <string name="stats_hidden_number">Hidden number</string>
 
     <string name="stats_contacts_permission_denied">READ_CONTACTS permission denied — feature unavailable</string>
