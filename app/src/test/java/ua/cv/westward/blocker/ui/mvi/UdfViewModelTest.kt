@@ -70,15 +70,35 @@ class UdfViewModelTest {
 
         assertEquals(listOf("A","C"), vm.handled)
     }
+
+    @Test
+    fun launchGuardedLogsError() = runTest(dispatcher) {
+        val vm = TestViewModel(Lane.Serial)
+        vm.launchWithError()
+        advanceUntilIdle()
+
+        assertEquals(listOf("Buggy task"), vm.errors)
+    }
 }
 
 private class TestViewModel(private val lane: Lane) : UdfViewModel<Int, String, Nothing>(0) {
     val handled = mutableListOf<String>()
+    val errors = mutableListOf<String>()
 
     override fun laneFor(action: String) = lane
 
     override suspend fun handle(action: String) {
         delay(100.milliseconds)
         handled += action
+    }
+
+    override fun onPipelineError(source: String, error: Throwable) {
+        errors += source
+    }
+
+    fun launchWithError() {
+        launchGuarded("Buggy task") {
+            error("Oops, but it's intended")
+        }
     }
 }

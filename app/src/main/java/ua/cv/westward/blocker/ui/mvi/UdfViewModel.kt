@@ -4,7 +4,11 @@ import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.onFailure
 import kotlinx.coroutines.flow.Flow
@@ -145,6 +149,24 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
         showMessage(UiMessage(kind, resId, *args))
 
     // 5. Utility
+    private val pipelineErrors = CoroutineExceptionHandler { context, error ->
+        onPipelineError(context[CoroutineName]?.name ?: "pipeline", error)
+    }
+
+    /**
+     * Guarded launch of a coroutine that does not go through handle().
+     * To prevent app's crash and have uniform point of log this kind of error.
+     * Keep in mind, that catch an error is NOT equal to save the Flow. Catching an error outside,
+     * like launchGuarded does, can't restart an already terminated Flow. It's a responsibility of
+     * specific screen design, how to handle errors: restart, reload or whatever else.
+     */
+    protected fun launchGuarded(name: String, block: suspend CoroutineScope.() -> Unit): Job =
+        viewModelScope.launch(CoroutineName(name) + pipelineErrors, block = block)
+
+    protected open fun onPipelineError(source: String, error: Throwable) {
+        logError("$source failure", error)
+    }
+
     protected fun logError(message: String, error: Throwable? = null) =
         Timber.tag(logTag).e(if (error == null) message else "$message, ${error.brief}")
 

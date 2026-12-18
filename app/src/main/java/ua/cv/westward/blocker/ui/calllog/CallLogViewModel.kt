@@ -3,7 +3,6 @@ package ua.cv.westward.blocker.ui.calllog
 import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx2.await
 import kotlinx.coroutines.withContext
 import ua.cv.westward.blocker.AppConstants
@@ -61,16 +59,14 @@ class CallLogViewModel @Inject constructor(
     init {
         // Calls flow.
         // Listens as well on Reload action to re-subscribe to Room, i.e. reload the data.
-        viewModelScope.launch {
+        launchGuarded("Calls listener") {
             merge(
                 filterFlow,
                 reloadTrigger.map { currentState.filter }
             )
                 .flatMapLatest { filter -> transformCallsWithFilter(filter) }
                 .flowOn(ioDispatcher)
-                .collect { data ->
-                    updateState { copy(data = data) }
-                }
+                .collect { data -> updateState { copy(data = data) } }
         }
     }
 
