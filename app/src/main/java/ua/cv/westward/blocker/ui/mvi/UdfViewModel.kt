@@ -4,6 +4,7 @@ import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import timber.log.Timber
 import ua.cv.westward.blocker.R
 import ua.cv.westward.blocker.ui.mvi.UiMessage.Kind
@@ -62,6 +64,16 @@ import ua.cv.westward.blocker.utils.suspendRunCatching
 abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel()  {
 
     protected open val logTag: String = javaClass.simpleName
+    // Barrier to postpone actions handling and guarded coroutines launch,
+    // to be sure that VM construction already completed.
+    private val constructed = CompletableDeferred<Unit>()
+
+    init {
+        viewModelScope.launch {
+            yield()
+            constructed.complete(Unit)
+        }
+    }
 
     // 1. State: VM -> View
     private val  _uiState = MutableStateFlow(initialState)
@@ -111,6 +123,7 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
             val channel = Channel<A>(lane.capacity)
             viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 lane.consume(channel.receiveAsFlow()) { action ->
+                    constructed.await()     // after construction: returns at once, no suspension
                     suspendRunCatching { handle(action) }
                         .onFailure { error -> onActionError(action, error) }
                 }
@@ -160,8 +173,12 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
      * like launchGuarded does, can't restart an already terminated Flow. It's a responsibility of
      * specific screen design, how to handle errors: restart, reload or whatever else.
      */
-    protected fun launchGuarded(name: String, block: suspend CoroutineScope.() -> Unit): Job =
-        viewModelScope.launch(CoroutineName(name) + pipelineErrors, block = block)
+    protected fun launchGuarded(name: String, block: suspend CoroutineScope.() -> Unit): Job {
+        return viewModelScope.launch(CoroutineName(name) + pipelineErrors) {
+            constructed.await()     // after construction: returns at once, no suspension
+            block()
+        }
+    }
 
     protected open fun onPipelineError(source: String, error: Throwable) {
         logError("$source failure", error)
