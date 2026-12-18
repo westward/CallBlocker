@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.mvi
 
+import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -67,6 +68,12 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     // 2. Actions: View -> VM, through lanes
     private val lanes = mutableMapOf<Lane, Channel<A>>()
 
+    /**
+     * UI action to be handled by ViewModel.
+     * Should be called from main thread. Calls from other threads are safe too: the lane registry is synchronized.
+     * Handling is always performed on main thread.
+     */
+    @MainThread
     fun onAction(action: A) {
         laneChannel(laneFor(action))
             .trySend(action)
@@ -95,15 +102,17 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
 
     // UNDISPATCHED runs the collector immediately, up to its first suspension (waiting on the channel).
     // Otherwise, a trySend right after laneChannel() loses the very first action on a RENDEZVOUS channel.
-    private fun laneChannel(lane: Lane): Channel<A> = lanes.getOrPut(lane) {
-        val channel = Channel<A>(lane.capacity)
-        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            lane.consume(channel.receiveAsFlow()) { action ->
-                suspendRunCatching { handle(action) }
-                    .onFailure { error -> onActionError(action, error) }
+    private fun laneChannel(lane: Lane): Channel<A> = synchronized(lanes) {
+        lanes.getOrPut(lane) {
+            val channel = Channel<A>(lane.capacity)
+            viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                lane.consume(channel.receiveAsFlow()) { action ->
+                    suspendRunCatching { handle(action) }
+                        .onFailure { error -> onActionError(action, error) }
+                }
             }
+            channel
         }
-        channel
     }
 
     @Suppress("kotlin:S6313") // protected, called only by the base inside viewModelScope
