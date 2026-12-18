@@ -26,7 +26,11 @@ sealed interface UiText {
      */
     data class Resource(@param:StringRes val resId: Int, val args: List<Any> = emptyList()): UiText
 
-    data class Plural(@param:PluralsRes val resId: Int, val count: Int): UiText
+    /**
+     * A plural string resource. [count] chooses the plural form; [args] fill the format.
+     * Default args = just the count, the common "%d items" case.
+     */
+    data class Plural(@param:PluralsRes val resId: Int, val count: Int, val args: List<Any> = listOf(count)): UiText
 
     /**
      * Converts UiText into plain string.
@@ -36,7 +40,7 @@ sealed interface UiText {
         return when (this) {
             is Raw -> value
             is Resource -> context.getString(resId, *args.toTypedArray())
-            is Plural -> context.resources.getQuantityString(resId, count, count)
+            is Plural -> context.resources.getQuantityString(resId, count, *args.toTypedArray())
         }
     }
 
