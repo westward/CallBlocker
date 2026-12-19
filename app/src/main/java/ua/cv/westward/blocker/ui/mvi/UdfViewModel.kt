@@ -43,6 +43,8 @@ private class LaneSlot<A>(val channel: Channel<A>, val gate: ActionGate)
  * (logs it and shows a generic error message by default) and the next action is handled.
  * Dropped actions, navigation and messages are logged.
  *
+ * Terms/Vocabulary (lane, slot, gate, gate key): see [Lane].
+ *
  * The lane is chosen per action by [laneFor] (default [Lane.Throttle]):
  *  - [Lane.Serial]: one by one, in order, nothing is lost;
  *  - [Lane.Latest]: a new action cancels the one in progress;
