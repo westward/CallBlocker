@@ -3,13 +3,24 @@ package ua.cv.westward.blocker.ui.mvi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
-import timber.log.Timber
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+/** Decides at tap time whether an action enters its lane. One instance per slot (see Lane). */
+fun interface ActionGate {
+    /** [key] is the action's gate key, see UdfViewModel.gateKey. */
+    fun allows(key: Any): Boolean
+}
+
 /**
- * Strategy of how the actions of one lane are passed to the handler.
+ * Vocabulary:
+ * Lane: Immutable rule/strategy of how the actions of one lane are passed to the handler.
+ * Slot: VM creates a slot for each lane, once. Slot contains a gate, channel and collector.
+ * Gate: A memory for decision to allow or decline an action to the lane.
+ * Gate key: Which action to consider as 'same' or 'new'. By default, action class serves as a key.
+ *
  * [capacity] configures the lane's channel, [consume] collects it.
  */
 interface Lane {
@@ -19,6 +30,9 @@ interface Lane {
      * Channel.BUFFERED - actions are queued.
      */
     val capacity: Int
+
+    /** Creates this lane's memory for one ViewModel. Default: allow everything, no memory. */
+    fun createGate(): ActionGate = ActionGate { true }
 
     /**
      * How consumer picks actions from the channel and puts into handle.
@@ -42,6 +56,7 @@ interface Lane {
     /** A new action cancels the one in progress (like Rx switchMap). */
     object Latest : Lane {
         override val capacity = Channel.BUFFERED
+
         override suspend fun <A> consume(actions: Flow<A>, handle: suspend (A) -> Unit) =
             actions.collectLatest { handle(it) }
     }
@@ -55,21 +70,21 @@ interface Lane {
 
     /* Lane.Throttle */
 
-    /** Handle throttled, actions coming faster than [window] are dropped (like Rx throttleFirst). */
+    /**
+     * Handle throttled. A repeat of the same gate key within [window] is dropped at tap time;
+     * other keys pass and are handled in order. Guards against double taps.
+     */
     data class Throttle(
-        val window: Duration,
+        val window: Duration = 200.milliseconds,
         val timeSource: TimeSource = TimeSource.Monotonic
     ) : Lane {
-        override val capacity = Channel.RENDEZVOUS
-        override suspend fun <A> consume(actions: Flow<A>, handle: suspend (A) -> Unit) {
-            var lastAccepted: TimeMark = timeSource.markNow() - window
-            actions.collect { action ->
-                if (lastAccepted.elapsedNow() >= window) {
-                    lastAccepted = timeSource.markNow()
-                    handle(action)
-                } else {
-                    Timber.tag("Throttle").w("$action action dropped")
-                }
+        override val capacity = Channel.BUFFERED
+
+        override fun createGate(): ActionGate {
+            val lastAllowed = mutableMapOf<Any, TimeMark>()                    // gate key → when
+            return ActionGate { key ->
+                lastAllowed.values.removeAll { it.elapsedNow() >= window }     // no unbounded growth
+                lastAllowed.putIfAbsent(key, timeSource.markNow()) == null
             }
         }
     }
