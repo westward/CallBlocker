@@ -1,5 +1,6 @@
 package ua.cv.westward.blocker.ui.mvi
 
+import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -76,12 +77,18 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     // to be sure that VM construction already completed.
     private val constructed = CompletableDeferred<Unit>()
 
-
     init {
         viewModelScope.launch {
             yield()
             constructed.complete(Unit)
         }
+    }
+
+    @CallSuper
+    override fun onCleared() {
+        // hands every still not collected command/message to the handler
+        _navigation.cancel()
+        _messages.cancel()
     }
 
     // 1. State: VM -> View
@@ -170,7 +177,10 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     }
 
     // 3. Navigation: VM - > View
-    private val _navigation = Channel<N>(Channel.BUFFERED)
+    private val _navigation = Channel<N>(
+        Channel.BUFFERED,
+        onUndeliveredElement = { dest -> logWarn("Navigation $dest was never collected") }
+    )
     val navigation: Flow<N> = _navigation.receiveAsFlow()
 
     protected fun navigate(destination: N) {
@@ -179,7 +189,10 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     }
 
     // 4. Messages: VM -> View
-    private val _messages = Channel<UiMessage<A>>(Channel.BUFFERED)
+    private val _messages = Channel<UiMessage<A>>(
+        Channel.BUFFERED,
+        onUndeliveredElement = { msg -> logWarn("Message $msg was never collected") }
+    )
     val messages: Flow<UiMessage<A>> = _messages.receiveAsFlow()
 
     protected fun showMessage(message: UiMessage<A>) {
