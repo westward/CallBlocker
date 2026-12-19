@@ -16,10 +16,11 @@ fun interface ActionGate {
 
 /**
  * Vocabulary:
- * Lane: Immutable rule/strategy of how the actions of one lane are passed to the handler.
- * Slot: VM creates a slot for each lane, once. Slot contains a gate, channel and collector.
- * Gate: A memory for decision to allow or decline an action to the lane.
- * Gate key: Which action to consider as 'same' or 'new'. By default, action class serves as a key.
+ * - Lane: Immutable rule/strategy of how the actions of one lane are passed to the handler.
+ * - Slot: VM creates a slot for each lane, once. Slot contains a gate, channel and collector.
+ * - Gate: A memory for decision to allow or decline an action to the lane. Checked at tap time, one per slot.
+ * - Gate key: Which action to consider as 'same' or 'new'. By default, the action's class;
+ *   a screen overrides [UdfViewModel.gateKey] for other keys (e.g. per item id).
  *
  * [capacity] configures the lane's channel, [consume] collects it.
  */
