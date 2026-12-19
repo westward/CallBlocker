@@ -43,11 +43,15 @@ private class LaneSlot<A>(val channel: Channel<A>, val gate: ActionGate)
  * (logs it and shows a generic error message by default) and the next action is handled.
  * Dropped actions, navigation and messages are logged.
  *
- * The lane is chosen per action by [laneFor] (default [Lane.Serial]):
+ * The lane is chosen per action by [laneFor] (default [Lane.Throttle]):
  *  - [Lane.Serial]: one by one, in order, nothing is lost;
  *  - [Lane.Latest]: a new action cancels the one in progress;
  *  - [Lane.Drop]: dropped while the handler is busy (double taps on slow actions);
  *  - [Lane.Throttle]: a repeat of the same gate key within the window is dropped at tap time (double taps).
+ *
+ * [Lane.Throttle] accepts 1st action and drops repeats. If last value matters (like search or slider),
+ * use Lane.Latest or Lane.Serial using [laneFor]
+ *
  * A screen can add its own [Lane]. Each lane has its own channel and collector,
  * created on the first action of that lane.
  *
@@ -130,7 +134,7 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
     protected abstract suspend fun handle(action: A)
 
     /**
-     * Chooses the lane for an action, [Lane.Serial] by default. Custom, screen-specific example:
+     * Chooses the lane for an action, [Lane.Throttle] by default. Custom, screen-specific example:
      * ```
      * private object Debounce : Lane {            // screen's own lane
      *     override val capacity = Channel.BUFFERED
@@ -144,10 +148,10 @@ abstract class UdfViewModel<S: Any, A: Any, N: Any>(initialState: S) : ViewModel
      *     else -> super.laneFor(action)
      * }
      * ```
-     * Warning: A lane is a key of the lane registry: use an `object`, a `data class` or one stored instance,
-     * not a new instance of a plain class on every call.
+     * Warning: A lane is a key of the lane registry: use an `object`, a `data class` or one stored
+     * instance, not a new instance of a plain class on every call.
      */
-    protected open fun laneFor(action: A): Lane = Lane.Serial
+    protected open fun laneFor(action: A): Lane = Lane.Throttle()
 
     // UNDISPATCHED runs the collector immediately, up to its first suspension (waiting on the channel).
     // Otherwise, a trySend right after createSlot() loses the very first action on a RENDEZVOUS channel.
