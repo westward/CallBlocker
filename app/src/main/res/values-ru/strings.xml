@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sms_detail_header_today">Сегодня %s %s</string>
+    <string name="sms_detail_header_today">Сегодня %1$s %2$s</string>
 </resources>
