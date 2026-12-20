@@ -1,5 +1,7 @@
 package ua.cv.westward.blocker;
 
+import androidx.annotation.NonNull;
+
 /**
  * Created by Vladimir Kuts on 28.03.2026.
  */
@@ -22,6 +24,10 @@ public class AppConstants {
     public static final int    DEFAULT_MARK_SMS_AS_READ = 2;            // Seconds
     public static final String DEFAULT_BLOCK_CALL_ACTION = "reject";    // Call blocking action (ignore/reject)
 
+    /* Activity arguments */
+
+    public static final String TAG_TARGET_SCREEN = withAppId("Screen");
+
     /* Fragments arguments */
     public static final String TAG_SMS_ENTITY = "SmsEntity";
     public static final String TAG_CONTACT_INFO = "ContactInfo";
@@ -29,4 +35,10 @@ public class AppConstants {
     /* Sort Order constants */
     public static final String SORT_BY_DATE = "date";
     public static final String SORT_BY_NUMBER = "number";
+
+    @NonNull
+    @SuppressWarnings("SameParameterValue")
+    private static String withAppId( @NonNull String name ) {
+        return BuildConfig.APPLICATION_ID + "." + name;
+    }
 }

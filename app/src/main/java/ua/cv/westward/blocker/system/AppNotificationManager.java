@@ -1,11 +1,16 @@
 package ua.cv.westward.blocker.system;
 
+import static android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK;
+import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
+
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -13,7 +18,6 @@ import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
-import androidx.navigation.NavDeepLinkBuilder;
 
 import java.util.ArrayDeque;
 import java.util.Collection;
@@ -25,11 +29,13 @@ import javax.inject.Singleton;
 
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.schedulers.Schedulers;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.model.entity.BlockedSender;
 import ua.cv.westward.blocker.persistence.repository.SmsRepository;
 import ua.cv.westward.blocker.persistence.settings.Metadata;
 import ua.cv.westward.blocker.persistence.settings.Settings;
+import ua.cv.westward.blocker.ui.main.AppScreenInfo;
 import ua.cv.westward.blocker.ui.main.MainActivity;
 import ua.cv.westward.blocker.utils.ContactsUtils;
 import ua.cv.westward.blocker.utils.Utils;
@@ -181,7 +187,7 @@ public class AppNotificationManager {
             .setContentText( line )
             .setStyle( style )
             .setNumber( newSmsCount )
-            .setContentIntent( buildTapIntent( R.id.nav_sms_list ) )
+            .setContentIntent( buildTapIntent( AppScreenInfo.SMS_LIST ))
             .setAutoCancel( true )
             .build();
 
@@ -214,7 +220,7 @@ public class AppNotificationManager {
             .setContentText( displayName )
             .setStyle( style )
             .setNumber( blockedCallCount )
-            .setContentIntent( buildTapIntent( R.id.nav_call_log ) )
+            .setContentIntent( buildTapIntent( AppScreenInfo.CALL_LOG ))
             .setAutoCancel( true )
             .build();
 
@@ -264,7 +270,7 @@ public class AppNotificationManager {
             .setContentText( content.collapsedText() )
             .setStyle( style )
             .setNumber( content.totalCount )
-            .setContentIntent( buildTapIntent( R.id.nav_sms_list ) )
+            .setContentIntent( buildTapIntent( AppScreenInfo.SMS_LIST ))
             .setAutoCancel( true )
             .build();
 
@@ -283,12 +289,14 @@ public class AppNotificationManager {
     }
 
     @NonNull
-    private android.app.PendingIntent buildTapIntent( int destinationId ) {
-        return new NavDeepLinkBuilder( context )
-            .setComponentName( MainActivity.class )
-            .setGraph( R.navigation.nav_graph )
-            .setDestination( destinationId )
-            .createPendingIntent();
+    private PendingIntent buildTapIntent( @NonNull AppScreenInfo screen ) {
+        final Intent intent = new Intent( context, MainActivity.class )
+            .putExtra( AppConstants.TAG_TARGET_SCREEN, screen.name() )
+            .addFlags( FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK );
+        // Extras don't make PendingIntents different: one request code per screen,
+        // otherwise FLAG_UPDATE_CURRENT would overwrite the other screen's extra
+        return PendingIntent.getActivity( context, screen.ordinal(), intent,
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT );
     }
 
     @SuppressLint("MissingPermission")

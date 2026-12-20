@@ -43,6 +43,7 @@ import java.util.Map;
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import ua.cv.westward.blocker.AppConstants;
 import ua.cv.westward.blocker.R;
 import ua.cv.westward.blocker.databinding.ActivityMainBinding;
 import ua.cv.westward.blocker.persistence.settings.Settings;
@@ -148,9 +149,14 @@ public class MainActivity extends AppCompatActivity {
             // Single toolbar: the activity ActionBar handles title and back arrow for all fragments.
             NavigationUI.setupActionBarWithNavController( this, navController, appBarConfiguration );
 
-            // Restore last selected screen
+            // Restore last selected screen OR open the requested screen (Intent argument)
             if( savedInstanceState == null ) {
-                restoreLastSelectedScreen();
+                final String target = getIntent().getStringExtra( AppConstants.TAG_TARGET_SCREEN );
+                if( target != null ) {
+                    openScreen( AppScreenInfo.getByKey( target ));
+                } else {
+                    restoreLastSelectedScreen();
+                }
             }
             // Save selection on change (store string key)
             binding.bottomNav.setOnItemSelectedListener(item -> selectScreen( navController, item ));
@@ -374,15 +380,18 @@ public class MainActivity extends AppCompatActivity {
         invalidateOptionsMenu();
     }
 
-    private void restoreLastSelectedScreen() {
-        final String key = settings.getString( COMMON_SELECTED_SCREEN );
-        final AppScreenInfo info = AppScreenInfo.getByKey( key );
-
+    private void openScreen( @NonNull AppScreenInfo info ) {
+        settings.setString( COMMON_SELECTED_SCREEN, info.name() );
         final NavDestination dest = navController.getCurrentDestination();
         if( dest == null || dest.getId() != info.screenId ) {
             // Navigate using actions to properly handle back stack clearing
             navController.navigate( info.navActionId );
         }
+    }
+
+    private void restoreLastSelectedScreen() {
+        final String key = settings.getString( COMMON_SELECTED_SCREEN );
+        openScreen( AppScreenInfo.getByKey( key ));
     }
 
     private boolean selectScreen( @NonNull NavController navController, @NonNull MenuItem item ) {
