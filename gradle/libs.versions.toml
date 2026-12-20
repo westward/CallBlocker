@@ -4,6 +4,7 @@ agp                     = "9.5.3"
 # SDK
 minSdk                  = "29"
 compileSdk              = "37"
+compileSdkMinor         = "2"
 targetSdk               = "36"
 
 # Kotlin
@@ -13,7 +14,7 @@ kotlinx-coroutines      = "1.11.0"
 
 # Google, AndroidX
 activity                = "1.13.0"
-compose-bom             = "2026.03.01"
+compose-bom             = "2026.12.00"
 appcompat               = "1.8.0"
 constraintlayout        = "2.2.2"
 fragment                = "1.9.0"

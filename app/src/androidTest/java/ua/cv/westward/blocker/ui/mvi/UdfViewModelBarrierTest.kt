@@ -55,6 +55,8 @@ private class InitSenderViewModel : UdfViewModel<Int, String, Nothing>(0) {
     private val prefix = "handled: "
     val handled = mutableListOf<String>()
 
+    override fun laneFor(action: String): Lane = Lane.Serial
+
     override suspend fun handle(action: String) {
         handled += prefix + action
     }

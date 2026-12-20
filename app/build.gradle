@@ -38,6 +38,7 @@ android {
         applicationId "ua.cv.westward.blocker"
         minSdk libs.versions.minSdk.get().toInteger()
         compileSdk libs.versions.compileSdk.get().toInteger()
+        compileSdkMinor libs.versions.compileSdkMinor.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         versionCode 1
