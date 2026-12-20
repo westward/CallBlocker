@@ -4,6 +4,8 @@ import static android.Manifest.permission.READ_CONTACTS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static androidx.core.view.WindowInsetsCompat.Type.displayCutout;
+import static androidx.core.view.WindowInsetsCompat.Type.systemBars;
 import static ua.cv.westward.blocker.persistence.settings.Metadata.COMMON_SELECTED_SCREEN;
 
 import android.annotation.SuppressLint;
@@ -23,7 +25,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.MenuCompat;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -131,6 +135,14 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate( getLayoutInflater() );
         setContentView( binding.getRoot() );
         setSupportActionBar( binding.toolbar );
+
+        // Landscape: the navigation bar sits on a side; keep toolbar content out from under it.
+        // The bar's background still runs edge to edge.
+        ViewCompat.setOnApplyWindowInsetsListener( binding.toolbar, (v, insets) -> {
+            final Insets bars = insets.getInsets( systemBars() | displayCutout() );
+            v.setPadding( bars.left, v.getPaddingTop(), bars.right, v.getPaddingBottom() );
+            return insets;
+        });
 
         final MainViewModel viewModel = new ViewModelProvider( this ).get( MainViewModel.class );
         viewModel.getUIState().observe( this, state -> {
