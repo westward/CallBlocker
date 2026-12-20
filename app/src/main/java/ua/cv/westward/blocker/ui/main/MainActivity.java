@@ -29,6 +29,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.MenuCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
@@ -119,6 +120,15 @@ public class MainActivity extends AppCompatActivity {
         this::onOptionalPermissionsResult
     );
 
+    /** Inset types whose side parts the fragment container takes over. Set one by one:
+     *  Builder.setInsets() with a mask would write the same value into every type of it. */
+    private static final int[] SIDE_INSET_TYPES = {
+        WindowInsetsCompat.Type.statusBars(),
+        WindowInsetsCompat.Type.navigationBars(),
+        WindowInsetsCompat.Type.captionBar(),
+        WindowInsetsCompat.Type.displayCutout()
+    };
+    
     @Inject Settings settings;
     private ActivityMainBinding binding;
     private NavHostFragment navHostFragment;
@@ -142,6 +152,20 @@ public class MainActivity extends AppCompatActivity {
             final Insets bars = insets.getInsets( systemBars() | displayCutout() );
             v.setPadding( bars.left, v.getPaddingTop(), bars.right, v.getPaddingBottom() );
             return insets;
+        });
+
+        // Side insets (landscape navigation bar, camera cutout) for all screens in one place:
+        // pad the fragment container and hand the fragments zero side insets.
+        ViewCompat.setOnApplyWindowInsetsListener( binding.navHost, (v, insets) -> {
+            final Insets side = insets.getInsets( systemBars() | displayCutout() );
+            v.setPadding( side.left, v.getPaddingTop(), side.right, v.getPaddingBottom() );
+
+            final WindowInsetsCompat.Builder builder = new WindowInsetsCompat.Builder( insets );
+            for( int type : SIDE_INSET_TYPES ) {
+                final Insets i = insets.getInsets( type );
+                builder.setInsets( type, Insets.of( 0, i.top, 0, i.bottom ));
+            }
+            return builder.build();
         });
 
         final MainViewModel viewModel = new ViewModelProvider( this ).get( MainViewModel.class );
