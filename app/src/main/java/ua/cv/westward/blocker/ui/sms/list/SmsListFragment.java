@@ -301,12 +301,7 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         final int bottomNavOffset = toolbarVisible ? 0 : Utils.dpToPx( requireContext(), 80 );
         final int extraBottom     = toolbarVisible && toolbarHeight > 0 ? toolbarHeight : systemInsets.bottom + bottomNavOffset;
 
-        binding.smsList.setPadding(
-            basePadLeft   + systemInsets.left,
-            basePadTop,
-            basePadRight  + systemInsets.right,
-            basePadBottom + extraBottom
-        );
+        binding.smsList.setPadding( basePadLeft, basePadTop, basePadRight, basePadBottom + extraBottom );
     }
 
     private void updateSelectionToolbar( boolean isSelectionMode ) {

@@ -128,7 +128,7 @@ public class MainActivity extends AppCompatActivity {
         WindowInsetsCompat.Type.captionBar(),
         WindowInsetsCompat.Type.displayCutout()
     };
-    
+
     @Inject Settings settings;
     private ActivityMainBinding binding;
     private NavHostFragment navHostFragment;

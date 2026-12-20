@@ -173,7 +173,7 @@ private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> 
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         state = listState,
         contentPadding = WindowInsets.systemBars
-            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            .only(WindowInsetsSides.Bottom)
             .add(WindowInsets(left = 8.dp, right = 8.dp, bottom = 8.dp + 80.dp))
             .asPaddingValues(),
         verticalArrangement = Arrangement.spacedBy(2.dp)

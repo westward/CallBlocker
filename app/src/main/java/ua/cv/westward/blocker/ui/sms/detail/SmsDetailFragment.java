@@ -23,6 +23,7 @@ import android.view.ViewGroup.MarginLayoutParams;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -83,14 +84,8 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         final int basePadH = binding.smsList.getPaddingLeft();   // 16 dp
         final int basePadV = binding.smsList.getPaddingTop();    // 8 dp
         ViewCompat.setOnApplyWindowInsetsListener( binding.smsList, ( v, insets ) -> {
-            final androidx.core.graphics.Insets nav =
-                insets.getInsets( WindowInsetsCompat.Type.systemBars() );
-            v.setPadding(
-                basePadH + nav.left,
-                basePadV,
-                basePadH + nav.right,
-                basePadV + nav.bottom
-            );
+            final Insets nav = insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            v.setPadding( basePadH, basePadV, basePadH, basePadV + nav.bottom );
             return insets;
         });
 
@@ -100,13 +95,10 @@ public class SmsDetailFragment extends BaseFragment implements SmsDetailAdapter.
         // Base margins (16 dp each) are captured from the XML layout before any inset pass.
         final MarginLayoutParams fabLp = (MarginLayoutParams) binding.fabMenu.getLayoutParams();
         final int baseFabMarginBottom = fabLp.bottomMargin;
-        final int baseFabMarginEnd    = fabLp.rightMargin;   // ConstraintLayout stores end as right
         ViewCompat.setOnApplyWindowInsetsListener( binding.fabMenu, ( v, insets ) -> {
-            final androidx.core.graphics.Insets nav =
-                insets.getInsets( WindowInsetsCompat.Type.systemBars() );
+            final Insets nav = insets.getInsets( WindowInsetsCompat.Type.systemBars() );
             final MarginLayoutParams lp = (MarginLayoutParams) v.getLayoutParams();
             lp.bottomMargin = baseFabMarginBottom + nav.bottom;
-            lp.rightMargin  = baseFabMarginEnd    + nav.right;
             v.setLayoutParams( lp );
             return insets;
         });

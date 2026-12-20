@@ -87,7 +87,7 @@ private fun LogItems(entries: List<LogEntity>, autoScroll: Boolean, modifier: Mo
         modifier = modifier.fillMaxSize(),
         state = listState,
         contentPadding = WindowInsets.systemBars
-            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            .only(WindowInsetsSides.Bottom)
             .asPaddingValues()
     ) {
         items(entries, key = {it.id} ) { item ->
