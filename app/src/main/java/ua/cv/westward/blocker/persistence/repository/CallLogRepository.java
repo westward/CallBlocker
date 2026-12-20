@@ -31,11 +31,11 @@ public class CallLogRepository {
     }
 
     public Completable insertCall( CallLogEntity entry ) {
-        return Completable.fromAction( () -> callDao.insert( CallLogRecord.fromEntity( entry )));
+        return Completable.fromAction( () -> callDao.insertAndTrim( CallLogRecord.fromEntity( entry )));
     }
 
     public Completable insertCalls( List<CallLogEntity> entries ) {
-        return Completable.fromAction( () -> callDao.insert( toRecords( entries )));
+        return Completable.fromAction( () -> callDao.insertAndTrim( toRecords( entries )));
     }
 
     public Completable deleteCalls( List<CallLogEntity> entries ) {

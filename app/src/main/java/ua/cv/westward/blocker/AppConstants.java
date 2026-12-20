@@ -19,6 +19,9 @@ public class AppConstants {
     public static final long   LOG_CLEANUP_PERIOD = 60 * 60 * 1000L;    // 1 hour
     public static final long   LOG_DEFAULT_CLEANUP_HOURS = 24L;         // 1 day
 
+    /* Call log */
+    public static final int CALL_LOG_MAX_ENTRIES = 1000;
+
     /* Defaults */
     public static final String DEFAULT_COUNTRY_CODE = "UA";             // Ukraine country code by default
     public static final int    DEFAULT_MARK_SMS_AS_READ = 2;            // Seconds
