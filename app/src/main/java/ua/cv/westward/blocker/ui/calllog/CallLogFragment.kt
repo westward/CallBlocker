@@ -15,8 +15,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.MenuCompat
@@ -119,7 +122,11 @@ class CallLogFragment : BaseFragment() {
             setContent { AppTheme {
                 // screen content
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                CallLogContent(state.data, viewModel::onAction)
+                CallLogContent(
+                    state.data,
+                    viewModel::onAction,
+                    Modifier.nestedScroll(rememberNestedScrollInteropConnection())
+                )
 
                 // optional Delete range dialog
                 deleteOptions?.let { options ->

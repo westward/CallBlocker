@@ -43,7 +43,6 @@ import ua.cv.westward.blocker.ui.component.SegmentedListDecoration;
 import ua.cv.westward.blocker.ui.main.MainViewModel;
 import ua.cv.westward.blocker.ui.sms.SmsDisplayItem;
 import ua.cv.westward.blocker.ui.sms.SmsEntitySelection;
-import ua.cv.westward.blocker.utils.Utils;
 
 @AndroidEntryPoint
 public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSmsActionListener {
@@ -296,9 +295,9 @@ public class SmsListFragment extends BaseFragment implements SmsListAdapter.OnSm
         final boolean toolbarVisible = binding.selectionToolbar.getVisibility() == VISIBLE;
         final int toolbarHeight      = toolbarVisible ? binding.selectionToolbar.getHeight() : 0;
 
-        // When the selection toolbar is gone, we must pad for the BottomNavigationView (approx 80dp)
+        // When the selection toolbar is gone, we must pad for the BottomNavigationView
         // so that the content is scrollable and the bottom nav can hide.
-        final int bottomNavOffset = toolbarVisible ? 0 : Utils.dpToPx( requireContext(), 80 );
+        final int bottomNavOffset = toolbarVisible ? 0 : getResources().getDimensionPixelSize( R.dimen.bottom_nav_height );
         final int extraBottom     = toolbarVisible && toolbarHeight > 0 ? toolbarHeight : systemInsets.bottom + bottomNavOffset;
 
         binding.smsList.setPadding( basePadLeft, basePadTop, basePadRight, basePadBottom + extraBottom );

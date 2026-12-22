@@ -26,6 +26,7 @@ sealed interface CallLogAction {
 data class CallLogData(
     val items: List<CallDisplayItem> = emptyList(),
     val hiddenByFilter: Boolean = false,
+    val loading: Boolean = false,
     val loadFailed: Boolean = false
 )
 

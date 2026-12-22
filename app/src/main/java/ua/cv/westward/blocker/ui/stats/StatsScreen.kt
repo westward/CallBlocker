@@ -9,11 +9,17 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,11 +59,19 @@ import ua.cv.westward.blocker.ui.component.BlockStatsBarChart
 import ua.cv.westward.blocker.ui.compose.AppTheme
 
 @Composable
-fun StatsScreen(state: StatsUiState, onAction: (StatsAction) -> Unit) {
+fun StatsScreen(state: StatsUiState, onAction: (StatsAction) -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(
+                WindowInsets.systemBars
+                    .only(WindowInsetsSides.Bottom)
+                    .add(WindowInsets(
+                        left = 16.dp, right = 16.dp, top = 8.dp,
+                        bottom = 8.dp + dimensionResource(R.dimen.bottom_nav_height)
+                    ))
+                    .asPaddingValues()
+            ),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StatsFilter(state, onAction)
@@ -336,12 +351,12 @@ private val previewStatsWeek = StatsData(
 @Composable
 private fun PreviewStats() {
     val state = StatsUiState(period = previewPeriod, statsData = previewStatsWeek)
-    AppTheme{ StatsScreen(state) {} }
+    AppTheme{ StatsScreen(state, {})  }
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun PreviewStatsEmpty() {
     val state = StatsUiState(period = previewPeriod, statsData = null)
-    AppTheme{ StatsScreen(state) {} }
+    AppTheme{ StatsScreen(state, {}) }
 }

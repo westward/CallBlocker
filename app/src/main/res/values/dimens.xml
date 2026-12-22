@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="segmented_item_padding">2dp</dimen>
+    <!-- Material 3 bottom navigation height, without the system navigation bar inset.
+         Lists pad their bottom by it so the last item can scroll above the bottom nav. -->
+    <dimen name="bottom_nav_height">80dp</dimen>
 </resources>

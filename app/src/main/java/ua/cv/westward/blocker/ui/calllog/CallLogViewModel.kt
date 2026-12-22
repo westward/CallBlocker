@@ -264,7 +264,7 @@ class CallLogViewModel @Inject constructor(
         private fun initialState(settings: Settings): CallLogUiState {
             return CallLogUiState(
                 filter = ListFilter.fromName(settings.getString(Metadata.CALL_LOG_FILTER)),
-                data = CallLogData(),
+                data = CallLogData(loading = true),
                 blockUnknownCallers = settings.getBoolean(Metadata.BLOCK_UNKNOWN_CALLERS)
             )
         }

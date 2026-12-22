@@ -6,8 +6,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +34,11 @@ class StatsFragment: BaseFragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent { AppTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                StatsScreen(state, viewModel::onAction)
+                StatsScreen(
+                    state,
+                    viewModel::onAction,
+                    Modifier.nestedScroll(rememberNestedScrollInteropConnection())
+                )
             } }
         }
     }

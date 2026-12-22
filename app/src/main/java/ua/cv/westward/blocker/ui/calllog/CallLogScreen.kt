@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -103,6 +104,7 @@ private val timeFormatter = TimeFormatter()
 
 @Composable
 fun CallLogContent(data: CallLogData, onAction: (CallLogAction) -> Unit, modifier: Modifier = Modifier) {
+    if (data.loading) return        // First load not finished yet, don't show confusing 'no calls'
     if (data.items.isEmpty()) {
         if (data.loadFailed) {
             ErrorView(onAction, modifier = modifier)
@@ -174,7 +176,7 @@ private fun CallList(items: List<CallDisplayItem>, onAction: (CallLogAction) -> 
         state = listState,
         contentPadding = WindowInsets.systemBars
             .only(WindowInsetsSides.Bottom)
-            .add(WindowInsets(left = 8.dp, right = 8.dp, bottom = 8.dp + 80.dp))
+            .add(WindowInsets(left = 8.dp, right = 8.dp, bottom = 8.dp + dimensionResource(R.dimen.bottom_nav_height)))
             .asPaddingValues(),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
