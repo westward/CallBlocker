@@ -29,7 +29,7 @@ class StatsScreenTest {
     fun selectSevenDaysPeriod() {
         compose.setContent { AppTheme {
             StatsScreen(
-                state = StatsUiState(PERIOD_WEEK, DATA_WEEK),
+                state = StatsUiState(STATS_PERIOD, STATS_DATA),
                 onAction = { actions += it }
             )
         }}
@@ -41,7 +41,7 @@ class StatsScreenTest {
     fun unblockOffender() {
         compose.setContent { AppTheme {
             StatsScreen(
-                state = StatsUiState(PERIOD_WEEK, DATA_WEEK.copy(topOffenders = listOf(OFFENDER1))),
+                state = StatsUiState(STATS_PERIOD, STATS_DATA.copy(topOffenders = listOf(OFFENDER1))),
                 onAction = { actions += it }
             )
         }}
@@ -55,7 +55,7 @@ class StatsScreenTest {
     fun unblockHiddenOffender() {
         compose.setContent { AppTheme {
             StatsScreen(
-                state = StatsUiState(PERIOD_WEEK, DATA_WEEK.copy(topOffenders = listOf(OFFENDER2))),
+                state = StatsUiState(STATS_PERIOD, STATS_DATA.copy(topOffenders = listOf(OFFENDER2))),
                 onAction = { actions += it }
             )
         }}
@@ -65,21 +65,18 @@ class StatsScreenTest {
     }
 
     companion object {
-        private val PERIOD_WEEK = StatsPeriod.TODAY
+        private val STATS_PERIOD = StatsPeriod.TODAY
         private val OFFENDER1 = TopOffender("+380501234567", "1234567", 12)
         private val OFFENDER2 = TopOffender(null, "Hidden", 12)
-        private val DATA_WEEK = StatsData(
-            PERIOD_WEEK,
+        private val STATS_DATA = StatsData(
+            STATS_PERIOD,
             42, 118,     // blockedTotal, passedTotal
             30, 12,      // blockedSms, blockedCalls
             95, 23,      // passedSms, passedCalls
             17,          // blacklistSize
             listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
                 .mapIndexed { i, day -> BarChartEntry(day, (i * 3) % 10, 10 + i * 2) },
-            listOf(
-                OFFENDER1,
-                OFFENDER2
-            )
+            listOf(OFFENDER1, OFFENDER2)
         )
     }
 }
